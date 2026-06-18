@@ -11,7 +11,7 @@ interface QuizViewProps {
 }
 
 export function QuizView({ moduleId, lessonId, questions }: QuizViewProps) {
-  const { addAchievement } = useAppStore();
+  const { addAchievement, setUserStats } = useAppStore();
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [showExplanations, setShowExplanations] = useState(false);
@@ -57,6 +57,10 @@ export function QuizView({ moduleId, lessonId, questions }: QuizViewProps) {
         correctAnswers: result.correct,
         answers: questions.map((q) => answers[q.id] ?? -1),
       });
+      const updatedStats = await window.electronAPI?.getUserStats();
+      if (updatedStats) {
+        setUserStats(updatedStats);
+      }
 
       // Check achievements
       if (result.score === 100) {

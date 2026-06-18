@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+release/
+build/
+out/
+coverage/
+
+# Local/editor files
+.DS_Store
+.env
+.env.*
+*.log
+
+# Temporary/generated workspaces that should not be committed
+home/
+tmp/

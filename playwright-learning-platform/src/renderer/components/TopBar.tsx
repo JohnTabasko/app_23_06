@@ -5,14 +5,11 @@ import {
   Sun,
   Moon,
   ChevronRight,
-  BookOpen,
   Download,
   Upload,
-  Settings,
-  ExternalLink,
-  Info,
 } from 'lucide-react';
 import { useAppStore } from '@stores/appStore';
+import { getTotalLessonsCount } from '@content/modules';
 import type { ThemeMode } from '../types';
 
 interface TopBarProps {
@@ -25,10 +22,9 @@ interface TopBarProps {
 
 export function TopBar({ theme, onToggleTheme, onToggleSidebar, onOpenSearch, sidebarOpen }: TopBarProps) {
   const { userStats, currentModuleId, currentLessonId, progress } = useAppStore();
-  const allModules = useAppStore.getState().progress;
 
   // Calculate overall progress
-  const totalLessons = 5 * 5; // 5 lessons per module, 5 modules in Module 1
+  const totalLessons = getTotalLessonsCount();
   let completedCount = 0;
   Object.values(progress).forEach((p) => {
     if (p.completed) completedCount++;

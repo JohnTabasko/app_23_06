@@ -136,16 +136,21 @@ test('Mój pierwszy test', async ({ page }) => {
 
   markLessonComplete: (moduleId, lessonId) => {
     const key = `${moduleId}-${lessonId}`;
+    const wasCompleted = get().progress[key]?.completed ?? false;
     const progress: CourseProgress = {
       moduleId,
       lessonId,
       completed: true,
       score: 100,
-      timeSpent: 0,
+      timeSpent: get().progress[key]?.timeSpent ?? 0,
       lastAccessed: new Date().toISOString(),
     };
     set((state) => ({
       progress: { ...state.progress, [key]: progress },
+      userStats:
+        state.userStats && !wasCompleted
+          ? { ...state.userStats, points: state.userStats.points + 10, lastActivityDate: progress.lastAccessed }
+          : state.userStats,
     }));
     window.electronAPI?.updateProgress(moduleId, lessonId, progress);
   },

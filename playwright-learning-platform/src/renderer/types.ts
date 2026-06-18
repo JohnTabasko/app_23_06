@@ -125,7 +125,7 @@ export type SidebarSection = 'modules' | 'bookmarks' | 'notes' | 'achievements' 
 
 export interface ElectronAPI {
   getProgress: (moduleId: number, lessonId: string) => Promise<CourseProgress | null>;
-  updateProgress: (moduleId: number, lessonId: string, data: Partial<CourseProgress>) => Promise<{ success: boolean }>;
+  updateProgress: (moduleId: number, lessonId: string, data: Partial<CourseProgress>) => Promise<{ success: boolean; newlyCompleted?: boolean }>;
   getAllProgress: () => Promise<CourseProgress[]>;
 
   saveQuizResult: (data: {
@@ -154,7 +154,7 @@ export interface ElectronAPI {
   getUserStats: () => Promise<UserStats>;
 
   exportData: () => Promise<{ success: boolean; path?: string }>;
-  importData: () => Promise<{ success: boolean }>;
+  importData: () => Promise<{ success: boolean; error?: string }>;
 
   openExternal: (url: string) => Promise<void>;
 }

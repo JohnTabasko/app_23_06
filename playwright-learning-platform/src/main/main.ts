@@ -1,9 +1,68 @@
 import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron';
 import * as path from 'path';
+import * as fs from 'fs';
 import Database from 'better-sqlite3';
 
 let mainWindow: BrowserWindow | null = null;
 let db: Database.Database | null = null;
+
+type DbCountRow = { cnt: number };
+type DbProgressRow = {
+  id: number;
+  module_id: number;
+  lesson_id: string;
+  completed: number;
+  score: number;
+  time_spent: number;
+  last_accessed: string | null;
+};
+type DbUserPointsRow = {
+  points: number;
+  streak: number;
+  last_activity_date: string | null;
+  total_time_spent: number;
+};
+
+type BackupPayload = {
+  progress?: unknown[];
+  quizResults?: unknown[];
+  notes?: unknown[];
+  bookmarks?: unknown[];
+  achievements?: unknown[];
+  settings?: unknown[];
+  userPoints?: unknown[];
+};
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function toNumber(value: unknown, fallback = 0): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
+function toInteger(value: unknown, fallback = 0): number {
+  return Math.trunc(toNumber(value, fallback));
+}
+
+function toStringOrNull(value: unknown): string | null {
+  return typeof value === 'string' ? value : null;
+}
+
+function toStringValue(value: unknown, fallback = ''): string {
+  return typeof value === 'string' ? value : fallback;
+}
+
+function normalizeUserStats(row: DbUserPointsRow | undefined) {
+  return {
+    points: row?.points ?? 0,
+    streak: row?.streak ?? 0,
+    lastActivityDate: row?.last_activity_date ?? '',
+    totalTimeSpent: row?.total_time_spent ?? 0,
+  };
+}
 
 function getDbPath(): string {
   const userDataPath = app.getPath('userData');
@@ -78,7 +137,7 @@ function initDatabase(): void {
   `);
 
   // Insert default user_points row if not exists
-  const pointsRow = db.prepare('SELECT COUNT(*) as cnt FROM user_points').get() as any;
+  const pointsRow = db.prepare('SELECT COUNT(*) as cnt FROM user_points').get() as DbCountRow;
   if (pointsRow.cnt === 0) {
     db.prepare('INSERT INTO user_points (points, streak, last_activity_date, total_time_spent) VALUES (0, 0, ?, 0)').run(new Date().toISOString());
   }
@@ -97,7 +156,7 @@ function createWindow(): void {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      sandbox: false,
+      sandbox: true,
       preload: path.join(__dirname, 'preload.js'),
     },
     backgroundColor: '#0a0a0b',
@@ -130,27 +189,45 @@ ipcMain.handle('db:getProgress', (_, moduleId: number, lessonId: string) => {
   return row || null;
 });
 
-ipcMain.handle('db:updateProgress', (_, moduleId: number, lessonId: string, data: any) => {
+ipcMain.handle('db:updateProgress', (_, moduleId: number, lessonId: string, data: Partial<{
+  completed: boolean;
+  score: number;
+  timeSpent: number;
+  timeSpentDelta: number;
+  lastAccessed: string;
+}>) => {
   initDatabase();
-  const existing = db!.prepare('SELECT id FROM progress WHERE module_id = ? AND lesson_id = ?').get(moduleId, lessonId) as any;
+  const existing = db!.prepare(
+    'SELECT * FROM progress WHERE module_id = ? AND lesson_id = ?'
+  ).get(moduleId, lessonId) as DbProgressRow | undefined;
+
+  const now = new Date().toISOString();
+  const completed = data.completed ?? Boolean(existing?.completed);
+  const score = data.score ?? existing?.score ?? 0;
+  const timeSpent = Math.max(0, data.timeSpent ?? existing?.time_spent ?? 0);
+  const lastAccessed = data.lastAccessed ?? now;
+  const newlyCompleted = completed && !existing?.completed;
+  const timeSpentDelta = Math.max(0, data.timeSpentDelta ?? Math.max(0, timeSpent - (existing?.time_spent ?? 0)));
 
   if (existing) {
     db!.prepare(
-      'UPDATE progress SET completed = ?, score = ?, time_spent = time_spent + ?, last_accessed = ? WHERE module_id = ? AND lesson_id = ?'
-    ).run(data.completed ? 1 : 0, data.score || 0, data.timeSpent || 0, new Date().toISOString(), moduleId, lessonId);
+      'UPDATE progress SET completed = ?, score = ?, time_spent = ?, last_accessed = ? WHERE module_id = ? AND lesson_id = ?'
+    ).run(completed ? 1 : 0, score, timeSpent, lastAccessed, moduleId, lessonId);
   } else {
     db!.prepare(
       'INSERT INTO progress (module_id, lesson_id, completed, score, time_spent, last_accessed) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(moduleId, lessonId, data.completed ? 1 : 0, data.score || 0, data.timeSpent || 0, new Date().toISOString());
+    ).run(moduleId, lessonId, completed ? 1 : 0, score, timeSpent, lastAccessed);
   }
 
-  // Update user points
-  if (data.completed) {
-    db!.prepare('UPDATE user_points SET points = points + 10, total_time_spent = total_time_spent + ?, last_activity_date = ? WHERE id = 1')
-      .run(data.timeSpent || 0, new Date().toISOString());
+  db!.prepare('UPDATE user_points SET total_time_spent = total_time_spent + ?, last_activity_date = ? WHERE id = 1')
+    .run(timeSpentDelta, now);
+
+  if (newlyCompleted) {
+    db!.prepare('UPDATE user_points SET points = points + 10, last_activity_date = ? WHERE id = 1')
+      .run(now);
   }
 
-  return { success: true };
+  return { success: true, newlyCompleted };
 });
 
 ipcMain.handle('db:getAllProgress', () => {
@@ -264,7 +341,8 @@ ipcMain.handle('db:getAchievements', () => {
 // User stats
 ipcMain.handle('db:getUserStats', () => {
   initDatabase();
-  return db!.prepare('SELECT * FROM user_points WHERE id = 1').get() as any;
+  const row = db!.prepare('SELECT * FROM user_points WHERE id = 1').get() as DbUserPointsRow | undefined;
+  return normalizeUserStats(row);
 });
 
 // Export/Import
@@ -288,7 +366,6 @@ ipcMain.handle('app:exportData', async () => {
   });
 
   if (!result.canceled && result.filePath) {
-    const fs = require('fs');
     fs.writeFileSync(result.filePath, JSON.stringify(data, null, 2), 'utf-8');
     return { success: true, path: result.filePath };
   }
@@ -302,35 +379,134 @@ ipcMain.handle('app:importData', async () => {
     properties: ['openFile'],
   });
 
-  if (!result.canceled && result.filePaths[0]) {
-    const fs = require('fs');
+  if (result.canceled || !result.filePaths[0]) {
+    return { success: false };
+  }
+
+  try {
     const raw = fs.readFileSync(result.filePaths[0], 'utf-8');
-    const data = JSON.parse(raw);
+    const parsed = JSON.parse(raw) as unknown;
+    const dataRecord = asRecord(parsed);
+    if (!dataRecord) {
+      throw new Error('Backup file must contain a JSON object');
+    }
+    const data = dataRecord as BackupPayload;
 
     initDatabase();
 
     const insertProgress = db!.prepare(
       'INSERT OR REPLACE INTO progress (module_id, lesson_id, completed, score, time_spent, last_accessed) VALUES (?, ?, ?, ?, ?, ?)'
     );
-    for (const p of data.progress || []) {
-      insertProgress.run(p.module_id, p.lesson_id, p.completed, p.score, p.time_spent, p.last_accessed);
-    }
-
+    const insertQuizResult = db!.prepare(
+      'INSERT INTO quiz_results (module_id, lesson_id, score, total_questions, correct_answers, completed_at, answers) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    );
     const insertNotes = db!.prepare(
       'INSERT OR REPLACE INTO notes (module_id, lesson_id, content, created_at, updated_at) VALUES (?, ?, ?, ?, ?)'
     );
-    for (const n of data.notes || []) {
-      insertNotes.run(n.module_id, n.lesson_id, n.content, n.created_at, n.updated_at);
-    }
+    const insertBookmark = db!.prepare(
+      'INSERT OR IGNORE INTO bookmarks (module_id, lesson_id, created_at) VALUES (?, ?, ?)'
+    );
+    const insertAchievement = db!.prepare(
+      'INSERT OR IGNORE INTO achievements (achievement_id, unlocked_at) VALUES (?, ?)'
+    );
+    const insertSetting = db!.prepare(
+      'INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)'
+    );
+    const updateUserPoints = db!.prepare(
+      'UPDATE user_points SET points = ?, streak = ?, last_activity_date = ?, total_time_spent = ? WHERE id = 1'
+    );
 
+    const importTransaction = db!.transaction(() => {
+      for (const item of data.progress ?? []) {
+        const p = asRecord(item);
+        if (!p) continue;
+        insertProgress.run(
+          toInteger(p.module_id),
+          toStringValue(p.lesson_id),
+          toInteger(p.completed),
+          toNumber(p.score),
+          toInteger(p.time_spent),
+          toStringOrNull(p.last_accessed)
+        );
+      }
+
+      for (const item of data.quizResults ?? []) {
+        const q = asRecord(item);
+        if (!q) continue;
+        insertQuizResult.run(
+          toInteger(q.module_id),
+          toStringValue(q.lesson_id),
+          toNumber(q.score),
+          toInteger(q.total_questions),
+          toInteger(q.correct_answers),
+          toStringOrNull(q.completed_at) ?? new Date().toISOString(),
+          typeof q.answers === 'string' ? q.answers : JSON.stringify(q.answers ?? [])
+        );
+      }
+
+      for (const item of data.notes ?? []) {
+        const n = asRecord(item);
+        if (!n) continue;
+        insertNotes.run(
+          toInteger(n.module_id),
+          toStringValue(n.lesson_id),
+          toStringValue(n.content),
+          toStringOrNull(n.created_at) ?? new Date().toISOString(),
+          toStringOrNull(n.updated_at) ?? new Date().toISOString()
+        );
+      }
+
+      for (const item of data.bookmarks ?? []) {
+        const b = asRecord(item);
+        if (!b) continue;
+        insertBookmark.run(
+          toInteger(b.module_id),
+          toStringValue(b.lesson_id),
+          toStringOrNull(b.created_at) ?? new Date().toISOString()
+        );
+      }
+
+      for (const item of data.achievements ?? []) {
+        const a = asRecord(item);
+        if (!a) continue;
+        insertAchievement.run(
+          toStringValue(a.achievement_id),
+          toStringOrNull(a.unlocked_at) ?? new Date().toISOString()
+        );
+      }
+
+      for (const item of data.settings ?? []) {
+        const setting = asRecord(item);
+        if (!setting) continue;
+        insertSetting.run(toStringValue(setting.key), toStringValue(setting.value));
+      }
+
+      const firstUserPoints = (data.userPoints ?? []).map(asRecord).find(Boolean);
+      if (firstUserPoints) {
+        updateUserPoints.run(
+          toInteger(firstUserPoints.points),
+          toInteger(firstUserPoints.streak),
+          toStringOrNull(firstUserPoints.last_activity_date) ?? new Date().toISOString(),
+          toInteger(firstUserPoints.total_time_spent)
+        );
+      }
+    });
+
+    importTransaction();
     return { success: true };
+  } catch (error) {
+    console.error('Failed to import data:', error);
+    return { success: false, error: error instanceof Error ? error.message : 'Unknown import error' };
   }
-  return { success: false };
 });
 
 // External links
-ipcMain.handle('app:openExternal', (_, url: string) => {
-  shell.openExternal(url);
+ipcMain.handle('app:openExternal', async (_, rawUrl: string) => {
+  const url = new URL(rawUrl);
+  if (!['https:', 'http:'].includes(url.protocol)) {
+    throw new Error(`Unsupported external URL protocol: ${url.protocol}`);
+  }
+  await shell.openExternal(url.toString());
 });
 
 // ============ App Lifecycle ============
