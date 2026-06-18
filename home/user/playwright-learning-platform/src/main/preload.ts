@@ -1,0 +1,51 @@
+import { contextBridge, ipcRenderer } from 'electron';
+
+const api = {
+  // Progress
+  getProgress: (moduleId: number, lessonId: string) =>
+    ipcRenderer.invoke('db:getProgress', moduleId, lessonId),
+  updateProgress: (moduleId: number, lessonId: string, data: any) =>
+    ipcRenderer.invoke('db:updateProgress', moduleId, lessonId, data),
+  getAllProgress: () => ipcRenderer.invoke('db:getAllProgress'),
+
+  // Quiz
+  saveQuizResult: (data: any) => ipcRenderer.invoke('db:saveQuizResult', data),
+  getQuizResults: (moduleId: number, lessonId: string) =>
+    ipcRenderer.invoke('db:getQuizResults', moduleId, lessonId),
+
+  // Notes
+  getNote: (moduleId: number, lessonId: string) =>
+    ipcRenderer.invoke('db:getNote', moduleId, lessonId),
+  saveNote: (moduleId: number, lessonId: string, content: string) =>
+    ipcRenderer.invoke('db:saveNote', moduleId, lessonId, content),
+
+  // Bookmarks
+  toggleBookmark: (moduleId: number, lessonId: string) =>
+    ipcRenderer.invoke('db:toggleBookmark', moduleId, lessonId),
+  getBookmarks: () => ipcRenderer.invoke('db:getBookmarks'),
+  isBookmarked: (moduleId: number, lessonId: string) =>
+    ipcRenderer.invoke('db:isBookmarked', moduleId, lessonId),
+
+  // Settings
+  getSetting: (key: string) => ipcRenderer.invoke('db:getSetting', key),
+  setSetting: (key: string, value: string) => ipcRenderer.invoke('db:setSetting', key, value),
+
+  // Achievements
+  unlockAchievement: (achievementId: string) =>
+    ipcRenderer.invoke('db:unlockAchievement', achievementId),
+  getAchievements: () => ipcRenderer.invoke('db:getAchievements'),
+
+  // User stats
+  getUserStats: () => ipcRenderer.invoke('db:getUserStats'),
+
+  // Export/Import
+  exportData: () => ipcRenderer.invoke('app:exportData'),
+  importData: () => ipcRenderer.invoke('app:importData'),
+
+  // External
+  openExternal: (url: string) => ipcRenderer.invoke('app:openExternal', url),
+};
+
+contextBridge.exposeInMainWorld('electronAPI', api);
+
+export type ElectronAPI = typeof api;
