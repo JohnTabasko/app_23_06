@@ -122,7 +122,45 @@ test("walidacja schematu JSON", async ({ request }) => {
   const user = await resp.json();
   expect(ajv.validate(userSchema, user)).toBeTruthy();
 });
-\`\`\``,
+\`\`\`
+
+## Rozszerzenie praktyczne
+
+### Jak pracować z tym tematem w prawdziwym projekcie
+
+Ta lekcja nie powinna kończyć się na znajomości składni. W praktyce temat **REST API Testing Complete** warto traktować jako mały proces inżynierski: najpierw określasz ryzyko, potem projektujesz minimalny scenariusz, następnie dodajesz obserwowalność i dopiero na końcu optymalizujesz implementację. Dzięki temu test jest czytelny dla zespołu i łatwy do utrzymania po zmianach w aplikacji.
+
+**Kontekst lekcji:** HTTP methods, CRUD, status codes, auth, pagination, JSON Schema, rate limiting, error handling. Przed napisaniem kodu odpowiedz na trzy pytania:
+
+1. Co ma udowodnić ten test lub konfiguracja?
+2. Jaki sygnał diagnostyczny otrzymam, gdy coś się zepsuje?
+3. Który fragment powinien być współdzielony jako helper, fixture albo konwencja zespołowa?
+
+### Proponowany workflow
+
+1. **Arrange** – przygotuj dane, konfigurację i stan aplikacji. Nie ukrywaj istotnych założeń w losowych helperach.
+2. **Act** – wykonaj jedną główną akcję lub jeden spójny przepływ użytkownika/API.
+3. **Assert** – sprawdź efekt na poziomie widocznym dla użytkownika albo kontraktu systemu.
+4. **Diagnose** – dodaj trace, screenshot, attachment, log lub nazwany \`test.step\`, aby awaria była zrozumiała bez lokalnego odtwarzania.
+5. **Refactor** – po drugim podobnym scenariuszu wydziel helper; po trzecim rozważ fixture lub obiekt domenowy.
+
+### Kryteria dobrej implementacji
+
+- test ma nazwę opisującą zachowanie biznesowe, nie tylko kliknięcia,
+- selektory są stabilne i preferują role/test id zamiast CSS zależnego od layoutu,
+- asercje weryfikują rezultat, a nie szczegóły implementacyjne,
+- dane testowe są izolowane i możliwe do posprzątania,
+- błąd w CI daje wystarczająco informacji, żeby rozpocząć diagnozę bez zgadywania,
+- konfiguracja jest jawna i możliwa do uruchomienia lokalnie oraz w pipeline.
+
+### Checklist przed code review
+
+- [ ] Czy test można uruchomić samodzielnie?
+- [ ] Czy awaria wskazuje przyczynę, a nie tylko timeout?
+- [ ] Czy usunięto \`test.only\`, sztuczne timeouty i debugowe logi?
+- [ ] Czy przykład obejmuje scenariusz pozytywny oraz przynajmniej jeden negatywny?
+- [ ] Czy nazwy helperów mówią językiem domeny, a nie językiem implementacji UI?
+`,
     codeExamples: [`const resp = await request.get("/api/users/1");
 expect(resp.status()).toBe(200);
 expect(resp.ok()).toBeTruthy();
@@ -133,7 +171,19 @@ expect(create.status()).toBe(201);
 const id = (await create.json()).id;
 await request.delete("/api/users/" + id);
 const verify = await request.get("/api/users/" + id);
-expect(verify.status()).toBe(404); // potwierdzenie usunięcia`], exercises: [{id:"ex-8-1-1",title:"GET endpoint",description:"Testuj pobieranie danych."},{id:"ex-8-1-2",title:"POST create",description:"Tworzenie zasobu."},{id:"ex-8-1-3",title:"CRUD flow",description:"Pełny przepływ."},{id:"ex-8-1-4",title:"Auth",description:"Bearer token."},{id:"ex-8-1-5",title:"Pagination",description:"Pobierz wszystkie strony."},{id:"ex-8-1-6",title:"JSON Schema",description:"Waliduj strukturę."},{id:"ex-8-1-7",title:"Rate limiting",description:"Testuj 429."}], quiz: [{id:"q8-1-1",question:"PUT vs PATCH?",options:["To samo","PUT zastępuje całość, PATCH aktualizuje część","Nie istnieje","PUT wolniejsze"],correctAnswer:1},{id:"q8-1-2",question:"Status 201?",options:["OK","Created - zasób utworzony","No Content","Bad Request"],correctAnswer:1},{id:"q8-1-3",question:"Idempotentność?",options:["Nic","Wielokrotne wywołanie daje ten sam efekt","Nowy termin","Brak"],correctAnswer:1},{id:"q8-1-4",question:"Bearer token?",options:["Nic","Token w nagłówku Authorization: Bearer xxx","Nowy typ","Cookie"],correctAnswer:1},{id:"q8-1-5",question:"401 vs 403?",options:["To samo","401: brak auth, 403: brak uprawnień","403: brak auth","401: timeout"],correctAnswer:1}],
-    references: [{title:"Playwright API Testing",url:"https://playwright.dev/docs/api-testing"},{title:"JSON Schema",url:"https://json-schema.org/"}], tipsAndTricks: ["response.ok() to szybki skrót dla 200-299.","Zawsze sprawdzaj czy DELETE faktycznie usunął zasób (GET → 404).","JSON Schema walidacja w CI zapobiega regresji API."], commonMistakes: [{mistake:"Brak weryfikacji DELETE",solution:"Po DELETE zawsze sprawdź GET czy zasób zniknął."},{mistake:"Niewłaściwe metody HTTP",solution:"POST do tworzenia, PUT do zastępowania, PATCH do aktualizacji częściowej."}],
+expect(verify.status()).toBe(404); // potwierdzenie usunięcia`,
+      "// Praktyczny szablon: REST API Testing Complete\nimport { test, expect } from '@playwright/test';\n\ntest.describe('REST API Testing Complete', () => {\n  test('realizuje scenariusz z czytelną diagnostyką', async ({ page }, testInfo) => {\n    await test.step('Arrange: przygotuj stan początkowy', async () => {\n      // TODO: utwórz dane testowe przez API albo fixture zamiast polegać na stanie środowiska\n      await page.goto('/');\n    });\n\n    await test.step('Act: wykonaj najważniejszą akcję użytkownika', async () => {\n      // TODO: użyj stabilnych lokatorów: getByRole(), getByTestId(), getByLabel()\n      await page.getByRole('main').waitFor();\n    });\n\n    await test.step('Assert: potwierdź efekt biznesowy', async () => {\n      await expect(page.getByRole('main')).toBeVisible();\n    });\n\n    await testInfo.attach('diagnostic-context', {\n      body: JSON.stringify({ lesson: 'REST API Testing Complete', url: page.url() }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
+      "// Helper do utrzymania spójnych testów dla tematu: REST API Testing Complete\ntype CheckResult = { name: string; passed: boolean; details?: string };\n\nexport function summarizeChecks(checks: CheckResult[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    total: checks.length,\n    passed: checks.length - failed.length,\n    failed: failed.length,\n    message: failed.length\n      ? `Niepowodzenia: ${failed.map(f => f.name).join(', ')}`\n      : 'Wszystkie kontrole zakończone sukcesem',\n  };\n}\n\n// Użycie w teście:\n// const summary = summarizeChecks([{ name: 'widoczny nagłówek', passed: true }]);\n// expect(summary.failed).toBe(0);",
+    ], exercises: [{id:"ex-8-1-1",title:"GET endpoint",description:"Testuj pobieranie danych."},{id:"ex-8-1-2",title:"POST create",description:"Tworzenie zasobu."},{id:"ex-8-1-3",title:"CRUD flow",description:"Pełny przepływ."},{id:"ex-8-1-4",title:"Auth",description:"Bearer token."},{id:"ex-8-1-5",title:"Pagination",description:"Pobierz wszystkie strony."},{id:"ex-8-1-6",title:"JSON Schema",description:"Waliduj strukturę."},{id:"ex-8-1-7",title:"Rate limiting",description:"Testuj 429."}], quiz: [{id:"q8-1-1",question:"PUT vs PATCH?",options:["To samo","PUT zastępuje całość, PATCH aktualizuje część","Nie istnieje","PUT wolniejsze"],correctAnswer:1},{id:"q8-1-2",question:"Status 201?",options:["OK","Created - zasób utworzony","No Content","Bad Request"],correctAnswer:1},{id:"q8-1-3",question:"Idempotentność?",options:["Nic","Wielokrotne wywołanie daje ten sam efekt","Nowy termin","Brak"],correctAnswer:1},{id:"q8-1-4",question:"Bearer token?",options:["Nic","Token w nagłówku Authorization: Bearer xxx","Nowy typ","Cookie"],correctAnswer:1},{id:"q8-1-5",question:"401 vs 403?",options:["To samo","401: brak auth, 403: brak uprawnień","403: brak auth","401: timeout"],correctAnswer:1},
+      { id: "q8-1-extra-6", question: "Co jest najlepszym pierwszym krokiem przed automatyzacją scenariusza?", options: ["Od razu pisać selektory CSS", "Zdefiniować ryzyko, oczekiwany rezultat i dane wejściowe", "Dodać waitForTimeout", "Uruchomić test tylko lokalnie"], correctAnswer: 1, explanation: "Dobry test zaczyna się od celu i ryzyka, nie od implementacyjnych kliknięć." },
+    ],
+    references: [{title:"Playwright API Testing",url:"https://playwright.dev/docs/api-testing"},{title:"JSON Schema",url:"https://json-schema.org/"}], tipsAndTricks: ["response.ok() to szybki skrót dla 200-299.","Zawsze sprawdzaj czy DELETE faktycznie usunął zasób (GET → 404).","JSON Schema walidacja w CI zapobiega regresji API.",
+      "Dla tematu 'REST API Testing Complete' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
+      "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
+      "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
+    ], commonMistakes: [{mistake:"Brak weryfikacji DELETE",solution:"Po DELETE zawsze sprawdź GET czy zasób zniknął."},{mistake:"Niewłaściwe metody HTTP",solution:"POST do tworzenia, PUT do zastępowania, PATCH do aktualizacji częściowej."},
+      { mistake: "Test opisuje implementację zamiast zachowania", solution: "Nazwij scenariusz językiem użytkownika lub kontraktu API, a szczegóły UI ukryj w helperach." },
+      { mistake: "Brak informacji diagnostycznych przy awarii", solution: "Dodaj test.step, trace, screenshot, attachment albo log z kluczowymi danymi wejściowymi." },
+    ],
   },
 };

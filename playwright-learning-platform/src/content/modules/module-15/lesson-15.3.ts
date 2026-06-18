@@ -117,18 +117,69 @@ echo "Quality gate PASSED: $SUCCESS_RATE%"
 - [ ] CHANGELOG.md
 - [ ] SECURITY.md
 - [ ] .env.example
-- [ ] .gitignore`,
+- [ ] .gitignore
+
+## Rozszerzenie praktyczne
+
+### Jak pracować z tym tematem w prawdziwym projekcie
+
+Ta lekcja nie powinna kończyć się na znajomości składni. W praktyce temat **Complete Project Setup z CI/CD** warto traktować jako mały proces inżynierski: najpierw określasz ryzyko, potem projektujesz minimalny scenariusz, następnie dodajesz obserwowalność i dopiero na końcu optymalizujesz implementację. Dzięki temu test jest czytelny dla zespołu i łatwy do utrzymania po zmianach w aplikacji.
+
+**Kontekst lekcji:** Repo setup, CI/CD, quality gates, conventional commits, conventions, documentation. Przed napisaniem kodu odpowiedz na trzy pytania:
+
+1. Co ma udowodnić ten test lub konfiguracja?
+2. Jaki sygnał diagnostyczny otrzymam, gdy coś się zepsuje?
+3. Który fragment powinien być współdzielony jako helper, fixture albo konwencja zespołowa?
+
+### Proponowany workflow
+
+1. **Arrange** – przygotuj dane, konfigurację i stan aplikacji. Nie ukrywaj istotnych założeń w losowych helperach.
+2. **Act** – wykonaj jedną główną akcję lub jeden spójny przepływ użytkownika/API.
+3. **Assert** – sprawdź efekt na poziomie widocznym dla użytkownika albo kontraktu systemu.
+4. **Diagnose** – dodaj trace, screenshot, attachment, log lub nazwany \`test.step\`, aby awaria była zrozumiała bez lokalnego odtwarzania.
+5. **Refactor** – po drugim podobnym scenariuszu wydziel helper; po trzecim rozważ fixture lub obiekt domenowy.
+
+### Kryteria dobrej implementacji
+
+- test ma nazwę opisującą zachowanie biznesowe, nie tylko kliknięcia,
+- selektory są stabilne i preferują role/test id zamiast CSS zależnego od layoutu,
+- asercje weryfikują rezultat, a nie szczegóły implementacyjne,
+- dane testowe są izolowane i możliwe do posprzątania,
+- błąd w CI daje wystarczająco informacji, żeby rozpocząć diagnozę bez zgadywania,
+- konfiguracja jest jawna i możliwa do uruchomienia lokalnie oraz w pipeline.
+
+### Checklist przed code review
+
+- [ ] Czy test można uruchomić samodzielnie?
+- [ ] Czy awaria wskazuje przyczynę, a nie tylko timeout?
+- [ ] Czy usunięto \`test.only\`, sztuczne timeouty i debugowe logi?
+- [ ] Czy przykład obejmuje scenariusz pozytywny oraz przynajmniej jeden negatywny?
+- [ ] Czy nazwy helperów mówią językiem domeny, a nie językiem implementacji UI?
+`,
     codeExamples: [`// Quality gate check
 const results = JSON.parse(fs.readFileSync("results.json","utf8"));
 const passed = results.suites.flatMap(s=>s.specs).filter(t=>t.ok).length;
 const total = results.suites.flatMap(s=>s.specs).length;
 const rate = (passed/total*100).toFixed(1);
 if (rate < 95) { console.error("Gate FAILED: "+rate+"%"); process.exit(1); }
-console.log("Gate PASSED: "+rate+"%");`],
+console.log("Gate PASSED: "+rate+"%");`,
+      "// Praktyczny szablon: Complete Project Setup z CI/CD\nimport { test, expect } from '@playwright/test';\n\ntest.describe('Complete Project Setup z CI/CD', () => {\n  test('realizuje scenariusz z czytelną diagnostyką', async ({ page }, testInfo) => {\n    await test.step('Arrange: przygotuj stan początkowy', async () => {\n      // TODO: utwórz dane testowe przez API albo fixture zamiast polegać na stanie środowiska\n      await page.goto('/');\n    });\n\n    await test.step('Act: wykonaj najważniejszą akcję użytkownika', async () => {\n      // TODO: użyj stabilnych lokatorów: getByRole(), getByTestId(), getByLabel()\n      await page.getByRole('main').waitFor();\n    });\n\n    await test.step('Assert: potwierdź efekt biznesowy', async () => {\n      await expect(page.getByRole('main')).toBeVisible();\n    });\n\n    await testInfo.attach('diagnostic-context', {\n      body: JSON.stringify({ lesson: 'Complete Project Setup z CI/CD', url: page.url() }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
+      "// Helper do utrzymania spójnych testów dla tematu: Complete Project Setup z CI/CD\ntype CheckResult = { name: string; passed: boolean; details?: string };\n\nexport function summarizeChecks(checks: CheckResult[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    total: checks.length,\n    passed: checks.length - failed.length,\n    failed: failed.length,\n    message: failed.length\n      ? `Niepowodzenia: ${failed.map(f => f.name).join(', ')}`\n      : 'Wszystkie kontrole zakończone sukcesem',\n  };\n}\n\n// Użycie w teście:\n// const summary = summarizeChecks([{ name: 'widoczny nagłówek', passed: true }]);\n// expect(summary.failed).toBe(0);",
+    ],
     exercises: [{id:"ex-15-3-1",title:"Repo setup",description:"git init + config."},{id:"ex-15-3-2",title:"CI/CD",description:"GitHub Actions."},{id:"ex-15-3-3",title:"Quality gates",description:"Success>95%."},{id:"ex-15-3-4",title:"Conventions",description:"Commits+PRs."},{id:"ex-15-3-5",title:"Documentation",description:"Full set."},{id:"ex-15-3-6",title:"Secrets",description:"GitHub Secrets."}],
-    quiz: [{id:"q15-3-1",question:"Conventional commits?",options:["Nic","feat/fix/docs standard","Nowy","Plugin"],correctAnswer:1},{id:"q15-3-2",question:"Quality gates?",options:["Nic","Kryteria przejscia","Nowy","Plugin"],correctAnswer:1},{id:"q15-3-3",question:"Dependabot?",options:["Nic","Auto-update zaleznosci","Nowy","Plugin"],correctAnswer:1},{id:"q15-3-4",question:"Semantic versioning?",options:["Nic","MAJOR.MINOR.PATCH","Nowy","Plugin"],correctAnswer:1}],
+    quiz: [{id:"q15-3-1",question:"Conventional commits?",options:["Nic","feat/fix/docs standard","Nowy","Plugin"],correctAnswer:1},{id:"q15-3-2",question:"Quality gates?",options:["Nic","Kryteria przejscia","Nowy","Plugin"],correctAnswer:1},{id:"q15-3-3",question:"Dependabot?",options:["Nic","Auto-update zaleznosci","Nowy","Plugin"],correctAnswer:1},{id:"q15-3-4",question:"Semantic versioning?",options:["Nic","MAJOR.MINOR.PATCH","Nowy","Plugin"],correctAnswer:1},
+      { id: "q15-3-extra-5", question: "Co jest najlepszym pierwszym krokiem przed automatyzacją scenariusza?", options: ["Od razu pisać selektory CSS", "Zdefiniować ryzyko, oczekiwany rezultat i dane wejściowe", "Dodać waitForTimeout", "Uruchomić test tylko lokalnie"], correctAnswer: 1, explanation: "Dobry test zaczyna się od celu i ryzyka, nie od implementacyjnych kliknięć." },
+      { id: "q15-3-extra-6", question: "Jaki element najbardziej zwiększa wartość diagnostyczną w temacie: Complete Project Setup z CI/CD?", options: ["Nazwany test.step i attachment z kontekstem", "Więcej losowych timeoutów", "Ukrycie błędów w catch", "Wyłączenie trace w CI"], correctAnswer: 0, explanation: "Nazwane kroki i załączniki skracają analizę awarii w pipeline." },
+    ],
     references: [{title:"Conventional Commits",url:"https://www.conventionalcommits.org/"},{title:"GitHub Actions",url:"https://docs.github.com/en/actions"}],
-    tipsAndTricks: ["Quality gates = confidence.","Conventional commits = auto changelog.","Dependabot/Renovate for security updates.","Comprehensive README = faster onboarding."],
-    commonMistakes: [{mistake:"No quality gates",solution:"Broken code slips through."},{mistake:"Missing .gitignore",solution:"node_modules in repo."}],
+    tipsAndTricks: ["Quality gates = confidence.","Conventional commits = auto changelog.","Dependabot/Renovate for security updates.","Comprehensive README = faster onboarding.",
+      "Dla tematu 'Complete Project Setup z CI/CD' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
+      "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
+      "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
+    ],
+    commonMistakes: [{mistake:"No quality gates",solution:"Broken code slips through."},{mistake:"Missing .gitignore",solution:"node_modules in repo."},
+      { mistake: "Test opisuje implementację zamiast zachowania", solution: "Nazwij scenariusz językiem użytkownika lub kontraktu API, a szczegóły UI ukryj w helperach." },
+      { mistake: "Brak informacji diagnostycznych przy awarii", solution: "Dodaj test.step, trace, screenshot, attachment albo log z kluczowymi danymi wejściowymi." },
+    ],
   },
 };

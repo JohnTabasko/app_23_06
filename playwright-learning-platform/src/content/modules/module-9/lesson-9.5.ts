@@ -61,14 +61,69 @@ const logs: string[] = [];
 page.on("console", msg => logs.push(\`[\${msg.type()}] \${msg.text()}\`));
 page.on("pageerror", err => logs.push(\`[ERROR] \${err.message}\`));
 await test.info().attach("console-logs", { body: logs.join("\n"), contentType: "text/plain" });
-\`\`\``,
+\`\`\`
+
+## Rozszerzenie praktyczne
+
+### Jak pracować z tym tematem w prawdziwym projekcie
+
+Ta lekcja nie powinna kończyć się na znajomości składni. W praktyce temat **Logowanie, monitoring i alerty** warto traktować jako mały proces inżynierski: najpierw określasz ryzyko, potem projektujesz minimalny scenariusz, następnie dodajesz obserwowalność i dopiero na końcu optymalizujesz implementację. Dzięki temu test jest czytelny dla zespołu i łatwy do utrzymania po zmianach w aplikacji.
+
+**Kontekst lekcji:** Winston structured logging, metrics collection, Slack alerts, console log collection, CI integration. Przed napisaniem kodu odpowiedz na trzy pytania:
+
+1. Co ma udowodnić ten test lub konfiguracja?
+2. Jaki sygnał diagnostyczny otrzymam, gdy coś się zepsuje?
+3. Który fragment powinien być współdzielony jako helper, fixture albo konwencja zespołowa?
+
+### Proponowany workflow
+
+1. **Arrange** – przygotuj dane, konfigurację i stan aplikacji. Nie ukrywaj istotnych założeń w losowych helperach.
+2. **Act** – wykonaj jedną główną akcję lub jeden spójny przepływ użytkownika/API.
+3. **Assert** – sprawdź efekt na poziomie widocznym dla użytkownika albo kontraktu systemu.
+4. **Diagnose** – dodaj trace, screenshot, attachment, log lub nazwany \`test.step\`, aby awaria była zrozumiała bez lokalnego odtwarzania.
+5. **Refactor** – po drugim podobnym scenariuszu wydziel helper; po trzecim rozważ fixture lub obiekt domenowy.
+
+### Kryteria dobrej implementacji
+
+- test ma nazwę opisującą zachowanie biznesowe, nie tylko kliknięcia,
+- selektory są stabilne i preferują role/test id zamiast CSS zależnego od layoutu,
+- asercje weryfikują rezultat, a nie szczegóły implementacyjne,
+- dane testowe są izolowane i możliwe do posprzątania,
+- błąd w CI daje wystarczająco informacji, żeby rozpocząć diagnozę bez zgadywania,
+- konfiguracja jest jawna i możliwa do uruchomienia lokalnie oraz w pipeline.
+
+### Checklist przed code review
+
+- [ ] Czy test można uruchomić samodzielnie?
+- [ ] Czy awaria wskazuje przyczynę, a nie tylko timeout?
+- [ ] Czy usunięto \`test.only\`, sztuczne timeouty i debugowe logi?
+- [ ] Czy przykład obejmuje scenariusz pozytywny oraz przynajmniej jeden negatywny?
+- [ ] Czy nazwy helperów mówią językiem domeny, a nie językiem implementacji UI?
+`,
     codeExamples: [`import winston from "winston";
 const logger = winston.createLogger({ level: "info", format: winston.format.json(), transports: [new winston.transports.File({ filename: "test.log" })] });
-logger.info("Start"); logger.error("Fail", { url: page.url() });`],
-    exercises: [{ id: "ex-9-5-1", title: "Winston logger", description: "Skonfiguruj structured logging." },{ id: "ex-9-5-2", title: "Metrics collector", description: "Zbieraj duration, status, p95." },{ id: "ex-9-5-3", title: "Slack alert", description: "Skonfiguruj webhook dla failed testów." },{ id: "ex-9-5-4", title: "Console collection", description: "Zbierz logi konsoli ze strony." }],
-    quiz: [{ id: "q9-5-1", question: "Structured logging?", options: ["Nic","JSON logi z kontekstem — łatwe do przeszukiwania","Zwykłe logi","Plugin"], correctAnswer: 1 },{ id: "q9-5-2", question: "Alert fatigue?", options: ["Nic","Za dużo nieistotnych alertów które są ignorowane","Nowy termin","Plugin"], correctAnswer: 1 },{ id: "q9-5-3", question: "Observability?", options: ["Nic","Logs + metrics + traces — pełny obraz systemu","Nowy termin","Plugin"], correctAnswer: 1 }],
+logger.info("Start"); logger.error("Fail", { url: page.url() });`,
+      "// Praktyczny szablon: Logowanie, monitoring i alerty\nimport { test, expect } from '@playwright/test';\n\ntest.describe('Logowanie, monitoring i alerty', () => {\n  test('realizuje scenariusz z czytelną diagnostyką', async ({ page }, testInfo) => {\n    await test.step('Arrange: przygotuj stan początkowy', async () => {\n      // TODO: utwórz dane testowe przez API albo fixture zamiast polegać na stanie środowiska\n      await page.goto('/');\n    });\n\n    await test.step('Act: wykonaj najważniejszą akcję użytkownika', async () => {\n      // TODO: użyj stabilnych lokatorów: getByRole(), getByTestId(), getByLabel()\n      await page.getByRole('main').waitFor();\n    });\n\n    await test.step('Assert: potwierdź efekt biznesowy', async () => {\n      await expect(page.getByRole('main')).toBeVisible();\n    });\n\n    await testInfo.attach('diagnostic-context', {\n      body: JSON.stringify({ lesson: 'Logowanie, monitoring i alerty', url: page.url() }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
+      "// Helper do utrzymania spójnych testów dla tematu: Logowanie, monitoring i alerty\ntype CheckResult = { name: string; passed: boolean; details?: string };\n\nexport function summarizeChecks(checks: CheckResult[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    total: checks.length,\n    passed: checks.length - failed.length,\n    failed: failed.length,\n    message: failed.length\n      ? `Niepowodzenia: ${failed.map(f => f.name).join(', ')}`\n      : 'Wszystkie kontrole zakończone sukcesem',\n  };\n}\n\n// Użycie w teście:\n// const summary = summarizeChecks([{ name: 'widoczny nagłówek', passed: true }]);\n// expect(summary.failed).toBe(0);",
+    ],
+    exercises: [{ id: "ex-9-5-1", title: "Winston logger", description: "Skonfiguruj structured logging." },{ id: "ex-9-5-2", title: "Metrics collector", description: "Zbieraj duration, status, p95." },{ id: "ex-9-5-3", title: "Slack alert", description: "Skonfiguruj webhook dla failed testów." },{ id: "ex-9-5-4", title: "Console collection", description: "Zbierz logi konsoli ze strony." },
+      { id: "ex-9-5-extra-5", title: "Mapa ryzyk", description: "Wypisz 5 ryzyk dla tej lekcji i przypisz do każdego konkretną asercję lub metrykę diagnostyczną." },
+      { id: "ex-9-5-extra-6", title: "Scenariusz negatywny", description: "Dodaj wariant, który celowo sprawdza błąd walidacji, brak uprawnień albo niepoprawną konfigurację." },
+    ],
+    quiz: [{ id: "q9-5-1", question: "Structured logging?", options: ["Nic","JSON logi z kontekstem — łatwe do przeszukiwania","Zwykłe logi","Plugin"], correctAnswer: 1 },{ id: "q9-5-2", question: "Alert fatigue?", options: ["Nic","Za dużo nieistotnych alertów które są ignorowane","Nowy termin","Plugin"], correctAnswer: 1 },{ id: "q9-5-3", question: "Observability?", options: ["Nic","Logs + metrics + traces — pełny obraz systemu","Nowy termin","Plugin"], correctAnswer: 1 },
+      { id: "q9-5-extra-4", question: "Co jest najlepszym pierwszym krokiem przed automatyzacją scenariusza?", options: ["Od razu pisać selektory CSS", "Zdefiniować ryzyko, oczekiwany rezultat i dane wejściowe", "Dodać waitForTimeout", "Uruchomić test tylko lokalnie"], correctAnswer: 1, explanation: "Dobry test zaczyna się od celu i ryzyka, nie od implementacyjnych kliknięć." },
+      { id: "q9-5-extra-5", question: "Jaki element najbardziej zwiększa wartość diagnostyczną w temacie: Logowanie, monitoring i alerty?", options: ["Nazwany test.step i attachment z kontekstem", "Więcej losowych timeoutów", "Ukrycie błędów w catch", "Wyłączenie trace w CI"], correctAnswer: 0, explanation: "Nazwane kroki i załączniki skracają analizę awarii w pipeline." },
+      { id: "q9-5-extra-6", question: "Kiedy warto wydzielić helper lub fixture?", options: ["Po każdym pojedynczym kliknięciu", "Gdy powtarza się intencja domenowa lub kosztowna konfiguracja", "Tylko po zakończeniu projektu", "Nigdy, bo testy powinny być długie"], correctAnswer: 1, explanation: "Abstrakcja ma ukrywać powtarzalną intencję, nie zaciemniać prosty scenariusz." },
+    ],
     references: [{ title: "Winston", url: "https://github.com/winstonjs/winston" },{ title: "Grafana", url: "https://grafana.com/" }],
-    tipsAndTricks: ["💡 Structured logging (JSON) — łatwiej przeszukiwać niż plain text.","💡 Alert tylko na istotne zdarzenia — unikaj alert fatigue.","💡 Zbieraj metryki z każdego CI runu do analizy trendów."],
-    commonMistakes: [{ mistake: "Brak logów", solution: "Zawsze loguj kontekst błędu (URL, test name, timestamp)." },{ mistake: "Za dużo alertów", solution: "Alert tylko gdy flaky rate > próg lub nowy typ błędu." }],
+    tipsAndTricks: ["💡 Structured logging (JSON) — łatwiej przeszukiwać niż plain text.","💡 Alert tylko na istotne zdarzenia — unikaj alert fatigue.","💡 Zbieraj metryki z każdego CI runu do analizy trendów.",
+      "Dla tematu 'Logowanie, monitoring i alerty' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
+      "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
+      "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
+    ],
+    commonMistakes: [{ mistake: "Brak logów", solution: "Zawsze loguj kontekst błędu (URL, test name, timestamp)." },{ mistake: "Za dużo alertów", solution: "Alert tylko gdy flaky rate > próg lub nowy typ błędu." },
+      { mistake: "Test opisuje implementację zamiast zachowania", solution: "Nazwij scenariusz językiem użytkownika lub kontraktu API, a szczegóły UI ukryj w helperach." },
+      { mistake: "Brak informacji diagnostycznych przy awarii", solution: "Dodaj test.step, trace, screenshot, attachment albo log z kluczowymi danymi wejściowymi." },
+    ],
   },
 };
