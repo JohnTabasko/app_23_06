@@ -4,165 +4,199 @@ export const lesson27_4: Lesson = {
   "id": "27.4",
   "moduleId": 27,
   "title": "Ryzyka AI: prywatność, halucynacje i governance",
-  "duration": "90 min",
-  "description": "Bezpieczeństwo danych, redakcja sekretów, deterministyczność, human-in-the-loop i standardy zespołowe",
+  "duration": "120 min",
+  "description": "Bezpieczeństwo danych, redakcja sekretów, deterministyczność, human-in-the-loop, policy zespołowe i odpowiedzialne użycie AI.",
+  "order": 4,
+  "difficulty": "intermediate",
+  "tags": [
+    "ai-governance",
+    "privacy",
+    "security",
+    "hallucinations",
+    "responsible-ai"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: Ryzyka AI: prywatność, halucynacje i governance, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# Ryzyka AI: prywatność, halucynacje i governance\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **Ryzyka AI: prywatność, halucynacje i governance** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** Bezpieczeństwo danych, redakcja sekretów, deterministyczność, human-in-the-loop i standardy zespołowe.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`ai-governance`, `privacy`, `security`\n",
+    "objective": "Po ukończeniu lekcji rozumiesz najważniejsze ryzyka użycia AI w testowaniu, potrafisz zaproponować zasady governance i wiesz, jak chronić dane, sekrety oraz jakość decyzji technicznych.",
+    "theory": "# Ryzyka AI: prywatność, halucynacje i governance\n\n## 1. AI jako narzędzie wysokiej dźwigni\n\nNarzędzie, które przyspiesza pracę, może też przyspieszać błędy. AI potrafi wygenerować setki przypadków testowych, ale również setki przypadków pozornych. Może pomóc znaleźć lukę w wymaganiach, ale może też wymyślić nieistniejące API. Dlatego organizacja potrzebuje zasad użycia AI.\n\n## 2. Prywatność i sekrety\n\nNajważniejsza zasada jest prosta: nie wysyłaj do niekontrolowanego narzędzia danych, których nie wolno ujawnić. Dotyczy to tokenów, haseł, danych osobowych, logów produkcyjnych, informacji klientów, kodu objętego ograniczeniami i niepublicznych incydentów.\n\n## 3. Halucynacje i nieaktualna wiedza\n\nModel językowy może wygenerować odpowiedź brzmiącą profesjonalnie, ale fałszywą. Może podać nieistniejącą metodę biblioteki, błędny parametr konfiguracji albo nieaktualną praktykę. Każdą sugestię techniczną trzeba sprawdzić w dokumentacji lub przez eksperyment.\n\n## 4. Governance zespołowe\n\nZespół powinien ustalić: jakie narzędzia są dozwolone, jakie dane wolno wklejać, jak anonimizować logi, czy wolno wysyłać kod źródłowy, jak oznaczać treści wygenerowane przez AI i kto zatwierdza wynik.\n\n## 5. Human-in-the-loop\n\nNajważniejsze decyzje muszą pozostać po stronie człowieka: priorytet ryzyka, akceptacja testu, interpretacja incydentu, decyzja o wdrożeniu, publikacja raportu. AI może przygotować materiał, ale nie ponosi odpowiedzialności.\n\n## 6. Podsumowanie\n\nOdpowiedzialne użycie AI polega na połączeniu produktywności z kontrolą jakości, prywatności i odpowiedzialności. Tester full stack powinien znać zarówno możliwości, jak i granice narzędzia.\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: Ryzyka AI: prywatność, halucynacje i governance\nimport { test, expect } from '@playwright/test';\n\ntest.describe('Ryzyka AI: prywatność, halucynacje i governance', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 27.4.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '27.4', title: 'Ryzyka AI: prywatność, halucynacje i governance', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: Ryzyka AI: prywatność, halucynacje i governance\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "# Minimalna polityka użycia AI w zespole QA\n- Nie wklejamy sekretów, tokenów ani danych osobowych.\n- Logi produkcyjne anonimizujemy przed analizą.\n- Każdy test wygenerowany przez AI przechodzi code review.\n- Sugestie techniczne weryfikujemy w dokumentacji lub eksperymencie.\n- Decyzje o ryzyku i release pozostają po stronie zespołu.\n",
+      "type AiReviewChecklist = {\n  noSecrets: boolean;\n  verifiedAgainstDocs: boolean;\n  hasMeaningfulAssertions: boolean;\n  matchesProjectArchitecture: boolean;\n  reviewedByHuman: boolean;\n};\n"
     ],
     "exercises": [
       {
         "id": "ex-27-4-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „Ryzyka AI: prywatność, halucynacje i governance” i przypisz do każdego konkretną technikę testowania."
+        "title": "Prompt z kryteriami",
+        "description": "Napisz prompt dla tematu „Ryzyka AI: prywatność, halucynacje i governance”, zawierający kontekst, ograniczenia i format odpowiedzi."
       },
       {
         "id": "ex-27-4-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "Review odpowiedzi AI",
+        "description": "Przeanalizuj wygenerowane przypadki testowe i wskaż luki, nadmiary oraz ryzyka bezpieczeństwa."
       },
       {
         "id": "ex-27-4-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Anonimizacja danych",
+        "description": "Przepisz log produkcyjny tak, aby był użyteczny diagnostycznie, ale nie zawierał danych wrażliwych."
       },
       {
         "id": "ex-27-4-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Human-in-the-loop",
+        "description": "Opisz, które decyzje może wspierać AI, a które muszą pozostać po stronie testera lub zespołu."
       },
       {
         "id": "ex-27-4-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "Walidacja wyniku",
+        "description": "Zaprojektuj checklistę oceny testów, danych lub analizy wygenerowanej przez AI."
       },
       {
         "id": "ex-27-4-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "Ryzyka AI",
+        "description": "Wypisz ryzyka: halucynacja, prywatność, bias, nieaktualna wiedza, brak deterministyczności i zaproponuj mitygacje."
       }
     ],
     "quiz": [
       {
         "id": "q27-4-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Jaka jest najbezpieczniejsza rola AI w pracy testera?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Asystent generujący hipotezy i szkice wymagające review",
+          "Nieomylny autor testów",
+          "Zamiennik strategii jakości",
+          "Narzędzie do publikowania sekretów"
         ],
-        "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "correctAnswer": 0,
+        "explanation": "AI może przyspieszać pracę, ale wymaga weryfikacji człowieka."
       },
       {
         "id": "q27-4-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Czego nie należy wklejać do promptu?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Sekretów, tokenów, danych osobowych i wrażliwych logów",
+          "Syntetycznych przykładów",
+          "Opisu wymagań bez danych wrażliwych",
+          "Publicznej dokumentacji"
         ],
-        "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "correctAnswer": 0,
+        "explanation": "Dane wrażliwe mogą trafić do historii, logów lub niekontrolowanych systemów."
       },
       {
         "id": "q27-4-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „Ryzyka AI: prywatność, halucynacje i governance”?",
+        "question": "Co oznacza halucynacja AI?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "Wygenerowanie wiarygodnie brzmiącej, ale fałszywej informacji",
+          "Poprawną asercję",
+          "Szybsze wykonanie testów",
+          "Format JSON"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "Modele mogą tworzyć nieprawdziwe odpowiedzi z dużą pewnością językową."
       },
       {
         "id": "q27-4-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Co powinien zawierać dobry prompt testowy?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "Kontekst, cel, ograniczenia, format odpowiedzi i kryteria oceny",
+          "Tylko jedno słowo",
+          "Sekretny token",
+          "Niejasne polecenie"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 0,
+        "explanation": "Im lepsze ramy zadania, tym łatwiej ocenić jakość odpowiedzi."
       },
       {
         "id": "q27-4-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Dlaczego AI nie zastępuje testera domenowego?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "Bo nie ponosi odpowiedzialności za decyzję i może nie rozumieć kontekstu produktu",
+          "Bo nie generuje tekstu",
+          "Bo nie zna składni",
+          "Bo zawsze działa offline"
         ],
-        "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "correctAnswer": 0,
+        "explanation": "Wiedza domenowa, priorytety i odpowiedzialność pozostają po stronie zespołu."
       },
       {
         "id": "q27-4-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Co jest dobrą praktyką przy AI-assisted debugging?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Dostarczyć zanonimizowany kontekst i zweryfikować hipotezy w logach/testach",
+          "Wkleić pełne sekrety",
+          "Przyjąć pierwszą odpowiedź za prawdę",
+          "Usunąć dane diagnostyczne"
         ],
-        "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "correctAnswer": 0,
+        "explanation": "AI może pomóc formułować hipotezy, ale dowód musi pochodzić z systemu."
+      },
+      {
+        "id": "q27-4-7",
+        "question": "Czym jest human-in-the-loop?",
+        "options": [
+          "Człowiek kontroluje i zatwierdza istotne decyzje wspierane przez AI",
+          "AI wdraża bez review",
+          "Brak odpowiedzialności",
+          "Losowy wybór testów"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Człowiek pozostaje odpowiedzialny za ocenę i decyzję."
+      },
+      {
+        "id": "q27-4-8",
+        "question": "Najważniejszy wniosek z lekcji „Ryzyka AI: prywatność, halucynacje i governance” to:",
+        "options": [
+          "AI zwiększa produktywność tylko wtedy, gdy działa w ramach zasad jakości, prywatności i review",
+          "AI zwalnia z myślenia",
+          "AI zawsze zna aktualny produkt",
+          "AI może przechowywać sekrety"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Odpowiedzialne użycie AI wymaga procesu, ograniczeń i weryfikacji."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
-      },
-      {
-        "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
-      },
-      {
         "title": "OWASP Top 10 for LLM Applications",
-        "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/"
+        "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/",
+        "description": "Najważniejsze ryzyka bezpieczeństwa aplikacji korzystających z modeli językowych."
+      },
+      {
+        "title": "NIST AI Risk Management Framework",
+        "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+        "description": "Ramy zarządzania ryzykiem systemów AI."
+      },
+      {
+        "title": "Google People + AI Guidebook",
+        "url": "https://pair.withgoogle.com/guidebook/",
+        "description": "Praktyczne wskazówki projektowania systemów wspieranych przez AI z człowiekiem w pętli decyzyjnej."
+      },
+      {
+        "title": "Microsoft Responsible AI",
+        "url": "https://www.microsoft.com/ai/responsible-ai",
+        "description": "Materiały o odpowiedzialnym użyciu AI, prywatności i kontroli jakości."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „Ryzyka AI: prywatność, halucynacje i governance” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "AI traktuj jak asystenta, nie autorytet. Każdą sugestię trzeba zweryfikować.",
+      "Nie wklejaj do narzędzi AI sekretów, danych osobowych ani niezanonimizowanych logów produkcyjnych.",
+      "Najlepsze prompty testowe zawierają kontekst, ograniczenia, format oczekiwanej odpowiedzi i kryteria oceny.",
+      "AI świetnie pomaga generować hipotezy, ale odpowiedzialność za decyzję testową pozostaje po stronie człowieka."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Bezrefleksyjne kopiowanie testów wygenerowanych przez AI",
+        "solution": "Zawsze wykonaj review: cel testu, dane, asercje, stabilność, bezpieczeństwo i zgodność z architekturą."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "Wklejanie sekretów lub danych osobowych do promptu",
+        "solution": "Stosuj anonimizację, syntetyczne dane i zasady bezpieczeństwa organizacji."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Brak kryteriów oceny odpowiedzi AI",
+        "solution": "Zdefiniuj, jak poznasz, że wynik jest poprawny: pokrycie ryzyk, format, ograniczenia i źródła."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Traktowanie AI jako zamiennika eksploracji i wiedzy domenowej",
+        "solution": "Używaj AI do rozszerzania perspektywy, a nie do zastępowania rozumienia produktu."
       }
     ]
-  },
-  "order": 4,
-  "tags": [
-    "ai-governance",
-    "privacy",
-    "security"
-  ],
-  "difficulty": "intermediate"
+  }
 };
