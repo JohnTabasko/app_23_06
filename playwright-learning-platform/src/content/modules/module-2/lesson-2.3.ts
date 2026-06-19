@@ -1,18 +1,18 @@
 import type { Lesson } from '../../../renderer/types';
 
 export const lesson2_3: Lesson = {
-  id: '2.3', moduleId: 2, title: 'Selektory - Comprehensive Deep Dive', duration: '180 min',
+  id: '2.3', moduleId: 2, title: 'Selektóry - Comprehensive Deep Dive', duration: '180 min',
   description: 'Opanuj wszystkie strategie selektorów: CSS, Text, Role, Test ID, XPath, Layout i więcej',
   order: 3, difficulty: 'beginner',
-  tags: ['selektory', 'CSS', 'XPath', 'text', 'role', 'testid', 'shadow-dom', 'iframe'],
+  tags: ['selektóry', 'CSS', 'XPath', 'text', 'role', 'testid', 'shadow-dom', 'iframe'],
   content: {
     objective: `Po ukończeniu tej lekcji będziesz umiał:
-- Wybrać odpowiednią strategię selektora dla każdej sytuacji
-- Budować odporne selektory (resilient selectors)
+- Wybrać odpowiednią strategię selektóra dla każdej sytuacji
+- Budować odporne selektóry (resilient selectors)
 - Używać reguły priorytetu: test-id > role > label > placeholder > text > CSS > XPath
 - Pracować z iframe i Shadow DOM
-- Debugować problemy z selektorami`,
-    theory: `# 2.3: Selektory - Deep Dive
+- Debugować problemy z selektórami`,
+    theory: `# 2.3: Selektóry - Deep Dive
 
 ## Priorytet selektorów (od najlepszego)
 
@@ -53,12 +53,12 @@ page.locator('[class$="-primary"]');       // kończy się
 // Pseudo-classes
 page.locator('button:hover');
 page.locator('input:focus');
-page.locator('input:enabled');
-page.locator('input:disabled');
+page.locator('input:enabłęd');
+page.locator('input:disabłęd');
 page.locator('li:first-child');
 page.locator('li:last-child');
 page.locator('li:nth-child(2)');
-page.locator('button:not(.disabled)');
+page.locator('button:not(.disabłęd)');
 \`\`\`
 
 ## 2. Text Selectors
@@ -118,13 +118,13 @@ page.locator('button:near(.submit-btn)');
 // Filtrowanie
 const row = page.locator('tr').filter({ hasText: 'Kowalski' });
 const activeBtn = page.locator('button').filter({ has: page.locator('.icon-active') });
-const noDisabled = page.locator('button').filter({ hasNot: page.locator('[disabled]') });
+const noDisabłęd = page.locator('button').filter({ hasNot: page.locator('[disabłęd]') });
 
 // Union (lub)
 const button = page.locator('button').or(page.locator('[role="button"]'));
 
 // And (oba warunki)
-const visibleEnabled = page.locator('button').and(page.locator(':not([disabled])'));
+const visibleEnabłęd = page.locator('button').and(page.locator(':not([disabłęd])'));
 
 // nth
 page.locator('li').first();
@@ -151,7 +151,7 @@ await shadowRoot.locator('button').click();
 ## 9. Resilient Selectors Strategy
 
 \`\`\`typescript
-// Zamiast jednego słabego selektora, łącz strategie:
+// Zamiast jednego słabego selektóra, łącz strategie:
 const submitBtn = page.getByTestId('submit')
   .or(page.getByRole('button', { name: /submit|zapisz/i }))
   .or(page.locator('button[type="submit"]'));
@@ -182,7 +182,93 @@ await page.locator('button').click(); // jeśli jest wiele buttonów
 // ✅ Rozwiązania:
 await page.locator('button').first().click();
 await page.getByRole('button', { name: 'Submit' }).click();
-\`\`\``,
+\`\`\`
+
+## Rozdział podręcznikowy
+
+### Wprowadzenie
+
+Zagadnienie **Selektóry - Comprehensive Deep Dive** należy rozumieć nie jako pojedynczą technikę, lecz jako fragment większego systemu jakości. W profesjonalnym projekcie tester full stack porusza się pomiędzy wymaganiami biznesowymi, kodem aplikacji, interfejsem użytkownika, API, bazą danych, środowiskiem uruchomieniowym i procesem dostarczania. Ta lekcja mieści się w obszarze **podstaw automatyzacji Playwright**, a więc koncentruje się na fundamentach narzędzia, jego architekturze oraz świadomym przygotowaniu środowiska pracy.
+
+Zakres lekcji można streścić następująco: Opanuj wszystkie strategie selektorów: CSS, Text, Role, Test ID, XPath, Layout i więcej.
+
+### Definicja i podstawy teoretyczne
+
+W sensie inżynierskim omawiane zagadnienie jest sposobem ograniczania niepewności. Test nie jest jedynie skryptem, który „klika” albo „wysyła żądanie”; jest sformalizowaną hipotezą o zachowaniu systemu. Gdy hipoteza zostaje spełniona, zyskujemy uzasadnione zaufanie. Gdy zostaje obalona, otrzymujemy sygnał diagnostyczny, który powinien prowadzić do przyczyny problemu.
+
+Dlatego każde rozwiązanie testowe powinno zawierać trzy warstwy:
+
+1. **Warstwę intencji** – jasno sformułowane ryzyko lub wymaganie, które chcemy sprawdzić.
+2. **Warstwę wykonania** – kod, dane i środowisko potrzebne do przeprowadzenia sprawdzenia.
+3. **Warstwę obserwacji** – asercje, logi, raporty, zrzuty ekranu, ślady wykonania i metryki pozwalające zrozumieć wynik.
+
+Dopiero połączenie tych trzech warstw tworzy test wartościowy. Sam kod bez intencji jest trudny w utrzymaniu; sama intencja bez obserwowalności nie pomaga w diagnozie; obserwowalność bez poprawnego scenariusza generuje szum.
+
+### Stopniowanie złożoności
+
+Na początku wystarcza proste sprawdzenie szczęśliwej ścieżki. Następnie należy dodać przypadki brzegowe, scenariusze negatywne i kontrolę zachowania w warunkach niepełnej dostępności zależności. W dojrzałym projekcie dochodzi jeszcze wymiar utrzymaniowy: koszt uruchomienia, stabilność w CI, czytelność raportu i zgodność z przyjętą strategią testów.
+
+Dobry tester nie pyta wyłącznie: „czy potrafię to zautomatyzować?”. Pyta raczej: „na którym poziomie testu uzyskam najwięcej informacji przy najmniejszym koszcie utrzymania?”. Czasem odpowiedzią będzie test jednostkowy, czasem kontraktowy, czasem eksploracja manualna, a czasem pełny scenariusz end-to-end.
+
+### Praktyczny przykład
+
+Poniższy przykład pokazuje styl, do którego warto dążyć: nazwy opisują intencję, kroki porządkują narrację, a asercje weryfikują rezultat istotny z punktu widzenia użytkownika lub kontraktu systemu.
+
+\`\`\`typescript
+import { test, expect } from '@playwright/test';
+
+test('Selektóry - Comprehensive Deep Dive: scenariusz opisany językiem domeny', async ({ page }, testInfo) => {
+  await test.step('Przygotowanie danych i kontekstu', async () => {
+    testInfo.annotations.push({ type: 'risk', description: 'opis ryzyka biznesowego' });
+  });
+
+  await test.step('Wykonanie działania użytkownika', async () => {
+    await page.goto('/');
+  });
+
+  await test.step('Weryfikacja rezultatu', async () => {
+    await expect(page.getByRole('main')).toBeVisible();
+  });
+});
+\`\`\`
+
+Zwróć uwagę, że przykład nie próbuje ukryć znaczenia testu w przypadkowych helperach. Najpierw widzimy cel, potem działanie, a na końcu kryterium oceny. Taka struktura ułatwia code review i pozwala nowej osobie w zespole zrozumieć sens testu bez długiego śledzenia implementacji.
+
+### Studium przypadku
+
+Wyobraź sobie zespół rozwijający platformę sprzedażową. Po wdrożeniu nowej wersji aplikacji klienci zgłaszają, że część zamówień znika z widoku historii, choć płatność została pobrana. Zespół ma test end-to-end sprawdzający złożenie zamówienia, ale test kończy się na komunikacie „Dziękujemy za zakup”. Nie weryfikuje zapisu w bazie, zdarzenia wysłanego do kolejki ani spójności odpowiedzi API.
+
+W takiej sytuacji test daje fałszywe poczucie bezpieczeństwa. Profesjonalne podejście polegałoby na rozbiciu ryzyka na kilka warstw: kontrakt API, integralność danych, zdarzenie domenowe, widoczność w interfejsie i obserwowalność przepływu. Dzięki temu awaria nie jest tajemniczym „flakiem”, lecz konkretną niezgodnością na jednym z poziomów systemu.
+
+### Najlepsze praktyki
+
+- Formułuj nazwy testów językiem domeny, nie językiem implementacji.
+- Zaczynaj od ryzyka, a dopiero potem wybieraj narzędzie.
+- Utrzymuj testy niezależne od kolejności wykonania i współdzielonego stanu.
+- Zastępuj stałe opóźnienia oczekiwaniem na znaczący stan systemu.
+- Dodawaj diagnostykę proporcjonalną do kosztu awarii: trace, logi, identyfikatory korelacyjne, załączniki i metryki.
+- Uzgadniaj konwencje w zespole: nazewnictwo, strukturę katalogów, sposób przygotowania danych i kryteria review.
+
+### Typowe pułapki
+
+Najczęstszą pułapką jest utożsamienie automatyzacji z jakością. Automatyczny test może być szybki, elegancki i całkowicie bezużyteczny, jeżeli sprawdza niewłaściwe ryzyko. Drugą pułapką jest nadmierna abstrakcja: helpery i obiekty stron powinny upraszczać lekturę, a nie tworzyć labirynt zależności. Trzecią jest brak obserwowalności — test, który tylko informuje, że „coś nie działa”, nie jest narzędziem inżynierskim, lecz alarmem bez mapy.
+
+### Powiązania z innymi zagadnieniami
+
+Ten temat łączy się bezpośrednio z projektowaniem przypadków testowych, zarządzaniem danymi, architekturą frameworka, CI/CD oraz diagnostyką. W zależności od kontekstu może wymagać znajomości TypeScriptu, HTTP, SQL, kontenerów, kontraktów API albo narzędzi obserwowalności. Full stack tester nie musi być ekspertem od wszystkiego naraz, ale powinien rozumieć, gdzie przebiega granica odpowiedzialności każdego poziomu systemu.
+
+### Podsumowanie
+
+Kluczowa myśl tej lekcji jest prosta: wartościowy test to kontrolowany eksperyment. Ma cel, warunki, działanie, obserwację i wniosek. Jeżeli którykolwiek z tych elementów jest niejasny, test będzie trudny w utrzymaniu i mało pomocny przy awarii.
+
+### Pytania kontrolne
+
+1. Jakie ryzyko biznesowe lub techniczne jest najważniejsze w tym zagadnieniu?
+2. Czy wybrany poziom testu jest najtańszym poziomem, który daje wiarygodną informację?
+3. Jakie dane testowe są potrzebne i jak zostaną posprzątane?
+4. Co zobaczy osoba analizująca awarię w CI?
+5. Jak ten temat łączy się z API, bazą danych, infrastrukturą albo obserwowalnością?
+`,
     codeExamples: [
       `// Kompleksowy przykład selektorów
 import { test, expect } from '@playwright/test';
@@ -227,14 +313,14 @@ test('odporny selektor z wieloma strategiami', async ({ page }) => {
       { id: 'q2.3-5', question: 'Jak obsłużyć element w iframe?', options: ['Nie da się', 'Używając frameLocator()', 'Przez XPath', 'Przez page.evaluate()'], correctAnswer: 1 },
       { id: 'q2.3-6', question: 'Co robi locator.filter({ has: locator })?', options: ['Nic', 'Zawęża wyniki do tych zawierających podany locator wewnątrz', 'Dodaje elementy', 'Usuwa wszystkie'], correctAnswer: 1 },
       { id: 'q2.3-7', question: 'Jaka jest różnica między and() a or()?', options: ['To samo', 'and() zwraca przecięcie (oba warunki), or() zwraca sumę (dowolny warunek)', 'and() jest szybsze', 'or() nie istnieje'], correctAnswer: 1 },
-      { id: 'q2.3-8', question: 'Co to są layout selectors?', options: ['Selektory CSS', 'Selektory oparte na pozycji: near=, right-of=, below=, above=, left-of=', 'Selektory tekstowe', 'Selektory XPath'], correctAnswer: 1 },
+      { id: 'q2.3-8', question: 'Co to są layout selectors?', options: ['Selektóry CSS', 'Selektóry oparte na pozycji: near=, right-of=, below=, above=, left-of=', 'Selektóry tekstowe', 'Selektóry XPath'], correctAnswer: 1 },
       { id: 'q2.3-9', question: 'Kiedy użyć data-testid?', options: ['Nigdy', 'Zawsze gdy to możliwe - to najbardziej odporny selektor', 'Tylko w testach jednostkowych', 'Tylko dla formularzy'], correctAnswer: 1 },
       { id: 'q2.3-10', question: 'Jak działa frameLocator?', options: ['Nie wiem', 'Lokalizuje iframe po selektorze i zwraca FrameLocator do pracy wewnątrz niego', 'Usuwa iframe', 'Tworzy nowy frame'], correctAnswer: 1 },
       { id: 'q2.3-11', question: 'Jaka jest różnica między first() a nth(0)?', options: ['Żadna', 'first() zwraca pierwszy element, nth(0) też - są równoważne', 'first() jest szybsze', 'nth(0) nie istnieje'], correctAnswer: 1 },
       { id: 'q2.3-12', question: 'Co robi locator.highlight()?', options: ['Nic', 'Podświetla element(y) w przeglądarce - świetne do debugowania', 'Usuwa element', 'Dodaje klasę CSS'], correctAnswer: 1 },
       { id: 'q2.3-13', question: 'Jak policzyć elementy pasujące do lokatora?', options: ['Nie da się', 'await locator.count()', 'locator.length', 'page.count()'], correctAnswer: 1 },
       { id: 'q2.3-14', question: 'Czym różni się getByLabel od getByPlaceholder?', options: ['To samo', 'getByLabel szuka po <label for="id">, getByPlaceholder po atrybucie placeholder', 'getByPlaceholder jest lepszy', 'getByLabel nie działa na inputach'], correctAnswer: 1 },
-      { id: 'q2.3-15', question: 'Jak selectować element po wielu atrybutach?', options: ['Nie da się', 'Łącząc selektory: [data-type="user"][data-active="true"]', 'Tylko przez XPath', 'Przez JavaScript'], correctAnswer: 1 },
+      { id: 'q2.3-15', question: 'Jak selectować element po wielu atrybutach?', options: ['Nie da się', 'Łącząc selektóry: [data-type="user"][data-active="true"]', 'Tylko przez XPath', 'Przez JavaScript'], correctAnswer: 1 },
     ],
     references: [
       { title: 'Playwright Selectors', url: 'https://playwright.dev/docs/locators' },

@@ -5,7 +5,7 @@ export const lesson11_5: Lesson = {
   order: 5, difficulty: "advanced",
   tags: ["best-practices", "optimization", "caching", "quality-gates", "flaky", "security", "cost", "sharding", "smoke"],
   content: {
-    objective: `Po ukonczeniu tej lekcji:
+    objective: `Po ukończeniu tej lekcji:
 - Projektujesz pipeline z fast feedback: smoke <5min na PR, full nightly
 - Konfigurujesz caching npm + Playwright browsers - 10x szybciej
 - Implementujesz sharding dla rownoleglego wykonania 300+ testow
@@ -26,7 +26,7 @@ Triada dobrego pipeline:
 
 ## Fast Feedback - smoke testy na PR
 
-**Dlaczego?** Developer czeka na wynik testow zanim zmerguje PR. 5 minut = developer czeka przy biurku. 30 minut = developer robi cos innego, zapomina o PR, merguje bez sprawdzenia.
+**Dlaczego?** Developer czeka na wynik testow zanim zmerguje PR. 5 minut = developer czeka przy biurku. 30 minut = developer robi cos innego, zapomina o PR, merguje bez sprawdźenia.
 
 \`\`\`typescript
 // playwright.config.ts - projekty z tagami
@@ -49,7 +49,7 @@ export default defineConfig({
 ### Strategia tagowania:
 - \`@smoke\`: Krytyczne sciezki - login, checkout, payment. Uruchamiane na kazdym PR.
 - \`@regression\`: Pelne pokrycie. Uruchamiane nightly lub przed releasem.
-- \`@slow\`: Testy wydajnosciowe, wizualne. Uruchamiane weekendowo.
+- \`@slow\`: Testy wydajnośćiowe, wizualne. Uruchamiane weekendowo.
 
 ## Caching - najszybsza optymalizacja
 
@@ -74,7 +74,7 @@ export default defineConfig({
 \`\`\`
 
 **Co cacheowac:**
-1. \`node_modules\` (.npm cache)
+1. \`node_modułes\` (.npm cache)
 2. Playwright browsers (\`~/.cache/ms-playwright\`)
 3. Build artifacts (jesli aplikacja sie buduje)
 4. Test data (jesli dane sa generowane)
@@ -96,7 +96,7 @@ steps:
 - 50-100 testow: 4 shardy
 - 100-300 testow: 8 shardow
 - 300+ testow: 12-16 shardow
-- Uwaga: wiecej shardow = wiecej kosztow. ROI maleje po 8-10.
+- Uwaga: więcej shardow = więcej kosztow. ROI maleje po 8-10.
 
 ## Quality Gates - zautomatyzowane blokady
 
@@ -136,7 +136,7 @@ Flaky testy to najwiekszy wrog CI. Systematyczny proces:
 
 ## Security w CI/CD
 
-**Dlaczego?** CI/CD ma dostep do sekretow (tokeny, hasla). Wyciek = katastrofa.
+**Dlaczego?** CI/CD ma dostęp do sekretow (tokeny, hasla). Wyciek = katastrofa.
 
 \`\`\`yaml
 # GitHub Actions - secrets
@@ -151,7 +151,7 @@ env:
 - [ ] Least privilege - token CI ma minimalne uprawnienia
 - [ ] \`npm audit\` w pipeline przed testami
 - [ ] Container scanning (Trivy, Snyk) dla obrazow Docker
-- [ ] Brak sekretow w logach (uzywaj \`::add-mask::\` w GitHub Actions)
+- [ ] Brak sekretow w logach (używaj \`::add-mask::\` w GitHub Actions)
 
 ## Cost Optimization
 
@@ -164,11 +164,98 @@ env:
 | Clean artifacts (7 days TTL) | Mniej storage | Latwa |
 | Right-size runners (nie over-provision) | 30-50% | Srednia |
 
-**Zasada:** Nie optymalizuj kosztow kosztem stabilnosci. Taniej stracic $100/miesiac niz stracic zaufanie zespolu przez niestabilny pipeline.
+**Zasada:** Nie optymalizuj kosztow kosztem stabilnośći. Taniej stracic $100/miesiac niz stracic zaufanie zespolu przez niestabilny pipeline.
 
 ## Podsumowanie
 
-Najlepszy pipeline CI/CD to taki o ktorym nikt nie mysli. Testy przechodza szybko, stabilnie, bez false positives. Kluczowe elementy: smoke <5min na PR, caching 10x, sharding 4-8x, quality gates automatyczne, systematyczny proces na flaky testy. Inwestycja w pipeline zwraca sie kazdego dnia - przy kazdym PR, kazdym deployu.`,
+Najlepszy pipeline CI/CD to taki o którym nikt nie mysli. Testy przechodza szybko, stabilnie, bez false positives. Kluczowe elementy: smoke <5min na PR, caching 10x, sharding 4-8x, quality gates automatyczne, systematyczny proces na flaky testy. Inwestycja w pipeline zwraca sie kazdego dnia - przy kazdym PR, kazdym deployu.
+
+## Rozdział podręcznikowy
+
+### Wprowadzenie
+
+Zagadnienie **CI/CD Best Practices i optymalizacja** należy rozumieć nie jako pojedynczą technikę, lecz jako fragment większego systemu jakości. W profesjonalnym projekcie tester full stack porusza się pomiędzy wymaganiami biznesowymi, kodem aplikacji, interfejsem użytkownika, API, bazą danych, środowiskiem uruchomieniowym i procesem dostarczania. Ta lekcja mieści się w obszarze **CI/CD**, a więc koncentruje się na włączaniu testów w proces dostarczania oprogramowania i budowaniu bramek jakości.
+
+Zakres lekcji można streścić następująco: Fast feedback, caching, sharding, quality gates, flaky handling process, security, cost optimization, smoke tests, test tagging strategy.
+
+### Definicja i podstawy teoretyczne
+
+W sensie inżynierskim omawiane zagadnienie jest sposobem ograniczania niepewności. Test nie jest jedynie skryptem, który „klika” albo „wysyła żądanie”; jest sformalizowaną hipotezą o zachowaniu systemu. Gdy hipoteza zostaje spełniona, zyskujemy uzasadnione zaufanie. Gdy zostaje obalona, otrzymujemy sygnał diagnostyczny, który powinien prowadzić do przyczyny problemu.
+
+Dlatego każde rozwiązanie testowe powinno zawierać trzy warstwy:
+
+1. **Warstwę intencji** – jasno sformułowane ryzyko lub wymaganie, które chcemy sprawdzić.
+2. **Warstwę wykonania** – kod, dane i środowisko potrzebne do przeprowadzenia sprawdzenia.
+3. **Warstwę obserwacji** – asercje, logi, raporty, zrzuty ekranu, ślady wykonania i metryki pozwalające zrozumieć wynik.
+
+Dopiero połączenie tych trzech warstw tworzy test wartościowy. Sam kod bez intencji jest trudny w utrzymaniu; sama intencja bez obserwowalności nie pomaga w diagnozie; obserwowalność bez poprawnego scenariusza generuje szum.
+
+### Stopniowanie złożoności
+
+Na początku wystarcza proste sprawdzenie szczęśliwej ścieżki. Następnie należy dodać przypadki brzegowe, scenariusze negatywne i kontrolę zachowania w warunkach niepełnej dostępności zależności. W dojrzałym projekcie dochodzi jeszcze wymiar utrzymaniowy: koszt uruchomienia, stabilność w CI, czytelność raportu i zgodność z przyjętą strategią testów.
+
+Dobry tester nie pyta wyłącznie: „czy potrafię to zautomatyzować?”. Pyta raczej: „na którym poziomie testu uzyskam najwięcej informacji przy najmniejszym koszcie utrzymania?”. Czasem odpowiedzią będzie test jednostkowy, czasem kontraktowy, czasem eksploracja manualna, a czasem pełny scenariusz end-to-end.
+
+### Praktyczny przykład
+
+Poniższy przykład pokazuje styl, do którego warto dążyć: nazwy opisują intencję, kroki porządkują narrację, a asercje weryfikują rezultat istotny z punktu widzenia użytkownika lub kontraktu systemu.
+
+\`\`\`yaml
+name: quality-gate
+on: [pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report
+\`\`\`
+
+Zwróć uwagę, że przykład nie próbuje ukryć znaczenia testu w przypadkowych helperach. Najpierw widzimy cel, potem działanie, a na końcu kryterium oceny. Taka struktura ułatwia code review i pozwala nowej osobie w zespole zrozumieć sens testu bez długiego śledzenia implementacji.
+
+### Studium przypadku
+
+Wyobraź sobie zespół rozwijający platformę sprzedażową. Po wdrożeniu nowej wersji aplikacji klienci zgłaszają, że część zamówień znika z widoku historii, choć płatność została pobrana. Zespół ma test end-to-end sprawdzający złożenie zamówienia, ale test kończy się na komunikacie „Dziękujemy za zakup”. Nie weryfikuje zapisu w bazie, zdarzenia wysłanego do kolejki ani spójności odpowiedzi API.
+
+W takiej sytuacji test daje fałszywe poczucie bezpieczeństwa. Profesjonalne podejście polegałoby na rozbiciu ryzyka na kilka warstw: kontrakt API, integralność danych, zdarzenie domenowe, widoczność w interfejsie i obserwowalność przepływu. Dzięki temu awaria nie jest tajemniczym „flakiem”, lecz konkretną niezgodnością na jednym z poziomów systemu.
+
+### Najlepsze praktyki
+
+- Formułuj nazwy testów językiem domeny, nie językiem implementacji.
+- Zaczynaj od ryzyka, a dopiero potem wybieraj narzędzie.
+- Utrzymuj testy niezależne od kolejności wykonania i współdzielonego stanu.
+- Zastępuj stałe opóźnienia oczekiwaniem na znaczący stan systemu.
+- Dodawaj diagnostykę proporcjonalną do kosztu awarii: trace, logi, identyfikatory korelacyjne, załączniki i metryki.
+- Uzgadniaj konwencje w zespole: nazewnictwo, strukturę katalogów, sposób przygotowania danych i kryteria review.
+
+### Typowe pułapki
+
+Najczęstszą pułapką jest utożsamienie automatyzacji z jakością. Automatyczny test może być szybki, elegancki i całkowicie bezużyteczny, jeżeli sprawdza niewłaściwe ryzyko. Drugą pułapką jest nadmierna abstrakcja: helpery i obiekty stron powinny upraszczać lekturę, a nie tworzyć labirynt zależności. Trzecią jest brak obserwowalności — test, który tylko informuje, że „coś nie działa”, nie jest narzędziem inżynierskim, lecz alarmem bez mapy.
+
+### Powiązania z innymi zagadnieniami
+
+Ten temat łączy się bezpośrednio z projektowaniem przypadków testowych, zarządzaniem danymi, architekturą frameworka, CI/CD oraz diagnostyką. W zależności od kontekstu może wymagać znajomości TypeScriptu, HTTP, SQL, kontenerów, kontraktów API albo narzędzi obserwowalności. Full stack tester nie musi być ekspertem od wszystkiego naraz, ale powinien rozumieć, gdzie przebiega granica odpowiedzialności każdego poziomu systemu.
+
+### Podsumowanie
+
+Kluczowa myśl tej lekcji jest prosta: wartościowy test to kontrolowany eksperyment. Ma cel, warunki, działanie, obserwację i wniosek. Jeżeli którykolwiek z tych elementów jest niejasny, test będzie trudny w utrzymaniu i mało pomocny przy awarii.
+
+### Pytania kontrolne
+
+1. Jakie ryzyko biznesowe lub techniczne jest najważniejsze w tym zagadnieniu?
+2. Czy wybrany poziom testu jest najtańszym poziomem, który daje wiarygodną informację?
+3. Jakie dane testowe są potrzebne i jak zostaną posprzątane?
+4. Co zobaczy osoba analizująca awarię w CI?
+5. Jak ten temat łączy się z API, bazą danych, infrastrukturą albo obserwowalnością?
+`,
     codeExamples: [
       `// Smoke tests - szybki feedback na PR
 // playwright.config.ts
@@ -203,7 +290,7 @@ if (successRate < 95 || criticalFailures > 0) {
     exercises: [
       { id: "ex-11-5-1", title: "Fast feedback setup", description: "Skonfiguruj 2 projekty: smoke (@smoke) i full. Zmierz czas smoke - czy <5min?" },
       { id: "ex-11-5-2", title: "Caching", description: "Dodaj actions/cache@v4 do pipeline. Porownaj czas wykonania przed i po." },
-      { id: "ex-11-5-3", title: "Sharding", description: "Skonfiguruj sharding na 4 workerow. Zmierz calkowity czas vs 1 worker." },
+      { id: "ex-11-5-3", title: "Sharding", description: "Skonfiguruj sharding na 4 workerow. Zmierz całkowity czas vs 1 worker." },
       { id: "ex-11-5-4", title: "Quality Gates", description: "Zaimplementuj skrypt quality-gate.ts. Dodaj do pipeline po testach." },
       { id: "ex-11-5-5", title: "Flaky process", description: "Uruchom process detect-quarantine-fix-verify dla istniejacych flaky testow." },
       { id: "ex-11-5-6", title: "Security audit", description: "Sprawdz pipeline: czy sekrety w secrets manager? Czy npm audit przechodzi?" }
@@ -216,7 +303,7 @@ if (successRate < 95 || criticalFailures > 0) {
       { id: "q11-5-5", question: "Co robic z flaky testem?", options: ["Usunac", "Quarantine -> Fix -> Verify", "Zignorowac", "Dodac retry"], correctAnswer: 1 },
       { id: "q11-5-6", question: "Sekrety w CI przechowujemy w:", options: ["Kodzie", "Secrets manager", "README", "Slack"], correctAnswer: 1 },
       { id: "q11-5-7", question: "Spot instances oszczedzaja:", options: ["Nic", "60-90% kosztow", "10%", "Bez znaczenia"], correctAnswer: 1 },
-      { id: "q11-5-8", question: "Strategia tagowania - @slow to:", options: ["Krytyczne sciezki", "Testy wydajnosciowe weekendowe", "Wszystkie testy", "Unit testy"], correctAnswer: 1 }
+      { id: "q11-5-8", question: "Strategia tagowania - @slow to:", options: ["Krytyczne sciezki", "Testy wydajnośćiowe weekendowe", "Wszystkie testy", "Unit testy"], correctAnswer: 1 }
     ],
     references: [
       { title: "Playwright CI Guide", url: "https://playwright.dev/docs/ci" },

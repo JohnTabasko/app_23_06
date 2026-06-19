@@ -5,7 +5,7 @@ export const lesson10_5: Lesson = {
   order: 5, difficulty: "intermediate",
   tags: ["reporting", "executive", "quality-gates", "dashboards", "automation", "slack", "grafana", "metrics"],
   content: {
-    objective: `Po ukonczeniu tej lekcji:
+    objective: `Po ukończeniu tej lekcji:
 - Tworzysz raporty wielopoziomowe: executive summary, management, technical
 - Implementujesz quality gates: success rate, critical failures, flaky rate, performance
 - Budujesz dashboard z trendami (Grafana, ReportPortal)
@@ -38,16 +38,16 @@ Standardowy HTML report Playwright jest swietny dla developerow, ale Twoi odbior
 
 ### Poziom 2: Management Report (Product Manager, Tech Lead)
 
-**Co zawierac:** Podzial na moduly, trendy tydzien-do-tygodnia, lista flaky testow.
+**Co zawierac:** Podzial na moduły, trendy tydzien-do-tygodnia, lista flaky testow.
 
-| Modul | Testy | Pass | Fail | Flaky | Czas |
+| Moduł | Testy | Pass | Fail | Flaky | Czas |
 |-------|-------|------|------|-------|------|
 | Auth | 45 | 45 | 0 | 1 | 2:30 |
 | Checkout | 32 | 30 | 2 | 1 | 4:15 |
 | Search | 28 | 28 | 0 | 0 | 1:45 |
 | Admin | 55 | 53 | 2 | 1 | 3:50 |
 
-**Dlaczego to wazne?** PM widzi ktore moduly sa niestabilne i moze priorytetyzowac fixy.
+**Dlaczego to ważne?** PM widzi które moduły sa niestabilne i moze priorytetyzowac fixy.
 
 ### Poziom 3: Technical Report (Developerzy, QA)
 
@@ -153,7 +153,7 @@ class MetricsCollector {
 }
 \`\`\`
 
-Rekomendowane narzedzia dashboardowe:
+Rekomendowane narzędzia dashboardowe:
 - **Grafana** + Prometheus/InfluxDB (darmowe, self-hosted)
 - **Datadog** (platne, pelna obserwowalnosc)
 - **Allure TestOps** (platne, dedykowane dla testow)
@@ -214,13 +214,99 @@ async function sendSlackAlert(message: string, level: string) {
 
 ## Podsumowanie
 
-Dobre raportowanie to nie tylko ladny HTML. To system, ktory:
-1. Dostarcza **wlasciwe informacje wlasciwym odbiorcom** (multi-level)
+Dobre raportowanie to nie tylko ladny HTML. To system, który:
+1. Dostarcza **właściwe informacje właściwym odbiorcom** (multi-level)
 2. **Automatycznie blokuje** zle releasy (quality gates)
 3. Pokazuje **trendy**, nie tylko pojedyncze wyniki (dashboard)
 4. Dziala **automatycznie** (CI, cron, alerty)
 
-Zainwestuj w raportowanie raz - korzystaj codziennie.`,
+Zainwestuj w raportowanie raz - korzystaj codziennie.
+
+## Rozdział podręcznikowy
+
+### Wprowadzenie
+
+Zagadnienie **Zaawansowane strategie raportowania** należy rozumieć nie jako pojedynczą technikę, lecz jako fragment większego systemu jakości. W profesjonalnym projekcie tester full stack porusza się pomiędzy wymaganiami biznesowymi, kodem aplikacji, interfejsem użytkownika, API, bazą danych, środowiskiem uruchomieniowym i procesem dostarczania. Ta lekcja mieści się w obszarze **diagnostyki i raportowania**, a więc koncentruje się na skracaniu czasu od wykrycia awarii do zrozumienia jej przyczyny.
+
+Zakres lekcji można streścić następująco: Multi-level reporting, executive summaries, quality gates, dashboards, automation, Slack alerts, email reports, metrics trends, Grafana integration.
+
+### Definicja i podstawy teoretyczne
+
+W sensie inżynierskim omawiane zagadnienie jest sposobem ograniczania niepewności. Test nie jest jedynie skryptem, który „klika” albo „wysyła żądanie”; jest sformalizowaną hipotezą o zachowaniu systemu. Gdy hipoteza zostaje spełniona, zyskujemy uzasadnione zaufanie. Gdy zostaje obalona, otrzymujemy sygnał diagnostyczny, który powinien prowadzić do przyczyny problemu.
+
+Dlatego każde rozwiązanie testowe powinno zawierać trzy warstwy:
+
+1. **Warstwę intencji** – jasno sformułowane ryzyko lub wymaganie, które chcemy sprawdzić.
+2. **Warstwę wykonania** – kod, dane i środowisko potrzebne do przeprowadzenia sprawdzenia.
+3. **Warstwę obserwacji** – asercje, logi, raporty, zrzuty ekranu, ślady wykonania i metryki pozwalające zrozumieć wynik.
+
+Dopiero połączenie tych trzech warstw tworzy test wartościowy. Sam kod bez intencji jest trudny w utrzymaniu; sama intencja bez obserwowalności nie pomaga w diagnozie; obserwowalność bez poprawnego scenariusza generuje szum.
+
+### Stopniowanie złożoności
+
+Na początku wystarcza proste sprawdzenie szczęśliwej ścieżki. Następnie należy dodać przypadki brzegowe, scenariusze negatywne i kontrolę zachowania w warunkach niepełnej dostępności zależności. W dojrzałym projekcie dochodzi jeszcze wymiar utrzymaniowy: koszt uruchomienia, stabilność w CI, czytelność raportu i zgodność z przyjętą strategią testów.
+
+Dobry tester nie pyta wyłącznie: „czy potrafię to zautomatyzować?”. Pyta raczej: „na którym poziomie testu uzyskam najwięcej informacji przy najmniejszym koszcie utrzymania?”. Czasem odpowiedzią będzie test jednostkowy, czasem kontraktowy, czasem eksploracja manualna, a czasem pełny scenariusz end-to-end.
+
+### Praktyczny przykład
+
+Poniższy przykład pokazuje styl, do którego warto dążyć: nazwy opisują intencję, kroki porządkują narrację, a asercje weryfikują rezultat istotny z punktu widzenia użytkownika lub kontraktu systemu.
+
+\`\`\`typescript
+import { test, expect } from '@playwright/test';
+
+test('Zaawansowane strategie raportowania: scenariusz opisany językiem domeny', async ({ page }, testInfo) => {
+  await test.step('Przygotowanie danych i kontekstu', async () => {
+    testInfo.annotations.push({ type: 'risk', description: 'opis ryzyka biznesowego' });
+  });
+
+  await test.step('Wykonanie działania użytkownika', async () => {
+    await page.goto('/');
+  });
+
+  await test.step('Weryfikacja rezultatu', async () => {
+    await expect(page.getByRole('main')).toBeVisible();
+  });
+});
+\`\`\`
+
+Zwróć uwagę, że przykład nie próbuje ukryć znaczenia testu w przypadkowych helperach. Najpierw widzimy cel, potem działanie, a na końcu kryterium oceny. Taka struktura ułatwia code review i pozwala nowej osobie w zespole zrozumieć sens testu bez długiego śledzenia implementacji.
+
+### Studium przypadku
+
+Wyobraź sobie zespół rozwijający platformę sprzedażową. Po wdrożeniu nowej wersji aplikacji klienci zgłaszają, że część zamówień znika z widoku historii, choć płatność została pobrana. Zespół ma test end-to-end sprawdzający złożenie zamówienia, ale test kończy się na komunikacie „Dziękujemy za zakup”. Nie weryfikuje zapisu w bazie, zdarzenia wysłanego do kolejki ani spójności odpowiedzi API.
+
+W takiej sytuacji test daje fałszywe poczucie bezpieczeństwa. Profesjonalne podejście polegałoby na rozbiciu ryzyka na kilka warstw: kontrakt API, integralność danych, zdarzenie domenowe, widoczność w interfejsie i obserwowalność przepływu. Dzięki temu awaria nie jest tajemniczym „flakiem”, lecz konkretną niezgodnością na jednym z poziomów systemu.
+
+### Najlepsze praktyki
+
+- Formułuj nazwy testów językiem domeny, nie językiem implementacji.
+- Zaczynaj od ryzyka, a dopiero potem wybieraj narzędzie.
+- Utrzymuj testy niezależne od kolejności wykonania i współdzielonego stanu.
+- Zastępuj stałe opóźnienia oczekiwaniem na znaczący stan systemu.
+- Dodawaj diagnostykę proporcjonalną do kosztu awarii: trace, logi, identyfikatory korelacyjne, załączniki i metryki.
+- Uzgadniaj konwencje w zespole: nazewnictwo, strukturę katalogów, sposób przygotowania danych i kryteria review.
+
+### Typowe pułapki
+
+Najczęstszą pułapką jest utożsamienie automatyzacji z jakością. Automatyczny test może być szybki, elegancki i całkowicie bezużyteczny, jeżeli sprawdza niewłaściwe ryzyko. Drugą pułapką jest nadmierna abstrakcja: helpery i obiekty stron powinny upraszczać lekturę, a nie tworzyć labirynt zależności. Trzecią jest brak obserwowalności — test, który tylko informuje, że „coś nie działa”, nie jest narzędziem inżynierskim, lecz alarmem bez mapy.
+
+### Powiązania z innymi zagadnieniami
+
+Ten temat łączy się bezpośrednio z projektowaniem przypadków testowych, zarządzaniem danymi, architekturą frameworka, CI/CD oraz diagnostyką. W zależności od kontekstu może wymagać znajomości TypeScriptu, HTTP, SQL, kontenerów, kontraktów API albo narzędzi obserwowalności. Full stack tester nie musi być ekspertem od wszystkiego naraz, ale powinien rozumieć, gdzie przebiega granica odpowiedzialności każdego poziomu systemu.
+
+### Podsumowanie
+
+Kluczowa myśl tej lekcji jest prosta: wartościowy test to kontrolowany eksperyment. Ma cel, warunki, działanie, obserwację i wniosek. Jeżeli którykolwiek z tych elementów jest niejasny, test będzie trudny w utrzymaniu i mało pomocny przy awarii.
+
+### Pytania kontrolne
+
+1. Jakie ryzyko biznesowe lub techniczne jest najważniejsze w tym zagadnieniu?
+2. Czy wybrany poziom testu jest najtańszym poziomem, który daje wiarygodną informację?
+3. Jakie dane testowe są potrzebne i jak zostaną posprzątane?
+4. Co zobaczy osoba analizująca awarię w CI?
+5. Jak ten temat łączy się z API, bazą danych, infrastrukturą albo obserwowalnością?
+`,
     codeExamples: [
       `// Multi-level reporter
 class MultiLevelReporter implements Reporter {
@@ -254,7 +340,7 @@ async function sendSlackAlert(msg: string, level: string) {
     ],
     exercises: [
       { id: "ex-10-5-1", title: "Executive Summary", description: "Stworz funkcje generateExecutiveSummary(). Powinna zapisac plik JSON z success rate, duration, flaky count." },
-      { id: "ex-10-5-2", title: "Management Report", description: "Rozszerz reporter o generateManagementReport() - podzial na moduly, trendy, lista flaky." },
+      { id: "ex-10-5-2", title: "Management Report", description: "Rozszerz reporter o generateManagementReport() - podzial na moduły, trendy, lista flaky." },
       { id: "ex-10-5-3", title: "Quality Gates", description: "Zaimplementuj 4 gaty: success rate < 95%, critical > 0, flaky > 2%, duration > limit." },
       { id: "ex-10-5-4", title: "Slack Integration", description: "Skonfiguruj Slack webhook. Wyslij alert przy failure i przy flaky rate > 2%." },
       { id: "ex-10-5-5", title: "Dashboard", description: "Zainstaluj Grafane lokalnie. Podepnij metryki testowe. Stworz dashboard z 4 panelami." },
@@ -265,7 +351,7 @@ async function sendSlackAlert(msg: string, level: string) {
       { id: "q10-5-2", question: "Quality gate przy success rate < 95%?", options: ["Nic", "Blokuje release (exit 1)", "Wysyla email", "Ignoruje"], correctAnswer: 1 },
       { id: "q10-5-3", question: "Do czego sluzy dashboard?", options: ["Pokazuje trendy w czasie", "Pokazuje pojedynczy run", "Zastepuje testy", "Nic"], correctAnswer: 0 },
       { id: "q10-5-4", question: "Jak czesto raport executive?", options: ["Tylko przy fail", "Codziennie", "Raz w tygodniu", "Nigdy"], correctAnswer: 2 },
-      { id: "q10-5-5", question: "Co NIE jest celem multi-level?", options: ["Info dla wlasciwych odbiorcow", "Jeden raport dla wszystkich", "Oddzielenie KPI od detali", "Szybsze decyzje"], correctAnswer: 1 },
+      { id: "q10-5-5", question: "Co NIE jest celem multi-level?", options: ["Info dla właściwych odbiorcow", "Jeden raport dla wszystkich", "Oddzielenie KPI od detali", "Szybsze decyzje"], correctAnswer: 1 },
       { id: "q10-5-6", question: "Narzedzie do dashboardu?", options: ["ESLint", "Grafana", "Prettier", "Husky"], correctAnswer: 1 },
       { id: "q10-5-7", question: "Flaky rate > 2% - co robimy?", options: ["Blokujemy", "Wysylamy alert", "Ignorujemy", "Usuwamy"], correctAnswer: 1 },
       { id: "q10-5-8", question: "Co daje automatyzacja raportowania?", options: ["Nic", "Raporty generuja sie same", "Szybsze testy", "Mniej kodu"], correctAnswer: 1 }

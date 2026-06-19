@@ -102,7 +102,7 @@ expect(resp.ok()).toBeTruthy();    // true dla 200-299
 \`\`\`typescript
 const user = await resp.json();
 
-// Podstawowe sprawdzenia
+// Podstawowe sprawdźenia
 expect(user).toHaveProperty('id');
 expect(user).toHaveProperty('name');
 expect(user).toHaveProperty('email');
@@ -209,7 +209,93 @@ const start = Date.now();
 const resp = await request.get('/api/users');
 const duration = Date.now() - start;
 expect(duration).toBeLessThan(2000); // max 2 sekundy
-\`\`\``,
+\`\`\`
+
+## Rozdział podręcznikowy
+
+### Wprowadzenie
+
+Zagadnienie **API Response Assertions** należy rozumieć nie jako pojedynczą technikę, lecz jako fragment większego systemu jakości. W profesjonalnym projekcie tester full stack porusza się pomiędzy wymaganiami biznesowymi, kodem aplikacji, interfejsem użytkownika, API, bazą danych, środowiskiem uruchomieniowym i procesem dostarczania. Ta lekcja mieści się w obszarze **automatyzacji interfejsu użytkownika i API**, a więc koncentruje się na projektowaniu wiarygodnych testów na styku przeglądarki, sieci i aplikacji.
+
+Zakres lekcji można streścić następująco: Testuj API z Playwright: status codes, JSON validation, headers, schema, paginacja i CRUD.
+
+### Definicja i podstawy teoretyczne
+
+W sensie inżynierskim omawiane zagadnienie jest sposobem ograniczania niepewności. Test nie jest jedynie skryptem, który „klika” albo „wysyła żądanie”; jest sformalizowaną hipotezą o zachowaniu systemu. Gdy hipoteza zostaje spełniona, zyskujemy uzasadnione zaufanie. Gdy zostaje obalona, otrzymujemy sygnał diagnostyczny, który powinien prowadzić do przyczyny problemu.
+
+Dlatego każde rozwiązanie testowe powinno zawierać trzy warstwy:
+
+1. **Warstwę intencji** – jasno sformułowane ryzyko lub wymaganie, które chcemy sprawdzić.
+2. **Warstwę wykonania** – kod, dane i środowisko potrzebne do przeprowadzenia sprawdzenia.
+3. **Warstwę obserwacji** – asercje, logi, raporty, zrzuty ekranu, ślady wykonania i metryki pozwalające zrozumieć wynik.
+
+Dopiero połączenie tych trzech warstw tworzy test wartościowy. Sam kod bez intencji jest trudny w utrzymaniu; sama intencja bez obserwowalności nie pomaga w diagnozie; obserwowalność bez poprawnego scenariusza generuje szum.
+
+### Stopniowanie złożoności
+
+Na początku wystarcza proste sprawdzenie szczęśliwej ścieżki. Następnie należy dodać przypadki brzegowe, scenariusze negatywne i kontrolę zachowania w warunkach niepełnej dostępności zależności. W dojrzałym projekcie dochodzi jeszcze wymiar utrzymaniowy: koszt uruchomienia, stabilność w CI, czytelność raportu i zgodność z przyjętą strategią testów.
+
+Dobry tester nie pyta wyłącznie: „czy potrafię to zautomatyzować?”. Pyta raczej: „na którym poziomie testu uzyskam najwięcej informacji przy najmniejszym koszcie utrzymania?”. Czasem odpowiedzią będzie test jednostkowy, czasem kontraktowy, czasem eksploracja manualna, a czasem pełny scenariusz end-to-end.
+
+### Praktyczny przykład
+
+Poniższy przykład pokazuje styl, do którego warto dążyć: nazwy opisują intencję, kroki porządkują narrację, a asercje weryfikują rezultat istotny z punktu widzenia użytkownika lub kontraktu systemu.
+
+\`\`\`typescript
+import { test, expect } from '@playwright/test';
+
+test('API Response Assertions: scenariusz opisany językiem domeny', async ({ page }, testInfo) => {
+  await test.step('Przygotowanie danych i kontekstu', async () => {
+    testInfo.annotations.push({ type: 'risk', description: 'opis ryzyka biznesowego' });
+  });
+
+  await test.step('Wykonanie działania użytkownika', async () => {
+    await page.goto('/');
+  });
+
+  await test.step('Weryfikacja rezultatu', async () => {
+    await expect(page.getByRole('main')).toBeVisible();
+  });
+});
+\`\`\`
+
+Zwróć uwagę, że przykład nie próbuje ukryć znaczenia testu w przypadkowych helperach. Najpierw widzimy cel, potem działanie, a na końcu kryterium oceny. Taka struktura ułatwia code review i pozwala nowej osobie w zespole zrozumieć sens testu bez długiego śledzenia implementacji.
+
+### Studium przypadku
+
+Wyobraź sobie zespół rozwijający platformę sprzedażową. Po wdrożeniu nowej wersji aplikacji klienci zgłaszają, że część zamówień znika z widoku historii, choć płatność została pobrana. Zespół ma test end-to-end sprawdzający złożenie zamówienia, ale test kończy się na komunikacie „Dziękujemy za zakup”. Nie weryfikuje zapisu w bazie, zdarzenia wysłanego do kolejki ani spójności odpowiedzi API.
+
+W takiej sytuacji test daje fałszywe poczucie bezpieczeństwa. Profesjonalne podejście polegałoby na rozbiciu ryzyka na kilka warstw: kontrakt API, integralność danych, zdarzenie domenowe, widoczność w interfejsie i obserwowalność przepływu. Dzięki temu awaria nie jest tajemniczym „flakiem”, lecz konkretną niezgodnością na jednym z poziomów systemu.
+
+### Najlepsze praktyki
+
+- Formułuj nazwy testów językiem domeny, nie językiem implementacji.
+- Zaczynaj od ryzyka, a dopiero potem wybieraj narzędzie.
+- Utrzymuj testy niezależne od kolejności wykonania i współdzielonego stanu.
+- Zastępuj stałe opóźnienia oczekiwaniem na znaczący stan systemu.
+- Dodawaj diagnostykę proporcjonalną do kosztu awarii: trace, logi, identyfikatory korelacyjne, załączniki i metryki.
+- Uzgadniaj konwencje w zespole: nazewnictwo, strukturę katalogów, sposób przygotowania danych i kryteria review.
+
+### Typowe pułapki
+
+Najczęstszą pułapką jest utożsamienie automatyzacji z jakością. Automatyczny test może być szybki, elegancki i całkowicie bezużyteczny, jeżeli sprawdza niewłaściwe ryzyko. Drugą pułapką jest nadmierna abstrakcja: helpery i obiekty stron powinny upraszczać lekturę, a nie tworzyć labirynt zależności. Trzecią jest brak obserwowalności — test, który tylko informuje, że „coś nie działa”, nie jest narzędziem inżynierskim, lecz alarmem bez mapy.
+
+### Powiązania z innymi zagadnieniami
+
+Ten temat łączy się bezpośrednio z projektowaniem przypadków testowych, zarządzaniem danymi, architekturą frameworka, CI/CD oraz diagnostyką. W zależności od kontekstu może wymagać znajomości TypeScriptu, HTTP, SQL, kontenerów, kontraktów API albo narzędzi obserwowalności. Full stack tester nie musi być ekspertem od wszystkiego naraz, ale powinien rozumieć, gdzie przebiega granica odpowiedzialności każdego poziomu systemu.
+
+### Podsumowanie
+
+Kluczowa myśl tej lekcji jest prosta: wartościowy test to kontrolowany eksperyment. Ma cel, warunki, działanie, obserwację i wniosek. Jeżeli którykolwiek z tych elementów jest niejasny, test będzie trudny w utrzymaniu i mało pomocny przy awarii.
+
+### Pytania kontrolne
+
+1. Jakie ryzyko biznesowe lub techniczne jest najważniejsze w tym zagadnieniu?
+2. Czy wybrany poziom testu jest najtańszym poziomem, który daje wiarygodną informację?
+3. Jakie dane testowe są potrzebne i jak zostaną posprzątane?
+4. Co zobaczy osoba analizująca awarię w CI?
+5. Jak ten temat łączy się z API, bazą danych, infrastrukturą albo obserwowalnością?
+`,
     codeExamples: [
       `import { test, expect } from '@playwright/test';
 test('pełny CRUD flow z walidacją JSON', async ({ request }) => {
@@ -252,7 +338,7 @@ test('pełny CRUD flow z walidacją JSON', async ({ request }) => {
       { id: 'q3.3-6', question: 'Kiedy użyć 204 vs 200 dla DELETE?', options: ['Zawsze 200', '204 = No Content (brak body), 200 = jest body z potwierdzeniem', 'Zawsze 204', 'Obojętnie'], correctAnswer: 1 },
       { id: 'q3.3-7', question: 'Jaka jest różnica między PUT a PATCH?', options: ['To samo', 'PUT zastępuje cały zasób, PATCH aktualizuje częściowo', 'PATCH nie istnieje', 'PUT jest szybsze'], correctAnswer: 1 },
       { id: 'q3.3-8', question: 'Co to jest JSON schema validation?', options: ['Nic', 'Sprawdzanie struktury JSON według zdefiniowanego schematu', 'Parsowanie JSON', 'Formatowanie JSON'], correctAnswer: 1 },
-      { id: 'q3.3-9', question: 'Jak sprawdzić paginację w API response?', options: ['Nie da się', 'Sprawdź properties: items, total, page, limit', 'Tylko przez UI', 'Przez console.log'], correctAnswer: 1 },
+      { id: 'q3.3-9', question: 'Jak sprawdźić paginację w API response?', options: ['Nie da się', 'Sprawdź properties: items, total, page, limit', 'Tylko przez UI', 'Przez console.log'], correctAnswer: 1 },
       { id: 'q3.3-10', question: 'Co oznacza status 401 vs 403?', options: ['To samo', '401 Unauthorized (brak logowania), 403 Forbidden (zalogowany ale brak uprawnień)', '403 nie istnieje', '401 to timeout'], correctAnswer: 1 },
     ],
     references: [
@@ -261,14 +347,14 @@ test('pełny CRUD flow z walidacją JSON', async ({ request }) => {
     ],
     tipsAndTricks: [
       '💡 Używaj request fixture – nie potrzebujesz axios, fetch ani supertest.',
-      '💡 response.ok() to szybki skrót dla sprawdzenia sukcesu (200-299).',
+      '💡 response.ok() to szybki skrót dla sprawdźenia sukcesu (200-299).',
       '💡 Dla CRUD testów: CREATE → READ verify → UPDATE → READ verify → DELETE → verify 404.',
-      '💡 toMatchObject() jest idealne do API – sprawdzasz tylko istotne pola.',
+      '💡 toMatchObject() jest idealne do API – sprawdźasz tylko istotne pola.',
       '💡 Mierz czas odpowiedzi dla krytycznych endpointów.',
     ],
     commonMistakes: [
       { mistake: 'Importowanie axios/fetch gdy Playwright ma request fixture', solution: 'request fixture jest wbudowana i ma spójne API z resztą Playwrighta.' },
-      { mistake: 'Brak weryfikacji DELETE (nie sprawdzasz czy zasób faktycznie zniknął)', solution: 'Po DELETE zawsze wykonaj GET i sprawdź 404.' },
+      { mistake: 'Brak weryfikacji DELETE (nie sprawdźasz czy zasób faktycznie zniknął)', solution: 'Po DELETE zawsze wykonaj GET i sprawdź 404.' },
     ],
   },
 };

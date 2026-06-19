@@ -5,7 +5,7 @@ export const lesson12_5: Lesson = {
   order: 5, difficulty: "intermediate",
   tags: ["anti-patterns","hardcoded-waits","fragile-selectors","god-object"],
   content: {
-    objective: `Po ukonczeniu tej lekcji bedziesz umial: identyfikowac i naprawiac 5 najczestszych antywzorcow: hardcoded waits, fragile selectors, test interdependence, God objects, test logic in POM.`,
+    objective: `Po ukończeniu tej lekcji będziesz umiał: identyfikowac i naprawiac 5 najczestszych antywzorcow: hardcoded waits, fragile selectors, test interdependence, God objects, test logic in POM.`,
     theory: `# 12.5: Antywzorce i typowe błędy
 
 ## Anti-pattern #1: Hardcoded waits — NAJGORSZY
@@ -21,7 +21,7 @@ await page.getByTestId('submit-btn').click();
 
 ## Anti-pattern #2: Fragile selectors
 
-Selektory oparte na klasach CSS lub strukturze DOM psuja sie przy kazdej zmianie UI. Priorytet selektorow od najbardziej odpornych: data-testid > role > label > placeholder > text > CSS > XPath.
+Selektóry oparte na klasach CSS lub strukturze DOM psuja sie przy kazdej zmianie UI. Priorytet selektorow od najbardziej odpornych: data-testid > role > label > placeholder > text > CSS > XPath.
 
 \`\`\`typescript
 // ❌ Fragile — zmiana CSS/HTML psuje test
@@ -41,7 +41,7 @@ Testy zalezne od siebie nie moga byc uruchamiane rownolegle i failuja kaskadowo.
 let userId: string;
 test('A', async () => { userId = await createUser(); });
 test('B', async () => { await deleteUser(userId); });
-// ✅ Kazdy test tworzy wlasne dane
+// ✅ Kazdy test tworzy własne dane
 test('create', async () => { const id = await createUser(); await deleteUser(id); });
 \`\`\`
 
@@ -82,7 +82,7 @@ Ta lekcja nie powinna kończyć się na znajomości składni. W praktyce temat *
 ### Kryteria dobrej implementacji
 
 - test ma nazwę opisującą zachowanie biznesowe, nie tylko kliknięcia,
-- selektory są stabilne i preferują role/test id zamiast CSS zależnego od layoutu,
+- selektóry są stabilne i preferują role/test id zamiast CSS zależnego od layoutu,
 - asercje weryfikują rezultat, a nie szczegóły implementacyjne,
 - dane testowe są izolowane i możliwe do posprzątania,
 - błąd w CI daje wystarczająco informacji, żeby rozpocząć diagnozę bez zgadywania,
@@ -95,6 +95,92 @@ Ta lekcja nie powinna kończyć się na znajomości składni. W praktyce temat *
 - [ ] Czy usunięto \`test.only\`, sztuczne timeouty i debugowe logi?
 - [ ] Czy przykład obejmuje scenariusz pozytywny oraz przynajmniej jeden negatywny?
 - [ ] Czy nazwy helperów mówią językiem domeny, a nie językiem implementacji UI?
+
+
+## Rozdział podręcznikowy
+
+### Wprowadzenie
+
+Zagadnienie **Antywzorce i typowe błędy** należy rozumieć nie jako pojedynczą technikę, lecz jako fragment większego systemu jakości. W profesjonalnym projekcie tester full stack porusza się pomiędzy wymaganiami biznesowymi, kodem aplikacji, interfejsem użytkownika, API, bazą danych, środowiskiem uruchomieniowym i procesem dostarczania. Ta lekcja mieści się w obszarze **dobrych praktyk inżynierskich**, a więc koncentruje się na czytelności, standaryzacji, pracy zespołowej i trwałości rozwiązań testowych.
+
+Zakres lekcji można streścić następująco: Hardcoded waits, fragile selectors, test interdependence, God objects, test logic in POM.
+
+### Definicja i podstawy teoretyczne
+
+W sensie inżynierskim omawiane zagadnienie jest sposobem ograniczania niepewności. Test nie jest jedynie skryptem, który „klika” albo „wysyła żądanie”; jest sformalizowaną hipotezą o zachowaniu systemu. Gdy hipoteza zostaje spełniona, zyskujemy uzasadnione zaufanie. Gdy zostaje obalona, otrzymujemy sygnał diagnostyczny, który powinien prowadzić do przyczyny problemu.
+
+Dlatego każde rozwiązanie testowe powinno zawierać trzy warstwy:
+
+1. **Warstwę intencji** – jasno sformułowane ryzyko lub wymaganie, które chcemy sprawdzić.
+2. **Warstwę wykonania** – kod, dane i środowisko potrzebne do przeprowadzenia sprawdzenia.
+3. **Warstwę obserwacji** – asercje, logi, raporty, zrzuty ekranu, ślady wykonania i metryki pozwalające zrozumieć wynik.
+
+Dopiero połączenie tych trzech warstw tworzy test wartościowy. Sam kod bez intencji jest trudny w utrzymaniu; sama intencja bez obserwowalności nie pomaga w diagnozie; obserwowalność bez poprawnego scenariusza generuje szum.
+
+### Stopniowanie złożoności
+
+Na początku wystarcza proste sprawdzenie szczęśliwej ścieżki. Następnie należy dodać przypadki brzegowe, scenariusze negatywne i kontrolę zachowania w warunkach niepełnej dostępności zależności. W dojrzałym projekcie dochodzi jeszcze wymiar utrzymaniowy: koszt uruchomienia, stabilność w CI, czytelność raportu i zgodność z przyjętą strategią testów.
+
+Dobry tester nie pyta wyłącznie: „czy potrafię to zautomatyzować?”. Pyta raczej: „na którym poziomie testu uzyskam najwięcej informacji przy najmniejszym koszcie utrzymania?”. Czasem odpowiedzią będzie test jednostkowy, czasem kontraktowy, czasem eksploracja manualna, a czasem pełny scenariusz end-to-end.
+
+### Praktyczny przykład
+
+Poniższy przykład pokazuje styl, do którego warto dążyć: nazwy opisują intencję, kroki porządkują narrację, a asercje weryfikują rezultat istotny z punktu widzenia użytkownika lub kontraktu systemu.
+
+\`\`\`typescript
+import { test, expect } from '@playwright/test';
+
+test('Antywzorce i typowe błędy: scenariusz opisany językiem domeny', async ({ page }, testInfo) => {
+  await test.step('Przygotowanie danych i kontekstu', async () => {
+    testInfo.annotations.push({ type: 'risk', description: 'opis ryzyka biznesowego' });
+  });
+
+  await test.step('Wykonanie działania użytkownika', async () => {
+    await page.goto('/');
+  });
+
+  await test.step('Weryfikacja rezultatu', async () => {
+    await expect(page.getByRole('main')).toBeVisible();
+  });
+});
+\`\`\`
+
+Zwróć uwagę, że przykład nie próbuje ukryć znaczenia testu w przypadkowych helperach. Najpierw widzimy cel, potem działanie, a na końcu kryterium oceny. Taka struktura ułatwia code review i pozwala nowej osobie w zespole zrozumieć sens testu bez długiego śledzenia implementacji.
+
+### Studium przypadku
+
+Wyobraź sobie zespół rozwijający platformę sprzedażową. Po wdrożeniu nowej wersji aplikacji klienci zgłaszają, że część zamówień znika z widoku historii, choć płatność została pobrana. Zespół ma test end-to-end sprawdzający złożenie zamówienia, ale test kończy się na komunikacie „Dziękujemy za zakup”. Nie weryfikuje zapisu w bazie, zdarzenia wysłanego do kolejki ani spójności odpowiedzi API.
+
+W takiej sytuacji test daje fałszywe poczucie bezpieczeństwa. Profesjonalne podejście polegałoby na rozbiciu ryzyka na kilka warstw: kontrakt API, integralność danych, zdarzenie domenowe, widoczność w interfejsie i obserwowalność przepływu. Dzięki temu awaria nie jest tajemniczym „flakiem”, lecz konkretną niezgodnością na jednym z poziomów systemu.
+
+### Najlepsze praktyki
+
+- Formułuj nazwy testów językiem domeny, nie językiem implementacji.
+- Zaczynaj od ryzyka, a dopiero potem wybieraj narzędzie.
+- Utrzymuj testy niezależne od kolejności wykonania i współdzielonego stanu.
+- Zastępuj stałe opóźnienia oczekiwaniem na znaczący stan systemu.
+- Dodawaj diagnostykę proporcjonalną do kosztu awarii: trace, logi, identyfikatory korelacyjne, załączniki i metryki.
+- Uzgadniaj konwencje w zespole: nazewnictwo, strukturę katalogów, sposób przygotowania danych i kryteria review.
+
+### Typowe pułapki
+
+Najczęstszą pułapką jest utożsamienie automatyzacji z jakością. Automatyczny test może być szybki, elegancki i całkowicie bezużyteczny, jeżeli sprawdza niewłaściwe ryzyko. Drugą pułapką jest nadmierna abstrakcja: helpery i obiekty stron powinny upraszczać lekturę, a nie tworzyć labirynt zależności. Trzecią jest brak obserwowalności — test, który tylko informuje, że „coś nie działa”, nie jest narzędziem inżynierskim, lecz alarmem bez mapy.
+
+### Powiązania z innymi zagadnieniami
+
+Ten temat łączy się bezpośrednio z projektowaniem przypadków testowych, zarządzaniem danymi, architekturą frameworka, CI/CD oraz diagnostyką. W zależności od kontekstu może wymagać znajomości TypeScriptu, HTTP, SQL, kontenerów, kontraktów API albo narzędzi obserwowalności. Full stack tester nie musi być ekspertem od wszystkiego naraz, ale powinien rozumieć, gdzie przebiega granica odpowiedzialności każdego poziomu systemu.
+
+### Podsumowanie
+
+Kluczowa myśl tej lekcji jest prosta: wartościowy test to kontrolowany eksperyment. Ma cel, warunki, działanie, obserwację i wniosek. Jeżeli którykolwiek z tych elementów jest niejasny, test będzie trudny w utrzymaniu i mało pomocny przy awarii.
+
+### Pytania kontrolne
+
+1. Jakie ryzyko biznesowe lub techniczne jest najważniejsze w tym zagadnieniu?
+2. Czy wybrany poziom testu jest najtańszym poziomem, który daje wiarygodną informację?
+3. Jakie dane testowe są potrzebne i jak zostaną posprzątane?
+4. Co zobaczy osoba analizująca awarię w CI?
+5. Jak ten temat łączy się z API, bazą danych, infrastrukturą albo obserwowalnością?
 `,
     codeExamples: [`// ❌ Anti-pattern
 await page.waitForTimeout(2000);
@@ -118,7 +204,7 @@ await page.getByTestId('submit-btn').click();`,
       { id: "q12-5-3", question: "Test interdependence?", options: ["Nic","Testy zalezne od siebie — nieparallelne i flaky","Niezalezne","Plugin"], correctAnswer: 1 },
       { id: "q12-5-4", question: "Gdzie powinny byc asercje?", options: ["W POM","W testach — POM tylko akcje i gettery","Wszedzie","Nigdzie"], correctAnswer: 1 }
     ,
-      { id: "q12-5-extra-5", question: "Co jest najlepszym pierwszym krokiem przed automatyzacją scenariusza?", options: ["Od razu pisać selektory CSS", "Zdefiniować ryzyko, oczekiwany rezultat i dane wejściowe", "Dodać waitForTimeout", "Uruchomić test tylko lokalnie"], correctAnswer: 1, explanation: "Dobry test zaczyna się od celu i ryzyka, nie od implementacyjnych kliknięć." },
+      { id: "q12-5-extra-5", question: "Co jest najlepszym pierwszym krokiem przed automatyzacją scenariusza?", options: ["Od razu pisać selektóry CSS", "Zdefiniować ryzyko, oczekiwany rezultat i dane wejściowe", "Dodać waitForTimeout", "Uruchomić test tylko lokalnie"], correctAnswer: 1, explanation: "Dobry test zaczyna się od celu i ryzyka, nie od implementacyjnych kliknięć." },
       { id: "q12-5-extra-6", question: "Jaki element najbardziej zwiększa wartość diagnostyczną w temacie: Antywzorce i typowe błędy?", options: ["Nazwany test.step i attachment z kontekstem", "Więcej losowych timeoutów", "Ukrycie błędów w catch", "Wyłączenie trace w CI"], correctAnswer: 0, explanation: "Nazwane kroki i załączniki skracają analizę awarii w pipeline." },
     ],
     references: [
@@ -130,7 +216,7 @@ await page.getByTestId('submit-btn').click();`,
       "Asercje w testach, nie w POM — separacja odpowiedzialnosci.",
       "data-testid > role > label > placeholder > text > CSS > XPath."
     ,
-      "Dla tematu 'Antywzorce i typowe błędy' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
+      "Dla tematu 'Antywzorce i typowe błędy' zapisuj decyzje projektowe obok testu: co sprawdźamy, czego celowo nie sprawdźamy i dlaczego.",
       "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
       "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
     ],
