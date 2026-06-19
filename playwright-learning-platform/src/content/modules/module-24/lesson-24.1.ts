@@ -4,170 +4,199 @@ export const lesson24_1: Lesson = {
   "id": "24.1",
   "moduleId": 24,
   "title": "Load, stress, spike i soak testing",
-  "duration": "90 min",
-  "description": "Rodzaje testów wydajnościowych, cele, ryzyka, profile obciążenia i kryteria zakończenia",
+  "duration": "135 min",
+  "description": "Rodzaje testów wydajnościowych, cele, profile obciążenia, ramp-up, kryteria zakończenia i interpretacja wyników.",
+  "order": 1,
+  "difficulty": "advanced",
+  "tags": [
+    "performance",
+    "load-testing",
+    "stress-testing",
+    "spike-testing",
+    "soak-testing"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: Load, stress, spike i soak testing, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# Load, stress, spike i soak testing\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **Load, stress, spike i soak testing** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** Rodzaje testów wydajnościowych, cele, ryzyka, profile obciążenia i kryteria zakończenia.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`performance`, `load`, `stress`, `soak`\n",
+    "objective": "Po ukończeniu lekcji rozumiesz różnice między load, stress, spike i soak testingiem, potrafisz zaprojektować profil obciążenia oraz dobrać rodzaj testu do ryzyka biznesowego.",
+    "theory": "# Load, stress, spike i soak testing\n\n## 1. Wydajność jako wymaganie jakościowe\n\nWydajność nie jest luksusem dodawanym na końcu projektu. Dla wielu produktów jest częścią funkcjonalności. Sklep, który działa poprawnie, ale odpowiada po ośmiu sekundach, realnie nie spełnia oczekiwań użytkownika. System płatności, który wytrzymuje normalny dzień, ale pada w Black Friday, nie jest gotowy operacyjnie.\n\nTesty wydajnościowe odpowiadają na pytania o zachowanie systemu pod obciążeniem. Nie wystarczy jednak „puścić dużo requestów”. Trzeba wiedzieć, jaki ruch jest realistyczny, jakie są kryteria sukcesu i jakie ryzyko badamy.\n\n## 2. Load test\n\nLoad test sprawdza system pod oczekiwanym obciążeniem. Jeżeli normalnie spodziewamy się 300 aktywnych użytkowników i 80 requestów na sekundę, test powinien odtworzyć taki profil i potwierdzić, że latency, error rate i zasoby mieszczą się w założeniach.\n\n## 3. Stress test\n\nStress test szuka granic systemu. Stopniowo zwiększamy obciążenie, aż system zaczyna łamać wymagania. Celem nie jest „zepsuć aplikację”, lecz zrozumieć, gdzie jest punkt nasycenia i jak system degraduje się pod presją.\n\n## 4. Spike test\n\nSpike test sprawdza nagły skok ruchu. Jest przydatny dla kampanii marketingowych, premier produktów, sprzedaży biletów i powiadomień push. System może wytrzymać 1000 użytkowników przy łagodnym ramp-up, ale nie wytrzymać nagłego wejścia 1000 użytkowników w ciągu kilku sekund.\n\n## 5. Soak test\n\nSoak test trwa długo i szuka problemów narastających: wycieków pamięci, fragmentacji zasobów, rosnących kolejek, degradacji cache, powolnego wyczerpywania puli połączeń. Krótki test może ich nie wykryć.\n\n## 6. Profil obciążenia\n\nProfil obciążenia powinien opisywać: liczbę użytkowników, ramp-up, czas trwania, proporcje operacji, dane testowe, think time i kryteria sukcesu. Test bez profilu jest trudny do powtórzenia i porównania.\n\n## 7. Case study: kampania promocyjna\n\nE-commerce planuje kampanię o 20:00. Normalny ruch wynosi 50 RPS, spodziewany szczyt 500 RPS przez 15 minut. Strategia: load test dla 500 RPS, spike test nagłego wejścia, soak test koszyka przez kilka godzin oraz monitorowanie p95 checkoutu i błędów płatności.\n\n## 8. Podsumowanie\n\nRodzaj testu wydajnościowego musi wynikać z pytania. Load test pyta o normalny ruch, stress o granice, spike o nagły skok, soak o długotrwałą stabilność. Profesjonalny tester potrafi dobrać test do ryzyka, a nie odwrotnie.\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: Load, stress, spike i soak testing\nimport { test, expect } from '@playwright/test';\n\ntest.describe('Load, stress, spike i soak testing', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 24.1.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '24.1', title: 'Load, stress, spike i soak testing', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: Load, stress, spike i soak testing\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "type PerformanceScenario = {\n  name: string;\n  kind: 'load' | 'stress' | 'spike' | 'soak';\n  users: number;\n  duration: string;\n  successCriteria: string[];\n};\n\nconst campaignLoad: PerformanceScenario = {\n  name: 'Black Friday checkout',\n  kind: 'spike',\n  users: 5000,\n  duration: '20m',\n  successCriteria: ['p95 checkout < 1200ms', 'error rate < 1%', 'no payment duplicates'],\n};\n",
+      "# Przykładowy profil obciążenia\n- 70% przeglądanie katalogu\n- 20% dodanie do koszyka\n- 8% checkout\n- 2% płatność\nRamp-up: 10 minut\nCzas trwania: 45 minut\n"
     ],
     "exercises": [
       {
         "id": "ex-24-1-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „Load, stress, spike i soak testing” i przypisz do każdego konkretną technikę testowania."
+        "title": "Profil obciążenia",
+        "description": "Dla scenariusza „Load, stress, spike i soak testing” opisz liczbę użytkowników, ramp-up, czas trwania, dane wejściowe i kryteria sukcesu."
       },
       {
         "id": "ex-24-1-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "Metryki sukcesu",
+        "description": "Zdefiniuj p95, p99, error rate, throughput i progi akceptacji dla krytycznego endpointu."
       },
       {
         "id": "ex-24-1-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Analiza bottlenecku",
+        "description": "Na podstawie hipotetycznych metryk CPU, DB i latency wskaż najbardziej prawdopodobne wąskie gardło."
       },
       {
         "id": "ex-24-1-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Thresholds w CI",
+        "description": "Zaprojektuj progi, które blokują regresję wydajnościową, ale nie generują fałszywych alarmów."
       },
       {
         "id": "ex-24-1-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "Dane testowe",
+        "description": "Opisz, jakie dane są potrzebne do wiarygodnego testu wydajnościowego i jak je przygotujesz."
       },
       {
         "id": "ex-24-1-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "Raport wydajnościowy",
+        "description": "Przygotuj strukturę raportu: cel, środowisko, profil, wyniki, wnioski i rekomendacje."
       }
     ],
     "quiz": [
       {
         "id": "q24-1-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Co jest pierwszym krokiem testu wydajnościowego?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Określenie celu, profilu obciążenia i kryteriów sukcesu",
+          "Uruchomienie maksymalnej liczby wątków",
+          "Losowy wybór endpointu",
+          "Wyłączenie logów"
         ],
-        "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "correctAnswer": 0,
+        "explanation": "Bez celu i profilu obciążenia wynik jest trudny do interpretacji."
       },
       {
         "id": "q24-1-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Dlaczego średnia latency bywa myląca?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Ukrywa ogon rozkładu i problemy części użytkowników",
+          "Zawsze jest równa p95",
+          "Nie da się jej policzyć",
+          "Dotyczy tylko UI"
         ],
-        "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "correctAnswer": 0,
+        "explanation": "Percentyle pokazują doświadczenie wolniejszych żądań, których średnia może nie ujawniać."
       },
       {
         "id": "q24-1-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „Load, stress, spike i soak testing”?",
+        "question": "Co oznacza p95?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "95% żądań zakończyło się nie wolniej niż ta wartość",
+          "Średnią z 95 żądań",
+          "Błąd 95% testów",
+          "Liczbę użytkowników"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "p95 jest percentylem czasu odpowiedzi."
       },
       {
         "id": "q24-1-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Czym różni się load test od stress testu?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "Load sprawdza oczekiwane obciążenie, stress szuka granic systemu",
+          "To dokładnie to samo",
+          "Stress jest tylko dla UI",
+          "Load nie używa metryk"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 0,
+        "explanation": "Load test weryfikuje normalny lub przewidywany ruch, stress test przeciąża system."
       },
       {
         "id": "q24-1-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Po co thresholds w k6?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "Aby automatycznie ocenić, czy wynik spełnia kryteria",
+          "Aby ukryć błędy",
+          "Aby wyłączyć metryki",
+          "Aby zastąpić scenariusze"
         ],
-        "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "correctAnswer": 0,
+        "explanation": "Thresholds zamieniają wymagania wydajnościowe w automatyczny quality gate."
       },
       {
         "id": "q24-1-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Co jest typowym bottleneckiem?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Baza danych, CPU, zewnętrzne API, blokady albo pula połączeń",
+          "Kolor tekstu",
+          "Nazwa commita",
+          "Brak screenshotu"
         ],
-        "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "correctAnswer": 0,
+        "explanation": "Wąskie gardło może znajdować się w aplikacji, bazie, sieci lub zależności."
+      },
+      {
+        "id": "q24-1-7",
+        "question": "Dlaczego dane testowe są ważne w performance testingu?",
+        "options": [
+          "Rozmiar i rozkład danych wpływają na czas odpowiedzi",
+          "Nie mają znaczenia",
+          "Zawsze powinny być puste",
+          "Służą tylko do UI"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Zapytania na pustej bazie mogą wyglądać świetnie, a na realistycznych danych — fatalnie."
+      },
+      {
+        "id": "q24-1-8",
+        "question": "Najważniejsza myśl lekcji „Load, stress, spike i soak testing” to:",
+        "options": [
+          "Wydajność jest mierzalnym wymaganiem, nie subiektywnym wrażeniem",
+          "Testy wydajnościowe nie wymagają celu",
+          "Zawsze wystarczy jeden użytkownik",
+          "Raport jest zbędny"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Profesjonalny test wydajnościowy zaczyna się od wymagań i kończy interpretacją wyników."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
+        "title": "Grafana k6 Documentation",
+        "url": "https://grafana.com/docs/k6/latest/",
+        "description": "Dokumentacja k6: scenariusze, metryki, thresholds i uruchamianie testów obciążeniowych."
       },
       {
-        "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
+        "title": "Apache JMeter User Manual",
+        "url": "https://jmeter.apache.org/usermanual/get-started.html",
+        "description": "Podręcznik JMetera do testów protokołów i planów obciążenia."
       },
       {
-        "title": "k6 Documentation",
-        "url": "https://grafana.com/docs/k6/latest/"
+        "title": "Google Web.dev Performance",
+        "url": "https://web.dev/performance/",
+        "description": "Materiały o wydajności aplikacji webowych i doświadczeniu użytkownika."
       },
       {
-        "title": "JMeter Documentation",
-        "url": "https://jmeter.apache.org/usermanual/get-started.html"
+        "title": "SRE Book - Monitoring Distributed Systems",
+        "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+        "description": "Kontekst metryk, alertów i niezawodności w systemach produkcyjnych."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „Load, stress, spike i soak testing” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "Test wydajnościowy bez celu biznesowego jest tylko generowaniem ruchu.",
+      "Zawsze ustal baseline przed optymalizacją; bez punktu odniesienia nie wiesz, czy jest lepiej.",
+      "Patrz na percentyle, nie tylko średnią — użytkowników bolą ogony rozkładu.",
+      "Wynik testu wydajnościowego interpretuj razem z metrykami infrastruktury i logami aplikacji."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Brak jasno określonego profilu obciążenia",
+        "solution": "Opisz liczbę użytkowników, ramp-up, czas trwania, dane i oczekiwane RPS."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "Analiza wyłącznie średniego czasu odpowiedzi",
+        "solution": "Używaj p90, p95, p99, error rate i throughput."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Testy na nierealistycznych danych",
+        "solution": "Przygotuj dane zbliżone rozmiarem i rozkładem do produkcyjnych."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Brak thresholds w CI",
+        "solution": "Dodaj progi jakości, które automatycznie wykrywają regresje wydajności."
       }
     ]
-  },
-  "order": 1,
-  "tags": [
-    "performance",
-    "load",
-    "stress",
-    "soak"
-  ],
-  "difficulty": "advanced"
+  }
 };
