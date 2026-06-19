@@ -1,261 +1,200 @@
 import type { Lesson } from '../../../renderer/types';
 
 export const lesson2_2: Lesson = {
-  id: '2.2', moduleId: 2, title: 'Nawigacja - Complete Guide', duration: '75 min',
-  description: 'Opanuj page.goto(), waitUntil strategie, nawigację SPA i obsługę błędów',
-  order: 2, difficulty: 'beginner',
-  tags: ['nawigacja', 'goto', 'waitUntil', 'SPA', 'url', 'error-handling'],
-  content: {
-    objective: `Po ukończeniu tej lekcji będziesz umiał:
-- Używać page.goto() z wszystkimi opcjami waitUntil
-- Obsługiwać różne metody nawigacji (reload, goBack, goForward)
-- Nawigować w SPA (client-side routing)
-- Obsługiwać błędy nawigacji (timeout, SSL, 404)
-- Optymalizować nawigację przez blokowanie zasobów`,
-    theory: `# 2.2: Nawigacja
-
-## page.goto() - pełna składnia
-
-\`\`\`typescript
-const response = await page.goto(url, {
-  waitUntil: 'load',        // 'load' | 'domcontentloaded' | 'networkidle' | 'commit'
-  timeout: 30000,           // max czas nawigacji
-  referer: 'https://google.com',
-});
-\`\`\`
-
-## waitUntil - 4 strategie
-
-| Opcja | Czeka na | Kiedy użyć |
-|-------|----------|------------|
-| **load** | window.onload (wszystkie zasoby) | Tradycyjne strony |
-| **domcontentloaded** | DOM gotowy, zasoby mogą się ładować | Szybkie testy struktury |
-| **networkidle** | Brak requestów przez 500ms | SPA, dynamic content |
-| **commit** | Odebrano odpowiedź sieciową | Najszybsza opcja |
-
-\`\`\`typescript
-// SPA - potrzebuje networkidle
-await page.goto('https://react-app.com', { waitUntil: 'networkidle' });
-
-// Szybki test - tylko DOM
-await page.goto('https://example.com', { waitUntil: 'domcontentloaded' });
-\`\`\`
-
-## Metody nawigacji
-
-\`\`\`typescript
-await page.goto('/dashboard');          // podstawowa
-await page.reload();                     // F5 / Ctrl+R
-await page.goBack();                     // przycisk Wstecz
-await page.goForward();                  // przycisk Dalej
-await page.goto('/login', {              // POST nawigacja
-  method: 'POST',
-  postData: 'user=admin&pass=secret',
-  headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-});
-\`\`\`
-
-## SPA nawigacja (React Router, Vue Router)
-
-\`\`\`typescript
-// SPA - kliknięcie linku nie przeładowuje strony
-await page.click('a[href="/products"]');
-// Czekaj na zmianę URL zamiast page.goto()
-await page.waitForURL('**/products');
-// Lub czekaj na konkretny element nowej "strony"
-await expect(page.locator('.product-list')).toBeVisible();
-\`\`\`
-
-## baseURL - uproszczenie nawigacji
-
-\`\`\`typescript
-// playwright.config.ts
-use: { baseURL: 'https://myapp.com' },
-
-// W testach - tylko ścieżka!
-await page.goto('/login');    // → https://myapp.com/login
-await page.goto('/products'); // → https://myapp.com/products
-\`\`\`
-
-## Obsługa błędów nawigacji
-
-\`\`\`typescript
-// Timeout - strona ładuje się za długo
-try {
-  await page.goto('https://slow-site.com', { timeout: 5000 });
-} catch (err) {
-  console.log('Timeout - strona nie załadowała się w 5s');
-}
-
-// SSL errors
-const context = await browser.newContext({ ignoreHTTPSErrors: true });
-
-// Sprawdź status po nawigacji
-const response = await page.goto('/page');
-console.log('Status:', response?.status()); // 200, 404, 500...
-\`\`\`
-
-## Performance - blokowanie zasobów
-
-\`\`\`typescript
-// Zablokuj niepotrzebne zasoby dla szybszej nawigacji
-await page.route('**/*.{png,jpg,jpeg,gif,css,font}', route => route.abort());
-
-// Tylko dla konkretnych domen
-await page.route('**/google-analytics.com/**', route => route.abort());
-await page.route('**/googletagmanager.com/**', route => route.abort());
-\`\`\`
-
-## Retry strategy
-
-\`\`\`typescript
-async function navigateWithRetry(page: Page, url: string, retries = 3) {
-  for (let i = 0; i < retries; i++) {
-    try {
-      await page.goto(url, { timeout: 30000 });
-      return;
-    } catch (err) {
-      if (i === retries - 1) throw err;
-      console.log(\`Retry \${i + 1}...\`);
-    }
+  "id": "2.2",
+  "moduleId": 2,
+  "title": "Nawigacja",
+  "duration": "90 min",
+  "description": "page.goto(), waitUntil, nawigacja SPA, przekierowania i obsługa błędów ładowania",
+  "order": 2,
+  "difficulty": "beginner",
+  "tags": [
+    "playwright",
+    "ui",
+    "automation"
+  ],
+  "content": {
+    "objective": "Po ukończeniu lekcji rozumiesz temat: Nawigacja, potrafisz zastosować go w stabilnych testach Playwright oraz wiesz, jak unikać typowych pułapek synchronizacji i selektorów.",
+    "theory": "# Nawigacja\n\n## 1. Nawigacja jako zmiana stanu aplikacji\n\n`page.goto()` nie jest tylko technicznym przejściem pod adres. Nawigacja oznacza zmianę stanu przeglądarki, dokumentu, historii, sieci i często aplikacji SPA. Stabilny test musi wiedzieć, na jaki stan czeka: załadowany dokument, konkretny URL, widoczny nagłówek, odpowiedź API albo zakończenie przekierowania.\n\n## 2. waitUntil\n\nPlaywright pozwala określić moment uznania nawigacji za zakończoną. `domcontentloaded` jest szybkie, `load` czeka na zasoby, `networkidle` bywa kuszące, ale w aplikacjach z ciągłym ruchem sieciowym może być mylące. Najlepszą praktyką jest połączenie nawigacji z asercją znaczącego elementu.\n\n## 3. SPA i przekierowania\n\nW aplikacjach SPA zmiana widoku może nie oznaczać pełnej nawigacji dokumentu. Dlatego po kliknięciu linku warto oczekiwać URL albo elementu docelowego. Przy logowaniu często pojawiają się przekierowania; test powinien sprawdzić finalny URL i stan użytkownika.\n\n## 4. Błędy nawigacji\n\nNawigacja może zakończyć się timeoutem, błędem DNS, 500, przekierowaniem do loginu albo stroną błędu. Dobre testy krytycznych przepływów powinny rozróżniać te sytuacje.\n\n## 5. Podsumowanie\n\nNie czekaj na „załadowanie wszystkiego”. Czekaj na stan, który dowodzi, że użytkownik może kontynuować scenariusz.\n",
+    "codeExamples": [
+      "const response = await page.goto('/dashboard', { waitUntil: 'domcontentloaded' });\nexpect(response?.status()).toBeLessThan(400);\nawait expect(page.getByRole('heading', { name: /dashboard/i })).toBeVisible();\n",
+      "await page.getByRole('link', { name: /zamówienia/i }).click();\nawait expect(page).toHaveURL(/\\/orders/);\nawait expect(page.getByRole('heading', { name: /zamówienia/i })).toBeVisible();\n"
+    ],
+    "exercises": [
+      {
+        "id": "ex-2-2-1",
+        "title": "Minimalny scenariusz",
+        "description": "Przygotuj krótki test dla tematu „Nawigacja”, zawierający akcję i asercję rezultatu."
+      },
+      {
+        "id": "ex-2-2-2",
+        "title": "Wariant negatywny",
+        "description": "Dodaj scenariusz błędu, braku danych, braku uprawnień albo nieprawidłowej interakcji."
+      },
+      {
+        "id": "ex-2-2-3",
+        "title": "Stabilizacja",
+        "description": "Usuń stały timeout i zastąp go oczekiwaniem na konkretny stan UI, API lub strony."
+      },
+      {
+        "id": "ex-2-2-4",
+        "title": "Diagnostyka",
+        "description": "Dodaj trace, screenshot na awarii albo test.step opisujący etapy scenariusza."
+      },
+      {
+        "id": "ex-2-2-5",
+        "title": "Refaktor lokatorów",
+        "description": "Przepisz kruche selektory na lokatory semantyczne lub test id."
+      },
+      {
+        "id": "ex-2-2-6",
+        "title": "Code review",
+        "description": "Przygotuj checklistę review dla testów wykorzystujących tę technikę."
+      }
+    ],
+    "quiz": [
+      {
+        "id": "q2-2-1",
+        "question": "Jaki jest główny cel zagadnienia „Nawigacja”?",
+        "options": [
+          "Stabilne i czytelne sterowanie przeglądarką w scenariuszach użytkownika",
+          "Pisanie losowych sleepów",
+          "Zastąpienie wszystkich testów API",
+          "Ignorowanie asercji"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Podstawy Playwright służą budowaniu testów, które odtwarzają zachowanie użytkownika i dają wiarygodną informację."
+      },
+      {
+        "id": "q2-2-2",
+        "question": "Który lokator jest zwykle najbardziej zgodny z perspektywą użytkownika?",
+        "options": [
+          "getByRole z nazwą dostępną",
+          "Długi XPath",
+          "Losowa klasa CSS",
+          "nth-child bez kontekstu"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Role i nazwy dostępne opisują element tak, jak widzą go użytkownicy i technologie wspomagające."
+      },
+      {
+        "id": "q2-2-3",
+        "question": "Co jest lepsze niż waitForTimeout?",
+        "options": [
+          "Oczekiwanie na widoczny tekst, URL, response lub stan elementu",
+          "Jeszcze dłuższy timeout",
+          "Brak oczekiwania",
+          "Odświeżenie strony"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Czekamy na warunek, który potwierdza postęp scenariusza."
+      },
+      {
+        "id": "q2-2-4",
+        "question": "Po co używać BrowserContext?",
+        "options": [
+          "Do izolowania sesji, cookies i storage między użytkownikami/testami",
+          "Do zmiany koloru przeglądarki",
+          "Do zastąpienia asercji",
+          "Do generowania danych SQL"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Context działa jak odseparowany profil przeglądarki."
+      },
+      {
+        "id": "q2-2-5",
+        "question": "Czym jest actionability check?",
+        "options": [
+          "Sprawdzeniem, czy element nadaje się do wykonania akcji",
+          "Raportem JUnit",
+          "Rodzajem screenshotu",
+          "Typem danych testowych"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Playwright przed akcją sprawdza m.in. widoczność, stabilność i możliwość interakcji."
+      },
+      {
+        "id": "q2-2-6",
+        "question": "Co powinno nastąpić po akcji użytkownika w teście?",
+        "options": [
+          "Asercja widocznego lub mierzalnego rezultatu",
+          "Koniec testu bez sprawdzenia",
+          "Losowy sleep",
+          "Zmiana nazwy pliku"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Test ma potwierdzać skutek, nie samo wykonanie akcji."
+      },
+      {
+        "id": "q2-2-7",
+        "question": "Kiedy test wizualny jest kruchy?",
+        "options": [
+          "Gdy obejmuje dynamiczne daty, animacje lub losowe dane bez maskowania",
+          "Gdy ma stabilny viewport",
+          "Gdy maskuje reklamy",
+          "Gdy używa baseline"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Dynamiczne elementy powodują fałszywe regresje wizualne."
+      },
+      {
+        "id": "q2-2-8",
+        "question": "Co jest dobrym nawykiem w podstawowych testach Playwright?",
+        "options": [
+          "Czytelne test.step, stabilne lokatory i diagnostyka awarii",
+          "Brak nazw testów",
+          "Ukrywanie błędów",
+          "Commitowanie raportów"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Te praktyki zwiększają utrzymywalność i skracają diagnozę."
+      }
+    ],
+    "references": [
+      {
+        "title": "Playwright Pages",
+        "url": "https://playwright.dev/docs/pages",
+        "description": "Dokumentacja obiektów Page, Browser i BrowserContext."
+      },
+      {
+        "title": "Playwright Locators",
+        "url": "https://playwright.dev/docs/locators",
+        "description": "Oficjalny przewodnik po lokatorach i strategiach wyszukiwania elementów."
+      },
+      {
+        "title": "Playwright Auto-waiting",
+        "url": "https://playwright.dev/docs/actionability",
+        "description": "Opis mechanizmu actionability checks i automatycznego oczekiwania."
+      },
+      {
+        "title": "Playwright Screenshots",
+        "url": "https://playwright.dev/docs/screenshots",
+        "description": "Dokumentacja screenshotów i testów wizualnych."
+      }
+    ],
+    "tipsAndTricks": [
+      "Preferuj lokatory opisujące intencję użytkownika: role, label, tekst dostępnościowy i test id.",
+      "Nie zapisuj stałych timeoutów jako rozwiązania problemu synchronizacji; czekaj na znaczący stan.",
+      "Każda akcja powinna mieć sensowną asercję skutku — kliknięcie bez weryfikacji nie jest testem.",
+      "Przy interakcjach złożonych zapisuj diagnostykę: screenshot, trace, aktualny URL i stan kluczowych elementów."
+    ],
+    "commonMistakes": [
+      {
+        "mistake": "Używanie kruchych selektorów CSS/XPath bez potrzeby",
+        "solution": "Najpierw spróbuj getByRole, getByLabel, getByText lub getByTestId."
+      },
+      {
+        "mistake": "Mylenie obecności elementu w DOM z widocznością i używalnością",
+        "solution": "Używaj asercji i akcji Playwright, które uwzględniają actionability."
+      },
+      {
+        "mistake": "Brak izolacji kontekstu przeglądarki",
+        "solution": "Dla niezależnych użytkowników używaj osobnych BrowserContext."
+      },
+      {
+        "mistake": "Screenshoty porównujące dynamiczne treści",
+        "solution": "Maskuj lub stabilizuj daty, reklamy, animacje i dane losowe."
+      }
+    ]
   }
-}
-\`\`\`
-
-## Rozdział podręcznikowy
-
-### Wprowadzenie
-
-Zagadnienie **Nawigacja - Complete Guide** należy rozumieć nie jako pojedynczą technikę, lecz jako fragment większego systemu jakości. W profesjonalnym projekcie tester full stack porusza się pomiędzy wymaganiami biznesowymi, kodem aplikacji, interfejsem użytkownika, API, bazą danych, środowiskiem uruchomieniowym i procesem dostarczania. Ta lekcja mieści się w obszarze **podstaw automatyzacji Playwright**, a więc koncentruje się na fundamentach narzędzia, jego architekturze oraz świadomym przygotowaniu środowiska pracy.
-
-Zakres lekcji można streścić następująco: Opanuj page.goto(), waitUntil strategie, nawigację SPA i obsługę błędów.
-
-### Definicja i podstawy teoretyczne
-
-W sensie inżynierskim omawiane zagadnienie jest sposobem ograniczania niepewności. Test nie jest jedynie skryptem, który „klika” albo „wysyła żądanie”; jest sformalizowaną hipotezą o zachowaniu systemu. Gdy hipoteza zostaje spełniona, zyskujemy uzasadnione zaufanie. Gdy zostaje obalona, otrzymujemy sygnał diagnostyczny, który powinien prowadzić do przyczyny problemu.
-
-Dlatego każde rozwiązanie testowe powinno zawierać trzy warstwy:
-
-1. **Warstwę intencji** – jasno sformułowane ryzyko lub wymaganie, które chcemy sprawdzić.
-2. **Warstwę wykonania** – kod, dane i środowisko potrzebne do przeprowadzenia sprawdzenia.
-3. **Warstwę obserwacji** – asercje, logi, raporty, zrzuty ekranu, ślady wykonania i metryki pozwalające zrozumieć wynik.
-
-Dopiero połączenie tych trzech warstw tworzy test wartościowy. Sam kod bez intencji jest trudny w utrzymaniu; sama intencja bez obserwowalności nie pomaga w diagnozie; obserwowalność bez poprawnego scenariusza generuje szum.
-
-### Stopniowanie złożoności
-
-Na początku wystarcza proste sprawdzenie szczęśliwej ścieżki. Następnie należy dodać przypadki brzegowe, scenariusze negatywne i kontrolę zachowania w warunkach niepełnej dostępności zależności. W dojrzałym projekcie dochodzi jeszcze wymiar utrzymaniowy: koszt uruchomienia, stabilność w CI, czytelność raportu i zgodność z przyjętą strategią testów.
-
-Dobry tester nie pyta wyłącznie: „czy potrafię to zautomatyzować?”. Pyta raczej: „na którym poziomie testu uzyskam najwięcej informacji przy najmniejszym koszcie utrzymania?”. Czasem odpowiedzią będzie test jednostkowy, czasem kontraktowy, czasem eksploracja manualna, a czasem pełny scenariusz end-to-end.
-
-### Praktyczny przykład
-
-Poniższy przykład pokazuje styl, do którego warto dążyć: nazwy opisują intencję, kroki porządkują narrację, a asercje weryfikują rezultat istotny z punktu widzenia użytkownika lub kontraktu systemu.
-
-\`\`\`typescript
-import { test, expect } from '@playwright/test';
-
-test('Nawigacja - Complete Guide: scenariusz opisany językiem domeny', async ({ page }, testInfo) => {
-  await test.step('Przygotowanie danych i kontekstu', async () => {
-    testInfo.annotations.push({ type: 'risk', description: 'opis ryzyka biznesowego' });
-  });
-
-  await test.step('Wykonanie działania użytkownika', async () => {
-    await page.goto('/');
-  });
-
-  await test.step('Weryfikacja rezultatu', async () => {
-    await expect(page.getByRole('main')).toBeVisible();
-  });
-});
-\`\`\`
-
-Zwróć uwagę, że przykład nie próbuje ukryć znaczenia testu w przypadkowych helperach. Najpierw widzimy cel, potem działanie, a na końcu kryterium oceny. Taka struktura ułatwia code review i pozwala nowej osobie w zespole zrozumieć sens testu bez długiego śledzenia implementacji.
-
-### Studium przypadku
-
-Wyobraź sobie zespół rozwijający platformę sprzedażową. Po wdrożeniu nowej wersji aplikacji klienci zgłaszają, że część zamówień znika z widoku historii, choć płatność została pobrana. Zespół ma test end-to-end sprawdzający złożenie zamówienia, ale test kończy się na komunikacie „Dziękujemy za zakup”. Nie weryfikuje zapisu w bazie, zdarzenia wysłanego do kolejki ani spójności odpowiedzi API.
-
-W takiej sytuacji test daje fałszywe poczucie bezpieczeństwa. Profesjonalne podejście polegałoby na rozbiciu ryzyka na kilka warstw: kontrakt API, integralność danych, zdarzenie domenowe, widoczność w interfejsie i obserwowalność przepływu. Dzięki temu awaria nie jest tajemniczym „flakiem”, lecz konkretną niezgodnością na jednym z poziomów systemu.
-
-### Najlepsze praktyki
-
-- Formułuj nazwy testów językiem domeny, nie językiem implementacji.
-- Zaczynaj od ryzyka, a dopiero potem wybieraj narzędzie.
-- Utrzymuj testy niezależne od kolejności wykonania i współdzielonego stanu.
-- Zastępuj stałe opóźnienia oczekiwaniem na znaczący stan systemu.
-- Dodawaj diagnostykę proporcjonalną do kosztu awarii: trace, logi, identyfikatory korelacyjne, załączniki i metryki.
-- Uzgadniaj konwencje w zespole: nazewnictwo, strukturę katalogów, sposób przygotowania danych i kryteria review.
-
-### Typowe pułapki
-
-Najczęstszą pułapką jest utożsamienie automatyzacji z jakością. Automatyczny test może być szybki, elegancki i całkowicie bezużyteczny, jeżeli sprawdza niewłaściwe ryzyko. Drugą pułapką jest nadmierna abstrakcja: helpery i obiekty stron powinny upraszczać lekturę, a nie tworzyć labirynt zależności. Trzecią jest brak obserwowalności — test, który tylko informuje, że „coś nie działa”, nie jest narzędziem inżynierskim, lecz alarmem bez mapy.
-
-### Powiązania z innymi zagadnieniami
-
-Ten temat łączy się bezpośrednio z projektowaniem przypadków testowych, zarządzaniem danymi, architekturą frameworka, CI/CD oraz diagnostyką. W zależności od kontekstu może wymagać znajomości TypeScriptu, HTTP, SQL, kontenerów, kontraktów API albo narzędzi obserwowalności. Full stack tester nie musi być ekspertem od wszystkiego naraz, ale powinien rozumieć, gdzie przebiega granica odpowiedzialności każdego poziomu systemu.
-
-### Podsumowanie
-
-Kluczowa myśl tej lekcji jest prosta: wartościowy test to kontrolowany eksperyment. Ma cel, warunki, działanie, obserwację i wniosek. Jeżeli którykolwiek z tych elementów jest niejasny, test będzie trudny w utrzymaniu i mało pomocny przy awarii.
-
-### Pytania kontrolne
-
-1. Jakie ryzyko biznesowe lub techniczne jest najważniejsze w tym zagadnieniu?
-2. Czy wybrany poziom testu jest najtańszym poziomem, który daje wiarygodną informację?
-3. Jakie dane testowe są potrzebne i jak zostaną posprzątane?
-4. Co zobaczy osoba analizująca awarię w CI?
-5. Jak ten temat łączy się z API, bazą danych, infrastrukturą albo obserwowalnością?
-`,
-    codeExamples: [
-      `import { test, expect } from '@playwright/test';
-test('nawigacja SPA z networkidle', async ({ page }) => {
-  await page.goto('https://demo.playwright.dev/todomvc', { waitUntil: 'networkidle' });
-  await expect(page.locator('.new-todo')).toBeVisible();
-  // SPA - kliknięcie filtra
-  await page.click('text=Active');
-  await page.waitForURL('**/#/active');
-  await expect(page.locator('.todo-list li')).toHaveCount(0);
-});`,
-      `// Nawigacja z retry i obsługą błędów
-test('odporna nawigacja', async ({ page }) => {
-  const response = await page.goto('/dashboard', { waitUntil: 'domcontentloaded' });
-  expect(response?.status()).toBe(200);
-  await page.goBack();
-  await expect(page).toHaveURL('/');
-});`,
-    ],
-    exercises: [
-      { id: 'ex-2.2-1', title: 'Porównaj 4 strategie waitUntil', description: 'Zmierz czasy nawigacji dla load, domcontentloaded, networkidle i commit.' },
-      { id: 'ex-2.2-2', title: 'Nawigacja z POST data', description: 'Użyj page.goto() z method: POST i zweryfikuj przekierowanie.' },
-      { id: 'ex-2.2-3', title: 'Retry dla failed navigation', description: 'Zaimplementuj funkcję navigateWithRetry.' },
-      { id: 'ex-2.2-4', title: 'SPA routing test', description: 'Przetestuj nawigację w SPA przez kliknięcia i waitForURL.' },
-      { id: 'ex-2.2-5', title: 'Blokowanie zasobów dla szybszych testów', description: 'Zablokuj obrazy i CSS, zmierz różnicę w czasie nawigacji.' },
-    ],
-    quiz: [
-      { id: 'q2.2-1', question: 'Jaka jest różnica między load a networkidle?', options: ['To samo', 'load czeka na window.onload, networkidle czeka na brak requestów przez 500ms', 'load jest szybsze', 'networkidle nie działa'], correctAnswer: 1 },
-      { id: 'q2.2-2', question: 'Co zwraca page.goto()?', options: ['Nic', 'Response object (lub null)', 'String', 'Boolean'], correctAnswer: 1 },
-      { id: 'q2.2-3', question: 'Co to jest commit w waitUntil?', options: ['Git commit', 'Otrzymano odpowiedź sieciową - najszybsza opcja', 'Pełne załadowanie', 'Błąd'], correctAnswer: 1 },
-      { id: 'q2.2-4', question: 'Jak nawigować z POST data?', options: ['Nie da się', 'page.goto(url, { method: "POST", postData })', 'Tylko przez formularz', 'Przez AJAX'], correctAnswer: 1 },
-      { id: 'q2.2-5', question: 'Kiedy użyć networkidle dla SPA?', options: ['Nigdy', 'Gdy treść ładuje się dynamicznie przez AJAX po załadowaniu strony', 'Zawsze', 'Tylko dla SSR'], correctAnswer: 1 },
-      { id: 'q2.2-6', question: 'Co robi page.reload()?', options: ['Zamyka stronę', 'Odświeża stronę (jak F5)', 'Cofa nawigację', 'Nic'], correctAnswer: 1 },
-      { id: 'q2.2-7', question: 'Jaka jest różnica między page.goBack() a browser back?', options: ['Brak różnicy', 'goBack() to programowy odpowiednik przycisku Wstecz w przeglądarce', 'goBack() działa szybciej', 'goBack() nie działa w headless'], correctAnswer: 1 },
-      { id: 'q2.2-8', question: 'Co to jest baseURL?', options: ['Nic', 'Bazowy URL dodawany do ścieżek względnych w page.goto()', 'URL API', 'Strona startowa'], correctAnswer: 1 },
-      { id: 'q2.2-9', question: 'Jak obsłużyć SSL errors?', options: ['Nie da się', 'ignoreHTTPSErrors: true w context options', 'Tylko certyfikat', 'Wyłącz HTTPS'], correctAnswer: 1 },
-      { id: 'q2.2-10', question: 'Jak sprawdzić response status po nawigacji?', options: ['Nie da się', 'const resp = await page.goto(url); resp?.status()', 'Tylko w logach', 'Przez console.log'], correctAnswer: 1 },
-    ],
-    references: [
-      { title: 'Page.goto() API', url: 'https://playwright.dev/docs/api/class-page#page-goto' },
-      { title: 'Navigation Guide', url: 'https://playwright.dev/docs/navigations' },
-    ],
-    tipsAndTricks: [
-      '💡 Dla SPA zawsze używaj networkidle - load może być za wcześnie.',
-      '💡 baseURL w configu upraszcza wszystkie nawigacje w testach.',
-      '💡 Blokuj zbędne zasoby (fonty, analytics, obrazy) dla szybszych testów.',
-    ],
-    commonMistakes: [
-      { mistake: 'Używanie load dla SPA', solution: 'SPA ładują treść dynamicznie po load. Używaj networkidle lub waitForURL.' },
-      { mistake: 'Brak obsługi timeout', solution: 'Zawsze ustaw rozsądny timeout dla page.goto() w zależności od środowiska.' },
-    ],
-  },
 };
