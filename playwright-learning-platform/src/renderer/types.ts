@@ -119,7 +119,7 @@ export interface UserStats {
 export type ThemeMode = 'light' | 'dark';
 export type FontSize = 'small' | 'medium' | 'large';
 export type ViewMode = 'theory' | 'practice' | 'quiz' | 'playground';
-export type SidebarSection = 'modules' | 'bookmarks' | 'notes' | 'achievements' | 'settings' | 'daily' | 'faq' | 'glossary' | 'certificate' | 'wizard' | 'cheatsheets' | 'videos' | 'path' | 'templates' | 'sandbox';
+export type SidebarSection = 'modules' | 'bookmarks' | 'notes' | 'achievements' | 'settings' | 'daily' | 'faq' | 'glossary' | 'certificate' | 'wizard' | 'cheatsheets' | 'videos' | 'path' | 'templates' | 'sandbox' | 'practice';
 
 // ============ Electron API ============
 

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, CheckCircle2, Circle, BookOpen, Bookmark, StickyNote, Trophy, BarChart3, Target, HelpCircle, Bug, Award, Settings as SettingsIcon, FileText, Youtube, Compass, Box, Terminal, Play, Printer } from 'lucide-react';
+import { ChevronDown, ChevronRight, CheckCircle2, Circle, BookOpen, Bookmark, StickyNote, Trophy, BarChart3, Target, HelpCircle, Bug, Award, Settings as SettingsIcon, FileText, Youtube, Compass, Box, Terminal, Play, Printer, FlaskConical } from 'lucide-react';
 import { useAppStore } from '@stores/appStore';
 import { DailyChallenges } from './DailyChallenges';
 import { Faq } from './Faq';
@@ -13,6 +13,7 @@ import { InteractiveSandbox } from './InteractiveSandbox';
 import { ProjectTemplates } from './ProjectTemplates';
 import { ResumeTracker } from './ResumeTracker';
 import { PdfExport } from './PdfExport';
+import { PracticalLab } from './PracticalLab';
 import { cn } from '@lib/utils';
 import type { Module, SidebarSection } from '../types';
 
@@ -46,6 +47,7 @@ export function Sidebar({ modules, currentModuleId, currentLessonId, onSelectLes
     { id: 'path', label: 'Sciezka', icon: <Compass size={16} /> },
     { id: 'templates', label: 'Szablony', icon: <Box size={16} /> },
     { id: 'sandbox', label: 'Sandbox', icon: <Terminal size={16} /> },
+    { id: 'practice', label: 'Praktyka', icon: <FlaskConical size={16} /> },
     { id: 'settings', label: 'Ustawienia', icon: <SettingsIcon size={16} /> },
   ];
 
@@ -159,6 +161,7 @@ export function Sidebar({ modules, currentModuleId, currentLessonId, onSelectLes
         {sidebarSection === 'templates' && <ProjectTemplates />}
         {sidebarSection === 'sandbox' && <InteractiveSandbox />}
         {sidebarSection === 'certificate' && <PdfExport />}
+        {sidebarSection === 'practice' && <PracticalLab />}
         {sidebarSection === 'settings' && <Settings />}
       </div>
 
