@@ -4,164 +4,199 @@ export const lesson23_2: Lesson = {
   "id": "23.2",
   "moduleId": 23,
   "title": "Correlation ID w testach",
-  "duration": "90 min",
-  "description": "Łączenie testu z logami backendu, trace ID w requestach i diagnostyka przepływów E2E",
+  "duration": "120 min",
+  "description": "Łączenie testów z logami backendu, trace ID w requestach, propagated headers i diagnostyka przepływów E2E.",
+  "order": 2,
+  "difficulty": "advanced",
+  "tags": [
+    "correlation-id",
+    "trace-id",
+    "diagnostics",
+    "e2e",
+    "headers"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: Correlation ID w testach, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# Correlation ID w testach\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **Correlation ID w testach** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** Łączenie testu z logami backendu, trace ID w requestach i diagnostyka przepływów E2E.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`correlation-id`, `diagnostics`\n",
+    "objective": "Po ukończeniu lekcji potrafisz zaprojektować przepływ correlation ID od testu przez frontend, API, kolejki i logi oraz wykorzystać go do szybkiej analizy awarii w CI.",
+    "theory": "# Correlation ID w testach\n\n## 1. Problem rozproszonego śladu\n\nGdy test E2E uruchamia checkout, w systemie powstaje wiele zdarzeń: request frontendu, wywołanie API, zapis w bazie, komunikat w kolejce, płatność, faktura, e-mail. Bez wspólnego identyfikatora każdy fragment żyje osobno. Correlation ID spina je w jedną opowieść.\n\n## 2. Jak przekazywać correlation ID?\n\nNajczęściej używa się nagłówków HTTP, np. `x-correlation-id`, `x-request-id` albo standardowego `traceparent`. Backend powinien przepisać identyfikator do logów, komunikatów i dalszych requestów. Jeśli identyfikator nie przychodzi, system może go wygenerować.\n\n## 3. Correlation ID w raporcie testu\n\nTest powinien zapisać correlation ID jako attachment lub adnotację. Dzięki temu osoba analizująca awarię w CI nie musi odtwarzać scenariusza, aby znaleźć logi. Wystarczy skopiować identyfikator do Kibany, Loki albo narzędzia trace.\n\n## 4. Case study: błąd faktury\n\nTest zakupu przechodzi przez płatność, ale nie pojawia się faktura. Correlation ID pozwala znaleźć event `order.paid`, request do invoices i błąd walidacji NIP. Bez niego zespół widziałby tylko brak faktury w UI.\n\n## 5. Podsumowanie\n\nCorrelation ID jest jedną z najprostszych i najbardziej opłacalnych praktyk diagnostycznych. Dla testera full stack to pomost między automatyzacją a obserwowalnością systemu.\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: Correlation ID w testach\nimport { test, expect } from '@playwright/test';\n\ntest.describe('Correlation ID w testach', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 23.2.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '23.2', title: 'Correlation ID w testach', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: Correlation ID w testach\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "test('checkout exposes correlation id for diagnostics', async ({ page, context }, testInfo) => {\n  const correlationId = `checkout-${Date.now()}`;\n  await context.setExtraHTTPHeaders({ 'x-correlation-id': correlationId });\n\n  await page.goto('/checkout');\n  await page.getByRole('button', { name: 'Zapłać' }).click();\n\n  await testInfo.attach('correlation-id.txt', {\n    body: correlationId,\n    contentType: 'text/plain',\n  });\n});\n",
+      "// Propagacja w komunikacie zdarzeniowym.\nawait eventBus.publish('order.paid', {\n  payload: { orderId },\n  headers: { correlationId, causationId: commandId },\n});\n"
     ],
     "exercises": [
       {
         "id": "ex-23-2-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „Correlation ID w testach” i przypisz do każdego konkretną technikę testowania."
+        "title": "Mapa sygnałów",
+        "description": "Dla przepływu „Correlation ID w testach” wypisz logi, metryki i trace potrzebne do diagnozy awarii."
       },
       {
         "id": "ex-23-2-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "Correlation ID",
+        "description": "Zaprojektuj sposób przekazywania correlation ID z testu przez API, kolejki i logi."
       },
       {
         "id": "ex-23-2-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Dashboard diagnostyczny",
+        "description": "Opisz panel Grafany dla krytycznego endpointu: p95, error rate, throughput i saturacja."
       },
       {
         "id": "ex-23-2-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Alert użyteczny",
+        "description": "Zaproponuj alert, który oznacza realny problem użytkownika, a nie tylko techniczny szum."
       },
       {
         "id": "ex-23-2-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "Analiza incydentu",
+        "description": "Na podstawie przykładowej awarii opisz, jak przejdziesz od testu do logów, trace i przyczyny."
       },
       {
         "id": "ex-23-2-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "SLO dla funkcji",
+        "description": "Zdefiniuj SLI, SLO i error budget dla logowania, checkoutu albo eksportu danych."
       }
     ],
     "quiz": [
       {
         "id": "q23-2-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Jakie są trzy klasyczne filary observability?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Logi, metryki i trace",
+          "HTML, CSS i JS",
+          "Unit, mock i spy",
+          "Merge, rebase i commit"
         ],
-        "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "correctAnswer": 0,
+        "explanation": "Logi, metryki i ślady rozproszone pokazują różne wymiary zachowania systemu."
       },
       {
         "id": "q23-2-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Po co stosować correlation ID?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Aby połączyć zdarzenia jednego przepływu w wielu usługach",
+          "Aby przyspieszyć CSS",
+          "Aby zastąpić testy",
+          "Aby ukryć błędy"
         ],
-        "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "correctAnswer": 0,
+        "explanation": "Correlation ID umożliwia prześledzenie requestu przez frontend, API, kolejki i backend."
       },
       {
         "id": "q23-2-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „Correlation ID w testach”?",
+        "question": "Czym jest SLI?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "Mierzalnym wskaźnikiem poziomu usługi",
+          "Losowym logiem",
+          "Typem testu manualnego",
+          "Nazwą branchy"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "SLI to konkretna miara, np. procent udanych żądań lub p95 czasu odpowiedzi."
       },
       {
         "id": "q23-2-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Czym jest SLO?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "Docelowym poziomem SLI uzgodnionym z biznesem lub zespołem",
+          "Dowolnym screenshotem",
+          "Narzędziem do mocków",
+          "Formatem commita"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 0,
+        "explanation": "SLO określa oczekiwany poziom jakości usługi."
       },
       {
         "id": "q23-2-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Co oznacza alert fatigue?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "Zobojętnienie na zbyt liczne lub mało użyteczne alerty",
+          "Brak testów jednostkowych",
+          "Szybki endpoint",
+          "Udany deploy"
         ],
-        "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "correctAnswer": 0,
+        "explanation": "Zbyt wiele alertów niskiej jakości sprawia, że zespół przestaje reagować."
       },
       {
         "id": "q23-2-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Kiedy trace rozproszony jest szczególnie przydatny?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Gdy request przechodzi przez wiele usług",
+          "Tylko przy lokalnym CSS",
+          "Wyłącznie w README",
+          "Nigdy w mikroserwisach"
         ],
-        "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "correctAnswer": 0,
+        "explanation": "Trace pokazuje segmenty przepływu i opóźnienia między usługami."
+      },
+      {
+        "id": "q23-2-7",
+        "question": "Co powinien zrobić test po wykryciu awarii krytycznego przepływu?",
+        "options": [
+          "Zostawić kontekst diagnostyczny: correlation ID, trace, screenshot lub logi",
+          "Ukryć błąd",
+          "Usunąć raport",
+          "Zawsze powtórzyć bez zapisu"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Dobry test skraca drogę od objawu do przyczyny."
+      },
+      {
+        "id": "q23-2-8",
+        "question": "Najważniejsza idea lekcji „Correlation ID w testach” to:",
+        "options": [
+          "Jakość trzeba umieć obserwować, nie tylko testować",
+          "Metryki zastępują wymagania",
+          "Alertów powinno być jak najwięcej",
+          "Logi są zbędne"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Observability rozszerza testowanie o zdolność rozumienia działania systemu."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
-      },
-      {
-        "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
-      },
-      {
         "title": "OpenTelemetry Documentation",
-        "url": "https://opentelemetry.io/docs/"
+        "url": "https://opentelemetry.io/docs/",
+        "description": "Standard zbierania metryk, logów i śladów rozproszonych."
+      },
+      {
+        "title": "Prometheus Documentation",
+        "url": "https://prometheus.io/docs/introduction/overview/",
+        "description": "System metryk i alertowania powszechnie używany w środowiskach cloud native."
+      },
+      {
+        "title": "Grafana Documentation",
+        "url": "https://grafana.com/docs/",
+        "description": "Platforma wizualizacji metryk, logów i śladów."
+      },
+      {
+        "title": "Google SRE Book",
+        "url": "https://sre.google/sre-book/table-of-contents/",
+        "description": "Klasyczne źródło wiedzy o SLI, SLO, error budget i niezawodności."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „Correlation ID w testach” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "Każdy krytyczny test E2E powinien zostawiać identyfikator korelacyjny możliwy do znalezienia w logach backendu.",
+      "Metryka bez kontekstu biznesowego bywa szumem; alert powinien oznaczać potrzebę działania.",
+      "Trace rozproszony jest szczególnie cenny tam, gdzie request przechodzi przez kilka usług i kolejkę.",
+      "SLO powinno wynikać z doświadczenia użytkownika, a nie wyłącznie z wygody infrastruktury."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Logi bez correlation ID",
+        "solution": "Dodawaj identyfikator przepływu do requestów, zdarzeń, logów i załączników testowych."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "Alerty na każdą drobną anomalię",
+        "solution": "Projektuj alerty wokół SLO i wpływu na użytkownika, aby uniknąć alert fatigue."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Brak dashboardu dla testowanych przepływów",
+        "solution": "Dla krytycznych scenariuszy przygotuj metryki i widoki diagnostyczne."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Test kończy się na błędzie bez kontekstu",
+        "solution": "Dołącz trace, logi, request/response i dane środowiskowe do raportu testu."
       }
     ]
-  },
-  "order": 2,
-  "tags": [
-    "correlation-id",
-    "diagnostics"
-  ],
-  "difficulty": "advanced"
+  }
 };
