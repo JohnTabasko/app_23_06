@@ -14,6 +14,18 @@ import { module13 } from './module-13';
 import { module14 } from './module-14';
 import { module15 } from './module-15';
 import { module16 } from './module-16';
+import { module17 } from './module-17';
+import { module18 } from './module-18';
+import { module19 } from './module-19';
+import { module20 } from './module-20';
+import { module21 } from './module-21';
+import { module22 } from './module-22';
+import { module23 } from './module-23';
+import { module24 } from './module-24';
+import { module25 } from './module-25';
+import { module26 } from './module-26';
+import { module27 } from './module-27';
+import { module28 } from './module-28';
 import type { Module } from '../../renderer/types';
 
 export const allModules: Module[] = [
@@ -33,6 +45,18 @@ export const allModules: Module[] = [
   module14,
   module15,
   module16,
+  module17,
+  module18,
+  module19,
+  module20,
+  module21,
+  module22,
+  module23,
+  module24,
+  module25,
+  module26,
+  module27,
+  module28,
 ];
 
 export const MODULES_MAP = new Map<number, Module>(
