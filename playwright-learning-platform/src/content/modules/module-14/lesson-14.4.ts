@@ -1,301 +1,201 @@
 import type { Lesson } from "../../../renderer/types";
+
 export const lesson14_4: Lesson = {
-  id: "14.4", moduleId: 14, title: "Podstawy testow penetracyjnych", duration: "90 min",
-  description: "OWASP ZAP integration, SQL injection testing, XSS detection, security headers, authentication bypass, rate limiting, JWT storage security",
-  order: 4, difficulty: "advanced",
-  tags: ["penetration-testing", "OWASP-ZAP", "SQLi", "XSS", "security-headers", "authentication", "rate-limiting", "JWT"],
-  content: {
-    objective: `Po ukończeniu tej lekcji:
-- Integrujesz OWASP ZAP z Playwright do automatycznego skanowania
-- Testujesz podstawowe wektóry SQL Injection na formularzach
-- Wykrywasz XSS (reflected i stored) przez page.on(\"dialog\")
-- Sprawdzasz security headers: CSP, HSTS, X-Frame-Options
-- Testujesz rate limiting i brute force protection
-- Weryfikujesz bezpieczne przechowywanie tokenow (httpOnly cookie)`,
-    theory: `# 14.4: Podstawy testow penetracyjnych
-
-## Dlaczego testy penetracyjne w automatyzacji?
-
-Security testing to nie tylko domena security engineerow. Tester automatyzujacy moze - i powinien - zintegrowac podstawowe testy bezpieczenstwa w CI/CD. Czekanie na roczny pentest to za wolno. Automatyczne testy security lapia podstawowe podatnosci przy kazdym PR.
-
-Co możesz automatyzowac:
-- SQL Injection (podstawowe wektóry)
-- XSS (Cross-Site Scripting)
-- CSRF protection
-- Security headers (CSP, HSTS, X-Frame-Options)
-- Authentication bypass probes
-- Sensitive data exposure
-
-Czego NIE automatyzowac: skomplikowanych atakow logicznych, zero-day research. To domena specjalistow. Ty automatyzujesz znane wektóry.
-
-## OWASP ZAP - automatyczne skanowanie
-
-ZAP (Zed Attack Proxy) to darmowe narzędzie do automatycznego skanowania bezpieczenstwa. Mozna zintegrowac z Playwright:
-
-\`\`\`typescript
-import { execSync } from "child_process";
-
-test("OWASP ZAP scan", async ({ page }) => {
-  // Uruchom ZAP w tle (Docker)
-  // docker run -d -p 8080:8080 owasp/zap2docker-stable
-
-  // Przekieruj Playwright przez ZAP proxy
-  const context = await browser.newContext({
-    proxy: { server: "http://localhost:8080" },
-  });
-  const zapPage = await context.newPage();
-
-  // Przejdz przez krytyczne sciezki aplikacji
-  await zapPage.goto("http://app:3000/login");
-  await zapPage.fill("#email", "test@test.pl");
-  await zapPage.fill("#password", "Test123!");
-  await zapPage.click("button[type=submit]");
-  // ZAP automatycznie rejestruje wszystkie requesty
-});
-\`\`\`
-
-## Testowanie SQL Injection
-
-\`\`\`typescript
-test("SQL Injection - login form", async ({ page }) => {
-  const sqliVectors = [
-    { email: "\' OR 1=1--", password: "any" },
-    { email: "admin\'--", password: "any" },
-    { email: "\' UNION SELECT null--", password: "x" },
-  ];
-
-  for (const vector of sqliVectors) {
-    await page.goto("/login");
-    await page.fill("#email", vector.email);
-    await page.fill("#password", vector.password);
-    await page.click("button[type=submit]");
-    // Test powinien NIE zalogowac sie!
-    await expect(page).not.toHaveURL("**/dashboard");
-    await expect(page.locator(".error")).toBeVisible();
+  "id": "14.4",
+  "moduleId": 14,
+  "title": "Podstawy testów penetracyjnych",
+  "duration": "120 min",
+  "description": "OWASP ZAP, SQL injection testing, XSS detection, security headers, auth bypass, rate limiting i JWT storage.",
+  "order": 4,
+  "difficulty": "advanced",
+  "tags": [
+    "security",
+    "accessibility",
+    "visual",
+    "compliance"
+  ],
+  "content": {
+    "objective": "Po ukończeniu lekcji potrafisz projektować testy dla obszaru „Podstawy testów penetracyjnych”, łącząc automatyzację z analizą ryzyka, dowodami audytowymi i świadomą interpretacją wyników.",
+    "theory": "# Podstawy testów penetracyjnych\n\n## 1. Pentest mindset\n\nPodstawy testów penetracyjnych polegają na myśleniu jak osoba próbująca nadużyć systemu. Tester automatyzujący nie musi zastępować specjalisty AppSec, ale powinien umieć wykryć oczywiste klasy ryzyka i przygotować aplikację do głębszego audytu.\n\n## 2. OWASP ZAP\n\nZAP może działać jako proxy i aktywny skaner. W CI warto zaczynać od bezpiecznych baseline scanów. Aktywne skanowanie wykonuj na środowiskach przeznaczonych do testów, bo może generować agresywny ruch.\n\n## 3. Injection i XSS\n\nTestuj dane wejściowe, ale rób to odpowiedzialnie. Payloady powinny być bezpieczne dla środowiska testowego. Celem jest wykrycie braku walidacji, kodowania i parametrówzacji zapytań.\n\n## 4. Auth bypass i rate limiting\n\nPróbuj dostępu bez tokena, z tokenem innego użytkownika, do zasobu innego tenant-a. Sprawdzaj limity logowania i resetu hasła, aby ograniczyć brute force.\n\n## 5. Podsumowanie\n\nPodstawy pentestu w pracy QA to nie „hakowanie dla efektu”, lecz systematyczne sprawdzanie klas ryzyka i dostarczanie dowodów do naprawy.\n",
+    "codeExamples": [
+      "# OWASP ZAP baseline scan — koncepcyjnie\n docker run -t owasp/zap2docker-stable zap-baseline.py    -t https://staging.example.test    -r zap-report.html\n",
+      "const response = await request.get(`/api/orders/${otherTenantOrderId}`, {\n  headers: { Authorization: `Bearer ${userToken}` },\n});\nexpect([403, 404]).toContain(response.status());\n"
+    ],
+    "exercises": [
+      {
+        "id": "ex-14-4-1",
+        "title": "Mapa ryzyk",
+        "description": "Dla tematu „Podstawy testów penetracyjnych” wypisz ryzyka, dane testowe i oczekiwane dowody."
+      },
+      {
+        "id": "ex-14-4-2",
+        "title": "Scenariusz negatywny",
+        "description": "Dodaj test odmowy dostępu, braku zgody, błędnego inputu albo naruszenia reguły."
+      },
+      {
+        "id": "ex-14-4-3",
+        "title": "Automatyzacja i manual review",
+        "description": "Rozdziel, co może sprawdzić automat, a co wymaga oceny człowieka."
+      },
+      {
+        "id": "ex-14-4-4",
+        "title": "Artefakty audytu",
+        "description": "Wskaż raporty, screenshoty, logi lub trace potrzebne jako dowód testu."
+      },
+      {
+        "id": "ex-14-4-5",
+        "title": "CI gate",
+        "description": "Zaprojektuj bramkę jakości dla security/accessibility/visual/compliance."
+      },
+      {
+        "id": "ex-14-4-6",
+        "title": "Plan naprawy",
+        "description": "Opisz, jak sklasyfikujesz i priorytetyzujesz znalezione naruszenie."
+      }
+    ],
+    "quiz": [
+      {
+        "id": "q14-4-1",
+        "question": "Dlaczego testy security/accessibility powinny być częścią CI?",
+        "options": [
+          "Wcześnie wykrywają regresje jakości i ryzyka użytkownika",
+          "Bo zastępują wszystkie testy",
+          "Bo są tylko formalnością",
+          "Nie powinny być w CI"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Wczesna informacja zwrotna ogranicza koszt naprawy i ryzyko release."
+      },
+      {
+        "id": "q14-4-2",
+        "question": "Co jest ograniczeniem automatycznego skanera?",
+        "options": [
+          "Nie rozumie w pełni kontekstu biznesowego i intencji użytkownika",
+          "Zawsze znajduje wszystkie błędy",
+          "Nie wymaga interpretacji",
+          "Zastępuje review"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Skaner pomaga, ale nie zastępuje analizy ryzyka i testów scenariuszowych."
+      },
+      {
+        "id": "q14-4-3",
+        "question": "Co jest ważne w testach autoryzacji?",
+        "options": [
+          "Sprawdzenie dostępu użytkownika do cudzych lub zabronionych zasobów",
+          "Tylko status 200",
+          "Kolor przycisku",
+          "Brak tokena w logach"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Authorization bugs, np. IDOR, są jednymi z najpoważniejszych ryzyk API."
+      },
+      {
+        "id": "q14-4-4",
+        "question": "Co powinien obejmować test dostępności modala?",
+        "options": [
+          "Focus trap, role, nazwę dostępną i obsługę klawiatury",
+          "Tylko screenshot",
+          "Wyłącznie kolor tła",
+          "Brak asercji"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Modal musi być używalny klawiaturą i czytelny dla technologii wspomagających."
+      },
+      {
+        "id": "q14-4-5",
+        "question": "Kiedy test wizualny daje fałszywe alarmy?",
+        "options": [
+          "Gdy porównuje dynamiczne elementy bez maskowania",
+          "Gdy ma baseline review",
+          "Gdy viewport jest stały",
+          "Gdy dane są deterministyczne"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Dane losowe, daty i animacje powodują niestabilne diffy."
+      },
+      {
+        "id": "q14-4-6",
+        "question": "Co jest istotne w GDPR/RODO testing?",
+        "options": [
+          "Zgody, prawo do usunięcia, minimalizacja danych, audyt i retencja",
+          "Tylko UI banneru",
+          "Wyłącznie kolor cookies",
+          "Brak logów"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Zgodność obejmuje procesy, dane i dowody, nie tylko ekran zgody."
+      },
+      {
+        "id": "q14-4-7",
+        "question": "Co oznacza HttpOnly cookie?",
+        "options": [
+          "Cookie niedostępne z poziomu JavaScriptu w przeglądarce",
+          "Cookie bez TLS",
+          "Cookie publiczne",
+          "Cookie tylko do CSS"
+        ],
+        "correctAnswer": 0,
+        "explanation": "HttpOnly ogranicza ryzyko kradzieży cookie przez XSS."
+      },
+      {
+        "id": "q14-4-8",
+        "question": "Najważniejsza zasada lekcji „Podstawy testów penetracyjnych” to:",
+        "options": [
+          "Testuj ryzyko i dowody, nie tylko narzędzie",
+          "Zaufaj jednemu skanerowi",
+          "Pomiń scenariusze negatywne",
+          "Nie dokumentuj wyników"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Profesjonalne testowanie tych obszarów wymaga kontekstu i interpretacji."
+      }
+    ],
+    "references": [
+      {
+        "title": "OWASP Web Security Testing Guide",
+        "url": "https://owasp.org/www-project-web-security-testing-guide/",
+        "description": "Przewodnik po testowaniu bezpieczeństwa aplikacji webowych."
+      },
+      {
+        "title": "OWASP Top 10",
+        "url": "https://owasp.org/www-project-top-ten/",
+        "description": "Najważniejsze klasy ryzyk bezpieczeństwa aplikacji webowych."
+      },
+      {
+        "title": "WCAG 2.2",
+        "url": "https://www.w3.org/TR/WCAG22/",
+        "description": "Standard dostępności treści internetowych."
+      },
+      {
+        "title": "Playwright Visual Comparisons",
+        "url": "https://playwright.dev/docs/test-snapshots",
+        "description": "Dokumentacja porównań wizualnych i screenshotów w Playwright."
+      }
+    ],
+    "tipsAndTricks": [
+      "Testy bezpieczeństwa i dostępności są częścią jakości, nie dodatkiem wykonywanym po zakończeniu funkcji.",
+      "Automatyczne skanery znajdują część problemów; najważniejsze scenariusze wymagają świadomego modelowania ryzyka.",
+      "Dostępność najlepiej testować od początku przez semantyczny HTML i obsługę klawiatury.",
+      "Compliance wymaga dowodów: logów audytu, zgód, ścieżek usunięcia danych i raportów z testów."
+    ],
+    "commonMistakes": [
+      {
+        "mistake": "Security testing ograniczony do npm audit",
+        "solution": "Łącz dependency audit z testami auth, authorization, headers, cookies, CORS, XSS i rate limiting."
+      },
+      {
+        "mistake": "Dostępność testowana wyłącznie axe-core",
+        "solution": "Dodaj testy klawiatury, focus management, semantyki i screen-reader friendly labels."
+      },
+      {
+        "mistake": "Visual testing bez stabilizacji danych",
+        "solution": "Maskuj dynamiczne treści i utrzymuj baseline przez review."
+      },
+      {
+        "mistake": "Compliance bez ścieżki dowodowej",
+        "solution": "Dokumentuj testy zgód, retencji, audytu i prawa do usunięcia danych."
+      }
+    ]
   }
-});
-\`\`\`
-
-## Testowanie XSS (Cross-Site Scripting)
-
-\`\`\`typescript
-test("XSS - reflected", async ({ page }) => {
-  let dialogMsg = "";
-  page.on("dialog", async (dialog) => {
-    dialogMsg = dialog.message();
-    await dialog.dismiss();
-  });
-
-  // Proba wstrzykniencia XSS
-  const xssPayload = "<img src=x onerror=alert(1)>";
-  await page.goto("/search?q=" + xssPayload);
-  // Czy wyswietlil sie alert? Jesli tak - XSS!
-  expect(dialogMsg).toBe(""); // Brak alertu = bezpiecznie
-});
-
-test("XSS - stored", async ({ page }) => {
-  const xss = "<script>document.body.innerHTML=\'HACKED\';<\/script>";
-  await page.goto("/comments");
-  await page.fill("#comment", xss);
-  await page.click("button[type=submit]");
-  await page.reload();
-  await expect(page.locator("text=HACKED")).not.toBeVisible();
-});
-\`\`\`
-
-## Testowanie Security Headers
-
-\`\`\`typescript
-test("security headers", async ({ page }) => {
-  const response = await page.goto("/");
-  const headers = response!.headers();
-
-  expect(headers["content-security-policy"]).toBeDefined();
-  expect(headers["strict-transport-security"]).toBeDefined();
-  expect(headers["x-frame-options"]).toBeDefined();
-  expect(headers["x-content-type-options"]).toBe("nosniff");
-  expect(headers["referrer-policy"]).toBeDefined();
-});
-\`\`\`
-
-## Testowanie Authentication
-
-\`\`\`typescript
-test("rate limiting - brute force protection", async ({ page }) => {
-  for (let i = 0; i < 10; i++) {
-    await page.goto("/login");
-    await page.fill("#email", "test" + i + "@test.pl");
-    await page.fill("#password", "wrong");
-    await page.click("button[type=submit]");
-  }
-  await expect(page.locator("text=Too many attempts")).toBeVisible();
-});
-
-test("JWT token storage", async ({ page }) => {
-  await page.goto("/login");
-  await page.fill("#email", "user@test.pl");
-  await page.fill("#password", "password");
-  await page.click("button[type=submit]");
-
-  // Token NIE powinien byc w localStorage
-  const lsToken = await page.evaluate(() => localStorage.getItem("token"));
-  expect(lsToken).toBeNull();
-
-  // Token powinien byc w httpOnly cookie
-  const cookies = await page.context().cookies();
-  const authCookie = cookies.find(c => c.name === "token");
-  expect(authCookie?.httpOnly).toBe(true);
-});
-\`\`\`
-
-## Podsumowanie
-
-Automatyczne testy bezpieczenstwa to nie zastepstwo dla pelnego pentestu - to pierwsza linia obrony. Zintegruj OWASP ZAP, testuj podstawowe wektóry SQLi/XSS, sprawdzaj security headers, weryfikuj authentication. Lap podstawowe podatnosci przy kazdym PR, nie czekaj na roczny audyt.
-
-## Rozdział podręcznikowy
-
-### Wprowadzenie
-
-Zagadnienie **Podstawy testow penetracyjnych** należy rozumieć nie jako pojedynczą technikę, lecz jako fragment większego systemu jakości. W profesjonalnym projekcie tester full stack porusza się pomiędzy wymaganiami biznesowymi, kodem aplikacji, interfejsem użytkownika, API, bazą danych, środowiskiem uruchomieniowym i procesem dostarczania. Ta lekcja mieści się w obszarze **testów niefunkcjonalnych**, a więc koncentruje się na wydajności, bezpieczeństwie, dostępności, regresji wizualnej i zgodności.
-
-Zakres lekcji można streścić następująco: OWASP ZAP integration, SQL injection testing, XSS detection, security headers, authentication bypass, rate limiting, JWT storage security.
-
-### Definicja i podstawy teoretyczne
-
-W sensie inżynierskim omawiane zagadnienie jest sposobem ograniczania niepewności. Test nie jest jedynie skryptem, który „klika” albo „wysyła żądanie”; jest sformalizowaną hipotezą o zachowaniu systemu. Gdy hipoteza zostaje spełniona, zyskujemy uzasadnione zaufanie. Gdy zostaje obalona, otrzymujemy sygnał diagnostyczny, który powinien prowadzić do przyczyny problemu.
-
-Dlatego każde rozwiązanie testowe powinno zawierać trzy warstwy:
-
-1. **Warstwę intencji** – jasno sformułowane ryzyko lub wymaganie, które chcemy sprawdzić.
-2. **Warstwę wykonania** – kod, dane i środowisko potrzebne do przeprowadzenia sprawdzenia.
-3. **Warstwę obserwacji** – asercje, logi, raporty, zrzuty ekranu, ślady wykonania i metryki pozwalające zrozumieć wynik.
-
-Dopiero połączenie tych trzech warstw tworzy test wartościowy. Sam kod bez intencji jest trudny w utrzymaniu; sama intencja bez obserwowalności nie pomaga w diagnozie; obserwowalność bez poprawnego scenariusza generuje szum.
-
-### Stopniowanie złożoności
-
-Na początku wystarcza proste sprawdzenie szczęśliwej ścieżki. Następnie należy dodać przypadki brzegowe, scenariusze negatywne i kontrolę zachowania w warunkach niepełnej dostępności zależności. W dojrzałym projekcie dochodzi jeszcze wymiar utrzymaniowy: koszt uruchomienia, stabilność w CI, czytelność raportu i zgodność z przyjętą strategią testów.
-
-Dobry tester nie pyta wyłącznie: „czy potrafię to zautomatyzować?”. Pyta raczej: „na którym poziomie testu uzyskam najwięcej informacji przy najmniejszym koszcie utrzymania?”. Czasem odpowiedzią będzie test jednostkowy, czasem kontraktowy, czasem eksploracja manualna, a czasem pełny scenariusz end-to-end.
-
-### Praktyczny przykład
-
-Poniższy przykład pokazuje styl, do którego warto dążyć: nazwy opisują intencję, kroki porządkują narrację, a asercje weryfikują rezultat istotny z punktu widzenia użytkownika lub kontraktu systemu.
-
-\`\`\`typescript
-import { test, expect } from '@playwright/test';
-
-test('Podstawy testow penetracyjnych: scenariusz opisany językiem domeny', async ({ page }, testInfo) => {
-  await test.step('Przygotowanie danych i kontekstu', async () => {
-    testInfo.annotations.push({ type: 'risk', description: 'opis ryzyka biznesowego' });
-  });
-
-  await test.step('Wykonanie działania użytkownika', async () => {
-    await page.goto('/');
-  });
-
-  await test.step('Weryfikacja rezultatu', async () => {
-    await expect(page.getByRole('main')).toBeVisible();
-  });
-});
-\`\`\`
-
-Zwróć uwagę, że przykład nie próbuje ukryć znaczenia testu w przypadkowych helperach. Najpierw widzimy cel, potem działanie, a na końcu kryterium oceny. Taka struktura ułatwia code review i pozwala nowej osobie w zespole zrozumieć sens testu bez długiego śledzenia implementacji.
-
-### Studium przypadku
-
-Wyobraź sobie zespół rozwijający platformę sprzedażową. Po wdrożeniu nowej wersji aplikacji klienci zgłaszają, że część zamówień znika z widoku historii, choć płatność została pobrana. Zespół ma test end-to-end sprawdzający złożenie zamówienia, ale test kończy się na komunikacie „Dziękujemy za zakup”. Nie weryfikuje zapisu w bazie, zdarzenia wysłanego do kolejki ani spójności odpowiedzi API.
-
-W takiej sytuacji test daje fałszywe poczucie bezpieczeństwa. Profesjonalne podejście polegałoby na rozbiciu ryzyka na kilka warstw: kontrakt API, integralność danych, zdarzenie domenowe, widoczność w interfejsie i obserwowalność przepływu. Dzięki temu awaria nie jest tajemniczym „flakiem”, lecz konkretną niezgodnością na jednym z poziomów systemu.
-
-### Najlepsze praktyki
-
-- Formułuj nazwy testów językiem domeny, nie językiem implementacji.
-- Zaczynaj od ryzyka, a dopiero potem wybieraj narzędzie.
-- Utrzymuj testy niezależne od kolejności wykonania i współdzielonego stanu.
-- Zastępuj stałe opóźnienia oczekiwaniem na znaczący stan systemu.
-- Dodawaj diagnostykę proporcjonalną do kosztu awarii: trace, logi, identyfikatory korelacyjne, załączniki i metryki.
-- Uzgadniaj konwencje w zespole: nazewnictwo, strukturę katalogów, sposób przygotowania danych i kryteria review.
-
-### Typowe pułapki
-
-Najczęstszą pułapką jest utożsamienie automatyzacji z jakością. Automatyczny test może być szybki, elegancki i całkowicie bezużyteczny, jeżeli sprawdza niewłaściwe ryzyko. Drugą pułapką jest nadmierna abstrakcja: helpery i obiekty stron powinny upraszczać lekturę, a nie tworzyć labirynt zależności. Trzecią jest brak obserwowalności — test, który tylko informuje, że „coś nie działa”, nie jest narzędziem inżynierskim, lecz alarmem bez mapy.
-
-### Powiązania z innymi zagadnieniami
-
-Ten temat łączy się bezpośrednio z projektowaniem przypadków testowych, zarządzaniem danymi, architekturą frameworka, CI/CD oraz diagnostyką. W zależności od kontekstu może wymagać znajomości TypeScriptu, HTTP, SQL, kontenerów, kontraktów API albo narzędzi obserwowalności. Full stack tester nie musi być ekspertem od wszystkiego naraz, ale powinien rozumieć, gdzie przebiega granica odpowiedzialności każdego poziomu systemu.
-
-### Podsumowanie
-
-Kluczowa myśl tej lekcji jest prosta: wartościowy test to kontrolowany eksperyment. Ma cel, warunki, działanie, obserwację i wniosek. Jeżeli którykolwiek z tych elementów jest niejasny, test będzie trudny w utrzymaniu i mało pomocny przy awarii.
-
-### Pytania kontrolne
-
-1. Jakie ryzyko biznesowe lub techniczne jest najważniejsze w tym zagadnieniu?
-2. Czy wybrany poziom testu jest najtańszym poziomem, który daje wiarygodną informację?
-3. Jakie dane testowe są potrzebne i jak zostaną posprzątane?
-4. Co zobaczy osoba analizująca awarię w CI?
-5. Jak ten temat łączy się z API, bazą danych, infrastrukturą albo obserwowalnością?
-`,
-    codeExamples: [
-      `// SQL Injection test
-const vectors = ["\' OR 1=1--", "admin\'--"];
-for (const v of vectors) {
-  await page.fill("#email", v);
-  await page.click("button[type=submit]");
-  await expect(page).not.toHaveURL("**/dashboard");
-}`,
-      `// XSS detection
-let dialogMsg = "";
-page.on("dialog", async (d) => { dialogMsg = d.message(); await d.dismiss(); });
-await page.goto("/search?q=<img src=x onerror=alert(1)>");
-expect(dialogMsg).toBe(""); // No alert = safe`,
-      `// Security headers check
-const resp = await page.goto("/");
-const h = resp!.headers();
-expect(h["content-security-policy"]).toBeDefined();
-expect(h["strict-transport-security"]).toBeDefined();`,
-      `// JWT httpOnly cookie check
-const cookies = await page.context().cookies();
-const token = cookies.find(c => c.name === "token");
-expect(token?.httpOnly).toBe(true);`
-    ],
-    exercises: [
-      { id: "ex-14-4-1", title: "OWASP ZAP", description: "Uruchom ZAP w Dockerze. Przekieruj Playwright przez proxy. Zeskanuj 3 strony." },
-      { id: "ex-14-4-2", title: "SQL Injection", description: "Przetestuj 5 wektorow SQLi na formularzu logowania. Czy aplikacja odporna?" },
-      { id: "ex-14-4-3", title: "XSS detection", description: "Przetestuj reflected XSS przez query params i stored XSS przez formularz." },
-      { id: "ex-14-4-4", title: "Security headers", description: "Sprawdz 5 kluczowych naglowkow bezpieczenstwa. Ktorych brakuje?" },
-      { id: "ex-14-4-5", title: "Rate limiting", description: "Wyslij 20 requestow. Czy aplikacja blokuje po 5 probach?" },
-      { id: "ex-14-4-6", title: "Token storage", description: "Sprawdz czy JWT jest w httpOnly cookie (nie localStorage)." }
-    ],
-    quiz: [
-      { id: "q14-4-1", question: "OWASP ZAP to:", options: ["Framework", "Skaner bezpieczenstwa", "Baza danych", "Plugin CI"], correctAnswer: 1 },
-      { id: "q14-4-2", question: "SQLi wektor to:", options: ["Nic", "\' OR 1=1--", "SELECT *", "DELETE"], correctAnswer: 1 },
-      { id: "q14-4-3", question: "Jak wykryc XSS w Playwright?", options: ["Nic", "page.on(\"dialog\")", "Console.log", "Screenshot"], correctAnswer: 1 },
-      { id: "q14-4-4", question: "CSP chroni przed:", options: ["Nic", "XSS atakami", "SQLi", "CSRF"], correctAnswer: 1 },
-      { id: "q14-4-5", question: "HSTS wymusza:", options: ["Nic", "HTTPS", "HTTP", "WebSocket"], correctAnswer: 1 },
-      { id: "q14-4-6", question: "Rate limiting chroni przed:", options: ["Nic", "Brute force", "Szybkimi testami", "XSS"], correctAnswer: 1 },
-      { id: "q14-4-7", question: "JWT w localStorage jest:", options: ["Bezpieczne", "Niebezpieczne (XSS)", "To samo co cookie", "Zawsze OK"], correctAnswer: 1 },
-      { id: "q14-4-8", question: "Testy security w CI:", options: ["Raz w roku", "Przy kazdym PR", "Nigdy", "Tylko recznie"], correctAnswer: 1 }
-    ],
-    references: [
-      { title: "OWASP ZAP", url: "https://www.zaproxy.org/" },
-      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
-      { title: "OWASP Testing Guide", url: "https://owasp.org/www-project-web-security-testing-guide/" }
-    ],
-    tipsAndTricks: [
-      "OWASP ZAP: docker run -d -p 8080:8080 owasp/zap2docker-stable. 30 sekund setupu.",
-      "Testuj SQLi/XSS przy kazdym PR - to podstawowe wektóry.",
-      "Security headers jako osobny test @security.",
-      "httpOnly cookie dla tokenow - localStorage to prosba o XSS.",
-      "Rate limiting test ostroznie - możesz zablokowac IP testowe.",
-      "Automatyczne testy security = pierwsza linia obrony."
-    ],
-    commonMistakes: [
-      { mistake: "Brak testow security w CI", solution: "Czekanie na roczny pentest. Podstawowe wektóry testuj przy kazdym PR." },
-      { mistake: "JWT w localStorage", solution: "Kazdy XSS kradnie token. httpOnly cookie jest bezpieczne." },
-      { mistake: "Testy security na produkcji", solution: "Nie testuj SQLi/XSS na produkcji. Uzywaj staging environment." },
-      { mistake: "Brak security headers", solution: "CSP, HSTS, X-Frame-Options to podstawa. Bez nich aplikacja to łatwy cel." }
-    ],
-  },
 };
