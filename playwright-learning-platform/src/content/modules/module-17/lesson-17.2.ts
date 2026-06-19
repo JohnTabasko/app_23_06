@@ -4,165 +4,195 @@ export const lesson17_2: Lesson = {
   "id": "17.2",
   "moduleId": 17,
   "title": "Rodzaje testów i piramida testów",
-  "duration": "90 min",
-  "description": "Unit, integration, contract, API, E2E, smoke, sanity, regression, acceptance i kiedy ich używać",
+  "duration": "120 min",
+  "description": "Unit, integration, contract, API, E2E, smoke, sanity, regression i acceptance testing oraz ich miejsce w strategii jakości.",
+  "order": 2,
+  "difficulty": "beginner",
+  "tags": [
+    "test-pyramid",
+    "unit-testing",
+    "integration-testing",
+    "contract-testing",
+    "e2e",
+    "regression"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: Rodzaje testów i piramida testów, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# Rodzaje testów i piramida testów\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **Rodzaje testów i piramida testów** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** Unit, integration, contract, API, E2E, smoke, sanity, regression, acceptance i kiedy ich używać.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`test-pyramid`, `test-levels`, `regression`\n",
+    "objective": "Po ukończeniu lekcji potrafisz odróżnić najważniejsze rodzaje testów, dobrać właściwy poziom testu do ryzyka oraz wyjaśnić, dlaczego piramida testów jest modelem ekonomii informacji, a nie sztywnym przepisem.",
+    "theory": "# Rodzaje testów i piramida testów\n\n## 1. Wprowadzenie: po co klasyfikować testy?\n\nKlasyfikacje testów bywają mylące, jeżeli traktuje się je jak katalog definicji do zapamiętania. Ich prawdziwa wartość polega na czymś innym: pomagają dobrać właściwy sposób sprawdzenia do rodzaju ryzyka. Inaczej testuje się funkcję obliczającą rabat, inaczej kontrakt API, inaczej przepływ płatności, a jeszcze inaczej odporność systemu na awarię zewnętrznej bramki.\n\nFull stack tester powinien rozumieć testy jako warstwy informacji zwrotnej. Każda warstwa ma inną szybkość, koszt utrzymania, dokładność diagnostyczną i poziom realizmu. Test jednostkowy jest szybki i precyzyjny, ale nie mówi, czy cały system działa. Test end-to-end jest realistyczny, ale wolniejszy, droższy i trudniejszy w diagnozie. Dobra strategia nie wybiera jednego poziomu — komponuje je rozsądnie.\n\n## 2. Piramida testów jako model kosztu\n\nPiramida testów sugeruje, że najwięcej powinno być testów niskiego poziomu, mniej testów integracyjnych i stosunkowo niewiele testów E2E. Nie chodzi o magiczne proporcje, lecz o ekonomię. Im wyżej w piramidzie, tym test jest bliższy doświadczeniu użytkownika, ale zwykle wolniejszy, bardziej zależny od środowiska i mniej precyzyjny diagnostycznie.\n\nKlasyczna interpretacja:\n\n- **testy jednostkowe** — szybkie, tanie, precyzyjne; sprawdzają małe fragmenty logiki;\n- **testy integracyjne** — sprawdzają współpracę kilku komponentów, np. serwisu z bazą;\n- **testy kontraktowe** — chronią zgodność między konsumentem i dostawcą API;\n- **testy API** — weryfikują zachowanie usług bez interfejsu użytkownika;\n- **testy E2E** — sprawdzają krytyczne przepływy przez cały system;\n- **testy eksploracyjne** — wykrywają nieznane ryzyka, których nie przewidziano w automatyzacji.\n\nPiramida nie jest dogmatem. W systemach silnie integracyjnych większy nacisk może paść na kontrakty i API. W aplikacji z bardzo złożonym UI większą rolę odegrają testy komponentów i dostępności. Zasada pozostaje jednak ta sama: nie rozwiązuj testem E2E problemu, który można taniej i pewniej wykryć niżej.\n\n## 3. Testy jednostkowe\n\nTest jednostkowy sprawdza niewielką jednostkę zachowania: funkcję, klasę, regułę walidacji, parser, kalkulator ceny. Jego siłą jest szybkość i precyzja. Jeżeli test jednostkowy się nie powiedzie, zwykle wiadomo, gdzie szukać przyczyny.\n\nPrzykładem dobrego kandydata na test jednostkowy jest obliczanie rabatu. Nie ma potrzeby uruchamiać przeglądarki, logować użytkownika i przechodzić przez koszyk tylko po to, aby sprawdzić regułę: „dla zamówień powyżej 500 zł zastosuj 10% rabatu”. Taka reguła powinna być chroniona nisko.\n\n## 4. Testy integracyjne\n\nTest integracyjny sprawdza współpracę elementów: serwisu z repozytorium, endpointu z bazą danych, procesu z kolejką. Jego celem nie jest symulowanie całego świata, ale wykrywanie błędów na granicach komponentów. Błędy integracji są częste: inny format danych, inna transakcja, brak migracji, niepoprawna konfiguracja, zły timeout.\n\n## 5. Testy kontraktowe i API\n\nTesty kontraktowe chronią uzgodnienie między usługami. Konsument API mówi: „potrzebuję pola `status` i `totalPrice` w takim formacie”. Dostawca weryfikuje, czy nadal spełnia tę umowę. Dzięki temu wiele problemów można wykryć przed wdrożeniem, bez uruchamiania pełnego środowiska E2E.\n\nTesty API są natomiast szersze: sprawdzają statusy, body, nagłówki, autoryzację, walidację błędów, idempotencję i kontrakty. Są zwykle szybsze i stabilniejsze niż E2E, dlatego powinny przejmować dużą część odpowiedzialności za logikę backendową.\n\n## 6. Testy E2E\n\nTest E2E powinien chronić przepływy, których awaria byłaby istotna dla użytkownika lub biznesu: rejestrację, zakup, płatność, eksport danych, odzyskanie hasła. Nie powinien jednak duplikować setek wariantów, które można sprawdzić niżej. Dobrze zaprojektowany zestaw E2E jest krótki, stabilny i reprezentuje najważniejsze ścieżki użytkownika.\n\n## 7. Smoke, sanity, regression i acceptance\n\nTe nazwy opisują raczej cel uruchomienia niż poziom techniczny.\n\n- **Smoke tests** odpowiadają na pytanie: czy system w ogóle nadaje się do dalszego testowania?\n- **Sanity tests** sprawdzają wąski zakres po konkretnej zmianie lub poprawce.\n- **Regression tests** chronią przed powrotem starych błędów.\n- **Acceptance tests** potwierdzają spełnienie kryteriów akceptacji biznesowej.\n\nTen sam test może być jednocześnie testem API i częścią regresji. Dlatego warto rozdzielać dwa wymiary: poziom techniczny testu oraz cel jego uruchomienia.\n\n## 8. Case study: checkout w sklepie internetowym\n\nDla przepływu checkout strategia mogłaby wyglądać tak:\n\n- testy jednostkowe: ceny, rabaty, podatki, walidacja kuponu;\n- testy integracyjne: zapis zamówienia, transakcje, rezerwacja magazynu;\n- testy kontraktowe: komunikacja z usługą płatności i faktur;\n- testy API: autoryzacja, statusy błędów, idempotencja płatności;\n- testy E2E: jeden lub dwa krytyczne przepływy zakupu;\n- testy eksploracyjne: nietypowe kupony, cofanie przeglądarki, odświeżenie po płatności;\n- monitoring: błędy płatności, porzucone koszyki, czas odpowiedzi.\n\nTaki rozkład daje dużo większe zaufanie niż kilkadziesiąt testów E2E klikających warianty formularza.\n\n## 9. Podsumowanie\n\nRodzaje testów są narzędziami myślenia. Pomagają świadomie rozłożyć odpowiedzialność między poziomy i uniknąć dwóch skrajności: braku kontroli oraz nadmiaru kosztownej automatyzacji. Full stack tester powinien umieć uzasadnić, dlaczego dany test znajduje się właśnie na tym poziomie, a nie wyżej lub niżej.\n\n## Pytania kontrolne\n\n1. Które ryzyka najlepiej sprawdzać testami jednostkowymi?\n2. Dlaczego test E2E jest kosztowny diagnostycznie?\n3. Czym różni się poziom testu od celu uruchomienia testu?\n4. Kiedy test kontraktowy może zastąpić część testów E2E?\n5. Jak zaprojektować smoke suite dla aplikacji SaaS?\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: Rodzaje testów i piramida testów\nimport { test, expect } from '@playwright/test';\n\ntest.describe('Rodzaje testów i piramida testów', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 17.2.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '17.2', title: 'Rodzaje testów i piramida testów', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: Rodzaje testów i piramida testów\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "// Przykład: ta sama funkcjonalność na różnych poziomach testów.\n\n// 1. Unit: reguła rabatu\nexport function calculateDiscount(total: number): number {\n  return total >= 500 ? total * 0.1 : 0;\n}\n\n// 2. API: endpoint koszyka\n// await request.post('/api/cart/apply-coupon', { data: { code: 'PROMO10' } });\n\n// 3. E2E: użytkownik widzi obniżoną cenę w checkout\n// await expect(page.getByTestId('order-total')).toContainText('450,00 zł');\n",
+      "type TestDecision = {\n  risk: string;\n  preferredLevel: 'unit' | 'integration' | 'contract' | 'api' | 'e2e' | 'exploratory';\n  reason: string;\n};\n\nconst checkoutDecisions: TestDecision[] = [\n  {\n    risk: 'Błędne naliczenie podatku',\n    preferredLevel: 'unit',\n    reason: 'Reguła obliczeniowa jest deterministyczna i tania do sprawdzenia bez UI.',\n  },\n  {\n    risk: 'Brak możliwości złożenia zamówienia przez użytkownika',\n    preferredLevel: 'e2e',\n    reason: 'To krytyczny przepływ biznesowy obejmujący wiele warstw systemu.',\n  },\n];\n"
     ],
     "exercises": [
       {
         "id": "ex-17-2-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „Rodzaje testów i piramida testów” i przypisz do każdego konkretną technikę testowania."
+        "title": "Rozkład testów dla funkcji",
+        "description": "Wybierz funkcję, np. reset hasła, i rozpisz testy na poziomach unit, integration, API, E2E i exploratory."
       },
       {
         "id": "ex-17-2-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "Smoke suite",
+        "description": "Zaprojektuj zestaw pięciu testów smoke dla aplikacji e-commerce. Uzasadnij, dlaczego każdy z nich jest krytyczny."
       },
       {
         "id": "ex-17-2-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Redukcja E2E",
+        "description": "Weź listę dziesięciu testów E2E i zaproponuj, które można przenieść na niższy poziom."
       },
       {
         "id": "ex-17-2-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Cel kontra poziom",
+        "description": "Dla pięciu przykładów określ osobno poziom techniczny testu i cel jego uruchomienia."
       },
       {
         "id": "ex-17-2-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "Kontrakt zamiast E2E",
+        "description": "Opisz sytuację, w której test kontraktowy daje lepszą informację niż test przez UI."
       },
       {
         "id": "ex-17-2-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "Strategia regresji",
+        "description": "Zaprojektuj podział regresji na testy przed mergem, nocne i przed wydaniem."
       }
     ],
     "quiz": [
       {
         "id": "q17-2-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Co najlepiej opisuje piramidę testów?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Sztywny nakaz liczby testów",
+          "Model ekonomii informacji i kosztu utrzymania testów",
+          "Lista narzędzi testowych",
+          "Zasada, że E2E są zawsze najważniejsze"
         ],
         "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "explanation": "Piramida pomaga rozkładać testy tak, aby szybkie i precyzyjne kontrole były możliwie nisko."
       },
       {
         "id": "q17-2-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Który przypadek najlepiej pasuje do testu jednostkowego?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Pełny zakup z płatnością",
+          "Obliczenie rabatu dla wartości koszyka",
+          "Sprawdzenie działania wszystkich mikroserwisów",
+          "Test dostępności całej aplikacji"
         ],
         "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "explanation": "Reguły obliczeniowe są zwykle idealnymi kandydatami na testy jednostkowe."
       },
       {
         "id": "q17-2-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „Rodzaje testów i piramida testów”?",
+        "question": "Czym różni się smoke test od testu E2E?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "Smoke opisuje cel szybkiej kontroli, E2E poziom techniczny testu",
+          "To dokładnie to samo",
+          "Smoke zawsze musi być manualny",
+          "E2E nigdy nie może być smoke testem"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "Smoke suite może zawierać testy E2E, API lub inne — nazwa opisuje cel uruchomienia."
       },
       {
         "id": "q17-2-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Dlaczego nie warto wszystkiego testować przez UI?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "Bo UI nigdy nie ma błędów",
+          "Bo testy UI są zwykle wolniejsze, droższe i mniej precyzyjne diagnostycznie",
+          "Bo Playwright nie obsługuje UI",
+          "Bo użytkownicy nie korzystają z UI"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 1,
+        "explanation": "Testy przez UI są potrzebne, lecz powinny chronić przede wszystkim krytyczne przepływy."
       },
       {
         "id": "q17-2-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Jaki problem rozwiązują testy kontraktowe?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "Sprawdzają wygląd przycisków",
+          "Chronią zgodność oczekiwań między konsumentem i dostawcą API",
+          "Zastępują monitoring",
+          "Służą tylko do testowania baz danych"
         ],
         "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "explanation": "Testy kontraktowe wykrywają niezgodności interfejsów usług przed pełną integracją."
       },
       {
         "id": "q17-2-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Kiedy sanity test jest użyteczny?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Po konkretnej poprawce, aby szybko sprawdzić wąski obszar",
+          "Tylko raz w roku",
+          "Wyłącznie dla testów wydajnościowych",
+          "Jako pełna regresja całego systemu"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Sanity test daje szybką informację, czy konkretna zmiana zachowuje się rozsądnie."
+      },
+      {
+        "id": "q17-2-7",
+        "question": "Co jest główną zaletą testów integracyjnych?",
+        "options": [
+          "Nie wymagają żadnego środowiska",
+          "Wykrywają błędy na granicach komponentów",
+          "Zawsze są szybsze od unit testów",
+          "Nie potrzebują danych"
         ],
         "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "explanation": "Integracja często psuje się na granicach: formaty, konfiguracja, transakcje, zależności."
+      },
+      {
+        "id": "q17-2-8",
+        "question": "Jak wybrać poziom testu?",
+        "options": [
+          "Zawsze najwyższy możliwy",
+          "Najtańszy poziom, który daje wiarygodną informację o ryzyku",
+          "Losowo",
+          "Tylko zgodnie z preferencją testera"
+        ],
+        "correctAnswer": 1,
+        "explanation": "Dobór poziomu testu jest decyzją ekonomiczną i diagnostyczną."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
-      },
-      {
         "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
+        "url": "https://glossary.istqb.org/",
+        "description": "Słownik pojęć testowych przydatny do ujednolicania terminologii w zespole."
       },
       {
         "title": "Agile Testing Quadrants",
-        "url": "https://lisacrispin.com/agile-testing-quadrants/"
+        "url": "https://lisacrispin.com/agile-testing-quadrants/",
+        "description": "Klasyczny model rozmowy o różnych rodzajach testów w zespołach zwinnych."
+      },
+      {
+        "title": "Google Testing Blog",
+        "url": "https://testing.googleblog.com/",
+        "description": "Praktyczne artykuły o strategii testów, utrzymywalności i kosztach jakości."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „Rodzaje testów i piramida testów” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "Jeżeli test E2E sprawdza tylko regułę obliczeniową, prawdopodobnie znajduje się za wysoko.",
+      "Smoke suite powinna być krótka, stabilna i bezwzględnie związana z gotowością systemu do dalszych testów.",
+      "Testy kontraktowe są szczególnie cenne tam, gdzie wiele zespołów rozwija usługi niezależnie.",
+      "Przegląd regresji powinien obejmować usuwanie testów, które nie dostarczają już istotnej informacji."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Mylenie celu testu z poziomem testu",
+        "solution": "Oddziel nazwy typu smoke/regression od poziomów unit/API/E2E."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "Nadmierna liczba E2E",
+        "solution": "Przenieś walidacje reguł, kontraktów i statusów na niższe poziomy."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Brak testów negatywnych w API",
+        "solution": "Sprawdzaj autoryzację, walidację wejścia i błędne stany, nie tylko happy path."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Regresja jako niekontrolowany worek testów",
+        "solution": "Podziel regresję według ryzyka, częstotliwości i czasu wykonania."
       }
     ]
-  },
-  "order": 2,
-  "tags": [
-    "test-pyramid",
-    "test-levels",
-    "regression"
-  ],
-  "difficulty": "beginner"
+  }
 };

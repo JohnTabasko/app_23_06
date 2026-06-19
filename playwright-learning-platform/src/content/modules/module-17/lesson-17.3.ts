@@ -4,166 +4,195 @@ export const lesson17_3: Lesson = {
   "id": "17.3",
   "moduleId": 17,
   "title": "Techniki projektowania testów",
-  "duration": "90 min",
-  "description": "Klasy równoważności, wartości brzegowe, tablice decyzyjne, przejścia stanów i pairwise",
+  "duration": "135 min",
+  "description": "Klasy równoważności, wartości brzegowe, tablice decyzyjne, przejścia stanów, pairwise testing i projektowanie danych testowych.",
+  "order": 3,
+  "difficulty": "beginner",
+  "tags": [
+    "test-design",
+    "equivalence-partitioning",
+    "boundary-value-analysis",
+    "decision-table",
+    "state-transition",
+    "pairwise"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: Techniki projektowania testów, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# Techniki projektowania testów\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **Techniki projektowania testów** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** Klasy równoważności, wartości brzegowe, tablice decyzyjne, przejścia stanów i pairwise.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`test-design`, `bva`, `equivalence`, `pairwise`\n",
+    "objective": "Po ukończeniu lekcji potrafisz projektować przypadki testowe metodycznie, ograniczać liczbę testów bez utraty pokrycia ryzyk oraz dobierać technikę projektowania do charakteru funkcjonalności.",
+    "theory": "# Techniki projektowania testów\n\n## 1. Wprowadzenie: mniej testów, więcej informacji\n\nPoczątkujący tester często próbuje testować przez wyliczenie przykładów: wpiszę taką wartość, potem inną, potem jeszcze jedną. To naturalny początek, ale w większym systemie szybko prowadzi do chaosu. Liczba możliwych danych, stanów i kombinacji rośnie zbyt szybko. Potrzebujemy technik, które pozwalają wybierać przypadki reprezentatywne.\n\nTechniki projektowania testów są narzędziami redukcji nieskończoności. Nie gwarantują wykrycia każdego błędu, ale pomagają pokryć najważniejsze klasy ryzyka w sposób świadomy, uzasadniony i komunikowalny.\n\n## 2. Klasy równoważności\n\nKlasa równoważności to zbiór danych, które z punktu widzenia testowanej reguły powinny być traktowane tak samo. Jeżeli pole wieku akceptuje wartości od 18 do 99, to wartości 20, 35 i 70 należą do tej samej poprawnej klasy. Nie musimy testować każdej z nich, aby uzyskać podstawowe zaufanie do reguły.\n\nDla tego pola możemy wyróżnić klasy:\n\n- poniżej minimum: `wiek < 18`;\n- poprawny zakres: `18 <= wiek <= 99`;\n- powyżej maksimum: `wiek > 99`;\n- brak wartości;\n- wartość nienumeryczna, jeżeli formularz lub API może ją otrzymać.\n\nW praktyce klasy równoważności pomagają redukować liczbę przypadków i jednocześnie unikać losowego wyboru danych.\n\n## 3. Analiza wartości brzegowych\n\nWartości brzegowe są szczególnie podatne na błędy. Programiści często mylą `>` z `>=`, źle obsługują puste kolekcje, pierwszy element, ostatni element, maksymalną długość tekstu albo przełom dat. Dlatego dla zakresu 18–99 warto sprawdzić: 17, 18, 19, 98, 99, 100.\n\nTechnika wartości brzegowych jest jedną z najbardziej praktycznych w codziennej pracy testera. Sprawdza się w formularzach, API, walidacjach, limitach biznesowych, paginacji, rabatach i datach.\n\n## 4. Tablice decyzyjne\n\nTablica decyzyjna porządkuje reguły, które zależą od kilku warunków. Zamiast opisywać je w długim tekście, tworzymy tabelę warunków i oczekiwanych rezultatów.\n\nPrzykład dla darmowej dostawy:\n\n| Wartość koszyka >= 200 zł | Klient Premium | Kod promocyjny FreeShip | Darmowa dostawa |\n|---|---|---|---|\n| tak | nie | nie | tak |\n| nie | tak | nie | tak |\n| nie | nie | tak | tak |\n| nie | nie | nie | nie |\n\nTaka tabela ujawnia luki w wymaganiach. Jeżeli produkt owner nie potrafi wypełnić komórki, znaleźliśmy problem przed implementacją.\n\n## 5. Przejścia stanów\n\nNiektóre systemy są przede wszystkim maszynami stanów. Zamówienie może być nowe, opłacone, wysłane, anulowane, zwrócone. Błędy często pojawiają się nie w samym stanie, lecz w nielegalnym przejściu: anulowanie wysłanego zamówienia, ponowna płatność zamówienia opłaconego albo zwrot przed wysyłką.\n\nTestowanie przejść stanów wymaga dwóch elementów: listy stanów oraz listy dozwolonych i zabronionych przejść. Dobre testy obejmują oba rodzaje: potwierdzają ścieżki prawidłowe i pilnują, aby system odrzucał przejścia niedozwolone.\n\n## 6. Pairwise testing\n\nJeżeli mamy wiele parametrów, pełna kombinatoryka szybko staje się nierealna. Dla pięciu pól po cztery wartości każde otrzymujemy 1024 kombinacje. Pairwise testing opiera się na obserwacji, że wiele błędów wynika z interakcji par parametrów. Zamiast sprawdzać wszystko, dobieramy zestaw przypadków tak, aby każda para wartości wystąpiła przynajmniej raz.\n\nNie jest to technika idealna dla ryzyk krytycznych, ale jest bardzo użyteczna przy konfiguracjach, filtrach, ustawieniach konta, wariantach przeglądarek i macierzach urządzeń.\n\n## 7. Case study: walidacja rejestracji\n\nFormularz rejestracji ma pola: e-mail, hasło, wiek, kraj i zgody marketingowe. Naiwne podejście prowadzi do dziesiątek przypadków bez jasnego uzasadnienia. Metodyczne podejście wygląda inaczej:\n\n- e-mail: poprawny, bez `@`, domena nieistniejąca, pusty;\n- hasło: za krótkie, minimalna długość, maksymalna długość, brak znaku specjalnego;\n- wiek: 17, 18, 99, 100;\n- kraj: obsługiwany, nieobsługiwany;\n- zgody: wymagane zaakceptowane lub niezaakceptowane.\n\nNastępnie reguły zależne od kilku pól zapisujemy jako tablicę decyzyjną, a warianty konfiguracji możemy ograniczyć techniką pairwise.\n\n## 8. Podsumowanie\n\nProjektowanie testów to sztuka wyboru. Dobry tester nie próbuje sprawdzić wszystkiego; próbuje sprawdzić to, co reprezentuje największe ryzyko i największą wartość informacyjną. Techniki takie jak klasy równoważności, wartości brzegowe, tablice decyzyjne, przejścia stanów i pairwise pozwalają prowadzić tę selekcję w sposób profesjonalny.\n\n## Pytania kontrolne\n\n1. Jakie klasy równoważności można wyróżnić dla pola „liczba produktów w koszyku”?\n2. Dlaczego wartości brzegowe są częstym źródłem błędów?\n3. Kiedy tablica decyzyjna jest czytelniejsza niż opis tekstowy?\n4. Jakie nielegalne przejścia stanów mogą wystąpić w procesie zamówienia?\n5. Jakie ograniczenia ma pairwise testing?\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: Techniki projektowania testów\nimport { test, expect } from '@playwright/test';\n\ntest.describe('Techniki projektowania testów', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 17.3.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '17.3', title: 'Techniki projektowania testów', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: Techniki projektowania testów\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "// Przykład: generowanie przypadków dla wartości brzegowych.\nfunction boundaryValues(min: number, max: number): number[] {\n  return [min - 1, min, min + 1, max - 1, max, max + 1];\n}\n\nconst ageCases = boundaryValues(18, 99);\nconsole.log(ageCases); // [17, 18, 19, 98, 99, 100]\n",
+      "// Przykład: tablica decyzyjna jako dane testowe.\ntype ShippingRuleCase = {\n  cartTotal: number;\n  premium: boolean;\n  freeShippingCode: boolean;\n  expectedFreeShipping: boolean;\n};\n\nconst cases: ShippingRuleCase[] = [\n  { cartTotal: 250, premium: false, freeShippingCode: false, expectedFreeShipping: true },\n  { cartTotal: 100, premium: true, freeShippingCode: false, expectedFreeShipping: true },\n  { cartTotal: 100, premium: false, freeShippingCode: true, expectedFreeShipping: true },\n  { cartTotal: 100, premium: false, freeShippingCode: false, expectedFreeShipping: false },\n];\n"
     ],
     "exercises": [
       {
         "id": "ex-17-3-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „Techniki projektowania testów” i przypisz do każdego konkretną technikę testowania."
+        "title": "Klasy równoważności",
+        "description": "Wyznacz klasy równoważności dla pola hasła z wymaganiami: 12–64 znaki, wielka litera, cyfra, znak specjalny."
       },
       {
         "id": "ex-17-3-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "Wartości brzegowe",
+        "description": "Zaprojektuj przypadki brzegowe dla paginacji przy parametrach page i pageSize."
       },
       {
         "id": "ex-17-3-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Tablica decyzyjna",
+        "description": "Utwórz tablicę decyzyjną dla rabatu zależnego od wartości koszyka, typu klienta i kodu promocyjnego."
       },
       {
         "id": "ex-17-3-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Przejścia stanów",
+        "description": "Narysuj stany zamówienia i wskaż co najmniej trzy przejścia niedozwolone."
       },
       {
         "id": "ex-17-3-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "Pairwise",
+        "description": "Dla formularza z czterema polami po trzy wartości zaproponuj zredukowany zestaw przypadków pairwise."
       },
       {
         "id": "ex-17-3-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "Uzasadnienie wyboru",
+        "description": "Wybierz technikę projektowania dla funkcji resetu hasła i uzasadnij decyzję."
       }
     ],
     "quiz": [
       {
         "id": "q17-3-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Czym jest klasa równoważności?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Zbiorem danych traktowanych przez system tak samo",
+          "Listą wszystkich testów E2E",
+          "Raportem z błędów",
+          "Rodzajem mocka"
         ],
-        "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "correctAnswer": 0,
+        "explanation": "Klasa równoważności pozwala wybrać reprezentatywne dane zamiast testować każdą wartość."
       },
       {
         "id": "q17-3-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Dlaczego testujemy wartości brzegowe?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Bo zawsze są najłatwiejsze",
+          "Bo błędy często pojawiają się na granicach zakresów",
+          "Bo zastępują wszystkie inne testy",
+          "Bo wymagają UI"
         ],
         "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "explanation": "Granice zakresów są miejscem częstych pomyłek implementacyjnych."
       },
       {
         "id": "q17-3-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „Techniki projektowania testów”?",
+        "question": "Kiedy warto użyć tablicy decyzyjnej?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "Gdy rezultat zależy od kombinacji kilku warunków",
+          "Gdy mamy jeden prosty input",
+          "Tylko dla testów wydajności",
+          "Wyłącznie w SQL"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "Tablice decyzyjne porządkują reguły zależne od wielu warunków."
       },
       {
         "id": "q17-3-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Co jest istotą testowania przejść stanów?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "Sprawdzanie tylko stanu początkowego",
+          "Weryfikacja dozwolonych i niedozwolonych przejść między stanami",
+          "Pomiar czasu odpowiedzi",
+          "Testowanie kolorów UI"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 1,
+        "explanation": "Błędy często pojawiają się w nielegalnych przejściach, nie tylko w samych stanach."
       },
       {
         "id": "q17-3-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Do czego służy pairwise testing?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "Do pełnego sprawdzenia wszystkich kombinacji",
+          "Do redukcji kombinacji przy zachowaniu pokrycia par wartości",
+          "Do testowania tylko dwóch użytkowników",
+          "Do zastąpienia analizy ryzyka"
         ],
         "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "explanation": "Pairwise ogranicza liczbę przypadków, zachowując pokrycie par parametrów."
       },
       {
         "id": "q17-3-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Która technika najlepiej pasuje do pola wieku 18–99?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Analiza wartości brzegowych",
+          "Testy wizualne",
+          "Monitoring produkcji",
+          "Chaos engineering"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Zakres liczbowy jest klasycznym kandydatem do testów brzegowych."
+      },
+      {
+        "id": "q17-3-7",
+        "question": "Jaki jest częsty błąd przy projektowaniu testów?",
+        "options": [
+          "Uzasadnienie wyboru danych",
+          "Losowy wybór przypadków bez odniesienia do ryzyka",
+          "Użycie tablicy decyzyjnej",
+          "Weryfikacja scenariuszy negatywnych"
         ],
         "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "explanation": "Przypadki testowe powinny wynikać z techniki lub ryzyka, nie z przypadkowej intuicji."
+      },
+      {
+        "id": "q17-3-8",
+        "question": "Czy jedna technika projektowania wystarcza dla złożonej funkcji?",
+        "options": [
+          "Zawsze tak",
+          "Zwykle nie; często łączy się kilka technik",
+          "Tylko gdy testujemy API",
+          "Nie wolno łączyć technik"
+        ],
+        "correctAnswer": 1,
+        "explanation": "Złożone funkcje wymagają połączenia klas, granic, stanów i decyzji."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
-      },
-      {
         "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
+        "url": "https://glossary.istqb.org/",
+        "description": "Słownik pojęć testowych przydatny do ujednolicania terminologii w zespole."
       },
       {
         "title": "Agile Testing Quadrants",
-        "url": "https://lisacrispin.com/agile-testing-quadrants/"
+        "url": "https://lisacrispin.com/agile-testing-quadrants/",
+        "description": "Klasyczny model rozmowy o różnych rodzajach testów w zespołach zwinnych."
+      },
+      {
+        "title": "Google Testing Blog",
+        "url": "https://testing.googleblog.com/",
+        "description": "Praktyczne artykuły o strategii testów, utrzymywalności i kosztach jakości."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „Techniki projektowania testów” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "Jeśli nie potrafisz uzasadnić danych testowych, prawdopodobnie wybrałeś je przypadkowo.",
+      "Dla każdej walidacji liczbowej automatycznie pytaj o wartości: min-1, min, min+1, max-1, max, max+1.",
+      "Tablica decyzyjna jest świetnym narzędziem rozmowy z analitykiem lub product ownerem.",
+      "Pairwise redukuje liczbę testów, ale nie zastępuje testów ryzyk krytycznych."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Testowanie wielu podobnych wartości z tej samej klasy",
+        "solution": "Wybierz reprezentanta klasy i skup się na granicach oraz klasach niepoprawnych."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "Brak scenariuszy niedozwolonych przejść",
+        "solution": "Dla procesów stanowych testuj zarówno przejścia legalne, jak i odrzucane."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Nadmierna kombinatoryka",
+        "solution": "Użyj pairwise albo analizy ryzyka, aby ograniczyć liczbę przypadków."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Projektowanie przypadków po implementacji bez rozmowy o wymaganiach",
+        "solution": "Używaj technik projektowania już podczas refinementu."
       }
     ]
-  },
-  "order": 3,
-  "tags": [
-    "test-design",
-    "bva",
-    "equivalence",
-    "pairwise"
-  ],
-  "difficulty": "beginner"
+  }
 };
