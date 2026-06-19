@@ -1,21 +1,25 @@
-import React, { useMemo, useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { ChevronDown, ChevronRight, CheckCircle2, Circle, BookOpen, Bookmark, StickyNote, Trophy, BarChart3, Target, HelpCircle, Bug, Award, Settings as SettingsIcon, FileText, Youtube, Compass, Box, Terminal, Play, Printer, FlaskConical } from 'lucide-react';
 import { useAppStore } from '@stores/appStore';
-import { DailyChallenges } from './DailyChallenges';
-import { Faq } from './Faq';
-import { Glossary } from './Glossary';
-import { TroubleshootingWizard } from './TroubleshootingWizard';
-import { Settings } from './Settings';
-import { CheatSheets } from './CheatSheets';
-import { VideoTutorials } from './VideoTutorials';
-import { LearningPathWizard } from './LearningPathWizard';
-import { InteractiveSandbox } from './InteractiveSandbox';
-import { ProjectTemplates } from './ProjectTemplates';
-import { ResumeTracker } from './ResumeTracker';
-import { PdfExport } from './PdfExport';
-import { PracticalLab } from './PracticalLab';
 import { cn } from '@lib/utils';
 import type { Module, SidebarSection } from '../types';
+
+const DailyChallenges = lazy(() => import('./DailyChallenges').then((m) => ({ default: m.DailyChallenges })));
+const Faq = lazy(() => import('./Faq').then((m) => ({ default: m.Faq })));
+const Glossary = lazy(() => import('./Glossary').then((m) => ({ default: m.Glossary })));
+const TroubleshootingWizard = lazy(() => import('./TroubleshootingWizard').then((m) => ({ default: m.TroubleshootingWizard })));
+const Settings = lazy(() => import('./Settings').then((m) => ({ default: m.Settings })));
+const CheatSheets = lazy(() => import('./CheatSheets').then((m) => ({ default: m.CheatSheets })));
+const VideoTutorials = lazy(() => import('./VideoTutorials').then((m) => ({ default: m.VideoTutorials })));
+const LearningPathWizard = lazy(() => import('./LearningPathWizard').then((m) => ({ default: m.LearningPathWizard })));
+const InteractiveSandbox = lazy(() => import('./InteractiveSandbox').then((m) => ({ default: m.InteractiveSandbox })));
+const ProjectTemplates = lazy(() => import('./ProjectTemplates').then((m) => ({ default: m.ProjectTemplates })));
+const PdfExport = lazy(() => import('./PdfExport').then((m) => ({ default: m.PdfExport })));
+const PracticalLab = lazy(() => import('./PracticalLab').then((m) => ({ default: m.PracticalLab })));
+
+function PanelFallback() {
+  return <div className="p-4 text-xs text-muted-foreground animate-pulse">Ładowanie sekcji...</div>;
+}
 
 interface SidebarProps {
   modules: Module[];
@@ -151,18 +155,20 @@ export function Sidebar({ modules, currentModuleId, currentLessonId, onSelectLes
           </div>
         )}
 
-        {sidebarSection === 'daily' && <DailyChallenges />}
-        {sidebarSection === 'cheatsheets' && <CheatSheets />}
-        {sidebarSection === 'videos' && <VideoTutorials />}
-        {sidebarSection === 'faq' && <Faq />}
-        {sidebarSection === 'glossary' && <Glossary />}
-        {sidebarSection === 'wizard' && <TroubleshootingWizard />}
-        {sidebarSection === 'path' && <LearningPathWizard />}
-        {sidebarSection === 'templates' && <ProjectTemplates />}
-        {sidebarSection === 'sandbox' && <InteractiveSandbox />}
-        {sidebarSection === 'certificate' && <PdfExport />}
-        {sidebarSection === 'practice' && <PracticalLab />}
-        {sidebarSection === 'settings' && <Settings />}
+        <Suspense fallback={<PanelFallback />}>
+          {sidebarSection === 'daily' && <DailyChallenges />}
+          {sidebarSection === 'cheatsheets' && <CheatSheets />}
+          {sidebarSection === 'videos' && <VideoTutorials />}
+          {sidebarSection === 'faq' && <Faq />}
+          {sidebarSection === 'glossary' && <Glossary />}
+          {sidebarSection === 'wizard' && <TroubleshootingWizard />}
+          {sidebarSection === 'path' && <LearningPathWizard />}
+          {sidebarSection === 'templates' && <ProjectTemplates />}
+          {sidebarSection === 'sandbox' && <InteractiveSandbox />}
+          {sidebarSection === 'certificate' && <PdfExport />}
+          {sidebarSection === 'practice' && <PracticalLab />}
+          {sidebarSection === 'settings' && <Settings />}
+        </Suspense>
       </div>
 
       <div className="p-3 border-t border-border">

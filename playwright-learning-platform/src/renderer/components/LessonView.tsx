@@ -1,13 +1,18 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
-import Editor from '@monaco-editor/react';
 import type { Lesson } from '../types';
 import { ChevronDown, ChevronRight, Copy, Check, Play, Lightbulb, AlertTriangle, ExternalLink, Code2 } from 'lucide-react';
 import { cn } from '@lib/utils';
+
+const Editor = lazy(() => import('@monaco-editor/react'));
+
+function EditorFallback() {
+  return <div className="h-full flex items-center justify-center text-xs text-muted-foreground bg-secondary/30">Ładowanie edytora...</div>;
+}
 
 interface LessonViewProps {
   lesson: Lesson;
@@ -79,21 +84,23 @@ function ExerciseCard({ exercise, index }: { exercise: Lesson['content']['exerci
             <div className="mb-3">
               <div className="text-xs font-medium text-muted-foreground mb-2">Edytor kodu:</div>
               <div className="h-48 border border-border rounded-lg overflow-hidden">
-                <Editor
-                  height="100%"
-                  defaultLanguage="typescript"
-                  theme="vs-dark"
-                  value={userCode}
-                  onChange={(val) => setUserCode(val || '')}
-                  options={{
-                    minimap: { enabled: false },
-                    fontSize: 13,
-                    lineNumbers: 'on',
-                    scrollBeyondLastLine: false,
-                    automaticLayout: true,
-                    tabSize: 2,
-                  }}
-                />
+                <Suspense fallback={<EditorFallback />}>
+                  <Editor
+                    height="100%"
+                    defaultLanguage="typescript"
+                    theme="vs-dark"
+                    value={userCode}
+                    onChange={(val) => setUserCode(val || '')}
+                    options={{
+                      minimap: { enabled: false },
+                      fontSize: 13,
+                      lineNumbers: 'on',
+                      scrollBeyondLastLine: false,
+                      automaticLayout: true,
+                      tabSize: 2,
+                    }}
+                  />
+                </Suspense>
               </div>
               <button
                 className="flex items-center gap-1.5 mt-2 px-3 py-1.5 bg-primary/10 text-primary rounded-md text-xs hover:bg-primary/20 transition-colors"

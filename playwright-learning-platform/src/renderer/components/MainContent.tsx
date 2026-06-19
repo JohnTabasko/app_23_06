@@ -1,14 +1,19 @@
-import React, { useMemo, useState, useCallback } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useState, useCallback } from 'react';
 import { useAppStore } from '@stores/appStore';
-import { getLessonById, getNextLesson, getPrevLesson } from '@content/modules';
-import { LessonView } from './LessonView';
-import { QuizView } from './QuizView';
-import { Playground } from './Playground';
-import { NotesPanel } from './NotesPanel';
-import { ResumeTracker } from './ResumeTracker';
+import { getNextLesson, getPrevLesson, loadLessonById } from '@content/modules';
 import { cn } from '@lib/utils';
 import type { Module, ViewMode } from '../types';
 import { BookOpen, Code2, HelpCircle, Play, Bookmark, StickyNote, ArrowLeft, ArrowRight, CheckCircle2, TrendingUp, Clock } from 'lucide-react';
+
+const LessonView = lazy(() => import('./LessonView').then((m) => ({ default: m.LessonView })));
+const QuizView = lazy(() => import('./QuizView').then((m) => ({ default: m.QuizView })));
+const Playground = lazy(() => import('./Playground').then((m) => ({ default: m.Playground })));
+const NotesPanel = lazy(() => import('./NotesPanel').then((m) => ({ default: m.NotesPanel })));
+const ResumeTracker = lazy(() => import('./ResumeTracker').then((m) => ({ default: m.ResumeTracker })));
+
+function ContentFallback() {
+  return <div className="h-full flex items-center justify-center text-xs text-muted-foreground animate-pulse">Ładowanie...</div>;
+}
 
 interface MainContentProps {
   modules: Module[];
@@ -34,10 +39,28 @@ export function MainContent({ modules, currentModuleId, currentLessonId }: MainC
     [modules, currentModuleId]
   );
 
-  const currentLesson = useMemo(
-    () => (currentModuleId && currentLessonId ? getLessonById(currentModuleId, currentLessonId) : undefined),
-    [currentModuleId, currentLessonId]
-  );
+  const [currentLesson, setCurrentLessonContent] = useState<Module['lessons'][0] | undefined>();
+  const [lessonLoading, setLessonLoading] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadLesson() {
+      if (!currentModuleId || !currentLessonId) {
+        setCurrentLessonContent(undefined);
+        return;
+      }
+      setLessonLoading(true);
+      const lesson = await loadLessonById(currentModuleId, currentLessonId);
+      if (!cancelled) {
+        setCurrentLessonContent(lesson);
+        setLessonLoading(false);
+      }
+    }
+    loadLesson();
+    return () => {
+      cancelled = true;
+    };
+  }, [currentModuleId, currentLessonId]);
 
   const bookmarkKey = currentModuleId && currentLessonId
     ? `${currentModuleId}-${currentLessonId}`
@@ -84,6 +107,10 @@ export function MainContent({ modules, currentModuleId, currentLessonId }: MainC
     []
   );
 
+  if (lessonLoading) {
+    return <ContentFallback />;
+  }
+
   if (!currentModule || !currentLesson) {
     return (
       <div className="flex-1 flex overflow-hidden">
@@ -96,7 +123,7 @@ export function MainContent({ modules, currentModuleId, currentLessonId }: MainC
         </div>
         {/* Resume tracker on the side */}
         <div className="w-72 border-l border-border shrink-0 hidden lg:block">
-          <ResumeTracker />
+          <Suspense fallback={<ContentFallback />}><ResumeTracker /></Suspense>
         </div>
       </div>
     );
@@ -193,22 +220,24 @@ export function MainContent({ modules, currentModuleId, currentLessonId }: MainC
       <div className="flex-1 flex overflow-hidden">
         {/* Main content */}
         <div className={cn('flex-1 overflow-hidden', showNotes && 'border-r border-border')}>
-          {currentView === 'theory' && <LessonView lesson={currentLesson} />}
-          {currentView === 'practice' && <LessonView lesson={currentLesson} showExercises />}
+          {currentView === 'theory' && <Suspense fallback={<ContentFallback />}><LessonView lesson={currentLesson} /></Suspense>}
+          {currentView === 'practice' && <Suspense fallback={<ContentFallback />}><LessonView lesson={currentLesson} showExercises /></Suspense>}
           {currentView === 'quiz' && (
-            <QuizView
-              moduleId={currentLesson.moduleId}
-              lessonId={currentLesson.id}
-              questions={currentLesson.content.quiz}
-            />
+            <Suspense fallback={<ContentFallback />}>
+              <QuizView
+                moduleId={currentLesson.moduleId}
+                lessonId={currentLesson.id}
+                questions={currentLesson.content.quiz}
+              />
+            </Suspense>
           )}
-          {currentView === 'playground' && <Playground />}
+          {currentView === 'playground' && <Suspense fallback={<ContentFallback />}><Playground /></Suspense>}
         </div>
 
         {/* Notes panel */}
         {showNotes && (
           <div className="w-72 shrink-0">
-            <NotesPanel moduleId={currentModule.id} lessonId={currentLesson.id} />
+            <Suspense fallback={<ContentFallback />}><NotesPanel moduleId={currentModule.id} lessonId={currentLesson.id} /></Suspense>
           </div>
         )}
       </div>
