@@ -4,169 +4,200 @@ export const lesson19_1: Lesson = {
   "id": "19.1",
   "moduleId": 19,
   "title": "Vitest/Jest fundamentals",
-  "duration": "90 min",
-  "description": "Struktura testów jednostkowych, matchery, setup, coverage i testowanie funkcji domenowych",
+  "duration": "135 min",
+  "description": "Struktura testów jednostkowych, matchery, setup, coverage, testowanie funkcji domenowych i rola testów unit w piramidzie testów.",
+  "order": 1,
+  "difficulty": "intermediate",
+  "tags": [
+    "vitest",
+    "jest",
+    "unit-testing",
+    "matchers",
+    "coverage",
+    "test-pyramid"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: Vitest/Jest fundamentals, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# Vitest/Jest fundamentals\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **Vitest/Jest fundamentals** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** Struktura testów jednostkowych, matchery, setup, coverage i testowanie funkcji domenowych.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`vitest`, `jest`, `unit-testing`\n",
+    "objective": "Po ukończeniu lekcji potrafisz zaprojektować testy jednostkowe dla logiki domenowej, używać matcherów i setupu testowego, interpretować coverage oraz odróżnić wartościowy test unit od testu kruchego i nadmiernie związanego z implementacją.",
+    "theory": "# Vitest/Jest fundamentals\n\n## 1. Miejsce testów jednostkowych w strategii jakości\n\nTest jednostkowy jest najniższą, najszybszą i zwykle najbardziej precyzyjną formą automatycznej informacji zwrotnej. Nie mówi, czy cały system działa, ale bardzo dobrze odpowiada na pytanie: czy dana reguła, funkcja albo niewielki fragment logiki zachowuje się zgodnie z oczekiwaniem. W dojrzałej strategii testów to właśnie testy jednostkowe przejmują ciężar walidacji reguł biznesowych, transformacji danych, walidatorów, parserów, kalkulatorów, mapperów i funkcji pomocniczych.\n\nFull stack tester powinien znać testy jednostkowe nie po to, aby zastąpić programistów, lecz aby świadomie dobierać poziom testu. Jeżeli reguła rabatu może być sprawdzona w 5 milisekund bez przeglądarki i bazy danych, test E2E jest nadmiarowy. Test E2E może potwierdzić przepływ zakupu, ale to test jednostkowy powinien chronić szczegóły obliczeń.\n\n## 2. Anatomia testu jednostkowego\n\nKlasyczny test ma strukturę Arrange–Act–Assert:\n\n- **Arrange** — przygotowanie danych i zależności;\n- **Act** — wykonanie testowanej operacji;\n- **Assert** — sprawdzenie rezultatu.\n\nTa struktura nie jest formalnością. Pomaga czytelnikowi zrozumieć intencję testu. Test jednostkowy powinien być krótki, deterministyczny i jednoznaczny. Gdy taki test pada, komunikat powinien wskazywać konkretną regułę, a nie zmuszać do analizy połowy systemu.\n\n## 3. Matchery i język asercji\n\nVitest i Jest oferują bogaty zestaw matcherów: `toBe`, `toEqual`, `toContain`, `toThrow`, `toMatchObject`, `toHaveLength`. Dobór matchera wpływa na czytelność testu. `toBe` sprawdza identyczność wartości prymitywnych lub referencji, `toEqual` porównuje strukturę obiektów, `toMatchObject` pozwala sprawdzić istotny fragment większej odpowiedzi.\n\nDobry test sprawdza to, co jest istotne dla zachowania, a nie przypadkowe szczegóły implementacyjne. Jeżeli testujemy wynik obliczenia ceny, nie powinniśmy asercją wiązać się z kolejnością prywatnych wywołań wewnątrz funkcji.\n\n## 4. Test data i przypadki tabelaryczne\n\nDla wielu reguł warto stosować testy tabelaryczne. Zamiast pisać pięć niemal identycznych testów, przygotowujemy listę przypadków i uruchamiamy tę samą logikę dla różnych danych. To szczególnie przydatne przy wartościach brzegowych, klasach równoważności i tablicach decyzyjnych.\n\n## 5. Coverage: pomocna metryka, nie cel sam w sobie\n\nCoverage pokazuje, które linie, gałęzie lub funkcje zostały wykonane podczas testów. Jest przydatny, ale bywa nadużywany. 100% coverage nie oznacza, że system jest dobrze przetestowany. Można wykonać linię kodu bez sensownej asercji. Można też mieć niski coverage w module infrastrukturalnym, który jest dobrze chroniony testami integracyjnymi.\n\nCoverage należy traktować jako wskaźnik rozmowy: gdzie mamy ślepe plamy, a gdzie testy istnieją tylko dla statystyki?\n\n## 6. Case study: rabat w koszyku\n\nZałóżmy, że sklep ma regułę: klient Premium otrzymuje 10% rabatu, ale kod promocyjny może zwiększyć rabat do 15%; rabat nie może przekroczyć 200 zł. Sprawdzanie wszystkich wariantów przez UI byłoby powolne i kruche. Test jednostkowy pozwala szybko pokryć granice i kombinacje.\n\nW E2E zostawiamy jeden przepływ potwierdzający, że rabat jest widoczny użytkownikowi. Szczegółowa matematyka pozostaje w testach unit.\n\n## 7. Podsumowanie\n\nTesty jednostkowe są narzędziem szybkiej, precyzyjnej kontroli logiki. Ich wartość zależy od jakości asercji, doboru przypadków i niezależności od implementacyjnych detali. Full stack tester powinien umieć rozpoznać, kiedy test jednostkowy jest lepszym wyborem niż droższy test wyższego poziomu.\n\n## Pytania kontrolne\n\n1. Jakie cechy ma dobry test jednostkowy?\n2. Dlaczego coverage nie jest samodzielną miarą jakości?\n3. Kiedy użyć `toEqual`, a kiedy `toMatchObject`?\n4. Jak testy tabelaryczne pomagają w projektowaniu przypadków?\n5. Które elementy checkoutu powinny być testowane jednostkowo?\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: Vitest/Jest fundamentals\nimport { test, expect } from '@playwright/test';\n\ntest.describe('Vitest/Jest fundamentals', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 19.1.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '19.1', title: 'Vitest/Jest fundamentals', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: Vitest/Jest fundamentals\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "import { describe, expect, it } from 'vitest';\n\ntype CustomerType = 'regular' | 'premium';\n\nexport function calculateDiscount(total: number, customer: CustomerType, promoCode?: string): number {\n  const baseRate = customer === 'premium' ? 0.1 : 0;\n  const promoRate = promoCode === 'PROMO15' ? 0.15 : baseRate;\n  return Math.min(total * promoRate, 200);\n}\n\ndescribe('calculateDiscount', () => {\n  it.each([\n    { total: 100, customer: 'regular' as const, promoCode: undefined, expected: 0 },\n    { total: 100, customer: 'premium' as const, promoCode: undefined, expected: 10 },\n    { total: 1000, customer: 'premium' as const, promoCode: 'PROMO15', expected: 150 },\n    { total: 3000, customer: 'premium' as const, promoCode: 'PROMO15', expected: 200 },\n  ])('returns $expected for %#', ({ total, customer, promoCode, expected }) => {\n    expect(calculateDiscount(total, customer, promoCode)).toBe(expected);\n  });\n});",
+      "// Przykład asercji częściowej dla dużego obiektu.\nexpect(order).toMatchObject({\n  status: 'paid',\n  customer: {\n    type: 'premium',\n  },\n});\n\n// Test nie wiąże się z polami nieistotnymi dla scenariusza,\n// np. identyfikatorem technicznym albo datą aktualizacji.\n"
     ],
     "exercises": [
       {
         "id": "ex-19-1-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „Vitest/Jest fundamentals” i przypisz do każdego konkretną technikę testowania."
+        "title": "Reguła rabatu",
+        "description": "Napisz testy tabelaryczne dla funkcji naliczającej rabat z limitem maksymalnym."
       },
       {
         "id": "ex-19-1-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "Dobór matcherów",
+        "description": "Dla pięciu asercji wybierz właściwy matcher i uzasadnij decyzję."
       },
       {
         "id": "ex-19-1-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Granice i klasy",
+        "description": "Zaprojektuj testy jednostkowe dla walidacji wieku 18–99."
       },
       {
         "id": "ex-19-1-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Coverage review",
+        "description": "Przeanalizuj raport coverage i wskaż miejsca, gdzie brakuje sensownych asercji."
       },
       {
         "id": "ex-19-1-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "Refaktor testu",
+        "description": "Przepisz długi test z wieloma przypadkami na test tabelaryczny."
       },
       {
         "id": "ex-19-1-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "Unit czy E2E",
+        "description": "Wskaż, które elementy procesu checkout powinny być testowane jednostkowo, a które E2E."
       }
     ],
     "quiz": [
       {
         "id": "q19-1-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Co jest główną zaletą testów jednostkowych?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Realizm pełnego systemu",
+          "Szybkość i precyzyjna diagnoza logiki",
+          "Brak potrzeby asercji",
+          "Zastąpienie wszystkich innych testów"
         ],
         "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "explanation": "Testy unit szybko wskazują problem w małej jednostce zachowania."
       },
       {
         "id": "q19-1-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Co oznacza struktura Arrange–Act–Assert?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Przygotowanie, wykonanie i sprawdzenie",
+          "Instalację, deploy i monitoring",
+          "Trzy typy commitów",
+          "Rodzaj coverage"
         ],
-        "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "correctAnswer": 0,
+        "explanation": "AAA porządkuje narrację testu."
       },
       {
         "id": "q19-1-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „Vitest/Jest fundamentals”?",
+        "question": "Dlaczego 100% coverage nie gwarantuje jakości?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "Bo coverage nie mówi, czy asercje sprawdzają sensowne zachowanie",
+          "Bo coverage zawsze jest błędny",
+          "Bo działa tylko w E2E",
+          "Bo usuwa testy"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "Kod może być wykonany bez wartościowej weryfikacji."
       },
       {
         "id": "q19-1-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Kiedy użyć testów tabelarycznych?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "Gdy ta sama reguła ma wiele wariantów danych",
+          "Tylko przy screenshotach",
+          "Nigdy w TypeScript",
+          "Wyłącznie w testach manualnych"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 0,
+        "explanation": "Testy tabelaryczne redukują duplikację i ujawniają przypadki."
       },
       {
         "id": "q19-1-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Który element checkoutu najlepiej testować jednostkowo?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "Obliczanie rabatu",
+          "Pełną płatność przez UI",
+          "Logowanie przez przeglądarkę",
+          "Renderowanie całego portalu"
         ],
-        "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "correctAnswer": 0,
+        "explanation": "Reguła obliczeniowa jest deterministyczna i tania do sprawdzenia nisko."
       },
       {
         "id": "q19-1-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Jaki jest częsty antywzorzec testu unit?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Testowanie prywatnych szczegółów implementacji zamiast zachowania",
+          "Użycie danych brzegowych",
+          "Czytelna nazwa testu",
+          "Asercja wyniku"
         ],
-        "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "correctAnswer": 0,
+        "explanation": "Test związany z implementacją utrudnia refaktor bez zmiany zachowania."
+      },
+      {
+        "id": "q19-1-7",
+        "question": "Do czego służy toMatchObject?",
+        "options": [
+          "Do sprawdzenia istotnego fragmentu obiektu",
+          "Do kliknięcia przycisku",
+          "Do instalacji zależności",
+          "Do uruchomienia CI"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Matcher pozwala uniknąć wiązania testu z nieistotnymi polami."
+      },
+      {
+        "id": "q19-1-8",
+        "question": "Co powinien komunikować dobry test jednostkowy?",
+        "options": [
+          "Konkretną regułę i oczekiwany rezultat",
+          "Nazwę IDE autora",
+          "Kolor tła aplikacji",
+          "Losową wartość"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Nazwa i asercje powinny opisywać zachowanie domenowe."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
-      },
-      {
-        "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
-      },
-      {
         "title": "Vitest Guide",
-        "url": "https://vitest.dev/guide/"
+        "url": "https://vitest.dev/guide/",
+        "description": "Dokumentacja nowoczesnego runnera testów jednostkowych dla ekosystemu Vite."
       },
       {
-        "title": "Testing Library",
-        "url": "https://testing-library.com/docs/"
+        "title": "Jest Documentation",
+        "url": "https://jestjs.io/docs/getting-started",
+        "description": "Klasyczne narzędzie testowe, którego pojęcia są nadal powszechne w projektach JavaScript/TypeScript."
+      },
+      {
+        "title": "Testing Library Documentation",
+        "url": "https://testing-library.com/docs/",
+        "description": "Podejście do testowania komponentów przez zachowanie użytkownika, a nie szczegóły implementacji."
+      },
+      {
+        "title": "Martin Fowler - Test Double",
+        "url": "https://martinfowler.com/bliki/TestDouble.html",
+        "description": "Klasyczny opis dublerów testowych: dummy, fake, stub, spy i mock."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „Vitest/Jest fundamentals” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "Test jednostkowy powinien padać z powodu jednej reguły, nie całego systemu.",
+      "Jeżeli test unit wymaga bazy i przeglądarki, prawdopodobnie nie jest unit.",
+      "Coverage traktuj jako mapę pytań, nie jako medal jakości.",
+      "Testy tabelaryczne świetnie łączą się z technikami projektowania przypadków."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Testowanie implementacji",
+        "solution": "Sprawdzaj rezultat widoczny w API funkcji, nie prywatne kroki."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "Brak przypadków brzegowych",
+        "solution": "Dodaj dane wynikające z klas równoważności i wartości brzegowych."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Ślepa pogoń za coverage",
+        "solution": "Oceniaj jakość asercji i pokrycie ryzyka."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Duplikacja testów",
+        "solution": "Użyj testów tabelarycznych lub helperów danych."
       }
     ]
-  },
-  "order": 1,
-  "tags": [
-    "vitest",
-    "jest",
-    "unit-testing"
-  ],
-  "difficulty": "intermediate"
+  }
 };

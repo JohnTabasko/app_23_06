@@ -4,168 +4,199 @@ export const lesson19_3: Lesson = {
   "id": "19.3",
   "moduleId": 19,
   "title": "React Testing Library i component testing",
-  "duration": "90 min",
-  "description": "Testowanie komponentów przez zachowanie użytkownika, accessibility queries i eventy",
+  "duration": "135 min",
+  "description": "Testowanie komponentów przez zachowanie użytkownika, accessibility queries, eventy, granice komponentów i relacja z Playwright Component Testing.",
+  "order": 3,
+  "difficulty": "intermediate",
+  "tags": [
+    "react-testing-library",
+    "component-testing",
+    "accessibility",
+    "user-event",
+    "frontend"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: React Testing Library i component testing, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# React Testing Library i component testing\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **React Testing Library i component testing** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** Testowanie komponentów przez zachowanie użytkownika, accessibility queries i eventy.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`react-testing-library`, `component-testing`\n",
+    "objective": "Po ukończeniu lekcji potrafisz testować komponenty przez ich zachowanie, używać zapytań dostępnościowych, odróżniać test komponentu od testu E2E i unikać wiązania testów z implementacją Reacta.",
+    "theory": "# React Testing Library i component testing\n\n## 1. Test komponentu jako test zachowania\n\nReact Testing Library powstała jako odpowiedź na testy zbyt mocno związane z implementacją komponentów. Zamiast sprawdzać stan wewnętrzny, nazwy klas albo prywatne metody, test powinien patrzeć na komponent tak, jak patrzy użytkownik: przez teksty, role, etykiety, formularze i interakcje.\n\nGłówna zasada brzmi: im bardziej test przypomina sposób używania aplikacji, tym większe daje zaufanie. Nie oznacza to, że każdy test komponentu ma być miniaturowym E2E. Oznacza raczej, że komponent testujemy przez jego publiczne zachowanie.\n\n## 2. Zapytania dostępnościowe\n\nNajlepszym wyborem są zapytania oparte na dostępności: `getByRole`, `getByLabelText`, `getByPlaceholderText`, `getByText`. Jeżeli komponent nie da się znaleźć takimi metodami, to często nie tylko problem testu, ale również problem dostępności.\n\nTest komponentu może więc pełnić podwójną rolę: sprawdza zachowanie i wymusza semantyczny HTML.\n\n## 3. user-event zamiast sztucznego wywołania callbacka\n\nUżytkownik nie wywołuje funkcji `onSubmit` bezpośrednio. Użytkownik wpisuje tekst, klika przycisk, używa klawiatury. Biblioteka `user-event` modeluje te interakcje dokładniej niż proste `fireEvent`, dlatego jest preferowana w testach zachowania.\n\n## 4. Granice testów komponentów\n\nTest komponentu jest tańszy niż E2E, ale mniej realistyczny. Dobrze sprawdza walidacje formularza, stany ładowania, zachowanie przy błędach, dostępność i renderowanie wariantów. Nie powinien udawać pełnej integracji z backendem, routerem, autoryzacją i bazą danych. Te aspekty wymagają testów integracyjnych, API lub E2E.\n\n## 5. Case study: formularz logowania\n\nFormularz logowania ma walidować pusty e-mail, pokazywać spinner podczas wysyłki i komunikat błędu przy niepoprawnych danych. Test komponentu może sprawdzić wszystkie te stany bez uruchamiania pełnej aplikacji. Jeden test E2E wystarczy później do potwierdzenia, że prawdziwy formularz współpracuje z backendem.\n\n## 6. Podsumowanie\n\nTesty komponentów są mostem między unit a E2E. Dają szybką informację o zachowaniu UI, szczególnie tam, gdzie liczą się warianty stanu i dostępność. Największą wartość mają wtedy, gdy są pisane językiem użytkownika, a nie językiem implementacji Reacta.\n\n## Pytania kontrolne\n\n1. Dlaczego `getByRole` jest lepsze niż selektor klasy CSS?\n2. Kiedy test komponentu jest lepszy niż E2E?\n3. Jakie ryzyko niesie testowanie stanu wewnętrznego komponentu?\n4. Po co używać user-event?\n5. Jak test komponentu może poprawiać dostępność?\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: React Testing Library i component testing\nimport { test, expect } from '@playwright/test';\n\ntest.describe('React Testing Library i component testing', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 19.3.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '19.3', title: 'React Testing Library i component testing', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: React Testing Library i component testing\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "import { render, screen } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport { expect, it, vi } from 'vitest';\n\nit('shows validation error for empty login form', async () => {\n  const user = userEvent.setup();\n  const onSubmit = vi.fn();\n\n  render(<LoginForm onSubmit={onSubmit} />);\n  await user.click(screen.getByRole('button', { name: /zaloguj/i }));\n\n  expect(screen.getByText(/podaj adres e-mail/i)).toBeVisible();\n  expect(onSubmit).not.toHaveBeenCalled();\n});\n",
+      "// Antywzorzec: test szczegółów implementacji.\nexpect(wrapper.state('isLoading')).toBe(true);\n\n// Lepsze: test obserwowalnego zachowania.\nexpect(screen.getByRole('status', { name: /logowanie/i })).toBeVisible();\n"
     ],
     "exercises": [
       {
         "id": "ex-19-3-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „React Testing Library i component testing” i przypisz do każdego konkretną technikę testowania."
+        "title": "Formularz logowania",
+        "description": "Napisz test komponentu sprawdzający walidację pustych pól."
       },
       {
         "id": "ex-19-3-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "Stan ładowania",
+        "description": "Przetestuj spinner lub komunikat statusu podczas wysyłki formularza."
       },
       {
         "id": "ex-19-3-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Dostępne zapytania",
+        "description": "Przepisz test używający querySelector na getByRole i getByLabelText."
       },
       {
         "id": "ex-19-3-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Błąd API",
+        "description": "Zamockuj odpowiedź błędu i sprawdź komunikat użytkownika."
       },
       {
         "id": "ex-19-3-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "Granice komponentu",
+        "description": "Wskaż, co powinno zostać w teście komponentu, a co przenieść do E2E."
       },
       {
         "id": "ex-19-3-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "Review dostępności",
+        "description": "Na podstawie testu wskaż brakujące role, etykiety lub komunikaty statusu."
       }
     ],
     "quiz": [
       {
         "id": "q19-3-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Jaka jest główna zasada React Testing Library?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Testuj komponent przez zachowanie użytkownika",
+          "Testuj prywatne metody",
+          "Testuj klasy CSS",
+          "Unikaj asercji"
         ],
-        "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "correctAnswer": 0,
+        "explanation": "RTL promuje testowanie publicznego zachowania komponentu."
       },
       {
         "id": "q19-3-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Dlaczego getByRole jest wartościowe?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Łączy test z semantyką i dostępnością",
+          "Zawsze jest krótsze",
+          "Ukrywa błędy",
+          "Działa tylko w E2E"
         ],
-        "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "correctAnswer": 0,
+        "explanation": "Role odzwierciedlają sposób, w jaki technologie wspomagające widzą UI."
       },
       {
         "id": "q19-3-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „React Testing Library i component testing”?",
+        "question": "Co jest antywzorcem w testach komponentów?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "Sprawdzanie stanu wewnętrznego zamiast zachowania",
+          "Użycie user-event",
+          "Asercja komunikatu błędu",
+          "Test dostępności"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "Stan wewnętrzny jest szczegółem implementacji."
       },
       {
         "id": "q19-3-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Kiedy komponent testing jest szczególnie użyteczny?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "Przy wielu wariantach UI i walidacjach",
+          "Do pełnej płatności produkcyjnej",
+          "Do testów bazy danych",
+          "Do deploymentu"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 0,
+        "explanation": "Komponenty dobrze testują warianty stanu UI szybko i lokalnie."
       },
       {
         "id": "q19-3-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Po co używać user-event?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "Aby modelować interakcje bliższe użytkownikowi",
+          "Aby ominąć DOM",
+          "Aby usunąć asercje",
+          "Aby pisać mniej czytelne testy"
         ],
-        "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "correctAnswer": 0,
+        "explanation": "user-event lepiej odwzorowuje wpisywanie, kliknięcia i klawiaturę."
       },
       {
         "id": "q19-3-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Co powinien sprawdzić test błędu API w komponencie?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Komunikat widoczny dla użytkownika",
+          "Prywatną nazwę hooka",
+          "Kolejność importów",
+          "Kolor w edytorze"
         ],
-        "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "correctAnswer": 0,
+        "explanation": "Użytkownika interesuje czytelna informacja o błędzie."
+      },
+      {
+        "id": "q19-3-7",
+        "question": "Czy test komponentu zastępuje E2E?",
+        "options": [
+          "Nie, uzupełnia go na niższym poziomie",
+          "Tak, zawsze",
+          "Tylko w backendzie",
+          "Nie można testować komponentów"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Test komponentu jest szybszy, ale mniej realistyczny niż E2E."
+      },
+      {
+        "id": "q19-3-8",
+        "question": "Co może ujawnić trudność w użyciu getByRole?",
+        "options": [
+          "Problem semantyki lub dostępności komponentu",
+          "Brak TypeScriptu",
+          "Zawsze błąd Playwrighta",
+          "Konieczność usunięcia testu"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Jeśli element nie ma roli lub nazwy, może być też trudny dla technologii wspomagających."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
-      },
-      {
-        "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
-      },
-      {
         "title": "Vitest Guide",
-        "url": "https://vitest.dev/guide/"
+        "url": "https://vitest.dev/guide/",
+        "description": "Dokumentacja nowoczesnego runnera testów jednostkowych dla ekosystemu Vite."
       },
       {
-        "title": "Testing Library",
-        "url": "https://testing-library.com/docs/"
+        "title": "Jest Documentation",
+        "url": "https://jestjs.io/docs/getting-started",
+        "description": "Klasyczne narzędzie testowe, którego pojęcia są nadal powszechne w projektach JavaScript/TypeScript."
+      },
+      {
+        "title": "Testing Library Documentation",
+        "url": "https://testing-library.com/docs/",
+        "description": "Podejście do testowania komponentów przez zachowanie użytkownika, a nie szczegóły implementacji."
+      },
+      {
+        "title": "Martin Fowler - Test Double",
+        "url": "https://martinfowler.com/bliki/TestDouble.html",
+        "description": "Klasyczny opis dublerów testowych: dummy, fake, stub, spy i mock."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „React Testing Library i component testing” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "Zaczynaj od getByRole i getByLabelText; test będzie bliżej użytkownika.",
+      "Nie testuj hooków i stanu, jeśli możesz sprawdzić tekst, rolę lub zachowanie.",
+      "Komponent testing jest świetny dla wariantów błędów i stanów ładowania.",
+      "Trudny test często sygnalizuje zbyt duży komponent."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Selektory CSS w testach komponentów",
+        "solution": "Preferuj zapytania dostępnościowe."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "Testowanie implementacji Reacta",
+        "solution": "Sprawdzaj DOM i zachowanie widoczne dla użytkownika."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Zbyt duży zakres testu komponentu",
+        "solution": "Prawdziwe integracje zostaw testom API/E2E."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Brak testów stanów błędu",
+        "solution": "Mockuj odpowiedź błędną i sprawdzaj komunikat."
       }
     ]
-  },
-  "order": 3,
-  "tags": [
-    "react-testing-library",
-    "component-testing"
-  ],
-  "difficulty": "intermediate"
+  }
 };

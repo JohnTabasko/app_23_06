@@ -4,169 +4,200 @@ export const lesson19_4: Lesson = {
   "id": "19.4",
   "moduleId": 19,
   "title": "Backend integration testing",
-  "duration": "90 min",
-  "description": "Supertest, testy endpointów, baza testowa, transakcje i uruchamianie aplikacji w testach",
+  "duration": "135 min",
+  "description": "Testy endpointów, uruchamianie aplikacji w testach, Supertest, baza testowa, transakcje, migracje i izolacja danych.",
+  "order": 4,
+  "difficulty": "intermediate",
+  "tags": [
+    "backend",
+    "integration-testing",
+    "supertest",
+    "database",
+    "transactions",
+    "api"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: Backend integration testing, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# Backend integration testing\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **Backend integration testing** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** Supertest, testy endpointów, baza testowa, transakcje i uruchamianie aplikacji w testach.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`backend`, `supertest`, `integration`\n",
+    "objective": "Po ukończeniu lekcji potrafisz zaprojektować test integracyjny backendu, który uruchamia realne warstwy aplikacji, kontroluje bazę danych i daje większe zaufanie niż test jednostkowy z mockami.",
+    "theory": "# Backend integration testing\n\n## 1. Dlaczego testy integracyjne backendu są potrzebne?\n\nTest jednostkowy mówi, że pojedyncza reguła działa. Test E2E mówi, że użytkownik może przejść przez system. Pomiędzy nimi znajduje się ogromny obszar: endpointy, serwisy, baza danych, transakcje, middleware, walidacja, autoryzacja i konfiguracja. Test integracyjny backendu sprawdza właśnie tę współpracę.\n\nTo jeden z najcenniejszych poziomów testów full stack. Jest zwykle szybszy i stabilniejszy niż E2E, a jednocześnie bardziej realistyczny niż unit z mockami.\n\n## 2. Co powinno być prawdziwe, a co kontrolowane?\n\nW teście integracyjnym warto uruchomić prawdziwy kod aplikacji: routing, walidację, serwisy, repozytoria i bazę testową. Zależności zewnętrzne, takie jak płatności, SMS albo e-mail, można zastąpić adapterem testowym, sandboxem lub fake.\n\nCelem jest sprawdzenie integracji wewnątrz systemu, nie wykonywanie kosztownych operacji w świecie zewnętrznym.\n\n## 3. Baza testowa i izolacja danych\n\nNajwiększym wyzwaniem jest stan. Testy integracyjne muszą być niezależne od kolejności i powtarzalne. Popularne strategie:\n\n- osobna baza dla testów;\n- migracje uruchamiane przed suite;\n- seed minimalnych danych;\n- transakcja rollback po teście;\n- unikalny `runId` w danych;\n- czyszczenie tabel po teście.\n\nNajważniejsze: test nie może zakładać, że poprzedni test zostawił dane w konkretnym stanie.\n\n## 4. Testowanie endpointów\n\nTest endpointu powinien obejmować więcej niż status 200. Warto sprawdzić:\n\n- status odpowiedzi;\n- strukturę body;\n- walidację błędnych danych;\n- autoryzację;\n- efekt w bazie;\n- zdarzenie lub audyt, jeśli jest częścią kontraktu;\n- idempotencję, jeśli endpoint może być ponawiany.\n\n## 5. Case study: tworzenie zamówienia\n\nEndpoint `POST /orders` przyjmuje koszyk i tworzy zamówienie. Test integracyjny powinien wysłać request, sprawdzić odpowiedź, a następnie odczytać bazę i potwierdzić, że zamówienie oraz pozycje zostały zapisane spójnie. Nie trzeba uruchamiać przeglądarki. Nie trzeba też mockować repozytorium — właśnie baza jest tutaj kluczową granicą integracji.\n\n## 6. Podsumowanie\n\nTesty integracyjne backendu są kręgosłupem zaufania do usług. Łączą realizm z rozsądnym kosztem i pozwalają wykrywać błędy, których unit nie zobaczy, a E2E zdiagnozuje zbyt późno. Dla full stack testera to poziom obowiązkowy.\n\n## Pytania kontrolne\n\n1. Czym test integracyjny backendu różni się od unit testu?\n2. Jak zapewnić izolację danych w bazie testowej?\n3. Co poza statusem HTTP warto sprawdzać w endpointach?\n4. Które zależności zewnętrzne warto zastąpić fake lub sandboxem?\n5. Dlaczego test integracyjny może zastąpić część E2E?\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: Backend integration testing\nimport { test, expect } from '@playwright/test';\n\ntest.describe('Backend integration testing', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 19.4.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '19.4', title: 'Backend integration testing', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: Backend integration testing\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "import request from 'supertest';\nimport { expect, it } from 'vitest';\nimport { createApp } from '../src/app';\nimport { db } from '../src/db';\n\nit('creates order and persists order items', async () => {\n  const app = createApp();\n  const runId = `it-${Date.now()}`;\n\n  const response = await request(app)\n    .post('/api/orders')\n    .send({ externalId: runId, items: [{ sku: 'SKU-1', quantity: 2 }] })\n    .expect(201);\n\n  expect(response.body).toMatchObject({ status: 'new' });\n\n  const order = await db.order.findByExternalId(runId);\n  expect(order.items).toHaveLength(1);\n  expect(order.items[0]).toMatchObject({ sku: 'SKU-1', quantity: 2 });\n});\n",
+      "// Strategia transakcyjna — pseudokod.\nbeforeEach(async () => {\n  await db.beginTransaction();\n});\n\nafterEach(async () => {\n  await db.rollback();\n});\n\n// Każdy test widzi czysty stan, a dane nie przeciekają do kolejnych przypadków.\n"
     ],
     "exercises": [
       {
         "id": "ex-19-4-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „Backend integration testing” i przypisz do każdego konkretną technikę testowania."
+        "title": "Endpoint create order",
+        "description": "Napisz test integracyjny POST /orders sprawdzający response i zapis w bazie."
       },
       {
         "id": "ex-19-4-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "Autoryzacja",
+        "description": "Dodaj test 401/403 dla endpointu wymagającego roli admina."
       },
       {
         "id": "ex-19-4-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Walidacja błędów",
+        "description": "Sprawdź response 400 i strukturę błędu dla niepoprawnego body."
       },
       {
         "id": "ex-19-4-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Izolacja danych",
+        "description": "Wybierz strategię izolacji danych dla testów równoległych i uzasadnij decyzję."
       },
       {
         "id": "ex-19-4-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "Migracje testowe",
+        "description": "Opisz, kiedy uruchamiać migracje i seed w pipeline testów integracyjnych."
       },
       {
         "id": "ex-19-4-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "Redukcja E2E",
+        "description": "Wskaż trzy scenariusze E2E, które można zastąpić testami backend integration."
       }
     ],
     "quiz": [
       {
         "id": "q19-4-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Co sprawdza test integracyjny backendu?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Współpracę realnych warstw aplikacji",
+          "Tylko prywatną funkcję",
+          "Wyłącznie CSS",
+          "Manualną eksplorację"
         ],
-        "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "correctAnswer": 0,
+        "explanation": "Test integracyjny uruchamia kilka komponentów razem."
       },
       {
         "id": "q19-4-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Co jest częstym problemem testów integracyjnych?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Stan bazy i izolacja danych",
+          "Brak możliwości asercji",
+          "Brak HTTP",
+          "Niemożność uruchomienia w CI"
         ],
-        "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "correctAnswer": 0,
+        "explanation": "Stan musi być kontrolowany, aby testy były powtarzalne."
       },
       {
         "id": "q19-4-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „Backend integration testing”?",
+        "question": "Co warto sprawdzić poza statusem 201?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "Body i efekt w bazie",
+          "Kolor terminala",
+          "Nazwę IDE",
+          "Losowy timeout"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "Status nie wystarcza do potwierdzenia zachowania."
       },
       {
         "id": "q19-4-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Która zależność może zostać zastąpiona sandboxem?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "Bramka płatnicza",
+          "Walidacja lokalna stringa",
+          "Typ TypeScript",
+          "Matcher Vitest"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 0,
+        "explanation": "Zewnętrzne usługi warto kontrolować w testach."
       },
       {
         "id": "q19-4-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Dlaczego test backend integration bywa lepszy niż E2E?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "Jest szybszy i precyzyjniej diagnozuje warstwę backendu",
+          "Zawsze zastępuje UI",
+          "Nie wymaga asercji",
+          "Nie potrzebuje danych"
         ],
-        "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "correctAnswer": 0,
+        "explanation": "Daje realizm backendu bez kosztu przeglądarki."
       },
       {
         "id": "q19-4-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Co oznacza rollback po teście?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Wycofanie zmian w bazie po zakończeniu testu",
+          "Usunięcie repozytorium",
+          "Reset przeglądarki",
+          "Zmianę branchy"
         ],
-        "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "correctAnswer": 0,
+        "explanation": "Rollback pomaga utrzymać izolację danych."
+      },
+      {
+        "id": "q19-4-7",
+        "question": "Kiedy użyć unikalnego runId?",
+        "options": [
+          "Gdy testy mogą działać równolegle i tworzyć dane",
+          "Tylko w CSS",
+          "Nigdy",
+          "Zamiast asercji"
+        ],
+        "correctAnswer": 0,
+        "explanation": "runId pomaga odróżnić dane konkretnego uruchomienia."
+      },
+      {
+        "id": "q19-4-8",
+        "question": "Co jest antywzorcem?",
+        "options": [
+          "Test zależny od danych zostawionych przez poprzedni test",
+          "Osobna baza testowa",
+          "Asercja efektu w DB",
+          "Walidacja błędu 400"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Zależność od kolejności niszczy powtarzalność testów."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
-      },
-      {
-        "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
-      },
-      {
         "title": "Vitest Guide",
-        "url": "https://vitest.dev/guide/"
+        "url": "https://vitest.dev/guide/",
+        "description": "Dokumentacja nowoczesnego runnera testów jednostkowych dla ekosystemu Vite."
       },
       {
-        "title": "Testing Library",
-        "url": "https://testing-library.com/docs/"
+        "title": "Jest Documentation",
+        "url": "https://jestjs.io/docs/getting-started",
+        "description": "Klasyczne narzędzie testowe, którego pojęcia są nadal powszechne w projektach JavaScript/TypeScript."
+      },
+      {
+        "title": "Testing Library Documentation",
+        "url": "https://testing-library.com/docs/",
+        "description": "Podejście do testowania komponentów przez zachowanie użytkownika, a nie szczegóły implementacji."
+      },
+      {
+        "title": "Martin Fowler - Test Double",
+        "url": "https://martinfowler.com/bliki/TestDouble.html",
+        "description": "Klasyczny opis dublerów testowych: dummy, fake, stub, spy i mock."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „Backend integration testing” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "Test integracyjny powinien uruchamiać prawdziwą ścieżkę aplikacji, ale kontrolować świat zewnętrzny.",
+      "Status HTTP to początek, nie koniec asercji.",
+      "Izolacja danych jest warunkiem równoległości.",
+      "Jeżeli E2E pada na backendzie, rozważ przeniesienie części kontroli do integration testu."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Współdzielony stan testów",
+        "solution": "Użyj transakcji, cleanupu albo unikalnych danych."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "Sprawdzanie tylko statusu",
+        "solution": "Dodaj body, bazę, audyt albo zdarzenie."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Prawdziwe usługi zewnętrzne w każdym teście",
+        "solution": "Użyj sandboxa, fake lub kontraktu."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Brak migracji w CI",
+        "solution": "Uruchamiaj migracje testowe przed suite i wykrywaj drift schematu."
       }
     ]
-  },
-  "order": 4,
-  "tags": [
-    "backend",
-    "supertest",
-    "integration"
-  ],
-  "difficulty": "intermediate"
+  }
 };
