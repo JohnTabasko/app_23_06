@@ -1,55 +1,201 @@
 import type { Lesson } from "../../../renderer/types";
+
 export const lesson10_1: Lesson = {
-  id: "10.1", moduleId: 10, title: "Raportowanie wbudowane", duration: "90 min",
-  description: "HTML, JSON, JUnit, GitHub, List, Dot, Line, Blob reporters + attachments",
-  order: 1, difficulty: "intermediate",
-  tags: ["reporters","HTML","JSON","JUnit","GitHub","blob"],
-  content: {
-    objective: "Po ukończeniu tej lekcji będziesz umiał: konfigurowac wszystkie wbudowane reporters, dodawac attachments, dobierac strategie raportowania per środowisko.",
-    theory: "# 10.1: Raportowanie wbudowane\n\n## Reporter configuration\n\nPlaywright oferuje 8 wbudowanych reporterow. Kazdy sluzy innemu celowi:\n\n- **HTML** - interaktywny raport dla developerow (filtrowanie, screenshoty, trace)\n- **JSON** - dane maszynowe do własnych dashboardow\n- **JUnit** - standardowy XML dla CI/CD (Jenkins, GitLab, Azure)\n- **GitHub** - adnotacje w Pull Requestach\n- **List** - czytelny output konsoli (domyslny)\n- **Dot** - minimalistyczny (kropki)\n- **Line** - jeden wiersz na test\n- **Blob** - do shardingu (merge wielu raportow)\n\n```typescript\nreporter: [\n  ['html', { outputFolder: 'playwright-report', open: 'on-failure' }],\n  ['json', { outputFile: 'test-results.json' }],\n  ['junit', { outputFile: 'junit.xml' }],\n  ['github'],\n  ['line'],\n],\n```\n\n## HTML Reporter\n\nNajbogatszy wizualnie reporter: filtrowanie po statusie, wyszukiwarka testow, podglad screenshotow, video i trace bezposrednio w raporcie. Opcja `open: 'on-failure'` otwiera raport tylko gdy testy failna - oszczedza czas.\n\n## JSON Reporter\n\nStrukturalny format do własnych pipeline'ow analitycznych i integracji z narzędziami typu Grafana.\n\n## JUnit Reporter\n\nFormat XML rozumiany przez wszystkie platformy CI/CD. Automatycznie pokazuje wyniki w interfejsie CI.\n\n## GitHub Reporter\n\nAutomatycznie dodaje adnotacje w PR pokazujac które testy failnely i gdzie w kodzie.\n\n## Blob Reporter\n\nNiezbedny przy shardingu - kazdy shard tworzy własny blob report. Na koncu merge:\n```bash\nnpx playwright merge-reports --reporter=html ./blob-reports\n```\n\n## Attachments\n\n```typescript\nawait testInfo.attach('screenshot', { body: await page.screenshot(), contentType: 'image/png' });\n```\n\n## Environment-based\n\n```typescript\nconst isCI = !!process.env.CI;\nreporter: isCI ? [['github'], ['junit']] : [['html', { open: 'on-failure' }], ['line']],\n```\n\n## Rozszerzenie praktyczne\n\n### Jak pracować z tym tematem w prawdziwym projekcie\n\nTa lekcja nie powinna kończyć się na znajomości składni. W praktyce temat **Raportowanie wbudowane** warto traktować jako mały proces inżynierski: najpierw określasz ryzyko, potem projektujesz minimalny scenariusz, następnie dodajesz obserwowalność i dopiero na końcu optymalizujesz implementację. Dzięki temu test jest czytelny dla zespołu i łatwy do utrzymania po zmianach w aplikacji.\n\n**Kontekst lekcji:** HTML, JSON, JUnit, GitHub, List, Dot, Line, Blob reporters + attachments. Przed napisaniem kodu odpowiedz na trzy pytania:\n\n1. Co ma udowodnić ten test lub konfiguracja?\n2. Jaki sygnał diagnostyczny otrzymam, gdy coś się zepsuje?\n3. Który fragment powinien być współdzielony jako helper, fixture albo konwencja zespołowa?\n\n### Proponowany workflow\n\n1. **Arrange** – przygotuj dane, konfigurację i stan aplikacji. Nie ukrywaj istotnych założeń w losowych helperach.\n2. **Act** – wykonaj jedną główną akcję lub jeden spójny przepływ użytkownika/API.\n3. **Assert** – sprawdź efekt na poziomie widocznym dla użytkownika albo kontraktu systemu.\n4. **Diagnose** – dodaj trace, screenshot, attachment, log lub nazwany `test.step`, aby awaria była zrozumiała bez lokalnego odtwarzania.\n5. **Refactor** – po drugim podobnym scenariuszu wydziel helper; po trzecim rozważ fixture lub obiekt domenowy.\n\n### Kryteria dobrej implementacji\n\n- test ma nazwę opisującą zachowanie biznesowe, nie tylko kliknięcia,\n- selektóry są stabilne i preferują role/test id zamiast CSS zależnego od layoutu,\n- asercje weryfikują rezultat, a nie szczegóły implementacyjne,\n- dane testowe są izolowane i możliwe do posprzątania,\n- błąd w CI daje wystarczająco informacji, żeby rozpocząć diagnozę bez zgadywania,\n- konfiguracja jest jawna i możliwa do uruchomienia lokalnie oraz w pipeline.\n\n### Checklist przed code review\n\n- [ ] Czy test można uruchomić samodzielnie?\n- [ ] Czy awaria wskazuje przyczynę, a nie tylko timeout?\n- [ ] Czy usunięto `test.only`, sztuczne timeouty i debugowe logi?\n- [ ] Czy przykład obejmuje scenariusz pozytywny oraz przynajmniej jeden negatywny?\n- [ ] Czy nazwy helperów mówią językiem domeny, a nie językiem implementacji UI?\n\n\n## Rozdział podręcznikowy\n\n### Wprowadzenie\n\nZagadnienie **Raportowanie wbudowane** należy rozumieć nie jako pojedynczą technikę, lecz jako fragment większego systemu jakości. W profesjonalnym projekcie tester full stack porusza się pomiędzy wymaganiami biznesowymi, kodem aplikacji, interfejsem użytkownika, API, bazą danych, środowiskiem uruchomieniowym i procesem dostarczania. Ta lekcja mieści się w obszarze **diagnostyki i raportowania**, a więc koncentruje się na skracaniu czasu od wykrycia awarii do zrozumienia jej przyczyny.\n\nZakres lekcji można streścić następująco: HTML, JSON, JUnit, GitHub, List, Dot, Line, Blob reporters + attachments.\n\n### Definicja i podstawy teoretyczne\n\nW sensie inżynierskim omawiane zagadnienie jest sposobem ograniczania niepewności. Test nie jest jedynie skryptem, który „klika” albo „wysyła żądanie”; jest sformalizowaną hipotezą o zachowaniu systemu. Gdy hipoteza zostaje spełniona, zyskujemy uzasadnione zaufanie. Gdy zostaje obalona, otrzymujemy sygnał diagnostyczny, który powinien prowadzić do przyczyny problemu.\n\nDlatego każde rozwiązanie testowe powinno zawierać trzy warstwy:\n\n1. **Warstwę intencji** – jasno sformułowane ryzyko lub wymaganie, które chcemy sprawdzić.\n2. **Warstwę wykonania** – kod, dane i środowisko potrzebne do przeprowadzenia sprawdzenia.\n3. **Warstwę obserwacji** – asercje, logi, raporty, zrzuty ekranu, ślady wykonania i metryki pozwalające zrozumieć wynik.\n\nDopiero połączenie tych trzech warstw tworzy test wartościowy. Sam kod bez intencji jest trudny w utrzymaniu; sama intencja bez obserwowalności nie pomaga w diagnozie; obserwowalność bez poprawnego scenariusza generuje szum.\n\n### Stopniowanie złożoności\n\nNa początku wystarcza proste sprawdzenie szczęśliwej ścieżki. Następnie należy dodać przypadki brzegowe, scenariusze negatywne i kontrolę zachowania w warunkach niepełnej dostępności zależności. W dojrzałym projekcie dochodzi jeszcze wymiar utrzymaniowy: koszt uruchomienia, stabilność w CI, czytelność raportu i zgodność z przyjętą strategią testów.\n\nDobry tester nie pyta wyłącznie: „czy potrafię to zautomatyzować?”. Pyta raczej: „na którym poziomie testu uzyskam najwięcej informacji przy najmniejszym koszcie utrzymania?”. Czasem odpowiedzią będzie test jednostkowy, czasem kontraktowy, czasem eksploracja manualna, a czasem pełny scenariusz end-to-end.\n\n### Praktyczny przykład\n\nPoniższy przykład pokazuje styl, do którego warto dążyć: nazwy opisują intencję, kroki porządkują narrację, a asercje weryfikują rezultat istotny z punktu widzenia użytkownika lub kontraktu systemu.\n\n```typescript\nimport { test, expect } from '@playwright/test';\n\ntest('Raportowanie wbudowane: scenariusz opisany językiem domeny', async ({ page }, testInfo) => {\n  await test.step('Przygotowanie danych i kontekstu', async () => {\n    testInfo.annotations.push({ type: 'risk', description: 'opis ryzyka biznesowego' });\n  });\n\n  await test.step('Wykonanie działania użytkownika', async () => {\n    await page.goto('/');\n  });\n\n  await test.step('Weryfikacja rezultatu', async () => {\n    await expect(page.getByRole('main')).toBeVisible();\n  });\n});\n```\n\nZwróć uwagę, że przykład nie próbuje ukryć znaczenia testu w przypadkowych helperach. Najpierw widzimy cel, potem działanie, a na końcu kryterium oceny. Taka struktura ułatwia code review i pozwala nowej osobie w zespole zrozumieć sens testu bez długiego śledzenia implementacji.\n\n### Studium przypadku\n\nWyobraź sobie zespół rozwijający platformę sprzedażową. Po wdrożeniu nowej wersji aplikacji klienci zgłaszają, że część zamówień znika z widoku historii, choć płatność została pobrana. Zespół ma test end-to-end sprawdzający złożenie zamówienia, ale test kończy się na komunikacie „Dziękujemy za zakup”. Nie weryfikuje zapisu w bazie, zdarzenia wysłanego do kolejki ani spójności odpowiedzi API.\n\nW takiej sytuacji test daje fałszywe poczucie bezpieczeństwa. Profesjonalne podejście polegałoby na rozbiciu ryzyka na kilka warstw: kontrakt API, integralność danych, zdarzenie domenowe, widoczność w interfejsie i obserwowalność przepływu. Dzięki temu awaria nie jest tajemniczym „flakiem”, lecz konkretną niezgodnością na jednym z poziomów systemu.\n\n### Najlepsze praktyki\n\n- Formułuj nazwy testów językiem domeny, nie językiem implementacji.\n- Zaczynaj od ryzyka, a dopiero potem wybieraj narzędzie.\n- Utrzymuj testy niezależne od kolejności wykonania i współdzielonego stanu.\n- Zastępuj stałe opóźnienia oczekiwaniem na znaczący stan systemu.\n- Dodawaj diagnostykę proporcjonalną do kosztu awarii: trace, logi, identyfikatory korelacyjne, załączniki i metryki.\n- Uzgadniaj konwencje w zespole: nazewnictwo, strukturę katalogów, sposób przygotowania danych i kryteria review.\n\n### Typowe pułapki\n\nNajczęstszą pułapką jest utożsamienie automatyzacji z jakością. Automatyczny test może być szybki, elegancki i całkowicie bezużyteczny, jeżeli sprawdza niewłaściwe ryzyko. Drugą pułapką jest nadmierna abstrakcja: helpery i obiekty stron powinny upraszczać lekturę, a nie tworzyć labirynt zależności. Trzecią jest brak obserwowalności — test, który tylko informuje, że „coś nie działa”, nie jest narzędziem inżynierskim, lecz alarmem bez mapy.\n\n### Powiązania z innymi zagadnieniami\n\nTen temat łączy się bezpośrednio z projektowaniem przypadków testowych, zarządzaniem danymi, architekturą frameworka, CI/CD oraz diagnostyką. W zależności od kontekstu może wymagać znajomości TypeScriptu, HTTP, SQL, kontenerów, kontraktów API albo narzędzi obserwowalności. Full stack tester nie musi być ekspertem od wszystkiego naraz, ale powinien rozumieć, gdzie przebiega granica odpowiedzialności każdego poziomu systemu.\n\n### Podsumowanie\n\nKluczowa myśl tej lekcji jest prosta: wartościowy test to kontrolowany eksperyment. Ma cel, warunki, działanie, obserwację i wniosek. Jeżeli którykolwiek z tych elementów jest niejasny, test będzie trudny w utrzymaniu i mało pomocny przy awarii.\n\n### Pytania kontrolne\n\n1. Jakie ryzyko biznesowe lub techniczne jest najważniejsze w tym zagadnieniu?\n2. Czy wybrany poziom testu jest najtańszym poziomem, który daje wiarygodną informację?\n3. Jakie dane testowe są potrzebne i jak zostaną posprzątane?\n4. Co zobaczy osoba analizująca awarię w CI?\n5. Jak ten temat łączy się z API, bazą danych, infrastrukturą albo obserwowalnością?\n",
-    codeExamples: [
-      "reporter: [['html',{open:'on-failure'}],['json'],['junit'],['github'],['line']]",
-      "const isCI=!!process.env.CI; reporter: isCI?[['github'],['junit']]:[['html'],['line']]"
-    ,
-      "// Praktyczny szablon: Raportowanie wbudowane\nimport { test, expect } from '@playwright/test';\n\ntest.describe('Raportowanie wbudowane', () => {\n  test('realizuje scenariusz z czytelną diagnostyką', async ({ page }, testInfo) => {\n    await test.step('Arrange: przygotuj stan początkowy', async () => {\n      // TODO: utwórz dane testowe przez API albo fixture zamiast polegać na stanie środowiska\n      await page.goto('/');\n    });\n\n    await test.step('Act: wykonaj najważniejszą akcję użytkownika', async () => {\n      // TODO: użyj stabilnych lokatorów: getByRole(), getByTestId(), getByLabel()\n      await page.getByRole('main').waitFor();\n    });\n\n    await test.step('Assert: potwierdź efekt biznesowy', async () => {\n      await expect(page.getByRole('main')).toBeVisible();\n    });\n\n    await testInfo.attach('diagnostic-context', {\n      body: JSON.stringify({ lesson: 'Raportowanie wbudowane', url: page.url() }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Helper do utrzymania spójnych testów dla tematu: Raportowanie wbudowane\ntype CheckResult = { name: string; passed: boolean; details?: string };\n\nexport function summarizeChecks(checks: CheckResult[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    total: checks.length,\n    passed: checks.length - failed.length,\n    failed: failed.length,\n    message: failed.length\n      ? `Niepowodzenia: ${failed.map(f => f.name).join(', ')}`\n      : 'Wszystkie kontrole zakończone sukcesem',\n  };\n}\n\n// Użycie w teście:\n// const summary = summarizeChecks([{ name: 'widoczny nagłówek', passed: true }]);\n// expect(summary.failed).toBe(0);",
+  "id": "10.1",
+  "moduleId": 10,
+  "title": "Raportowanie wbudowane",
+  "duration": "90 min",
+  "description": "HTML, JSON, JUnit, GitHub, List, Dot, Line, Blob reporters oraz attachments.",
+  "order": 1,
+  "difficulty": "intermediate",
+  "tags": [
+    "reporting",
+    "analytics",
+    "playwright",
+    "ci"
+  ],
+  "content": {
+    "objective": "Po ukończeniu lekcji potrafisz zaprojektować raportowanie dla tematu „Raportowanie wbudowane” tak, aby wspierało diagnozę, decyzje zespołu i jakość procesu CI/CD.",
+    "theory": "# Raportowanie wbudowane\n\n## 1. Raport jako produkt uboczny testu\n\nTest bez raportu jest sygnałem jednorazowym. Raport zamienia wynik w informację możliwą do przekazania, przeanalizowania i zarchiwizowania. Playwright oferuje kilka reporterów, ponieważ różni odbiorcy potrzebują różnych formatów.\n\n## 2. HTML reporter\n\nHTML report jest przeznaczony dla ludzi. Pokazuje strukturę testów, statusy, błędy, kroki, trace i screenshoty. Jest świetny do analizy pojedynczej awarii oraz do przeglądu wyników lokalnych.\n\n## 3. JUnit i JSON\n\nJUnit XML jest formatem dla CI. JSON jest formatem dla dalszej analityki. Jeżeli chcesz budować dashboard, liczyć flaky rate albo analizować trendy, potrzebujesz danych maszynowych.\n\n## 4. GitHub reporter\n\nGitHub reporter dodaje adnotacje w PR, skracając drogę od awarii do pliku i linii. To użyteczne w code review.\n\n## 5. Blob reporter\n\nBlob reporter jest potrzebny przy shardingu i łączeniu raportów z wielu maszyn. Pozwala zbudować jeden raport z wielu części pipeline’u.\n\n## 6. Attachments\n\nAttachmenty są sercem diagnostyki: screenshot, trace, log, response JSON, correlation ID. Dobrze dobrany attachment potrafi oszczędzić godziny reprodukcji.\n\n## 7. Podsumowanie\n\nReporter wybieramy według odbiorcy. Człowiek potrzebuje HTML, CI potrzebuje JUnit, analityka potrzebuje JSON, a sharding potrzebuje blobów.\n",
+    "codeExamples": [
+      "export default defineConfig({\n  reporter: [\n    ['html', { open: 'never', outputFolder: 'playwright-report' }],\n    ['junit', { outputFile: 'test-results/junit.xml' }],\n    ['json', { outputFile: 'test-results/results.json' }],\n    ['github'],\n  ],\n});\n",
+      "await testInfo.attach('api-response.json', {\n  body: JSON.stringify(responseBody, null, 2),\n  contentType: 'application/json',\n});\n"
     ],
-    exercises: [
-      { id: "ex-10-1-1", title: "HTML reporter", description: "Skonfiguruj z open:'on-failure'." },
-      { id: "ex-10-1-2", title: "JSON reporter", description: "Dla analytics pipeline." },
-      { id: "ex-10-1-3", title: "JUnit reporter", description: "Dla CI/CD." },
-      { id: "ex-10-1-4", title: "GitHub reporter", description: "Adnotacje w PR." },
-      { id: "ex-10-1-5", title: "Blob reporter", description: "Sharding + merge." }
-    ,
-      { id: "ex-10-1-extra-6", title: "Mapa ryzyk", description: "Wypisz 5 ryzyk dla tej lekcji i przypisz do każdego konkretną asercję lub metrykę diagnostyczną." },
+    "exercises": [
+      {
+        "id": "ex-10-1-1",
+        "title": "Raport dla odbiorcy",
+        "description": "Dla tematu „Raportowanie wbudowane” zaprojektuj raport dla developera, QA leada i managera."
+      },
+      {
+        "id": "ex-10-1-2",
+        "title": "Artefakty awarii",
+        "description": "Dodaj listę artefaktów potrzebnych do diagnozy failed testu w CI."
+      },
+      {
+        "id": "ex-10-1-3",
+        "title": "Format maszynowy",
+        "description": "Opisz, jak JSON/JUnit może zasilić pipeline, dashboard lub quality gate."
+      },
+      {
+        "id": "ex-10-1-4",
+        "title": "Metryki trendu",
+        "description": "Zdefiniuj metryki pass rate, flaky rate, duration p95 i liczbę testów krytycznych."
+      },
+      {
+        "id": "ex-10-1-5",
+        "title": "Alert",
+        "description": "Przygotuj treść alertu Slack/Teams dla awarii smoke suite."
+      },
+      {
+        "id": "ex-10-1-6",
+        "title": "Review raportowania",
+        "description": "Ułóż checklistę sprawdzającą, czy raport pomaga w decyzji i diagnozie."
+      }
     ],
-    quiz: [
-      { id: "q10-1-1", question: "HTML reporter?", options: ["Nic","Interaktywny raport z podgladem screenshot/video/trace","Format","Plugin"], correctAnswer: 1 },
-      { id: "q10-1-2", question: "JUnit reporter?", options: ["Nic","XML standardowy dla CI/CD","Format","Plugin"], correctAnswer: 1 },
-      { id: "q10-1-3", question: "Blob reporter?", options: ["Nic","Do shardingu - merge wielu raportow w jeden","Format","Plugin"], correctAnswer: 1 },
-      { id: "q10-1-4", question: "GitHub reporter?", options: ["Nic","Adnotacje w GitHub PR","Format","Plugin"], correctAnswer: 1 }
-    ,
-      { id: "q10-1-extra-5", question: "Co jest najlepszym pierwszym krokiem przed automatyzacją scenariusza?", options: ["Od razu pisać selektóry CSS", "Zdefiniować ryzyko, oczekiwany rezultat i dane wejściowe", "Dodać waitForTimeout", "Uruchomić test tylko lokalnie"], correctAnswer: 1, explanation: "Dobry test zaczyna się od celu i ryzyka, nie od implementacyjnych kliknięć." },
-      { id: "q10-1-extra-6", question: "Jaki element najbardziej zwiększa wartość diagnostyczną w temacie: Raportowanie wbudowane?", options: ["Nazwany test.step i attachment z kontekstem", "Więcej losowych timeoutów", "Ukrycie błędów w catch", "Wyłączenie trace w CI"], correctAnswer: 0, explanation: "Nazwane kroki i załączniki skracają analizę awarii w pipeline." },
+    "quiz": [
+      {
+        "id": "q10-1-1",
+        "question": "Jaki jest główny cel raportu testowego?",
+        "options": [
+          "Dostarczyć informacji potrzebnej do decyzji i diagnozy",
+          "Zająć jak najwięcej miejsca",
+          "Ukryć błędy",
+          "Zastąpić testy"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Raport ma skracać drogę od wyniku testu do działania."
+      },
+      {
+        "id": "q10-1-2",
+        "question": "Dlaczego warto mieć JUnit w CI?",
+        "options": [
+          "CI potrafi interpretować wyniki i pokazywać je w interfejsie",
+          "Bo JUnit robi screenshoty",
+          "Bo zastępuje HTML",
+          "Bo ukrywa flaky"
+        ],
+        "correctAnswer": 0,
+        "explanation": "JUnit XML jest standardowym formatem maszynowym dla wyników testów."
+      },
+      {
+        "id": "q10-1-3",
+        "question": "Kiedy HTML report jest szczególnie przydatny?",
+        "options": [
+          "Do lokalnej i zespołowej analizy kroków, trace i screenshotów",
+          "Do zastąpienia wszystkich metryk",
+          "Do ukrycia logów",
+          "Tylko dla managerów"
+        ],
+        "correctAnswer": 0,
+        "explanation": "HTML report jest czytelny dla ludzi i wspiera analizę awarii."
+      },
+      {
+        "id": "q10-1-4",
+        "question": "Co oznacza flaky rate?",
+        "options": [
+          "Odsetek testów o niestabilnym wyniku",
+          "Średnią długość nazwy testu",
+          "Liczbę screenshotów",
+          "Liczbę tagów"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Flaky rate jest kluczową metryką zdrowia suite."
+      },
+      {
+        "id": "q10-1-5",
+        "question": "Co powinien zawierać alert po awarii?",
+        "options": [
+          "Zakres wpływu, właściciela, środowisko i link do raportu",
+          "Tylko słowo failed",
+          "Brak linków",
+          "Sekrety"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Alert ma prowadzić do działania, nie tylko przeszkadzać."
+      },
+      {
+        "id": "q10-1-6",
+        "question": "Po co custom reporter?",
+        "options": [
+          "Aby wysłać lub przekształcić wyniki w specyficzny dla zespołu sposób",
+          "Aby uniknąć asercji",
+          "Aby zastąpić Playwright",
+          "Aby usunąć trace"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Custom reporter integruje wyniki z narzędziami i procesem organizacji."
+      },
+      {
+        "id": "q10-1-7",
+        "question": "Co jest ryzykiem executive summary?",
+        "options": [
+          "Nadmierne uproszczenie bez linku do danych źródłowych",
+          "Zbyt jasny wykres",
+          "Link do raportu",
+          "Podsumowanie trendu"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Podsumowanie musi być krótkie, ale weryfikowalne."
+      },
+      {
+        "id": "q10-1-8",
+        "question": "Najważniejsza zasada lekcji „Raportowanie wbudowane” to:",
+        "options": [
+          "Raportowanie jest elementem diagnostyki i zarządzania jakością",
+          "Raport jest dekoracją",
+          "Wystarczy pass/fail",
+          "Metryki nie są potrzebne"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Raporty i analityka zamieniają testy w użyteczną informację."
+      }
     ],
-    references: [
-      { title: "Playwright Reporters", url: "https://playwright.dev/docs/test-reporters" }
+    "references": [
+      {
+        "title": "Playwright Reporters",
+        "url": "https://playwright.dev/docs/test-reporters",
+        "description": "Oficjalna dokumentacja reporterów wbudowanych i niestandardowych."
+      },
+      {
+        "title": "Playwright Trace Viewer",
+        "url": "https://playwright.dev/docs/trace-viewer",
+        "description": "Trace jako podstawowy artefakt diagnostyczny raportu."
+      },
+      {
+        "title": "Allure Report",
+        "url": "https://allurereport.org/docs/playwright/",
+        "description": "Dokumentacja integracji Allure z Playwright."
+      },
+      {
+        "title": "JUnit XML Format",
+        "url": "https://llg.cubic.org/docs/junit/",
+        "description": "Opis formatu JUnit XML używanego przez wiele systemów CI."
+      }
     ],
-    tipsAndTricks: [
-      "HTML dla dev, JSON dla analytics, JUnit dla CI, GitHub dla PR.",
-      "Blob przy shardingu - merge na koniec.",
-      "open: 'on-failure' - raport otwiera sie tylko gdy potrzebny."
-    ,
-      "Dla tematu 'Raportowanie wbudowane' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
-      "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
-      "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
+    "tipsAndTricks": [
+      "Raport ma służyć decyzji: naprawić, zignorować, powtórzyć, eskalować albo wdrożyć.",
+      "Inny raport jest potrzebny programiście, inny liderowi technicznemu, a inny biznesowi.",
+      "Artefakty z awarii są cenniejsze niż raport sukcesu; dbaj o trace, screenshoty, video i logi.",
+      "Metryki testów bez trendu historycznego szybko tracą kontekst."
     ],
-    commonMistakes: [
-      { mistake: "Brak JUnit w CI", solution: "CI nie pokazuje wynikow testow." },
-      { mistake: "Tylko jeden reporter", solution: "Uzywaj wielu: HTML+JSON+JUnit+GitHub." }
-    ,
-      { mistake: "Test opisuje implementację zamiast zachowania", solution: "Nazwij scenariusz językiem użytkownika lub kontraktu API, a szczegóły UI ukryj w helperach." },
-      { mistake: "Brak informacji diagnostycznych przy awarii", solution: "Dodaj test.step, trace, screenshot, attachment albo log z kluczowymi danymi wejściowymi." },
+    "commonMistakes": [
+      {
+        "mistake": "Raport zawiera wyłącznie pass/fail",
+        "solution": "Dodaj kroki, załączniki, trace, właściciela, ryzyko i linki do wymagań."
+      },
+      {
+        "mistake": "Brak JUnit/JSON w CI",
+        "solution": "Publikuj format maszynowy dla pipeline’u i format czytelny dla ludzi."
+      },
+      {
+        "mistake": "Alert bez kontekstu",
+        "solution": "Wysyłaj właściciela, środowisko, link do raportu, liczbę failed/flaky i najważniejsze artefakty."
+      },
+      {
+        "mistake": "Metryki bez quality gate",
+        "solution": "Zdefiniuj progi dla flaky rate, pass rate, czasu suite i krytycznych testów."
+      }
     ]
   }
 };
