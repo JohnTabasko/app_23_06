@@ -42,7 +42,7 @@ const STORAGE_KEY = 'playwright-learning-practical-lab-results';
 const has = (pattern: RegExp) => (code: string) => pattern.test(code);
 const no = (pattern: RegExp) => (code: string) => !pattern.test(code);
 
-const LAB_TASKS: LabTask[] = [
+export const LAB_TASKS: LabTask[] = [
   {
     id: 'ui-login-e2e',
     area: 'ui',
@@ -167,6 +167,8 @@ test('user cannot access another tenant resource', async ({ request }) => {
   },
 ];
 
+export const REQUIRED_PRACTICAL_TASK_IDS = LAB_TASKS.map((task) => task.id);
+
 const MINI_APPS = [
   {
     icon: '🛒',
@@ -221,10 +223,36 @@ export function PracticalLab() {
   const selectedTask = LAB_TASKS.find((task) => task.id === selectedTaskId) ?? LAB_TASKS[0];
   const [code, setCode] = useState(selectedTask.starterCode);
   const [results, setResults] = useState<SavedResults>(() => loadResults());
+  const [dbLoaded, setDbLoaded] = useState(false);
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
 
   useEffect(() => {
     setCode(selectedTask.starterCode);
   }, [selectedTask]);
+
+  useEffect(() => {
+    async function loadExamResults() {
+      try {
+        const rows = await window.electronAPI?.getExamResults();
+        if (rows) {
+          const dbResults: SavedResults = {};
+          for (const row of rows) {
+            dbResults[row.task_id] = {
+              score: row.score,
+              passed: JSON.parse(row.passed_checks || '[]') as string[],
+              updatedAt: row.updated_at,
+            };
+          }
+          setResults((localResults) => ({ ...localResults, ...dbResults }));
+        }
+      } catch (error) {
+        console.error('Failed to load practical exam results:', error);
+      } finally {
+        setDbLoaded(true);
+      }
+    }
+    loadExamResults();
+  }, []);
 
   useEffect(() => {
     saveResults(results);
@@ -241,15 +269,34 @@ export function PracticalLab() {
     ? Math.round(Object.values(results).reduce((acc, result) => acc + result.score, 0) / Object.values(results).length)
     : 0;
 
-  const handleValidate = () => {
+  const handleValidate = async () => {
+    const passedChecks = evaluatedChecks.filter((check) => check.passed).map((check) => check.id);
+    const updatedAt = new Date().toISOString();
     setResults((prev) => ({
       ...prev,
       [selectedTask.id]: {
         score,
-        passed: evaluatedChecks.filter((check) => check.passed).map((check) => check.id),
-        updatedAt: new Date().toISOString(),
+        passed: passedChecks,
+        updatedAt,
       },
     }));
+
+    try {
+      const result = await window.electronAPI?.saveExamResult({
+        taskId: selectedTask.id,
+        area: selectedTask.area,
+        title: selectedTask.title,
+        score,
+        passedChecks,
+        submittedCode: code,
+      });
+      setSaveMessage(result?.success ? 'Wynik zapisany w SQLite.' : 'Wynik zapisany lokalnie, ale nie w bazie.');
+    } catch (error) {
+      console.error('Failed to save practical exam result:', error);
+      setSaveMessage('Wynik zapisany lokalnie. Zapis do SQLite nie powiódł się.');
+    }
+
+    setTimeout(() => setSaveMessage(null), 2500);
   };
 
   const handleReset = () => {
@@ -269,6 +316,9 @@ export function PracticalLab() {
               <p className="text-xs text-muted-foreground mt-1">
                 Rozwiązuj zadania z walidacją heurystyczną. To nie zastępuje prawdziwego uruchomienia testów,
                 ale wymusza dobre praktyki: diagnostykę, asercje, izolację danych, kontrakty i quality gate.
+              </p>
+              <p className="text-[10px] text-muted-foreground mt-2">
+                Status bazy: {dbLoaded ? 'wyniki synchronizowane z SQLite' : 'ładowanie wyników z SQLite...'}
               </p>
             </div>
           </div>
@@ -349,6 +399,12 @@ export function PracticalLab() {
               <RotateCcw size={14} /> Reset
             </button>
           </div>
+
+          {saveMessage && (
+            <div className="mt-3 text-xs rounded-md border border-green-500/30 bg-green-500/10 text-green-500 px-3 py-2">
+              {saveMessage}
+            </div>
+          )}
 
           <div className="mt-4 space-y-2">
             {evaluatedChecks.map((check) => (

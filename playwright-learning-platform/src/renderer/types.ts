@@ -153,6 +153,33 @@ export interface ElectronAPI {
 
   getUserStats: () => Promise<UserStats>;
 
+  saveExamResult: (data: {
+    taskId: string;
+    area: string;
+    title: string;
+    score: number;
+    passedChecks: string[];
+    submittedCode?: string;
+  }) => Promise<{ success: boolean; updatedAt: string }>;
+  getExamResults: () => Promise<Array<{
+    task_id: string;
+    area: string;
+    title: string;
+    score: number;
+    passed_checks: string;
+    submitted_code?: string | null;
+    completed: number;
+    updated_at: string;
+  }>>;
+  getExamStatus: (requiredTaskIds: string[]) => Promise<{
+    passed: boolean;
+    requiredCount: number;
+    completedCount: number;
+    missingTaskIds: string[];
+    percentage: number;
+    updatedAt: string | null;
+  }>;
+
   exportData: () => Promise<{ success: boolean; path?: string }>;
   importData: () => Promise<{ success: boolean; error?: string }>;
 

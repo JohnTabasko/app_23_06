@@ -31,6 +31,7 @@ type BackupPayload = {
   achievements?: unknown[];
   settings?: unknown[];
   userPoints?: unknown[];
+  examResults?: unknown[];
 };
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -133,6 +134,18 @@ function initDatabase(): void {
       streak INTEGER DEFAULT 0,
       last_activity_date TEXT,
       total_time_spent INTEGER DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS exam_results (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      task_id TEXT UNIQUE NOT NULL,
+      area TEXT NOT NULL,
+      title TEXT NOT NULL,
+      score INTEGER NOT NULL,
+      passed_checks TEXT NOT NULL,
+      submitted_code TEXT,
+      completed BOOLEAN DEFAULT 0,
+      updated_at TEXT DEFAULT (datetime('now'))
     );
   `);
 
@@ -345,6 +358,69 @@ ipcMain.handle('db:getUserStats', () => {
   return normalizeUserStats(row);
 });
 
+
+// Practical exam
+ipcMain.handle('db:saveExamResult', (_, data: {
+  taskId: string;
+  area: string;
+  title: string;
+  score: number;
+  passedChecks: string[];
+  submittedCode?: string;
+}) => {
+  initDatabase();
+  const now = new Date().toISOString();
+  db!.prepare(
+    `INSERT INTO exam_results (task_id, area, title, score, passed_checks, submitted_code, completed, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(task_id) DO UPDATE SET
+       area = excluded.area,
+       title = excluded.title,
+       score = excluded.score,
+       passed_checks = excluded.passed_checks,
+       submitted_code = excluded.submitted_code,
+       completed = excluded.completed,
+       updated_at = excluded.updated_at`
+  ).run(
+    data.taskId,
+    data.area,
+    data.title,
+    Math.max(0, Math.min(100, Math.round(data.score))),
+    JSON.stringify(data.passedChecks ?? []),
+    data.submittedCode ?? null,
+    data.score >= 100 ? 1 : 0,
+    now
+  );
+  return { success: true, updatedAt: now };
+});
+
+ipcMain.handle('db:getExamResults', () => {
+  initDatabase();
+  return db!.prepare('SELECT * FROM exam_results ORDER BY updated_at DESC').all();
+});
+
+ipcMain.handle('db:getExamStatus', (_, requiredTaskIds: string[]) => {
+  initDatabase();
+  const rows = db!.prepare('SELECT task_id, score, completed, updated_at FROM exam_results').all() as Array<{
+    task_id: string;
+    score: number;
+    completed: number;
+    updated_at: string;
+  }>;
+  const completedIds = new Set(rows.filter((row) => row.completed || row.score >= 100).map((row) => row.task_id));
+  const missingTaskIds = requiredTaskIds.filter((id) => !completedIds.has(id));
+  const requiredCount = requiredTaskIds.length;
+  const completedCount = requiredCount - missingTaskIds.length;
+  return {
+    passed: requiredCount > 0 && missingTaskIds.length === 0,
+    requiredCount,
+    completedCount,
+    missingTaskIds,
+    percentage: requiredCount > 0 ? Math.round((completedCount / requiredCount) * 100) : 0,
+    updatedAt: rows[0]?.updated_at ?? null,
+  };
+});
+
 // Export/Import
 ipcMain.handle('app:exportData', async () => {
   initDatabase();
@@ -356,6 +432,7 @@ ipcMain.handle('app:exportData', async () => {
     achievements: db!.prepare('SELECT * FROM achievements').all(),
     settings: db!.prepare('SELECT * FROM settings').all(),
     userPoints: db!.prepare('SELECT * FROM user_points').all(),
+    examResults: db!.prepare('SELECT * FROM exam_results').all(),
     exportedAt: new Date().toISOString(),
   };
 
@@ -414,6 +491,9 @@ ipcMain.handle('app:importData', async () => {
     );
     const updateUserPoints = db!.prepare(
       'UPDATE user_points SET points = ?, streak = ?, last_activity_date = ?, total_time_spent = ? WHERE id = 1'
+    );
+    const insertExamResult = db!.prepare(
+      'INSERT OR REPLACE INTO exam_results (task_id, area, title, score, passed_checks, submitted_code, completed, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
     );
 
     const importTransaction = db!.transaction(() => {
@@ -479,6 +559,21 @@ ipcMain.handle('app:importData', async () => {
         const setting = asRecord(item);
         if (!setting) continue;
         insertSetting.run(toStringValue(setting.key), toStringValue(setting.value));
+      }
+
+      for (const item of data.examResults ?? []) {
+        const exam = asRecord(item);
+        if (!exam) continue;
+        insertExamResult.run(
+          toStringValue(exam.task_id),
+          toStringValue(exam.area),
+          toStringValue(exam.title),
+          toInteger(exam.score),
+          toStringValue(exam.passed_checks, '[]'),
+          toStringOrNull(exam.submitted_code),
+          toInteger(exam.completed),
+          toStringOrNull(exam.updated_at) ?? new Date().toISOString()
+        );
       }
 
       const firstUserPoints = (data.userPoints ?? []).map(asRecord).find(Boolean);

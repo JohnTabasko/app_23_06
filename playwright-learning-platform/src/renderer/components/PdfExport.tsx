@@ -1,8 +1,9 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { useAppStore } from '@stores/appStore';
 import { allModules } from '@content/modules';
-import { Download, Printer, FileText, Award, BookOpen, Code2, Shield, CheckCircle2 } from 'lucide-react';
+import { Download, Printer, FileText, Award, BookOpen, Code2, Shield, CheckCircle2, Lock, FlaskConical } from 'lucide-react';
 import { cn } from '@lib/utils';
+import { REQUIRED_PRACTICAL_TASK_IDS } from './PracticalLab';
 
 type ExportType = 'certificate' | 'cheatsheet' | 'notes' | 'progress';
 
@@ -10,6 +11,14 @@ export function PdfExport() {
   const { progress, userStats } = useAppStore();
   const [exportType, setExportType] = useState<ExportType>('certificate');
   const [userName, setUserName] = useState('');
+  const [examStatus, setExamStatus] = useState<{
+    passed: boolean;
+    requiredCount: number;
+    completedCount: number;
+    missingTaskIds: string[];
+    percentage: number;
+    updatedAt: string | null;
+  } | null>(null);
   const printRef = useRef<HTMLDivElement>(null);
 
   const stats = useMemo(() => {
@@ -24,11 +33,37 @@ export function PdfExport() {
     return { completed, total, percentage: total > 0 ? Math.round((completed / total) * 100) : 0 };
   }, [progress]);
 
+  useEffect(() => {
+    async function loadExamStatus() {
+      try {
+        const status = await window.electronAPI?.getExamStatus(REQUIRED_PRACTICAL_TASK_IDS);
+        if (status) {
+          setExamStatus(status);
+        }
+      } catch (error) {
+        console.error('Failed to load practical exam status:', error);
+        setExamStatus({
+          passed: false,
+          requiredCount: REQUIRED_PRACTICAL_TASK_IDS.length,
+          completedCount: 0,
+          missingTaskIds: REQUIRED_PRACTICAL_TASK_IDS,
+          percentage: 0,
+          updatedAt: null,
+        });
+      }
+    }
+    loadExamStatus();
+  }, []);
+
+  const certificateUnlocked = examStatus?.passed === true;
+
   const handlePrint = () => {
+    if (exportType === 'certificate' && !certificateUnlocked) return;
     window.print();
   };
 
   const handleDownloadPDF = () => {
+    if (exportType === 'certificate' && !certificateUnlocked) return;
     // Use browser print-to-PDF functionality
     const printWindow = window.open('', '_blank');
     if (!printWindow) return;
@@ -73,15 +108,15 @@ export function PdfExport() {
         <div className="text-3xl font-bold my-3 border-b-2 border-gray-300 pb-1 inline-block min-w-[200px]">
           {userName || '______________________'}
         </div>
-        <div className="text-sm text-gray-500 mt-2">ukonczyl(a) kurs obejmujacy 16 modulow, 84+ lekcji</div>
+        <div className="text-sm text-gray-500 mt-2">ukonczyl(a) kurs obejmujacy {allModules.length} modulow, {stats.total} lekcji</div>
         <div className="text-sm text-gray-500">z zakresu automatyzacji testow Playwright</div>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-4 gap-6 w-full max-w-lg">
         {[
-          { label: 'Moduly', value: '16' },
-          { label: 'Lekcje', value: '84+' },
+          { label: 'Moduly', value: String(allModules.length) },
+          { label: 'Lekcje', value: String(stats.total) },
           { label: 'Ukonczono', value: stats.percentage + '%' },
           { label: 'Godzin', value: String(userStats?.totalTimeSpent ? Math.round(userStats.totalTimeSpent / 3600) : '-') },
         ].map(s => (
@@ -100,7 +135,8 @@ export function PdfExport() {
             'Playwright Test Runner', 'Page Object Model', 'API Testing (REST/GraphQL)',
             'CI/CD (GitHub Actions)', 'Performance Testing', 'Security & OWASP',
             'Docker & Testcontainers', 'Contract Testing (Pact)', 'Component Testing',
-            'Monitoring (Grafana)', 'WCAG Accessibility',
+            'Monitoring (Grafana)', 'WCAG Accessibility', 'SQL & DB Testing',
+            'Mobile Testing', 'AI-assisted Testing', 'Practical Exam',
           ].map(skill => (
             <span key={skill} className="text-[10px] px-2 py-1 bg-gray-100 rounded">{skill}</span>
           ))}
@@ -120,6 +156,46 @@ export function PdfExport() {
         <div className="text-center">
           <div className="w-32 h-0.5 bg-gray-300 mb-1" />
           <div>Podpis</div>
+        </div>
+      </div>
+    </div>
+  );
+
+
+  const lockedCertificateContent = (
+    <div className="min-h-[297mm] w-[210mm] mx-auto bg-white text-black p-12 flex flex-col items-center justify-center" style={{ fontFamily: 'Arial, sans-serif' }}>
+      <div className="text-center max-w-xl">
+        <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gray-100 mb-6">
+          <Lock size={42} className="text-gray-500" />
+        </div>
+        <h1 className="text-3xl font-bold mb-3">Certyfikat zablokowany</h1>
+        <p className="text-gray-600 mb-6">
+          Certyfikat Full-Stack Testing Professional jest dostępny dopiero po zaliczeniu praktycznego egzaminu w sekcji <strong>Praktyka</strong>.
+        </p>
+        <div className="grid grid-cols-3 gap-4 mb-6">
+          <div className="p-4 rounded-lg bg-gray-50 border">
+            <div className="text-2xl font-bold">{examStatus?.percentage ?? 0}%</div>
+            <div className="text-xs text-gray-500 uppercase">Egzamin</div>
+          </div>
+          <div className="p-4 rounded-lg bg-gray-50 border">
+            <div className="text-2xl font-bold">{examStatus?.completedCount ?? 0}</div>
+            <div className="text-xs text-gray-500 uppercase">Zaliczone</div>
+          </div>
+          <div className="p-4 rounded-lg bg-gray-50 border">
+            <div className="text-2xl font-bold">{examStatus?.requiredCount ?? REQUIRED_PRACTICAL_TASK_IDS.length}</div>
+            <div className="text-xs text-gray-500 uppercase">Wymagane</div>
+          </div>
+        </div>
+        <div className="text-sm text-gray-600 text-left bg-gray-50 border rounded-lg p-4">
+          <div className="font-semibold mb-2 flex items-center gap-2"><FlaskConical size={16} /> Wymagane zadania praktyczne:</div>
+          <ul className="list-disc ml-5 space-y-1">
+            <li>UI E2E z diagnostyką</li>
+            <li>API contract + scenariusz negatywny</li>
+            <li>DB integrity check</li>
+            <li>CI/CD quality gate</li>
+            <li>Observability z correlation ID</li>
+            <li>Security IDOR / multi-tenant isolation</li>
+          </ul>
         </div>
       </div>
     </div>
@@ -278,7 +354,7 @@ export function PdfExport() {
 
   const getPreview = () => {
     switch (exportType) {
-      case 'certificate': return certificateContent;
+      case 'certificate': return certificateUnlocked ? certificateContent : lockedCertificateContent;
       case 'cheatsheet': return cheatsheetContent;
       case 'notes': return notesExportContent;
       case 'progress': return progressExportContent;
@@ -317,11 +393,13 @@ export function PdfExport() {
           />
         )}
         <button onClick={handlePrint}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-secondary text-xs font-medium hover:bg-accent">
+          disabled={exportType === 'certificate' && !certificateUnlocked}
+          className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-secondary text-xs font-medium hover:bg-accent', exportType === 'certificate' && !certificateUnlocked && 'opacity-50 cursor-not-allowed')}>
           <Printer size={14} /> Drukuj
         </button>
         <button onClick={handleDownloadPDF}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary/10 text-primary text-xs font-medium hover:bg-primary/20">
+          disabled={exportType === 'certificate' && !certificateUnlocked}
+          className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary/10 text-primary text-xs font-medium hover:bg-primary/20', exportType === 'certificate' && !certificateUnlocked && 'opacity-50 cursor-not-allowed')}>
           <Download size={14} /> PDF
         </button>
       </div>
@@ -330,7 +408,9 @@ export function PdfExport() {
       <div className="px-4 py-2 border-b border-border bg-card/30 no-print shrink-0">
         <p className="text-xs text-muted-foreground">
           {exportTypes.find(t => t.id === exportType)?.desc}.
-          Kliknij <strong>PDF</strong> aby pobrac, lub <strong>Drukuj</strong> aby wydrukowac.
+          {exportType === 'certificate' && !certificateUnlocked
+            ? ` Certyfikat jest zablokowany do czasu zaliczenia praktyki: ${examStatus?.completedCount ?? 0}/${examStatus?.requiredCount ?? REQUIRED_PRACTICAL_TASK_IDS.length}.`
+            : ' Kliknij PDF aby pobrac, lub Drukuj aby wydrukowac.'}
         </p>
       </div>
 

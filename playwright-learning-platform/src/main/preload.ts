@@ -38,6 +38,11 @@ const api = {
   // User stats
   getUserStats: () => ipcRenderer.invoke('db:getUserStats'),
 
+  // Practical exam
+  saveExamResult: (data: unknown) => ipcRenderer.invoke('db:saveExamResult', data),
+  getExamResults: () => ipcRenderer.invoke('db:getExamResults'),
+  getExamStatus: (requiredTaskIds: string[]) => ipcRenderer.invoke('db:getExamStatus', requiredTaskIds),
+
   // Export/Import
   exportData: () => ipcRenderer.invoke('app:exportData'),
   importData: () => ipcRenderer.invoke('app:importData'),
