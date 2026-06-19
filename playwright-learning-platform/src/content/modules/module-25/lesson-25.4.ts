@@ -4,165 +4,199 @@ export const lesson25_4: Lesson = {
   "id": "25.4",
   "moduleId": 25,
   "title": "Kubernetes, secrets i feature flags",
-  "duration": "90 min",
-  "description": "Podstawy K8s, config maps, secrets, rollout, ephemeral environments i kontrolowane wdrożenia",
+  "duration": "135 min",
+  "description": "Podstawy Kubernetes, pods, services, config maps, secrets, rollout, ephemeral environments, feature flags i kontrolowane wdrożenia.",
+  "order": 4,
+  "difficulty": "advanced",
+  "tags": [
+    "kubernetes",
+    "secrets",
+    "feature-flags",
+    "rollout",
+    "ephemeral-environments"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: Kubernetes, secrets i feature flags, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# Kubernetes, secrets i feature flags\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **Kubernetes, secrets i feature flags** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** Podstawy K8s, config maps, secrets, rollout, ephemeral environments i kontrolowane wdrożenia.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`kubernetes`, `feature-flags`, `secrets`\n",
+    "objective": "Po ukończeniu lekcji rozumiesz podstawowe pojęcia Kubernetes, potrafisz czytać manifesty i status wdrożenia, znasz zasady bezpiecznej obsługi sekretów oraz rozumiesz testowanie feature flag i rolloutów.",
+    "theory": "# Kubernetes, secrets i feature flags\n\n## 1. Kubernetes oczami testera\n\nTester nie musi być administratorem klastra, ale powinien rozumieć podstawowe obiekty: Pod, Deployment, Service, ConfigMap, Secret, Ingress. Wiele problemów testowych wynika z rolloutów, konfiguracji, sekretów, limitów zasobów albo niedziałających readiness probes.\n\n## 2. Readiness i liveness\n\nReadiness probe mówi, czy aplikacja może przyjmować ruch. Liveness probe mówi, czy proces należy zrestartować. Testy uruchomione zanim readiness jest prawdziwe będą niestabilne. Dlatego pipeline powinien czekać na rollout, a nie na arbitralny czas.\n\n## 3. Secrets i konfiguracja\n\nSekrety powinny być przekazywane przez mechanizmy platformy, nie przez pliki w repozytorium. Tester musi również uważać, aby sekrety nie trafiły do raportów, screenshotów, trace ani logów.\n\n## 4. Feature flags\n\nFeature flag pozwala włączyć funkcję bez osobnego deployu. Dla testera oznacza to konieczność sprawdzenia wariantu włączonego, wyłączonego, częściowego rollouta i rollbacku. Flagi mogą też komplikować reprodukcję błędów, jeśli ich stan nie jest zapisany w raporcie.\n\n## 5. Ephemeral environments\n\nŚrodowisko efemeryczne tworzone dla pull requesta daje ogromną wartość: można testować zmianę w izolacji. Warunkiem jest automatyzacja tworzenia, seedowania, healthchecków i sprzątania.\n\n## 6. Podsumowanie\n\nKubernetes i feature flags przenoszą jakość w obszar wdrożeń. Tester full stack powinien rozumieć, jak funkcja trafia do użytkownika, jak jest konfigurowana i jak bezpiecznie ją wycofać.\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: Kubernetes, secrets i feature flags\nimport { test, expect } from '@playwright/test';\n\ntest.describe('Kubernetes, secrets i feature flags', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 25.4.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '25.4', title: 'Kubernetes, secrets i feature flags', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: Kubernetes, secrets i feature flags\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "# Przydatne komendy diagnostyczne\nkubectl get pods -n staging\nkubectl describe pod orders-api-abc123 -n staging\nkubectl logs deploy/orders-api -n staging --tail=100\nkubectl rollout status deploy/orders-api -n staging\n",
+      "// Test zapisuje stan flagi w raporcie.\nconst flags = await featureFlagsClient.getAllForUser(testUser.id);\nawait testInfo.attach('feature-flags.json', {\n  body: JSON.stringify(flags, null, 2),\n  contentType: 'application/json',\n});\n"
     ],
     "exercises": [
       {
         "id": "ex-25-4-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „Kubernetes, secrets i feature flags” i przypisz do każdego konkretną technikę testowania."
+        "title": "Procedura diagnostyczna",
+        "description": "Dla tematu „Kubernetes, secrets i feature flags” zapisz procedurę: komendy, oczekiwane wyniki i możliwe wnioski."
       },
       {
         "id": "ex-25-4-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "Automatyzacja setupu",
+        "description": "Zaprojektuj skrypt lub konfigurację uruchamiającą środowisko testowe od zera."
       },
       {
         "id": "ex-25-4-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Healthcheck",
+        "description": "Dodaj mechanizm czekania na gotowość usługi bez użycia stałego timeoutu."
       },
       {
         "id": "ex-25-4-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Bezpieczeństwo konfiguracji",
+        "description": "Wskaż, które dane są sekretami i jak powinny być przekazywane w CI."
       },
       {
         "id": "ex-25-4-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "Awaria zależności",
+        "description": "Opisz, jak zasymulujesz niedostępność usługi i jak sprawdzisz zachowanie aplikacji."
       },
       {
         "id": "ex-25-4-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "Dokumentacja operacyjna",
+        "description": "Napisz krótki runbook dla testera uruchamiającego środowisko lokalnie."
       }
     ],
     "quiz": [
       {
         "id": "q25-4-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Dlaczego tester full stack powinien znać podstawy DevOps?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Bo testy zależą od środowiska, sieci, konfiguracji i procesu uruchomienia",
+          "Aby zastąpić cały zespół platformowy",
+          "Wyłącznie dla ozdoby CV",
+          "Nie powinien ich znać"
         ],
-        "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "correctAnswer": 0,
+        "explanation": "Wiele awarii testów wynika ze środowiska, a nie z samego kodu testowego."
       },
       {
         "id": "q25-4-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Co jest lepsze niż sleep przy starcie zależności?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Healthcheck lub oczekiwanie na konkretny stan usługi",
+          "Dłuższy sleep",
+          "Losowy retry bez logów",
+          "Ignorowanie błędu"
         ],
-        "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "correctAnswer": 0,
+        "explanation": "Healthcheck sprawdza gotowość, a nie upływ czasu."
       },
       {
         "id": "q25-4-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „Kubernetes, secrets i feature flags”?",
+        "question": "Gdzie nie powinny znajdować się sekrety?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "W repozytorium i logach",
+          "W secret managerze",
+          "W bezpiecznych zmiennych CI",
+          "W kontrolowanym vault"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "Sekret zapisany w repozytorium lub logu jest potencjalnie ujawniony."
       },
       {
         "id": "q25-4-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Po co używać Docker Compose w testach?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "Aby odtwarzać zestaw zależności w kontrolowany sposób",
+          "Aby ręcznie klikać UI",
+          "Aby zastąpić asercje",
+          "Aby wyłączyć bazę danych"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 0,
+        "explanation": "Compose pozwala uruchomić aplikację, bazę i zależności jako powtarzalne środowisko."
       },
       {
         "id": "q25-4-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Co pomaga diagnozować problemy DNS?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "dig lub nslookup",
+          "toHaveText",
+          "git revert",
+          "screenshot UI"
         ],
-        "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "correctAnswer": 0,
+        "explanation": "Narzędzia DNS pozwalają sprawdzić rozwiązywanie nazw."
       },
       {
         "id": "q25-4-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Czym jest feature flag?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Mechanizmem kontrolowanego włączania funkcji bez osobnego deployu",
+          "Nowym typem bazy",
+          "Zrzutem ekranu",
+          "Rodzajem mocka"
         ],
-        "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "correctAnswer": 0,
+        "explanation": "Flagi pozwalają sterować dostępnością funkcji i rolloutem."
+      },
+      {
+        "id": "q25-4-7",
+        "question": "Co oznacza ephemeral environment?",
+        "options": [
+          "Tymczasowe środowisko tworzone np. dla PR lub testu",
+          "Stałą produkcję",
+          "Lokalny plik tekstowy",
+          "Wyłącznie branch w Git"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Środowiska efemeryczne są tworzone i usuwane automatycznie."
+      },
+      {
+        "id": "q25-4-8",
+        "question": "Najważniejsza idea lekcji „Kubernetes, secrets i feature flags” to:",
+        "options": [
+          "Środowisko testowe musi być powtarzalne, obserwowalne i bezpiecznie konfigurowane",
+          "Testy powinny zależeć od ręcznej konfiguracji",
+          "Sekrety można logować",
+          "Healthchecki są zbędne"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Powtarzalność i bezpieczeństwo środowiska decydują o wiarygodności testów."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
+        "title": "The Linux Command Line",
+        "url": "https://linuxcommand.org/tlcl.php",
+        "description": "Przystępne wprowadzenie do pracy w terminalu Linux."
       },
       {
-        "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
+        "title": "Docker Compose Documentation",
+        "url": "https://docs.docker.com/compose/",
+        "description": "Dokumentacja uruchamiania wielokontenerowych środowisk lokalnych i testowych."
       },
       {
         "title": "Kubernetes Documentation",
-        "url": "https://kubernetes.io/docs/home/"
+        "url": "https://kubernetes.io/docs/home/",
+        "description": "Oficjalna dokumentacja Kubernetes."
+      },
+      {
+        "title": "Mozilla MDN - HTTP",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+        "description": "Rzetelne źródło wiedzy o HTTP, nagłówkach, cookies, CORS i TLS."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „Kubernetes, secrets i feature flags” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "Środowisko testowe jest częścią produktu testowego — musi być wersjonowane, opisane i odtwarzalne.",
+      "Każda komenda diagnostyczna powinna prowadzić do hipotezy: co sprawdzam i jaki wynik potwierdzi problem?",
+      "Sekrety nigdy nie powinny trafiać do repozytorium ani do logów testowych.",
+      "Feature flagi testuj jak kontrakt: wariant włączony, wyłączony, rollout częściowy i rollback."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Ręczna konfiguracja środowiska bez dokumentacji",
+        "solution": "Automatyzuj setup przez skrypty, Docker Compose lub manifesty i opisuj wymagane zmienne."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "Debugowanie sieci bez podstaw HTTP/DNS/TLS",
+        "solution": "Używaj curl, dig/nslookup, nagłówków i logów proxy, aby rozdzielać warstwy problemu."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Sekrety w plikach konfiguracyjnych",
+        "solution": "Korzystaj z secret managera, zmiennych środowiskowych i bezpiecznej redakcji logów."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Brak healthchecków usług w testach",
+        "solution": "Czekaj na gotowość zależności przez healthcheck, nie przez arbitralny sleep."
       }
     ]
-  },
-  "order": 4,
-  "tags": [
-    "kubernetes",
-    "feature-flags",
-    "secrets"
-  ],
-  "difficulty": "advanced"
+  }
 };
