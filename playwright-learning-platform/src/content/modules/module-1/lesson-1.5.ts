@@ -337,7 +337,7 @@ test('kompleksowa weryfikacja strony', async ({ page }) => {
       {
         id: 'ex-1.5-1',
         title: 'Napisz pierwszy test: navigate i verify title',
-        description: 'Stwórz test który otwiera stronę i sprawdźa jej tytuł. Użyj \`page.goto()\` i \`expect(page).toHaveTitle()\`.',
+        description: 'Stwórz test który otwiera stronę i sprawdza jej tytuł. Użyj \`page.goto()\` i \`expect(page).toHaveTitle()\`.',
         startingCode: `import { test, expect } from '@playwright/test';
 
 test('mój pierwszy test', async ({ page }) => {
@@ -436,7 +436,7 @@ test('mój pierwszy test', async ({ page }) => {
       },
       {
         id: 'q1.5-7',
-        question: 'Jaka jest różnica między \`toBeVisible()\` a zwykłym sprawdźaniem elementu?',
+        question: 'Jaka jest różnica między \`toBeVisible()\` a zwykłym sprawdzaniem elementu?',
         options: [
           'Nie ma różnicy',
           '\`toBeVisible()\` automatycznie czeka aż element będzie widoczny (retry), zwykłe sprawdźenie może failować zanim element się pojawi',
@@ -505,7 +505,7 @@ test('mój pierwszy test', async ({ page }) => {
       '💡 \`test.step()\` świetnie organizuje test i sprawia że raporty są czytelne.',
       '💡 Używaj \`test.describe.parallel()\` gdy testy w grupie są od siebie niezależne.',
       '💡 \`page.pause()\` w kodzie to jak breakpoint - zatrzymuje test dla debugowania.',
-      '💡 W \`afterEach\` sprawdźaj \`testInfo.status\` - możesz robić screenshot tylko dla failed testów.',
+      '💡 W \`afterEach\` sprawdzaj \`testInfo.status\` - możesz robić screenshot tylko dla failed testów.',
       '🔧 \`expect.soft()\` jest super do walidacji całej strony na raz - zbierzesz wszystkie problemy zamiast poprawiać po kolei.',
     ],
 

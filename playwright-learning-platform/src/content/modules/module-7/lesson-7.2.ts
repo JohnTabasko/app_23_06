@@ -239,7 +239,7 @@ Kluczowa myśl tej lekcji jest prosta: wartościowy test to kontrolowany ekspery
       { id: "q7-2-extra-6", question: "Jaki element najbardziej zwiększa wartość diagnostyczną w temacie: Data Builders i Factories?", options: ["Nazwany test.step i attachment z kontekstem", "Więcej losowych timeoutów", "Ukrycie błędów w catch", "Wyłączenie trace w CI"], correctAnswer: 0, explanation: "Nazwane kroki i załączniki skracają analizę awarii w pipeline." },
     ],
     references: [{title:"Builder Pattern",url:"https://refactoring.guru/design-patterns/builder"}], tipsAndTricks: ["Factory = szybkość. Builder = elastyczność.","Object Mother czyta się jak dokumentację.","Walidacja w build() zapobiega błędom.",
-      "Dla tematu 'Data Builders i Factories' zapisuj decyzje projektowe obok testu: co sprawdźamy, czego celowo nie sprawdźamy i dlaczego.",
+      "Dla tematu 'Data Builders i Factories' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
       "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
       "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
     ], commonMistakes: [{mistake:"Over-engineering",solution:"Nie Builder dla 2 pól."},{mistake:"Brak walidacji",solution:"Dodaj sprawdźenie required."},

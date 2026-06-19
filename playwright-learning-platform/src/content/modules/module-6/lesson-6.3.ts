@@ -207,7 +207,7 @@ await expect(modal.root).toBeHidden();`,`export class ProductsPage {
     ],
     references: [{ title: "POM Guide", url: "https://playwright.dev/docs/pom" }],
     tipsAndTricks: ["Root locator to klucz.","Komponent z Locator, nie Page.","Fabryka dla list.","Kompozycja > dziedziczenie: komponenty można łatwo podmieniac bez zmian hierarchii.",
-      "Dla tematu 'Wzorzec komponentu' zapisuj decyzje projektowe obok testu: co sprawdźamy, czego celowo nie sprawdźamy i dlaczego.",
+      "Dla tematu 'Wzorzec komponentu' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
       "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
       "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
     ],

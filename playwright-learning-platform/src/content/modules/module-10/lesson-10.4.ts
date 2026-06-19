@@ -25,7 +25,7 @@ allure open ./allure-report
 import { allure } from 'allure-playwright';
 
 test('critical login test', async ({ page }) => {
-  await allure.description('Test sprawdźa logowanie z poprawnymi danymi');
+  await allure.description('Test sprawdza logowanie z poprawnymi danymi');
   await allure.severity('critical');  // blocker, critical, normal, minor, trivial
   await allure.tag('auth', 'smoke');
   await allure.epic('Authentication');
@@ -211,7 +211,7 @@ test("critical", async ({ page }) => {
       { id: "q10-4-extra-6", question: "Jaki element najbardziej zwiększa wartość diagnostyczną w temacie: Integracja z Allure?", options: ["Nazwany test.step i attachment z kontekstem", "Więcej losowych timeoutów", "Ukrycie błędów w catch", "Wyłączenie trace w CI"], correctAnswer: 0, explanation: "Nazwane kroki i załączniki skracają analizę awarii w pipeline." },
     ],
     references: [{ title: "Allure Docs", url: "https://allurereport.org/" },{ title: "allure-playwright", url: "https://www.npmjs.com/package/allure-playwright" }], tipsAndTricks: ["💡 Allure daje najbogatsze raporty — idealne dla stakeholderów.","💡 Severity pozwala priorytetyzować błędy: critical first.","💡 Categories automatycznie klasyfikują błędy — product vs test vs infrastructure.","💡 test.step() automatycznie tworzy steps w Allure — zero dodatkowego kodu.",
-      "Dla tematu 'Integracja z Allure' zapisuj decyzje projektowe obok testu: co sprawdźamy, czego celowo nie sprawdźamy i dlaczego.",
+      "Dla tematu 'Integracja z Allure' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
       "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
       "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
     ], commonMistakes: [{ mistake: "Brak annotations", solution: "Allure bez nich to zwykły raport — traci 80% wartości." },{ mistake: "Brak CI integration", solution: "Hostuj raport na GitHub Pages — dostępny dla całego zespołu." },

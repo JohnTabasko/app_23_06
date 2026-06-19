@@ -160,7 +160,7 @@ npx playwright test --grep "@critical"
 ## .gitignore dla Playwright
 
 \`\`\`gitignore
-node_modułes/
+node_modules/
 dist/
 .env
 .env.*
@@ -423,7 +423,7 @@ export class BasePage {
       {
         id: 'ex-1.3-4',
         title: 'Skonfiguruj .gitignore dla Playwright',
-        description: 'Stwórz kompletny plik .gitignore który wykluczy node_modułes, artifacty testów i sekrety.',
+        description: 'Stwórz kompletny plik .gitignore który wykluczy node_modules, artifacty testów i sekrety.',
       },
       {
         id: 'ex-1.3-5',
@@ -459,8 +459,8 @@ export class BasePage {
         id: 'q1.3-3',
         question: 'Co powinno być w .gitignore dla projektu Playwright?',
         options: [
-          'Tylko node_modułes',
-          'node_modułes, .env, playwright-report, test-results, screenshots, videos, traces, downloads',
+          'Tylko node_modules',
+          'node_modules, .env, playwright-report, test-results, screenshots, videos, traces, downloads',
           'Tylko .env',
           'Wszystko poza testami',
         ],
@@ -494,7 +494,7 @@ export class BasePage {
         options: [
           'W folderze tests/',
           'W folderze auth/ jako pliki JSON ze stanem cookies i localStorage',
-          'W node_modułes',
+          'W node_modules',
           'W pliku .env',
         ],
         correctAnswer: 1,

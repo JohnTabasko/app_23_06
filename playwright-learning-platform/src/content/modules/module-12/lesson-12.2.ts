@@ -241,7 +241,7 @@ class UserRepository {
       { title: "Playwright POM Guide", url: "https://playwright.dev/docs/pom" },
       { title: "TypeScript Decorators", url: "https://www.typescriptlang.org/docs/handbook/decorators.html" }
     ], tipsAndTricks: ["Composition > inheritance w POM.","Journey idealny dla E2E.","Repository ukrywa API.",
-      "Dla tematu 'Zaawansowane wzorce POM' zapisuj decyzje projektowe obok testu: co sprawdźamy, czego celowo nie sprawdźamy i dlaczego.",
+      "Dla tematu 'Zaawansowane wzorce POM' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
       "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
       "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
     ], commonMistakes: [

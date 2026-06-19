@@ -265,7 +265,7 @@ Kluczowa myśl tej lekcji jest prosta: wartościowy test to kontrolowany ekspery
       { id: 'ex-2.7-7', title: 'Date picker', description: 'Wybierz datę z kalendarza (custom lub native).' },
     ],
     quiz: [
-      { id: 'q2.7-1', question: 'Jaka jest różnica między check() a click() dla checkbox?', options: ['To samo', 'check() sprawdźa aktualny stan i tylko zaznacza/odznacza, click() zawsze klika', 'click() nie działa', 'check() jest wolniejsze'], correctAnswer: 1 },
+      { id: 'q2.7-1', question: 'Jaka jest różnica między check() a click() dla checkbox?', options: ['To samo', 'check() sprawdza aktualny stan i tylko zaznacza/odznacza, click() zawsze klika', 'click() nie działa', 'check() jest wolniejsze'], correctAnswer: 1 },
       { id: 'q2.7-2', question: 'Co robi setChecked(boolean)?', options: ['Nic', 'Ustawia stan checkboxa niezależnie od aktualnego', 'Sprawdza stan', 'Usuwa checkbox'], correctAnswer: 1 },
       { id: 'q2.7-3', question: 'Jak select option by label?', options: ['Nie da się', 'selectOption({ label: "Tekst" })', 'selectOption("Tekst")', 'Tylko value'], correctAnswer: 1 },
       { id: 'q2.7-4', question: 'Jak uploadować wiele plików?', options: ['Nie da się', 'setInputFiles(["f1", "f2"])', 'upload()', 'Tylko pojedynczo'], correctAnswer: 1 },
@@ -282,7 +282,7 @@ Kluczowa myśl tej lekcji jest prosta: wartościowy test to kontrolowany ekspery
       { title: 'Uploads Guide', url: 'https://playwright.dev/docs/api/class-locator#locator-set-input-files' },
     ],
     tipsAndTricks: [
-      '💡 check() i uncheck() są bezpieczniejsze niż click() dla checkboxów - sprawdźają aktualny stan.',
+      '💡 check() i uncheck() są bezpieczniejsze niż click() dla checkboxów - sprawdzają aktualny stan.',
       '💡 Dla custom dropdownów: znajdź wzorzec (kliknij trigger → znajdź opcję → kliknij).',
       '💡 Zawsze używaj Promise.all z waitForEvent("download") dla downloadu.',
       '💡 setInputFiles([]) czyści wybrane pliki - przydatne do resetowania.',

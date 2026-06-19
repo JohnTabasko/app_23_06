@@ -42,7 +42,7 @@ jobs:
 
 ## Cache strategy — klucz do szybkości
 
-\`cache: 'npm'\` w setup-node automatycznie cacheuje node_modułes. Playwright od v1.49+ automatycznie cacheuje przeglądarki.
+\`cache: 'npm'\` w setup-node automatycznie cacheuje node_modules. Playwright od v1.49+ automatycznie cacheuje przeglądarki.
 
 ## Secrets management
 
@@ -215,7 +215,7 @@ jobs:
       { id: "q11-1-extra-6", question: "Jaki element najbardziej zwiększa wartość diagnostyczną w temacie: GitHub Actions Integration?", options: ["Nazwany test.step i attachment z kontekstem", "Więcej losowych timeoutów", "Ukrycie błędów w catch", "Wyłączenie trace w CI"], correctAnswer: 0, explanation: "Nazwane kroki i załączniki skracają analizę awarii w pipeline." },
     ],
     references: [{ title: "GitHub Actions Docs", url: "https://docs.github.com/en/actions" },{ title: "Playwright CI Guide", url: "https://playwright.dev/docs/ci" }], tipsAndTricks: ["💡 Cache npm + browsers — 10x szybsze runy.","💡 fail-fast: false — zobacz wszystkie błędy od razu.","💡 workflow_dispatch do ręcznego uruchamiania.",
-      "Dla tematu 'GitHub Actions Integration' zapisuj decyzje projektowe obok testu: co sprawdźamy, czego celowo nie sprawdźamy i dlaczego.",
+      "Dla tematu 'GitHub Actions Integration' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
       "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
       "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
     ], commonMistakes: [{ mistake: "Brak retry w CI", solution: "Dodaj retries: 2 w playwright.config.ts." },{ mistake: "Brak artifactów przy fail", solution: "if: always() — uploaduj nawet gdy testy failną." },

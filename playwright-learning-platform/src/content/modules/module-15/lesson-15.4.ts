@@ -70,7 +70,7 @@ export const lesson15_4: Lesson = {
 |------|-----------|
 | QA Automation Engineer | Playwright + CI/CD + POM |
 | SDET | Playwright + API + Performance + Security |
-| Test Architect | All modułes + Team practices + Strategy |
+| Test Architect | All modules + Team practices + Strategy |
 
 ## Continuous Learning
 - Follow Playwright GitHub releases
@@ -220,7 +220,7 @@ npm audit --audit-level=high && echo "Audit: OK"`,
     ],
     references: [{title:"Playwright GitHub",url:"https://github.com/microsoft/playwright"},{title:"Playwright Discord",url:"https://discord.gg/playwright"}],
     tipsAndTricks: ["Capstone = portfolio piece.","Clean README + CI badge = credibility.","Follow Playwright releases.",
-      "Dla tematu 'Capstone Project i Final Assessment' zapisuj decyzje projektowe obok testu: co sprawdźamy, czego celowo nie sprawdźamy i dlaczego.",
+      "Dla tematu 'Capstone Project i Final Assessment' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
       "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
       "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
     ],

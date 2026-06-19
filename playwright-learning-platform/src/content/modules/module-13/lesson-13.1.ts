@@ -18,7 +18,7 @@ export const lesson13_1: Lesson = {
 
 Wolne testy to **wolny feedback**. Kazda minuta krotszego pipeline to minuta szybciej dla developera. W zespole 10-osobowym, 5-minutowe przyspieszenie testow to 50 minut dziennie oszczednosci. W skali roku to **200+ godzin**.
 
-**Cele wydajnośćiowe:**
+**Cele wydajnościowe:**
 - Smoke suite: < 5 minut
 - Full regression: < 30 minut
 - Pojedynczy test: < 10 sekund (idealnie < 5s)
@@ -44,7 +44,7 @@ test.use({
 
 **Kiedy NIE blokowac:**
 - Testy wizualne (screenshoty) - obrazy sa potrzebne
-- Testy sprawdźajace ze obrazy sie laduja
+- Testy sprawdzajace ze obrazy sie laduja
 - Testy które polegaja na fontach (uklad tekstu)
 
 ### Resource blocking jako globalna konfiguracja

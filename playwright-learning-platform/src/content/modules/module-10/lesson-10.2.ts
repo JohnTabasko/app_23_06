@@ -239,7 +239,7 @@ Kluczowa myśl tej lekcji jest prosta: wartościowy test to kontrolowany ekspery
       "Reporter nie powinien crashowac — dodaj try-catch.",
       "Opcje konstruktóra pozwalaja konfigurowac reporter bez zmiany kodu."
     ,
-      "Dla tematu 'Niestandardowe reporters' zapisuj decyzje projektowe obok testu: co sprawdźamy, czego celowo nie sprawdźamy i dlaczego.",
+      "Dla tematu 'Niestandardowe reporters' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
       "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
       "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
     ],

@@ -150,7 +150,7 @@ test("JWT token storage", async ({ page }) => {
 
 ## Podsumowanie
 
-Automatyczne testy bezpieczenstwa to nie zastepstwo dla pelnego pentestu - to pierwsza linia obrony. Zintegruj OWASP ZAP, testuj podstawowe wektóry SQLi/XSS, sprawdźaj security headers, weryfikuj authentication. Lap podstawowe podatnosci przy kazdym PR, nie czekaj na roczny audyt.
+Automatyczne testy bezpieczenstwa to nie zastepstwo dla pelnego pentestu - to pierwsza linia obrony. Zintegruj OWASP ZAP, testuj podstawowe wektóry SQLi/XSS, sprawdzaj security headers, weryfikuj authentication. Lap podstawowe podatnosci przy kazdym PR, nie czekaj na roczny audyt.
 
 ## Rozdział podręcznikowy
 

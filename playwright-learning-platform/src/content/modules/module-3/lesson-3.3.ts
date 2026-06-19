@@ -338,7 +338,7 @@ test('pełny CRUD flow z walidacją JSON', async ({ request }) => {
       { id: 'q3.3-6', question: 'Kiedy użyć 204 vs 200 dla DELETE?', options: ['Zawsze 200', '204 = No Content (brak body), 200 = jest body z potwierdzeniem', 'Zawsze 204', 'Obojętnie'], correctAnswer: 1 },
       { id: 'q3.3-7', question: 'Jaka jest różnica między PUT a PATCH?', options: ['To samo', 'PUT zastępuje cały zasób, PATCH aktualizuje częściowo', 'PATCH nie istnieje', 'PUT jest szybsze'], correctAnswer: 1 },
       { id: 'q3.3-8', question: 'Co to jest JSON schema validation?', options: ['Nic', 'Sprawdzanie struktury JSON według zdefiniowanego schematu', 'Parsowanie JSON', 'Formatowanie JSON'], correctAnswer: 1 },
-      { id: 'q3.3-9', question: 'Jak sprawdźić paginację w API response?', options: ['Nie da się', 'Sprawdź properties: items, total, page, limit', 'Tylko przez UI', 'Przez console.log'], correctAnswer: 1 },
+      { id: 'q3.3-9', question: 'Jak sprawdzić paginację w API response?', options: ['Nie da się', 'Sprawdź properties: items, total, page, limit', 'Tylko przez UI', 'Przez console.log'], correctAnswer: 1 },
       { id: 'q3.3-10', question: 'Co oznacza status 401 vs 403?', options: ['To samo', '401 Unauthorized (brak logowania), 403 Forbidden (zalogowany ale brak uprawnień)', '403 nie istnieje', '401 to timeout'], correctAnswer: 1 },
     ],
     references: [
@@ -349,12 +349,12 @@ test('pełny CRUD flow z walidacją JSON', async ({ request }) => {
       '💡 Używaj request fixture – nie potrzebujesz axios, fetch ani supertest.',
       '💡 response.ok() to szybki skrót dla sprawdźenia sukcesu (200-299).',
       '💡 Dla CRUD testów: CREATE → READ verify → UPDATE → READ verify → DELETE → verify 404.',
-      '💡 toMatchObject() jest idealne do API – sprawdźasz tylko istotne pola.',
+      '💡 toMatchObject() jest idealne do API – sprawdzasz tylko istotne pola.',
       '💡 Mierz czas odpowiedzi dla krytycznych endpointów.',
     ],
     commonMistakes: [
       { mistake: 'Importowanie axios/fetch gdy Playwright ma request fixture', solution: 'request fixture jest wbudowana i ma spójne API z resztą Playwrighta.' },
-      { mistake: 'Brak weryfikacji DELETE (nie sprawdźasz czy zasób faktycznie zniknął)', solution: 'Po DELETE zawsze wykonaj GET i sprawdź 404.' },
+      { mistake: 'Brak weryfikacji DELETE (nie sprawdzasz czy zasób faktycznie zniknął)', solution: 'Po DELETE zawsze wykonaj GET i sprawdź 404.' },
     ],
   },
 };

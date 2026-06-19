@@ -251,7 +251,7 @@ test('multi-page: OAuth popup', async ({ page }) => {
       { id: 'q4.1-3', question: 'Co robi bringToFront()?', options: ['Nic', 'Aktywuje stronę – ustawia ją jako aktywną kartę', 'Zamyka stronę', 'Odświeża stronę'], correctAnswer: 1 },
       { id: 'q4.1-4', question: 'Jak pobrać wszystkie strony w kontekście?', options: ['Nie da się', 'context.pages()', 'page.all()', 'browser.tabs()'], correctAnswer: 1 },
       { id: 'q4.1-5', question: 'Co się stanie z child pages gdy zamkniesz przeglądarkę?', options: ['Zostaną otwarte', 'Wszystkie strony zostaną automatycznie zamknięte', 'Przeniosą się', 'Nic'], correctAnswer: 1 },
-      { id: 'q4.1-6', question: 'Jak sprawdźić czy strona została zamknięta?', options: ['Nie da się', 'page.isClosed()', 'page.closed', 'page.status'], correctAnswer: 1 },
+      { id: 'q4.1-6', question: 'Jak sprawdzić czy strona została zamknięta?', options: ['Nie da się', 'page.isClosed()', 'page.closed', 'page.status'], correctAnswer: 1 },
       { id: 'q4.1-7', question: 'Jak komunikować się między stronami?', options: ['Nie da się', 'Przez localStorage (ten sam context) lub postMessage', 'Tylko przez URL', 'Przez console.log'], correctAnswer: 1 },
       { id: 'q4.1-8', question: 'Co to jest window.opener?', options: ['Nic', 'Referencja do strony która otworzyła popup', 'Nowe okno', 'Zamknięte okno'], correctAnswer: 1 },
       { id: 'q4.1-9', question: 'Jak obsłużyć OAuth popup?', options: ['Nie da się', 'waitForEvent("popup") → interakcja w popupie → waitForEvent("close")', 'Tylko przez API', 'Przez cookies'], correctAnswer: 1 },

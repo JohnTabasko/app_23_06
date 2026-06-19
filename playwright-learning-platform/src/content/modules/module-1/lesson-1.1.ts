@@ -446,7 +446,7 @@ Twoim zadaniem jest przygotowanie analizy migracji do Playwright. Rozważ:
         id: 'q1.1-11',
         question: 'Co to są web-first assertions?',
         options: [
-          'Asercje które sprawdźają tylko tytuł strony',
+          'Asercje które sprawdzają tylko tytuł strony',
           'Asercje z wbudowaną logiką ponawiania (retry), które czekają aż warunek zostanie spełniony',
           'Asercje które działają tylko w przeglądarce',
           'Asercje do testowania wyglądu strony',

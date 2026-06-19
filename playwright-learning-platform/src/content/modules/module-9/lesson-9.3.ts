@@ -225,7 +225,7 @@ Kluczowa myśl tej lekcji jest prosta: wartościowy test to kontrolowany ekspery
     ],
     references: [{ title: "Playwright Debugging Guide", url: "https://playwright.dev/docs/debug" }],
     tipsAndTricks: ["💡 ZAWSZE rethrow błąd po zebraniu kontekstu.","💡 expect.soft() pokazuje wszystkie problemy od razu.","💡 Circuit Breaker chroni przed kaskadowymi błędami.","💡 finally gwarantuje cleanup nawet przy fail.",
-      "Dla tematu 'Obsługa błędów i odzyskiwanie' zapisuj decyzje projektowe obok testu: co sprawdźamy, czego celowo nie sprawdźamy i dlaczego.",
+      "Dla tematu 'Obsługa błędów i odzyskiwanie' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
       "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
       "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
     ],

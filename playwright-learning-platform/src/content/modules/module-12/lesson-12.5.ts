@@ -216,7 +216,7 @@ await page.getByTestId('submit-btn').click();`,
       "Asercje w testach, nie w POM — separacja odpowiedzialnosci.",
       "data-testid > role > label > placeholder > text > CSS > XPath."
     ,
-      "Dla tematu 'Antywzorce i typowe błędy' zapisuj decyzje projektowe obok testu: co sprawdźamy, czego celowo nie sprawdźamy i dlaczego.",
+      "Dla tematu 'Antywzorce i typowe błędy' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
       "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
       "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
     ],

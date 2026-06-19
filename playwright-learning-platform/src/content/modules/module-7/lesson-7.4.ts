@@ -222,7 +222,7 @@ test.afterEach(async ({ request }) => {
       { id: "q7-4-extra-6", question: "Jaki element najbardziej zwiększa wartość diagnostyczną w temacie: Database i API Test Data?", options: ["Nazwany test.step i attachment z kontekstem", "Więcej losowych timeoutów", "Ukrycie błędów w catch", "Wyłączenie trace w CI"], correctAnswer: 0, explanation: "Nazwane kroki i załączniki skracają analizę awarii w pipeline." },
     ],
     references: [{title:"Prisma Docs",url:"https://www.prisma.io/"},{title:"Testcontainers",url:"https://testcontainers.com/"}], tipsAndTricks: ["Transaction rollback to najlepsza izolacja - zero cleanup.","Cleanup tracker: zbieraj ID, usuwaj w afterEach.","In-memory DB najszybsza, ale nie testuje rzeczywistej bazy.",
-      "Dla tematu 'Database i API Test Data' zapisuj decyzje projektowe obok testu: co sprawdźamy, czego celowo nie sprawdźamy i dlaczego.",
+      "Dla tematu 'Database i API Test Data' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
       "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
       "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
     ], commonMistakes: [{mistake:"Brak cleanup",solution:"Testy zostawiają dane."},{mistake:"Seed całej bazy per test",solution:"Wolne - użyj transakcji."},

@@ -1,6 +1,6 @@
 import type { Lesson } from "../../../renderer/types";
 export const lesson13_2: Lesson = {
-  id: "13.2", moduleId: 13, title: "Testowanie wydajnośći aplikacji", duration: "75 min",
+  id: "13.2", moduleId: 13, title: "Testowanie wydajności aplikacji", duration: "75 min",
   description: "Core Web Vitals (LCP, CLS, INP), Lighthouse CI, page load metrics, network/CPU throttling, performance budgets, Navigation Timing API, Slow 3G testing",
   order: 2, difficulty: "advanced",
   tags: ["performance", "Core-Web-Vitals", "Lighthouse", "throttling", "budgets", "LCP", "CLS", "INP"],
@@ -11,12 +11,12 @@ export const lesson13_2: Lesson = {
 - Mierzysz page load time przez Performance API i navigation timing
 - Testujesz z network throttlingiem: Slow 3G, Fast 3G, 4G
 - Ustawiasz performance budgets: rozmiar strony, liczba requestow, JS size
-- Rozumiesz wplyw wydajnośći na SEO i konwersje`,
-    theory: `# 13.2: Testowanie wydajnośći aplikacji
+- Rozumiesz wplyw wydajności na SEO i konwersje`,
+    theory: `# 13.2: Testowanie wydajności aplikacji
 
 ## Dlaczego testowac wydajność?
 
-Wydajnosc to funkcjonalnosc. Wolna strona = porzuceni uzytkownicy. Google uzywa Core Web Vitals jako czynnika rankingowego. **Testy wydajnośćiowe to nie dodatek - to koniecznosc.**
+Wydajnosc to funkcjonalnosc. Wolna strona = porzuceni uzytkownicy. Google uzywa Core Web Vitals jako czynnika rankingowego. **Testy wydajnościowe to nie dodatek - to koniecznosc.**
 
 Konkretne dane: kazda dodatkowa sekunda ladowania strony to:
 - 7% spadek konwersji (Amazon)
@@ -193,13 +193,13 @@ test("performance budget", async ({ page }) => {
 
 ## Podsumowanie
 
-Testy wydajnośćiowe to krytyczny element quality assurance. Mierz Core Web Vitals, integruj Lighthouse CI, testuj z throttlingiem, ustawiaj performance budgets. Pamietaj: wydajność to funkcjonalnosc. Wolna strona to zla strona.
+Testy wydajnościowe to krytyczny element quality assurance. Mierz Core Web Vitals, integruj Lighthouse CI, testuj z throttlingiem, ustawiaj performance budgets. Pamietaj: wydajność to funkcjonalnosc. Wolna strona to zla strona.
 
 ## Rozdział podręcznikowy
 
 ### Wprowadzenie
 
-Zagadnienie **Testowanie wydajnośći aplikacji** należy rozumieć nie jako pojedynczą technikę, lecz jako fragment większego systemu jakości. W profesjonalnym projekcie tester full stack porusza się pomiędzy wymaganiami biznesowymi, kodem aplikacji, interfejsem użytkownika, API, bazą danych, środowiskiem uruchomieniowym i procesem dostarczania. Ta lekcja mieści się w obszarze **testów niefunkcjonalnych**, a więc koncentruje się na wydajności, bezpieczeństwie, dostępności, regresji wizualnej i zgodności.
+Zagadnienie **Testowanie wydajności aplikacji** należy rozumieć nie jako pojedynczą technikę, lecz jako fragment większego systemu jakości. W profesjonalnym projekcie tester full stack porusza się pomiędzy wymaganiami biznesowymi, kodem aplikacji, interfejsem użytkownika, API, bazą danych, środowiskiem uruchomieniowym i procesem dostarczania. Ta lekcja mieści się w obszarze **testów niefunkcjonalnych**, a więc koncentruje się na wydajności, bezpieczeństwie, dostępności, regresji wizualnej i zgodności.
 
 Zakres lekcji można streścić następująco: Core Web Vitals (LCP, CLS, INP), Lighthouse CI, page load metrics, network/CPU throttling, performance budgets, Navigation Timing API, Slow 3G testing.
 
@@ -228,7 +228,7 @@ Poniższy przykład pokazuje styl, do którego warto dążyć: nazwy opisują in
 \`\`\`typescript
 import { test, expect } from '@playwright/test';
 
-test('Testowanie wydajnośći aplikacji: scenariusz opisany językiem domeny', async ({ page }, testInfo) => {
+test('Testowanie wydajności aplikacji: scenariusz opisany językiem domeny', async ({ page }, testInfo) => {
   await test.step('Przygotowanie danych i kontekstu', async () => {
     testInfo.annotations.push({ type: 'risk', description: 'opis ryzyka biznesowego' });
   });
@@ -316,7 +316,7 @@ expect(resources).toBeLessThan(2 * 1024 * 1024);`
       { id: "ex-13-2-3", title: "Navigation Timing", description: "Zmierz TTFB, DOM load, total load time. Ktora faza jest waskim gardlem?" },
       { id: "ex-13-2-4", title: "Throttling", description: "Przetestuj strone na Slow 3G. Czy czas ladowania jest akceptowalny?" },
       { id: "ex-13-2-5", title: "Performance budgets", description: "Ustaw budzety: 2MB total, 50 requestow, 500KB JS. Dodaj jako quality gate w CI." },
-      { id: "ex-13-2-6", title: "Trend analysis", description: "Zbieraj metryki wydajnośći przez tydzien. Czy sa trendy? Ktore strony sie pogarszaja?" }
+      { id: "ex-13-2-6", title: "Trend analysis", description: "Zbieraj metryki wydajności przez tydzien. Czy sa trendy? Ktore strony sie pogarszaja?" }
     ],
     quiz: [
       { id: "q13-2-1", question: "LCP powinien byc:", options: ["< 10s", "< 2.5s", "< 5s", "Bez limitu"], correctAnswer: 1 },

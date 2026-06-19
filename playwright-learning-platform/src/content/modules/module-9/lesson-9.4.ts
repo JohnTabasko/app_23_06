@@ -23,10 +23,10 @@ Wyobraz sobie: przychodzisz rano, odpalasz suite testow. 3 testy czerwone. Spraw
 
 **Dlaczego testy sa flaky?** 3 glowne przyczyny:
 1. **Zaleznosci miedzy testami** - Test B potrzebuje danych z Testu A
-2. **Race conditions** - Test sprawdźa stan przed jego aktualizacja
+2. **Race conditions** - Test sprawdza stan przed jego aktualizacja
 3. **Niedeterministyczne dane** - Kazdy run testu uzywa innych danych
 
-## Test Independence - fundament stabilnośći
+## Test Independence - fundament stabilności
 
 **Zasada nr 1:** Kazdy test tworzy własne dane i sprzata po sobie. Zero zależności.
 
@@ -82,7 +82,7 @@ const uniqueUser = {
 
 ## Race Condition Prevention
 
-Race condition to najczestsza przyczyna flaky testow w UI. Test klika przycisk i od razu sprawdźa URL/stan - ale aplikacja jeszcze nie skonczyla nawigacji.
+Race condition to najczestsza przyczyna flaky testow w UI. Test klika przycisk i od razu sprawdza URL/stan - ale aplikacja jeszcze nie skonczyla nawigacji.
 
 \`\`\`typescript
 // ZLE: Race condition!
@@ -192,7 +192,7 @@ const test = base.extend<{}, { db: Database }>({
 
 ## Podsumowanie
 
-Stabilnosc testow to nie feature - to **fundament**. Bez stabilnośći zespol traci zaufanie, ignoruje czerwone buildy, a prawdziwe bugi przedostaja sie na produkcje. Inwestuj w: niezależność testow, deterministyczne dane, eliminacje race condition, mockowanie zewnetrznych API. Retry to tymczasowe zabezpieczenie, nie rozwiazanie.
+Stabilnosc testow to nie feature - to **fundament**. Bez stabilności zespol traci zaufanie, ignoruje czerwone buildy, a prawdziwe bugi przedostaja sie na produkcje. Inwestuj w: niezależność testow, deterministyczne dane, eliminacje race condition, mockowanie zewnetrznych API. Retry to tymczasowe zabezpieczenie, nie rozwiazanie.
 
 ## Rozdział podręcznikowy
 

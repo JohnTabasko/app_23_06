@@ -271,7 +271,7 @@ for (const v of vps) {
     ],
     references: [{title:"Playwright Visual Comparisons",url:"https://playwright.dev/docs/test-snapshots"},{title:"Percy",url:"https://percy.io/"}],
     tipsAndTricks: ["Mask dynamic content (timestamps, ads).","Separate baselines per browser.","animations: disabłęd for stable screenshots.","--update-snapshots to regenerate baselines.",
-      "Dla tematu 'Visual Regression Testing' zapisuj decyzje projektowe obok testu: co sprawdźamy, czego celowo nie sprawdźamy i dlaczego.",
+      "Dla tematu 'Visual Regression Testing' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
       "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
       "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
     ],

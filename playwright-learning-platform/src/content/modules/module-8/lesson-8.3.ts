@@ -16,7 +16,7 @@ export const lesson8_3: Lesson = {
 
 ## Dlaczego kontrakty API są fundamentem?
 
-API to umowa między frontendem a backendem. Backend obiecuje: "na GET /users/1 dostaniesz {id, name, email}". Frontend na tym polega. Gdy backend zmienia strukturę (np. user_name → username) bez ostrzeżenia, frontend przestaje działać. **Contract testing automatyzuje sprawdźanie czy API dotrzymuje umowy.**
+API to umowa między frontendem a backendem. Backend obiecuje: "na GET /users/1 dostaniesz {id, name, email}". Frontend na tym polega. Gdy backend zmienia strukturę (np. user_name → username) bez ostrzeżenia, frontend przestaje działać. **Contract testing automatyzuje sprawdzanie czy API dotrzymuje umowy.**
 
 Bez contract testing:
 - Backend zmienia pole → frontend łamie się na produkcji
@@ -166,12 +166,12 @@ await publisher.publishPacts({
 |--------|-----------|----------|
 | Usunięcie pola | ❌ Breaking | Frontend oczekuje pola - crash |
 | Zmiana typu (string→number) | ❌ Breaking | parseInt("jan") = NaN |
-| Zmiana required→optional | ❌ Breaking | Frontend nie sprawdźa null |
+| Zmiana required→optional | ❌ Breaking | Frontend nie sprawdza null |
 | Zmiana optional→required | ❌ Breaking | Frontend nie wysyła pola |
 | Dodanie nowego pola (optional) | ✅ Bezpieczne | Frontend ignoruje |
 | Dodanie nowego endpointu | ✅ Bezpieczne | Nikt nie używa |
 | Zmiana nazwy pola | ❌ Breaking | To usunięcie + dodanie |
-| Zmiana status code (200→201) | ❌ Breaking | Frontend sprawdźa 200 |
+| Zmiana status code (200→201) | ❌ Breaking | Frontend sprawdza 200 |
 
 ### Automatyczne wykrywanie breaking changes
 \`\`\`typescript
@@ -322,7 +322,7 @@ expect(changes.filter(c => c.type === "breaking")).toHaveLength(0);`
       { id: "ex-8-3-6", title: "Pact Broker", description: "Uruchom lokalnie Pact Broker (Docker). Opublikuj kontrakt. Sprawdz web UI." }
     ],
     quiz: [
-      { id: "q8-3-1", question: "Contract testing sprawdźa:", options: ["Wydajnosc", "Czy API spelnia umowe miedzy consumer/provider", "UI", "Bezpieczenstwo"], correctAnswer: 1 },
+      { id: "q8-3-1", question: "Contract testing sprawdza:", options: ["Wydajnosc", "Czy API spelnia umowe miedzy consumer/provider", "UI", "Bezpieczenstwo"], correctAnswer: 1 },
       { id: "q8-3-2", question: "OpenAPI to:", options: ["Baza danych", "Standard opisu REST API (dawniej Swagger)", "Framework", "Plugin"], correctAnswer: 1 },
       { id: "q8-3-3", question: "Pact dziala w trybie:", options: ["Provider-driven", "Consumer-driven", "Bidirectional", "Random"], correctAnswer: 1 },
       { id: "q8-3-4", question: "additionalProperties: false robi:", options: ["Nic", "Blokuje nieznane pola w JSON", "Przyspiesza", "Ignoruje"], correctAnswer: 1 },
@@ -340,7 +340,7 @@ expect(changes.filter(c => c.type === "breaking")).toHaveLength(0);`
     ],
     tipsAndTricks: [
       "Contract-first: najpierw OpenAPI spec, potem implementacja - mniej niespodzianek.",
-      "Ajv.compile() zamiast ajv.validate() dla wydajnośći przy wielu walidacjach.",
+      "Ajv.compile() zamiast ajv.validate() dla wydajności przy wielu walidacjach.",
       "Pact Broker w Docker: docker run -p 9292:9292 pactfoundation/pact-broker.",
       "additionalProperties: false zawsze - backend nie moze dodawac pol bez umowy.",
       "Regularnie porownuj schematy openapi-diff - lap breaking changes przed deployem.",

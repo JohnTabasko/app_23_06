@@ -1,22 +1,22 @@
 import type { Lesson } from "../../../renderer/types";
 export const lesson13_5: Lesson = {
-  id: "13.5", moduleId: 13, title: "Monitorowanie wydajnośći i Continuous Performance", duration: "90 min",
+  id: "13.5", moduleId: 13, title: "Monitorowanie wydajności i Continuous Performance", duration: "90 min",
   description: "Prometheus, Grafana, performance regression detection, CI performance budgets, alerting, long-term tracking, Pushgateway, baseline comparison, PostgreSQL metrics",
   order: 5, difficulty: "advanced",
   tags: ["monitoring", "Prometheus", "Grafana", "regression", "alerting", "baseline", "continuous-performance", "metrics"],
   content: {
     objective: `Po ukończeniu tej lekcji:
-- Implementujesz monitoring wydajnośći: Prometheus + Grafana
+- Implementujesz monitoring wydajności: Prometheus + Grafana
 - Wykrywasz performance regression automatycznie przez porownanie z baseline
 - Konfigurujesz CI performance budgets z alertami Slack
 - Zapisujesz metryki do bazy czasu dla dlugoterminowych trendow
 - Masz strategie alertowania: info/warning/critical/emergency
 - Rozumiesz architekture Continuous Performance: mierz -> zapisz -> wizualizuj -> alertuj`,
-    theory: `# 13.5: Monitorowanie wydajnośći i Continuous Performance
+    theory: `# 13.5: Monitorowanie wydajności i Continuous Performance
 
 ## Dlaczego monitorowac wydajność ciagle?
 
-Jednorazowy test wydajnośći to jak jednorazowy pomiar cisnienia - nic nie mowi o trendzie. Strona dzialala szybko wczoraj. Dzisiaj developer dodal nowy npm package. Jutro strona laduje sie 2x dluzej. **Bez monitoringu nikt tego nie zauwazy.**
+Jednorazowy test wydajności to jak jednorazowy pomiar cisnienia - nic nie mowi o trendzie. Strona dzialala szybko wczoraj. Dzisiaj developer dodal nowy npm package. Jutro strona laduje sie 2x dluzej. **Bez monitoringu nikt tego nie zauwazy.**
 
 **Continuous Performance to filozofia:**
 1. Mierzysz metryki przy KAZDYM pushu
@@ -183,7 +183,7 @@ Continuous Performance to nie jednorazowy audyt - to proces. Mierz metryki przy 
 
 ### Wprowadzenie
 
-Zagadnienie **Monitorowanie wydajnośći i Continuous Performance** należy rozumieć nie jako pojedynczą technikę, lecz jako fragment większego systemu jakości. W profesjonalnym projekcie tester full stack porusza się pomiędzy wymaganiami biznesowymi, kodem aplikacji, interfejsem użytkownika, API, bazą danych, środowiskiem uruchomieniowym i procesem dostarczania. Ta lekcja mieści się w obszarze **testów niefunkcjonalnych**, a więc koncentruje się na wydajności, bezpieczeństwie, dostępności, regresji wizualnej i zgodności.
+Zagadnienie **Monitorowanie wydajności i Continuous Performance** należy rozumieć nie jako pojedynczą technikę, lecz jako fragment większego systemu jakości. W profesjonalnym projekcie tester full stack porusza się pomiędzy wymaganiami biznesowymi, kodem aplikacji, interfejsem użytkownika, API, bazą danych, środowiskiem uruchomieniowym i procesem dostarczania. Ta lekcja mieści się w obszarze **testów niefunkcjonalnych**, a więc koncentruje się na wydajności, bezpieczeństwie, dostępności, regresji wizualnej i zgodności.
 
 Zakres lekcji można streścić następująco: Prometheus, Grafana, performance regression detection, CI performance budgets, alerting, long-term tracking, Pushgateway, baseline comparison, PostgreSQL metrics.
 
@@ -212,7 +212,7 @@ Poniższy przykład pokazuje styl, do którego warto dążyć: nazwy opisują in
 \`\`\`typescript
 import { test, expect } from '@playwright/test';
 
-test('Monitorowanie wydajnośći i Continuous Performance: scenariusz opisany językiem domeny', async ({ page }, testInfo) => {
+test('Monitorowanie wydajności i Continuous Performance: scenariusz opisany językiem domeny', async ({ page }, testInfo) => {
   await test.step('Przygotowanie danych i kontekstu', async () => {
     testInfo.annotations.push({ type: 'risk', description: 'opis ryzyka biznesowego' });
   });
@@ -305,7 +305,7 @@ HAVING AVG(duration_ms) > baseline * 1.2;`
       { id: "q13-5-2", question: "Prometheus sluzy do:", options: ["Nic", "Zbierania i przechowywania metryk czasu", "Testowania", "Deploy"], correctAnswer: 1 },
       { id: "q13-5-3", question: "Grafana sluzy do:", options: ["Nic", "Wizualizacji dashboardow z metryk", "Testowania", "Kompilacji"], correctAnswer: 1 },
       { id: "q13-5-4", question: "Performance regression =", options: ["Szybsze testy", "Test wolniejszy o >20% od baseline", "Nowy test", "Bug"], correctAnswer: 1 },
-      { id: "q13-5-5", question: "Baseline to:", options: ["Nic", "Referencyjny pomiar wydajnośći", "Nowy test", "Bug"], correctAnswer: 1 },
+      { id: "q13-5-5", question: "Baseline to:", options: ["Nic", "Referencyjny pomiar wydajności", "Nowy test", "Bug"], correctAnswer: 1 },
       { id: "q13-5-6", question: "Kiedy alertowac?", options: ["Nigdy", "Gdy duration > baseline + 15%", "Zawsze", "Raz w miesiacu"], correctAnswer: 1 },
       { id: "q13-5-7", question: "Pushgateway w Prometheus:", options: ["Nic", "Posrednik dla krotkotrwalych jobow (testow)", "Baza danych", "Plugin"], correctAnswer: 1 },
       { id: "q13-5-8", question: "SQL do sledzenia trendow:", options: ["Nic", "AVG(duration) group by test_name over time", "SELECT *", "DROP TABLE"], correctAnswer: 0 }

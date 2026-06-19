@@ -269,7 +269,7 @@ test('dodaj produkt', async ({ page }) => {
     ],
     references: [{ title: 'Playwright POM Guide', url: 'https://playwright.dev/docs/pom' },{ title: 'Page Object Model Pattern', url: 'https://martinfowler.com/bliki/PageObject.html' }],
     tipsAndTricks: ['💡 Zawsze używaj data-testid dla selektorów – odporne na zmiany klas CSS.','💡 Lokatory jako gettery (() => page.getByTestId(...)) – lazy evaluation.','💡 Fluent interface: return this z metod setupowych.',
-      "Dla tematu 'Page Object Model - Fundamentals' zapisuj decyzje projektowe obok testu: co sprawdźamy, czego celowo nie sprawdźamy i dlaczego.",
+      "Dla tematu 'Page Object Model - Fundamentals' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
       "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
       "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
     ],

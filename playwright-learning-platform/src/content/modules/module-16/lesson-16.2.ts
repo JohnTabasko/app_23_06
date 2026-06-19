@@ -16,7 +16,7 @@ export const lesson16_2: Lesson = {
 
 ## Dlaczego testować emaile?
 
-Email to krytyczna część user experience: rejestracja, reset hasła, potwierdzenie zamówienia, powiadomienia. **Zepsuty email = utracony klient.** Automatyczne testy emaili sprawdźają nie tylko czy email został wysłany, ale też czy ma poprawną treść, linki, formatowanie.
+Email to krytyczna część user experience: rejestracja, reset hasła, potwierdzenie zamówienia, powiadomienia. **Zepsuty email = utracony klient.** Automatyczne testy emaili sprawdzają nie tylko czy email został wysłany, ale też czy ma poprawną treść, linki, formatowanie.
 
 **Co testować:**
 - Czy email został wysłany (nie utknął w kolejce)

@@ -242,7 +242,7 @@ test('odporna nawigacja', async ({ page }) => {
       { id: 'q2.2-7', question: 'Jaka jest różnica między page.goBack() a browser back?', options: ['Brak różnicy', 'goBack() to programowy odpowiednik przycisku Wstecz w przeglądarce', 'goBack() działa szybciej', 'goBack() nie działa w headless'], correctAnswer: 1 },
       { id: 'q2.2-8', question: 'Co to jest baseURL?', options: ['Nic', 'Bazowy URL dodawany do ścieżek względnych w page.goto()', 'URL API', 'Strona startowa'], correctAnswer: 1 },
       { id: 'q2.2-9', question: 'Jak obsłużyć SSL errors?', options: ['Nie da się', 'ignoreHTTPSErrors: true w context options', 'Tylko certyfikat', 'Wyłącz HTTPS'], correctAnswer: 1 },
-      { id: 'q2.2-10', question: 'Jak sprawdźić response status po nawigacji?', options: ['Nie da się', 'const resp = await page.goto(url); resp?.status()', 'Tylko w logach', 'Przez console.log'], correctAnswer: 1 },
+      { id: 'q2.2-10', question: 'Jak sprawdzić response status po nawigacji?', options: ['Nie da się', 'const resp = await page.goto(url); resp?.status()', 'Tylko w logach', 'Przez console.log'], correctAnswer: 1 },
     ],
     references: [
       { title: 'Page.goto() API', url: 'https://playwright.dev/docs/api/class-page#page-goto' },

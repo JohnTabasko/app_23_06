@@ -283,7 +283,7 @@ test('filtrowanie kolekcji', async ({ page }) => {
       { id: 'q2.5-8', question: 'Co robi filter({ has: locator })?', options: ['Nic', 'Zwraca elementy które zawierają dany pod-lokator', 'Dodaje elementy', 'Usuwa wszystkie'], correctAnswer: 1 },
       { id: 'q2.5-9', question: 'Co robi highlight()?', options: ['Nic', 'Podświetla element w przeglądarce (debugowanie)', 'Usuwa element', 'Zmienia kolor'], correctAnswer: 1 },
       { id: 'q2.5-10', question: 'Jaka jest różnica między fill() a type()?', options: ['To samo', 'fill() wstawia tekst od razu, type() wpisuje znak po znaku (symulacja klawiatury)', 'type() jest szybsze', 'fill() nie działa'], correctAnswer: 1 },
-      { id: 'q2.5-11', question: 'Co to jest trial option?', options: ['Nic', 'Dry run - sprawdźa czy akcja byłaby możliwa bez jej wykonywania', 'Test produkcyjny', 'Nowy test'], correctAnswer: 1 },
+      { id: 'q2.5-11', question: 'Co to jest trial option?', options: ['Nic', 'Dry run - sprawdza czy akcja byłaby możliwa bez jej wykonywania', 'Test produkcyjny', 'Nowy test'], correctAnswer: 1 },
       { id: 'q2.5-12', question: 'Kiedy użyć noWaitAfter?', options: ['Zawsze', 'Gdy nie chcesz czekać na nawigację po kliknięciu', 'Nigdy', 'Tylko w API'], correctAnswer: 1 },
       { id: 'q2.5-13', question: 'Co robi setChecked()?', options: ['Nic', 'Ustawia stan checkboxa (true/false)', 'Sprawdza stan', 'Usuwa checkbox'], correctAnswer: 1 },
       { id: 'q2.5-14', question: 'Jak uploadować wiele plików?', options: ['Nie da się', 'setInputFiles(["f1.pdf", "f2.pdf"])', 'fetch()', 'Tylko jeden'], correctAnswer: 1 },

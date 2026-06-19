@@ -49,7 +49,7 @@ export default defineConfig({
 ### Strategia tagowania:
 - \`@smoke\`: Krytyczne sciezki - login, checkout, payment. Uruchamiane na kazdym PR.
 - \`@regression\`: Pelne pokrycie. Uruchamiane nightly lub przed releasem.
-- \`@slow\`: Testy wydajnośćiowe, wizualne. Uruchamiane weekendowo.
+- \`@slow\`: Testy wydajnościowe, wizualne. Uruchamiane weekendowo.
 
 ## Caching - najszybsza optymalizacja
 
@@ -74,7 +74,7 @@ export default defineConfig({
 \`\`\`
 
 **Co cacheowac:**
-1. \`node_modułes\` (.npm cache)
+1. \`node_modules\` (.npm cache)
 2. Playwright browsers (\`~/.cache/ms-playwright\`)
 3. Build artifacts (jesli aplikacja sie buduje)
 4. Test data (jesli dane sa generowane)
@@ -164,7 +164,7 @@ env:
 | Clean artifacts (7 days TTL) | Mniej storage | Latwa |
 | Right-size runners (nie over-provision) | 30-50% | Srednia |
 
-**Zasada:** Nie optymalizuj kosztow kosztem stabilnośći. Taniej stracic $100/miesiac niz stracic zaufanie zespolu przez niestabilny pipeline.
+**Zasada:** Nie optymalizuj kosztow kosztem stabilności. Taniej stracic $100/miesiac niz stracic zaufanie zespolu przez niestabilny pipeline.
 
 ## Podsumowanie
 
@@ -303,7 +303,7 @@ if (successRate < 95 || criticalFailures > 0) {
       { id: "q11-5-5", question: "Co robic z flaky testem?", options: ["Usunac", "Quarantine -> Fix -> Verify", "Zignorowac", "Dodac retry"], correctAnswer: 1 },
       { id: "q11-5-6", question: "Sekrety w CI przechowujemy w:", options: ["Kodzie", "Secrets manager", "README", "Slack"], correctAnswer: 1 },
       { id: "q11-5-7", question: "Spot instances oszczedzaja:", options: ["Nic", "60-90% kosztow", "10%", "Bez znaczenia"], correctAnswer: 1 },
-      { id: "q11-5-8", question: "Strategia tagowania - @slow to:", options: ["Krytyczne sciezki", "Testy wydajnośćiowe weekendowe", "Wszystkie testy", "Unit testy"], correctAnswer: 1 }
+      { id: "q11-5-8", question: "Strategia tagowania - @slow to:", options: ["Krytyczne sciezki", "Testy wydajnościowe weekendowe", "Wszystkie testy", "Unit testy"], correctAnswer: 1 }
     ],
     references: [
       { title: "Playwright CI Guide", url: "https://playwright.dev/docs/ci" },

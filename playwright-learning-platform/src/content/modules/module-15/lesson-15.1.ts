@@ -237,7 +237,7 @@ Kluczowa myśl tej lekcji jest prosta: wartościowy test to kontrolowany ekspery
     ],
     references: [{title:"Playwright Best Practices",url:"https://playwright.dev/docs/best-practices"}],
     tipsAndTricks: ["API dla setupu, UI dla weryfikacji.","Mock payment gateway w testach.","storageState dla auth reuse.",
-      "Dla tematu 'E-commerce Application Testing Project' zapisuj decyzje projektowe obok testu: co sprawdźamy, czego celowo nie sprawdźamy i dlaczego.",
+      "Dla tematu 'E-commerce Application Testing Project' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
       "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
       "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
     ],

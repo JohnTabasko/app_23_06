@@ -281,7 +281,7 @@ test('nawigacja klawiaturą', async ({ page }) => {
       { id: 'q2.8-6', question: 'Jak zweryfikować tooltip po hover?', options: ['Nie da się', 'hover() → expect(tooltip).toBeVisible()', 'click()', 'Tylko przez screenshot'], correctAnswer: 1 },
       { id: 'q2.8-7', question: 'Jaka jest różnica między touch a mouse events?', options: ['To samo', 'Touch nie ma hover, używa tap zamiast click, ma swipe i multi-touch', 'Touch jest szybszy', 'Mouse nie działa na mobile'], correctAnswer: 1 },
       { id: 'q2.8-8', question: 'Co robi force w hover()?', options: ['Nic', 'Pomija actionability checks (jak w click)', 'Przyspiesza hover', 'Wyłącza hover'], correctAnswer: 1 },
-      { id: 'q2.8-9', question: 'Jak testować nawigację klawiaturą?', options: ['Nie da się', 'Używając page.keyboard.press("Tab") i sprawdźając focus', 'Tylko przez XPath', 'Przez click()'], correctAnswer: 1 },
+      { id: 'q2.8-9', question: 'Jak testować nawigację klawiaturą?', options: ['Nie da się', 'Używając page.keyboard.press("Tab") i sprawdzając focus', 'Tylko przez XPath', 'Przez click()'], correctAnswer: 1 },
       { id: 'q2.8-10', question: 'Co to jest swipe gesture?', options: ['Nic', 'Przesunięcie palcem po ekranie (mobile)', 'Kliknięcie', 'Zoom'], correctAnswer: 1 },
     ],
     references: [

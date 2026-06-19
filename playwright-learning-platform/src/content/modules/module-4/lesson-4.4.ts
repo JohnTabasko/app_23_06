@@ -292,7 +292,7 @@ test('mock API i blokuj obrazy', async ({ page }) => {
     tipsAndTricks: [
       '💡 Blokuj niepotrzebne zasoby (obrazy, fonty, analytics) dla 2-3x szybszych testów.',
       '💡 HAR replay jest świetny do stabilnych testów offline.',
-      '💡 GraphQL: sprawdźaj operationName w postDataJSON() do precyzyjnego mockowania.',
+      '💡 GraphQL: sprawdzaj operationName w postDataJSON() do precyzyjnego mockowania.',
       '💡 route.fallback() pozwala przekazać request do następnego handlera.',
     ],
     commonMistakes: [

@@ -142,7 +142,7 @@ await page.screenshot({ path: 'before-click.png' });
 await button.highlight();
 
 // 3. Trial run
-await button.click({ trial: true }); // tylko sprawdźa, nie klika
+await button.click({ trial: true }); // tylko sprawdza, nie klika
 
 // 4. Slow motion
 const browser = await chromium.launch({ slowMo: 500 });

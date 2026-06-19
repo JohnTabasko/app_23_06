@@ -11,7 +11,7 @@ export const lesson15_3: Lesson = {
 
 \`\`\`bash
 git init
-echo "node_modułes/\ndist/\n.env\n.DS_Store" > .gitignore
+echo "node_modules/\ndist/\n.env\n.DS_Store" > .gitignore
 echo "* text=auto" > .gitattributes
 npm init -y
 npm install -D @playwright/test typescript eslint prettier husky lint-staged
@@ -21,7 +21,7 @@ npm install -D @playwright/test typescript eslint prettier husky lint-staged
 
 \`\`\`bash
 npm install -D @commitlint/cli @commitlint/config-conventional
-echo "modułe.exports = { extends: ['@commitlint/config-conventional'] };" > commitlint.config.js
+echo "module.exports = { extends: ['@commitlint/config-conventional'] };" > commitlint.config.js
 npx husky add .husky/commit-msg 'npx --no -- commitlint --edit $1'
 \`\`\`
 
@@ -259,11 +259,11 @@ console.log("Gate PASSED: "+rate+"%");`,
     ],
     references: [{title:"Conventional Commits",url:"https://www.conventionalcommits.org/"},{title:"GitHub Actions",url:"https://docs.github.com/en/actions"}],
     tipsAndTricks: ["Quality gates = confidence.","Conventional commits = auto changelog.","Dependabot/Renovate for security updates.","Comprehensive README = faster onboarding.",
-      "Dla tematu 'Complete Project Setup z CI/CD' zapisuj decyzje projektowe obok testu: co sprawdźamy, czego celowo nie sprawdźamy i dlaczego.",
+      "Dla tematu 'Complete Project Setup z CI/CD' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
       "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
       "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
     ],
-    commonMistakes: [{mistake:"No quality gates",solution:"Broken code slips through."},{mistake:"Missing .gitignore",solution:"node_modułes in repo."},
+    commonMistakes: [{mistake:"No quality gates",solution:"Broken code slips through."},{mistake:"Missing .gitignore",solution:"node_modules in repo."},
       { mistake: "Test opisuje implementację zamiast zachowania", solution: "Nazwij scenariusz językiem użytkownika lub kontraktu API, a szczegóły UI ukryj w helperach." },
       { mistake: "Brak informacji diagnostycznych przy awarii", solution: "Dodaj test.step, trace, screenshot, attachment albo log z kluczowymi danymi wejściowymi." },
     ],

@@ -226,7 +226,7 @@ const user = { name: faker.person.fullName(), email: faker.internet.email(), add
       { id: "q7-3-extra-6", question: "Jaki element najbardziej zwiększa wartość diagnostyczną w temacie: Dynamiczne generowanie danych testowych?", options: ["Nazwany test.step i attachment z kontekstem", "Więcej losowych timeoutów", "Ukrycie błędów w catch", "Wyłączenie trace w CI"], correctAnswer: 0, explanation: "Nazwane kroki i załączniki skracają analizę awarii w pipeline." },
     ],
     references: [{title:"Faker.js Docs",url:"https://fakerjs.dev/"}], tipsAndTricks: ["faker.seed() to must-have - bez niego testy są flaky.","fakerPL dla polskich adresów i imion.","Bulk generation: Array.from() + faker.",
-      "Dla tematu 'Dynamiczne generowanie danych testowych' zapisuj decyzje projektowe obok testu: co sprawdźamy, czego celowo nie sprawdźamy i dlaczego.",
+      "Dla tematu 'Dynamiczne generowanie danych testowych' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
       "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
       "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
     ], commonMistakes: [{mistake:"Brak seed()",solution:"Testy failują losowo."},{mistake:"Niepotrzebna losowość",solution:"Nie każde pole musi być losowe."},

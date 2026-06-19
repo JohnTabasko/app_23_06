@@ -40,7 +40,7 @@ export const lesson10_1: Lesson = {
       "Blob przy shardingu - merge na koniec.",
       "open: 'on-failure' - raport otwiera sie tylko gdy potrzebny."
     ,
-      "Dla tematu 'Raportowanie wbudowane' zapisuj decyzje projektowe obok testu: co sprawdźamy, czego celowo nie sprawdźamy i dlaczego.",
+      "Dla tematu 'Raportowanie wbudowane' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
       "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
       "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
     ],

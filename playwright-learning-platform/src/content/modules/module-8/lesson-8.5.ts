@@ -228,7 +228,7 @@ test.afterEach(async ({ request }) => { for (const id of ids) await request.dele
       { id: "q8-5-extra-6", question: "Kiedy warto wydzielić helper lub fixture?", options: ["Po każdym pojedynczym kliknięciu", "Gdy powtarza się intencja domenowa lub kosztowna konfiguracja", "Tylko po zakończeniu projektu", "Nigdy, bo testy powinny być długie"], correctAnswer: 1, explanation: "Abstrakcja ma ukrywać powtarzalną intencję, nie zaciemniać prosty scenariusz." },
     ],
     references: [{title:"Playwright API Testing",url:"https://playwright.dev/docs/api-testing"}], tipsAndTricks: ["ApiClient to inwestycja - każdy test korzysta.","Cleanup tracker zapobiega zostawaniu danych.","Resource classes ukrywają szczegóły endpointów.",
-      "Dla tematu 'API Test Organization i Patterns' zapisuj decyzje projektowe obok testu: co sprawdźamy, czego celowo nie sprawdźamy i dlaczego.",
+      "Dla tematu 'API Test Organization i Patterns' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
       "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
       "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
     ], commonMistakes: [{mistake:"Brak organizacji",solution:"Wszystkie testy w jednym pliku."},{mistake:"Brak cleanup",solution:"Dane zostają w systemie."},

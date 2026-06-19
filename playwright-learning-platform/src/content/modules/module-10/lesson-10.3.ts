@@ -202,7 +202,7 @@ Kluczowa myśl tej lekcji jest prosta: wartościowy test to kontrolowany ekspery
       { id: "q10-3-extra-6", question: "Jaki element najbardziej zwiększa wartość diagnostyczną w temacie: Analityka testów i metryki?", options: ["Nazwany test.step i attachment z kontekstem", "Więcej losowych timeoutów", "Ukrycie błędów w catch", "Wyłączenie trace w CI"], correctAnswer: 0, explanation: "Nazwane kroki i załączniki skracają analizę awarii w pipeline." },
     ],
     references: [{ title: "Grafana", url: "https://grafana.com/" },{ title: "InfluxDB", url: "https://www.influxdata.com/" }], tipsAndTricks: ["💡 p95 lepszy niż avg — nie jest wrażliwy na outliery.","💡 Zbieraj metryki z każdego CI runu — trend mówi więcej niż pojedynczy wynik.","💡 Flaky testy naprawiaj pierwsze — niszczą zaufanie do całej automatyzacji.",
-      "Dla tematu 'Analityka testów i metryki' zapisuj decyzje projektowe obok testu: co sprawdźamy, czego celowo nie sprawdźamy i dlaczego.",
+      "Dla tematu 'Analityka testów i metryki' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
       "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
       "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
     ], commonMistakes: [{ mistake: "Tylko avg", solution: "Używaj percentyli (p50, p95, p99) — dają pełniejszy obraz." },{ mistake: "Brak historii", solution: "Zapisuj metryki z timestampem — pojedynczy run nic nie mówi." },

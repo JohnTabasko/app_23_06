@@ -327,7 +327,7 @@ expect(user.passwordHash).toBeUndefined();`
       "Cookie consent testuj na kazdym deployu - to czesty wektor kar RODO.",
       "Audit trail: sprawdź nie tylko ze event istnieje, ale tez ze ma timestamp, IP, user.",
       "PII w HTML source to prosba o kare RODO. Regex na emaile/telefony.",
-      "API: zawsze sprawdźaj ze password/token NIE sa w response.",
+      "API: zawsze sprawdzaj ze password/token NIE sa w response.",
       "Compliance to feature. Testuj go w CI tak samo jak funkcjonalnosc."
     ],
     commonMistakes: [

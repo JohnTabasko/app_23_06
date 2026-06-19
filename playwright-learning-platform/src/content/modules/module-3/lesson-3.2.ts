@@ -35,7 +35,7 @@ expect({ a: 1 }).toBe({ a: 1 });    // ❌ FAIL – różne referencje!
 expect({ a: 1 }).toEqual({ a: 1 }); // ✅
 expect([1, 2, 3]).toEqual([1, 2, 3]); // ✅
 
-// toStrictEqual() – jak toEqual + sprawdźa undefined properties + typy
+// toStrictEqual() – jak toEqual + sprawdza undefined properties + typy
 expect({ a: undefined }).toEqual({});         // ✅ przechodzi
 expect({ a: undefined }).toStrictEqual({});   // ❌ FAIL
 \`\`\`
@@ -121,10 +121,10 @@ expect(() => JSON.parse('invalid')).toThrow(SyntaxError);
 ## Promise Matchers
 
 \`\`\`typescript
-// resolves – sprawdźa wartość po rozwiązaniu
+// resolves – sprawdza wartość po rozwiązaniu
 await expect(Promise.resolve('ok')).resolves.toBe('ok');
 
-// rejects – sprawdźa błąd
+// rejects – sprawdza błąd
 await expect(Promise.reject(new Error('fail'))).rejects.toThrow('fail');
 
 // Z async/await
@@ -290,9 +290,9 @@ test('custom matcher', () => {
       { id: 'q3.2-2', question: 'Kiedy użyć toStrictEqual() zamiast toEqual()?', options: ['Nigdy', 'Gdy zależy Ci na undefined properties i ścisłej zgodności typów', 'Zawsze', 'Tylko dla stringów'], correctAnswer: 1 },
       { id: 'q3.2-3', question: 'Co robi toBeCloseTo()?', options: ['Nic', 'Porównuje liczby zmiennoprzecinkowe z tolerancją', 'Zaokrągla liczby', 'Sprawdza odległość'], correctAnswer: 1 },
       { id: 'q3.2-4', question: 'Co robi toContainEqual()?', options: ['Szuka stringu', 'Sprawdza czy tablica zawiera obiekt (deep equality)', 'Porównuje referencje', 'Nie istnieje'], correctAnswer: 1 },
-      { id: 'q3.2-5', question: 'Co to jest toMatchObject()?', options: ['Nic', 'Partial match – sprawdźa czy obiekt zawiera podane właściwości', 'Pełne porównanie', 'Porównanie stringów'], correctAnswer: 1 },
+      { id: 'q3.2-5', question: 'Co to jest toMatchObject()?', options: ['Nic', 'Partial match – sprawdza czy obiekt zawiera podane właściwości', 'Pełne porównanie', 'Porównanie stringów'], correctAnswer: 1 },
       { id: 'q3.2-6', question: 'Kiedy użyć toThrow()?', options: ['Nigdy', 'Gdy testujesz funkcję która powinna rzucić wyjątek', 'Zawsze', 'Tylko dla async'], correctAnswer: 1 },
-      { id: 'q3.2-7', question: 'Co robi .resolves modifier?', options: ['Nic', 'Czeka aż Promise się rozwiąże i sprawdźa wartość', 'Odrzuca Promise', 'Przerywa test'], correctAnswer: 1 },
+      { id: 'q3.2-7', question: 'Co robi .resolves modifier?', options: ['Nic', 'Czeka aż Promise się rozwiąże i sprawdza wartość', 'Odrzuca Promise', 'Przerywa test'], correctAnswer: 1 },
       { id: 'q3.2-8', question: 'Jak porównać floating point numbers?', options: ['toBe', 'toBeCloseTo z liczbą miejsc po przecinku', 'toEqual', 'Nie da się'], correctAnswer: 1 },
       { id: 'q3.2-9', question: 'Co robi toHaveProperty("a.b.c")?', options: ['Nic', 'Sprawdza zagnieżdżoną właściwość obiektu', 'Usuwa właściwość', 'Dodaje właściwość'], correctAnswer: 1 },
       { id: 'q3.2-10', question: 'Kiedy użyć generic vs web-first assertions?', options: ['Zawsze generic', 'Generic dla danych/liczb/obiektów, web-first dla DOM/UI', 'Zawsze web-first', 'Obojętnie'], correctAnswer: 1 },
@@ -304,7 +304,7 @@ test('custom matcher', () => {
     tipsAndTricks: [
       '💡 toEqual() dla obiektów/tablic, toBe() tylko dla prymitywów.',
       '💡 toBeCloseTo() jest niezbędne dla floating point – 0.1 + 0.2 !== 0.3.',
-      '💡 toMatchObject() świetne do API testów – sprawdźasz tylko istotne pola.',
+      '💡 toMatchObject() świetne do API testów – sprawdzasz tylko istotne pola.',
       '💡 .resolves i .rejects czyściej wyrażają intencję niż try/catch.',
     ],
     commonMistakes: [

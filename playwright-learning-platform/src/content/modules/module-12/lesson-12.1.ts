@@ -192,7 +192,7 @@ test("should login", async ({ page }) => {
       { id: "q12-1-extra-6", question: "Jaki element najbardziej zwiększa wartość diagnostyczną w temacie: Zasady projektowania testów?", options: ["Nazwany test.step i attachment z kontekstem", "Więcej losowych timeoutów", "Ukrycie błędów w catch", "Wyłączenie trace w CI"], correctAnswer: 0, explanation: "Nazwane kroki i załączniki skracają analizę awarii w pipeline." },
     ],
     references: [{ title: "Playwright Best Practices", url: "https://playwright.dev/docs/best-practices" },{ title: "Testing Trophy", url: "https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications" }], tipsAndTricks: ["💡 AAA daje czytelność — od razu widać co jest setupem, co akcją, co weryfikacją.","💡 Test independence = parallel safe — każdy test może być uruchomiony w dowolnej kolejności.","💡 Smoke na każdym PR (< 5 min), regression nightly.","💡 Risk-based: nie testuj wszystkiego z tą samą częstotliwością.",
-      "Dla tematu 'Zasady projektowania testów' zapisuj decyzje projektowe obok testu: co sprawdźamy, czego celowo nie sprawdźamy i dlaczego.",
+      "Dla tematu 'Zasady projektowania testów' zapisuj decyzje projektowe obok testu: co sprawdzamy, czego celowo nie sprawdzamy i dlaczego.",
       "Jeżeli awaria w CI wymaga lokalnego odtwarzania bez trace/logów, dodaj diagnostykę zanim dopiszesz kolejne scenariusze.",
       "Najpierw stabilny, czytelny test; dopiero potem skracanie i uogólnianie kodu.",
     ], commonMistakes: [{ mistake: "Testy zależne od siebie", solution: "Flaky i nieparallelne — test B failuje gdy test A failnie." },{ mistake: "Wszystko E2E", solution: "Ice cream cone — wolne, drogie, flaky. Piramida: więcej unit, mniej E2E." },

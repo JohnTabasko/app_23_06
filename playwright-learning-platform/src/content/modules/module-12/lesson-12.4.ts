@@ -17,7 +17,7 @@ export const lesson12_4: Lesson = {
 
 ## Dlaczego standardy zespolowe sa kluczowe?
 
-W projektach z 3+ testerami automatyzujacymi, **brak standardow = chaos**. Kazdy pisze inaczej, nikt nie wie co robi drugi, onboarding trwa tygodnie. Standardy to nie biurokracja - to **wspolny jezyk**, który pozwala zespolowi skalowac sie bez utraty jakośći.
+W projektach z 3+ testerami automatyzujacymi, **brak standardow = chaos**. Kazdy pisze inaczej, nikt nie wie co robi drugi, onboarding trwa tygodnie. Standardy to nie biurokracja - to **wspolny jezyk**, który pozwala zespolowi skalowac sie bez utraty jakości.
 
 **Konkretny przyklad z zycia**: Zespol 5 testerow, kazdy uzywa innego formatu commit message. Podczas awarii na produkcji probujecie znalezc commit, który wprowadzil test regresji. Z Conventional Commits zajmuje to 30 sekund. Bez standardu - pol godziny przegladania diffow.
 

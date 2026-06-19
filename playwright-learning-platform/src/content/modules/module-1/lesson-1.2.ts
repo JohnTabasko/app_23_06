@@ -86,8 +86,8 @@ Flaga \`--with-deps\` instaluje zależności systemowe (Linux).
 {
   "compilerOptions": {
     "target": "ES2022",
-    "modułe": "ESNext",
-    "modułeResolution": "bundler",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "strict": true,
     "esModułeInterop": true,
     "skipLibCheck": true,
@@ -102,7 +102,7 @@ Flaga \`--with-deps\` instaluje zależności systemowe (Linux).
     }
   },
   "include": ["**/*.ts"],
-  "exclude": ["node_modułes"]
+  "exclude": ["node_modules"]
 }
 \`\`\`
 
@@ -131,7 +131,7 @@ Zainstaluj rozszerzenie **Playwright Test for VS Code**:
       "name": "Playwright: Debug Test",
       "type": "node",
       "request": "launch",
-      "program": "\${workspaceFolder}/node_modułes/.bin/playwright",
+      "program": "\${workspaceFolder}/node_modules/.bin/playwright",
       "args": ["test", "\${file}"],
       "console": "integratedTerminal"
     }
@@ -401,7 +401,7 @@ BASE_URL=https://example.com`,
         id: 'q1.2-4',
         question: 'Gdzie Playwright przechowuje pobrane przeglądarki?',
         options: [
-          'W node_modułes',
+          'W node_modules',
           'W domyślnym cache (\`~/Library/Caches/ms-playwright\` na macOS, \`%USERPROFILE%/AppData/Local/ms-playwright\` na Windows)',
           'W folderze projektu',
           'W /usr/local/bin',
@@ -426,17 +426,17 @@ BASE_URL=https://example.com`,
           'Alternatywna nazwa dla pliku',
           'Krótka ścieżka importu zamiast długich ścieżek względnych (np. \`@pages/login\` zamiast \`../../../pages/login\`)',
           'Nazwa zmiennej środowiskowej',
-          'Skrót do node_modułes',
+          'Skrót do node_modules',
         ],
         correctAnswer: 1,
       },
       {
         id: 'q1.2-7',
-        question: 'Jak sprawdźić zainstalowane wersje przeglądarek Playwright?',
+        question: 'Jak sprawdzić zainstalowane wersje przeglądarek Playwright?',
         options: [
           'Sprawdzając w package.json',
           '\`npx playwright --version\`',
-          'Nie da się sprawdźić',
+          'Nie da się sprawdzić',
           'Otwierając każdą przeglądarkę ręcznie',
         ],
         correctAnswer: 1,

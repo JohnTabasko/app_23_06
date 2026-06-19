@@ -166,7 +166,7 @@ npx 0x npx playwright test
 ## Continuous Optimization - proces
 
 \`\`\`yaml
-# Dodaj do CI monitorowanie wydajnośći
+# Dodaj do CI monitorowanie wydajności
 jobs:
   test:
     steps:
@@ -311,7 +311,7 @@ async function getDb() {
       { id: "q13-3-5", question: "Koszt resource blocking:", options: ["Nic", "Visual bugs - brak obrazow w testach", "Wolniej", "Wiecej RAM"], correctAnswer: 1 },
       { id: "q13-3-6", question: "Ktora optymalizacja zawsze stosowac?", options: ["Sharding 16", "Resource blocking + auth reuse", "Wszystkie", "Zadna"], correctAnswer: 1 },
       { id: "q13-3-7", question: "Optymalna liczba shardow to:", options: ["Zawsze 16", "4-8 dla wiekszosci suit", "Zawsze 1", "Bez limitu"], correctAnswer: 1 },
-      { id: "q13-3-8", question: "Ciagla optymalizacja wymaga:", options: ["Nic", "Monitorowania w CI i alertow", "Raz na rok", "Recznego sprawdźania"], correctAnswer: 1 }
+      { id: "q13-3-8", question: "Ciagla optymalizacja wymaga:", options: ["Nic", "Monitorowania w CI i alertow", "Raz na rok", "Recznego sprawdzania"], correctAnswer: 1 }
     ],
     references: [
       { title: "Playwright Performance", url: "https://playwright.dev/docs/test-parallel" },

@@ -6,7 +6,7 @@ export const lesson16_5: Lesson = {
   tags: ["webhooks", "file-upload", "Stripe", "maps", "Twilio", "Circuit-Breaker", "fallback", "chaos", "integration"],
   content: {
     objective: `Po ukończeniu tej lekcji:
-- Testujesz webhooki: symulacja payloadu, weryfikacja sygnatur, sprawdźanie efektu
+- Testujesz webhooki: symulacja payloadu, weryfikacja sygnatur, sprawdzanie efektu
 - Testujesz upload plikow: pojedynczy, wielokrotny, drag & drop, walidacja typow
 - Mockujesz integracje platnosci (Stripe), mapy, SMS (Twilio)
 - Testujesz Circuit Breaker: awaria zewnetrznego API → fallback UI
@@ -20,7 +20,7 @@ Każda aplikacja integruje się z zewnętrznymi usługami: płatności (Stripe, 
 **Strategia testowania integracji:**
 1. **Mock**: izolowane testy z mockowanymi odpowiedziami - szybkie, stabilne
 2. **Sandbox**: testowy endpoint zewnętrznej usługi - realistyczne, wolniejsze
-3. **Contract**: sprawdźanie czy struktura odpowiedzi się zgadza
+3. **Contract**: sprawdzanie czy struktura odpowiedzi się zgadza
 4. **Chaos**: celowe wyłączanie usług - testowanie odporności
 
 ## Testowanie Webhooków

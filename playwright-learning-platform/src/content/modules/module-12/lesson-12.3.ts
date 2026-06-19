@@ -84,7 +84,7 @@ npm i -D eslint prettier eslint-plugin-playwright @typescript-eslint/parser
 ### Konfiguracja ESLint dla Playwright:
 \`\`\`javascript
 // .eslintrc.js
-modułe.exports = {
+module.exports = {
   parser: "@typescript-eslint/parser",
   plugins: ["@typescript-eslint", "playwright"],
   extends: [
@@ -120,7 +120,7 @@ npx husky init
 
 \`\`\`javascript
 // .lintstagedrc.js
-modułe.exports = {
+module.exports = {
   "*.ts": ["eslint --fix", "prettier --write"],
   "*.tsx": ["eslint --fix", "prettier --write"],
 };
@@ -291,7 +291,7 @@ class LoginPage { /* tylko logowanie */ }
 class CheckoutPage { /* tylko platnosci */ }
 class AdminPage { /* tylko admin */ }`,
       `// ESLint config dla Playwright
-modułe.exports = {
+module.exports = {
   plugins: ["playwright"],
   rules: {
     "playwright/no-wait-for-timeout": "warn",
