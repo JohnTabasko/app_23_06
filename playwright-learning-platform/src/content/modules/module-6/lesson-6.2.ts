@@ -1,38 +1,201 @@
-import type { Lesson } from "../../../renderer/types";
+import type { Lesson } from '../../../renderer/types';
+
 export const lesson6_2: Lesson = {
-  id: "6.2", moduleId: 6, title: "Wzorzec BasePage", duration: "90 min",
-  description: "Wspolna klasa bazowa: nawigacja, wait, screenshot, scroll, logging - dziedziczenie w akcji",
-  order: 2, difficulty: "intermediate",
-  tags: ["BasePage","inheritance","utilities","navigation","logging"],
-  content: {
-    objective: "Po ukończeniu tej lekcji będziesz umiał: tworzyc klase BasePage z wspolna funkcjonalnoscia, dziedziczyc we wszystkich stronach, implementowac utility methods.",
-    theory: "# 6.2: Wzorzec BasePage\n\n## Dlaczego BasePage?\n\nKazda strona w aplikacji potrzebuje tych samych podstawowych operacji: nawigacji (goto), czekania na zaladowanie, robienia screenshotow przy błędach. Zamiast kopiowac ten sam kod do kazdej klasy PageObject - **wydziel go do wspolnej klasy bazowej**. To fundament zasady DRY.\n\n## Struktura BasePage\n\nBasePage zawiera wszystko co jest wspolne dla wszystkich stron: odniesienie do page (protected), goto(), waitForPageLoad(), gettery dla headera/footera, screenshot, scroll, localStorage helpers.\n\n```typescript\nimport { Page, Locator } from '@playwright/test';\n\nexport class BasePage {\n  protected page: Page;\n\n  constructor(page: Page) { this.page = page; }\n\n  async goto(path: string = ''): Promise<void> {\n    await this.page.goto(path);\n    await this.page.waitForLoadState('networkidle');\n  }\n\n  async waitForPageLoad(): Promise<void> {\n    await this.page.waitForLoadState('networkidle');\n    await this.page.locator('.spinner').waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});\n  }\n\n  get header(): Locator { return this.page.locator('header'); }\n  get footer(): Locator { return this.page.locator('footer'); }\n\n  async takeScreenshot(name: string): Promise<string> {\n    const path = `screenshots/${name}-${Date.now()}.png`;\n    await this.page.screenshot({ path, fullPage: true });\n    return path;\n  }\n\n  async scrollToBottom(): Promise<void> {\n    await this.page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));\n  }\n}\n```\n\n## Dziedziczenie - LoginPage extends BasePage\n\n```typescript\nexport class LoginPage extends BasePage {\n  private emailInput = () => this.page.getByTestId('email-input');\n  private passwordInput = () => this.page.getByTestId('password-input');\n  private submitButton = () => this.page.getByTestId('login-submit');\n\n  constructor(page: Page) { super(page); } // KONIECZNIE wywolaj super!\n\n  async goto(): Promise<void> { await super.goto('/login'); }\n\n  async login(email: string, password: string): Promise<void> {\n    await this.emailInput().fill(email);\n    await this.passwordInput().fill(password);\n    await this.submitButton().click();\n    await this.waitForPageLoad(); // metoda z BasePage!\n  }\n}\n```\n\n## protected vs private\n\n- **protected** - dostępne w klasach potomnych (page, header, footer)\n- **private** - tylko wewnatrz BasePage (wewnetrzna logika)\n\n## Template Method Pattern\n\nBasePage definiuje szkielet algorytmu, klasy potomne implementuja szczegoly:\n\n```typescript\nexport abstract class BasePage {\n  protected abstract url: string; // kazda strona MUSI podac URL\n\n  async navigateAndVerify(): Promise<void> {\n    await this.goto();\n    await this.beforeVerify();\n    await this.verifyPageLoaded();\n    await this.afterVerify();\n  }\n\n  protected abstract goto(): Promise<void>;\n  protected abstract verifyPageLoaded(): Promise<void>;\n  protected async beforeVerify(): Promise<void> {}  // opcjonalny hook\n  protected async afterVerify(): Promise<void> {}   // opcjonalny hook\n}\n```\n\n## Rozdział podręcznikowy\n\n### Wprowadzenie\n\nZagadnienie **Wzorzec BasePage** należy rozumieć nie jako pojedynczą technikę, lecz jako fragment większego systemu jakości. W profesjonalnym projekcie tester full stack porusza się pomiędzy wymaganiami biznesowymi, kodem aplikacji, interfejsem użytkownika, API, bazą danych, środowiskiem uruchomieniowym i procesem dostarczania. Ta lekcja mieści się w obszarze **architektury kodu testowego i danych testowych**, a więc koncentruje się na utrzymywalności, separacji odpowiedzialności oraz przewidywalnym zarządzaniu danymi.\n\nZakres lekcji można streścić następująco: Wspolna klasa bazowa: nawigacja, wait, screenshot, scroll, logging - dziedziczenie w akcji.\n\n### Definicja i podstawy teoretyczne\n\nW sensie inżynierskim omawiane zagadnienie jest sposobem ograniczania niepewności. Test nie jest jedynie skryptem, który „klika” albo „wysyła żądanie”; jest sformalizowaną hipotezą o zachowaniu systemu. Gdy hipoteza zostaje spełniona, zyskujemy uzasadnione zaufanie. Gdy zostaje obalona, otrzymujemy sygnał diagnostyczny, który powinien prowadzić do przyczyny problemu.\n\nDlatego każde rozwiązanie testowe powinno zawierać trzy warstwy:\n\n1. **Warstwę intencji** – jasno sformułowane ryzyko lub wymaganie, które chcemy sprawdzić.\n2. **Warstwę wykonania** – kod, dane i środowisko potrzebne do przeprowadzenia sprawdzenia.\n3. **Warstwę obserwacji** – asercje, logi, raporty, zrzuty ekranu, ślady wykonania i metryki pozwalające zrozumieć wynik.\n\nDopiero połączenie tych trzech warstw tworzy test wartościowy. Sam kod bez intencji jest trudny w utrzymaniu; sama intencja bez obserwowalności nie pomaga w diagnozie; obserwowalność bez poprawnego scenariusza generuje szum.\n\n### Stopniowanie złożoności\n\nNa początku wystarcza proste sprawdzenie szczęśliwej ścieżki. Następnie należy dodać przypadki brzegowe, scenariusze negatywne i kontrolę zachowania w warunkach niepełnej dostępności zależności. W dojrzałym projekcie dochodzi jeszcze wymiar utrzymaniowy: koszt uruchomienia, stabilność w CI, czytelność raportu i zgodność z przyjętą strategią testów.\n\nDobry tester nie pyta wyłącznie: „czy potrafię to zautomatyzować?”. Pyta raczej: „na którym poziomie testu uzyskam najwięcej informacji przy najmniejszym koszcie utrzymania?”. Czasem odpowiedzią będzie test jednostkowy, czasem kontraktowy, czasem eksploracja manualna, a czasem pełny scenariusz end-to-end.\n\n### Praktyczny przykład\n\nPoniższy przykład pokazuje styl, do którego warto dążyć: nazwy opisują intencję, kroki porządkują narrację, a asercje weryfikują rezultat istotny z punktu widzenia użytkownika lub kontraktu systemu.\n\n```typescript\nimport { test, expect } from '@playwright/test';\n\ntest('Wzorzec BasePage: scenariusz opisany językiem domeny', async ({ page }, testInfo) => {\n  await test.step('Przygotowanie danych i kontekstu', async () => {\n    testInfo.annotations.push({ type: 'risk', description: 'opis ryzyka biznesowego' });\n  });\n\n  await test.step('Wykonanie działania użytkownika', async () => {\n    await page.goto('/');\n  });\n\n  await test.step('Weryfikacja rezultatu', async () => {\n    await expect(page.getByRole('main')).toBeVisible();\n  });\n});\n```\n\nZwróć uwagę, że przykład nie próbuje ukryć znaczenia testu w przypadkowych helperach. Najpierw widzimy cel, potem działanie, a na końcu kryterium oceny. Taka struktura ułatwia code review i pozwala nowej osobie w zespole zrozumieć sens testu bez długiego śledzenia implementacji.\n\n### Studium przypadku\n\nWyobraź sobie zespół rozwijający platformę sprzedażową. Po wdrożeniu nowej wersji aplikacji klienci zgłaszają, że część zamówień znika z widoku historii, choć płatność została pobrana. Zespół ma test end-to-end sprawdzający złożenie zamówienia, ale test kończy się na komunikacie „Dziękujemy za zakup”. Nie weryfikuje zapisu w bazie, zdarzenia wysłanego do kolejki ani spójności odpowiedzi API.\n\nW takiej sytuacji test daje fałszywe poczucie bezpieczeństwa. Profesjonalne podejście polegałoby na rozbiciu ryzyka na kilka warstw: kontrakt API, integralność danych, zdarzenie domenowe, widoczność w interfejsie i obserwowalność przepływu. Dzięki temu awaria nie jest tajemniczym „flakiem”, lecz konkretną niezgodnością na jednym z poziomów systemu.\n\n### Najlepsze praktyki\n\n- Formułuj nazwy testów językiem domeny, nie językiem implementacji.\n- Zaczynaj od ryzyka, a dopiero potem wybieraj narzędzie.\n- Utrzymuj testy niezależne od kolejności wykonania i współdzielonego stanu.\n- Zastępuj stałe opóźnienia oczekiwaniem na znaczący stan systemu.\n- Dodawaj diagnostykę proporcjonalną do kosztu awarii: trace, logi, identyfikatory korelacyjne, załączniki i metryki.\n- Uzgadniaj konwencje w zespole: nazewnictwo, strukturę katalogów, sposób przygotowania danych i kryteria review.\n\n### Typowe pułapki\n\nNajczęstszą pułapką jest utożsamienie automatyzacji z jakością. Automatyczny test może być szybki, elegancki i całkowicie bezużyteczny, jeżeli sprawdza niewłaściwe ryzyko. Drugą pułapką jest nadmierna abstrakcja: helpery i obiekty stron powinny upraszczać lekturę, a nie tworzyć labirynt zależności. Trzecią jest brak obserwowalności — test, który tylko informuje, że „coś nie działa”, nie jest narzędziem inżynierskim, lecz alarmem bez mapy.\n\n### Powiązania z innymi zagadnieniami\n\nTen temat łączy się bezpośrednio z projektowaniem przypadków testowych, zarządzaniem danymi, architekturą frameworka, CI/CD oraz diagnostyką. W zależności od kontekstu może wymagać znajomości TypeScriptu, HTTP, SQL, kontenerów, kontraktów API albo narzędzi obserwowalności. Full stack tester nie musi być ekspertem od wszystkiego naraz, ale powinien rozumieć, gdzie przebiega granica odpowiedzialności każdego poziomu systemu.\n\n### Podsumowanie\n\nKluczowa myśl tej lekcji jest prosta: wartościowy test to kontrolowany eksperyment. Ma cel, warunki, działanie, obserwację i wniosek. Jeżeli którykolwiek z tych elementów jest niejasny, test będzie trudny w utrzymaniu i mało pomocny przy awarii.\n\n### Pytania kontrolne\n\n1. Jakie ryzyko biznesowe lub techniczne jest najważniejsze w tym zagadnieniu?\n2. Czy wybrany poziom testu jest najtańszym poziomem, który daje wiarygodną informację?\n3. Jakie dane testowe są potrzebne i jak zostaną posprzątane?\n4. Co zobaczy osoba analizująca awarię w CI?\n5. Jak ten temat łączy się z API, bazą danych, infrastrukturą albo obserwowalnością?\n",
-    codeExamples: [ "export class BasePage {\n  protected page: Page;\n  constructor(page: Page) { this.page = page; }\n  async goto(path: string) { await this.page.goto(path); await this.page.waitForLoadState('networkidle'); }\n  async takeScreenshot(name: string) { return await this.page.screenshot({ path: name + '.png', fullPage: true }); }\n  get header() { return this.page.locator('header'); }\n}\nexport class LoginPage extends BasePage {\n  private email = () => this.page.getByTestId('email');\n  constructor(page: Page) { super(page); }\n  async goto() { await super.goto('/login'); }\n  async login(e: string, p: string) { await this.email().fill(e); }\n}" ],
-    exercises: [
-      { id: "ex-6-2-1", title: "Stworz BasePage", description: "Dodaj goto(), waitForPageLoad(), takeScreenshot()." },
-      { id: "ex-6-2-2", title: "LoginPage extends BasePage", description: "Niech LoginPage dziedziczy z BasePage." },
-      { id: "ex-6-2-3", title: "Abstract BasePage", description: "Zdefiniuj abstract url." },
-      { id: "ex-6-2-4", title: "Template method", description: "Zaimplementuj navigateAndVerify()." },
-      { id: "ex-6-2-5", title: "Common locators", description: "Dodaj header, footer jako gettery." }
+  "id": "6.2",
+  "moduleId": 6,
+  "title": "Wzorzec BasePage",
+  "duration": "105 min",
+  "description": "Wspólna klasa bazowa, nawigacja, diagnostyka, mały zakres odpowiedzialności i ryzyka dziedziczenia.",
+  "order": 2,
+  "difficulty": "intermediate",
+  "tags": [
+    "pom",
+    "page-object",
+    "architecture",
+    "playwright"
+  ],
+  "content": {
+    "objective": "Po ukończeniu lekcji potrafisz zastosować temat „Wzorzec BasePage” w architekturze testów Playwright, rozumiesz jego zalety, ograniczenia i typowe antywzorce.",
+    "theory": "# Wzorzec BasePage\n\n## 1. Po co BasePage?\n\nBasePage bywa użyteczny, gdy wiele stron potrzebuje tych samych operacji: bezpiecznej nawigacji, attachmentów diagnostycznych, sprawdzenia nagłówka, odczytu URL. Problem zaczyna się wtedy, gdy BasePage staje się miejscem na wszystko.\n\n## 2. Mały fundament\n\nDobra klasa bazowa jest mała i stabilna. Powinna zawierać tylko zachowania naprawdę wspólne dla wszystkich stron. Logika specyficzna dla checkoutu, admina czy tabeli nie należy do BasePage.\n\n## 3. Dziedziczenie kontra kompozycja\n\nDziedziczenie jest wygodne, ale zwiększa sprzężenie. Jeśli wiele funkcji dotyczy tylko niektórych stron, lepiej użyć komponentów albo helperów. BasePage powinien być fundamentem, nie systemem operacyjnym frameworka.\n\n## 4. Podsumowanie\n\nBasePage jest wartościowy, gdy redukuje powtórzenia bez ukrywania sensu testów. Utrzymuj go małym i czytelnym.\n",
+    "codeExamples": [
+      "export abstract class BasePage {\n  constructor(protected readonly page: Page) {}\n\n  protected async open(path: string) {\n    await this.page.goto(path);\n  }\n\n  async attachScreenshot(testInfo: TestInfo, name: string) {\n    await testInfo.attach(name, {\n      body: await this.page.screenshot(),\n      contentType: 'image/png',\n    });\n  }\n}\n",
+      "export class DashboardPage extends BasePage {\n  async goto() { await this.open('/dashboard'); }\n  async expectLoaded() {\n    await expect(this.page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();\n  }\n}\n"
     ],
-    quiz: [
-      { id: "q6-2-1", question: "Dlaczego BasePage?", options: ["Niepotrzebna","DRY - wspolny kod w jednym miejscu","Estetyka","Plugin"], correctAnswer: 1 },
-      { id: "q6-2-2", question: "protected vs private?", options: ["To samo","protected: dostępne w potomnych. private: tylko BasePage","Private wszedzie","Protected wszedzie"], correctAnswer: 1 },
-      { id: "q6-2-3", question: "Co robi super()?", options: ["Nic","Wywoluje konstruktor klasy nadrzednej - konieczne!","Tworzy strone","Usuwa strone"], correctAnswer: 1 },
-      { id: "q6-2-4", question: "Template method?", options: ["Szablon HTML","Metoda definiujaca szkielet algorytmu z hookami","Nowy jezyk","Plugin"], correctAnswer: 1 },
-      { id: "q6-2-5", question: "Ile kodu w BasePage?", options: ["Wszystko","Tylko rzeczywiscie wspolny - min 2 strony go używaja","Nic","Max 100 linii"], correctAnswer: 1 }
+    "exercises": [
+      {
+        "id": "ex-6-2-1",
+        "title": "Projekt klasy",
+        "description": "Zaprojektuj Page Object lub komponent dla tematu „Wzorzec BasePage”, wskazując odpowiedzialności publiczne i prywatne."
+      },
+      {
+        "id": "ex-6-2-2",
+        "title": "Refaktor testu",
+        "description": "Przepisz test używający surowych lokatorów na test korzystający z POM/komponentów."
+      },
+      {
+        "id": "ex-6-2-3",
+        "title": "Granice asercji",
+        "description": "Zdecyduj, które oczekiwania zostają w teście, a które mogą trafić do metody domenowej."
+      },
+      {
+        "id": "ex-6-2-4",
+        "title": "Kompozycja",
+        "description": "Wydziel powtarzalny fragment UI do komponentu i użyj go w dwóch stronach."
+      },
+      {
+        "id": "ex-6-2-5",
+        "title": "Fixture",
+        "description": "Dostarcz Page Object przez fixture Playwright i usuń ręczne `new` z testu."
+      },
+      {
+        "id": "ex-6-2-6",
+        "title": "Audyt antywzorców",
+        "description": "Wskaż trzy symptomy God Object, tight coupling albo fragile selectors i zaproponuj poprawki."
+      }
     ],
-    references: [
-      { title: "Playwright POM Guide", url: "https://playwright.dev/docs/pom" }
+    "quiz": [
+      {
+        "id": "q6-2-1",
+        "question": "Po co stosować Page Object Model?",
+        "options": [
+          "Aby oddzielić intencję testu od szczegółów interfejsu",
+          "Aby ukryć wszystkie asercje",
+          "Aby pisać więcej klas bez celu",
+          "Aby zastąpić test runner"
+        ],
+        "correctAnswer": 0,
+        "explanation": "POM zwiększa utrzymywalność, gdy izoluje selektory i akcje strony."
+      },
+      {
+        "id": "q6-2-2",
+        "question": "Co jest objawem God Page Object?",
+        "options": [
+          "Jedna klasa obsługuje zbyt wiele niezależnych obszarów strony",
+          "Ma czytelną nazwę",
+          "Używa kompozycji",
+          "Ma mało metod"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Zbyt duża klasa staje się trudna w review i refaktorze."
+      },
+      {
+        "id": "q6-2-3",
+        "question": "Kiedy komponent jest lepszy niż dziedziczenie?",
+        "options": [
+          "Gdy ten sam fragment UI występuje na wielu stronach",
+          "Gdy chcemy ukryć błąd",
+          "Nigdy",
+          "Tylko w API"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Kompozycja dobrze modeluje powtarzalne części interfejsu."
+      },
+      {
+        "id": "q6-2-4",
+        "question": "Co powinien zawierać BasePage?",
+        "options": [
+          "Mały zestaw wspólnych, naprawdę uniwersalnych operacji",
+          "Całą logikę aplikacji",
+          "Wszystkie asercje biznesowe",
+          "Każdy selektor z projektu"
+        ],
+        "correctAnswer": 0,
+        "explanation": "BasePage powinien być stabilnym fundamentem, nie workiem na wszystko."
+      },
+      {
+        "id": "q6-2-5",
+        "question": "Dlaczego fixtures pasują do POM?",
+        "options": [
+          "Dostarczają gotowe zależności i upraszczają setup testów",
+          "Zastępują lokatory",
+          "Usuwają potrzebę Page Objectów",
+          "Działają tylko w unit testach"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Fixture może tworzyć i wstrzykiwać Page Objecty oraz dane."
+      },
+      {
+        "id": "q6-2-6",
+        "question": "Co jest antywzorcem w metodzie login()?",
+        "options": [
+          "Ukrywanie wielu niejawnych asercji i przekierowań bez nazwy",
+          "Wypełnienie pól i kliknięcie submit",
+          "Czytelne parametry",
+          "Stabilne lokatory"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Metoda powinna jasno komunikować, czy tylko wykonuje akcję, czy też weryfikuje wynik."
+      },
+      {
+        "id": "q6-2-7",
+        "question": "Jak ograniczyć fragile selectors w POM?",
+        "options": [
+          "Używać getByRole/getByLabel/getByTestId i centralizować lokatory",
+          "Używać nth-child wszędzie",
+          "Kopiować XPath z DevTools",
+          "Nie robić review"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Stabilne lokatory i enkapsulacja zmniejszają koszt zmian UI."
+      },
+      {
+        "id": "q6-2-8",
+        "question": "Najważniejsza zasada lekcji „Wzorzec BasePage” to:",
+        "options": [
+          "Abstrakcja ma zwiększać czytelność i utrzymywalność, nie ukrywać sens testu",
+          "Im więcej klas, tym lepiej",
+          "POM zastępuje strategię testów",
+          "Każdy test musi być fluent"
+        ],
+        "correctAnswer": 0,
+        "explanation": "POM jest narzędziem, nie celem samym w sobie."
+      }
     ],
-    tipsAndTricks: [
-      "BasePage to inwestycja - kazda wspolna metoda to mniej kodu w podklasach.",
-      "Lazy gettery (() => page.locator(...)) w klasach potomnych - zawsze swieze.",
-      "Template method: definiuj szkielet w BasePage, nadpisuj hooki w podklasach."
+    "references": [
+      {
+        "title": "Playwright Page Object Models",
+        "url": "https://playwright.dev/docs/pom",
+        "description": "Oficjalny przewodnik po Page Object Model w Playwright."
+      },
+      {
+        "title": "Martin Fowler - Page Object",
+        "url": "https://martinfowler.com/bliki/PageObject.html",
+        "description": "Klasyczny tekst opisujący sens i granice wzorca Page Object."
+      },
+      {
+        "title": "Playwright Fixtures",
+        "url": "https://playwright.dev/docs/test-fixtures",
+        "description": "Dokumentacja fixtures i dependency injection w Playwright Test."
+      },
+      {
+        "title": "Clean Code TypeScript",
+        "url": "https://github.com/labs42io/clean-code-typescript",
+        "description": "Praktyczne zasady czystego kodu w TypeScript, przydatne w architekturze testów."
+      }
     ],
-    commonMistakes: [
-      { mistake: "Zapominanie super(page)", solution: "Zawsze wywoluj super(page) jako pierwsza linie konstruktóra." },
-      { mistake: "Zbyt duzy BasePage (God Object)", solution: "BasePage tylko dla rzeczywiscie wspolnych metod." }
+    "tipsAndTricks": [
+      "Page Object ma ukrywać szczegóły interfejsu, ale nie sens scenariusza biznesowego.",
+      "Nie wkładaj do POM każdej asercji — akcje, odczyty i oczekiwania domenowe rozdzielaj świadomie.",
+      "Kompozycja komponentów często jest lepsza niż głęboka hierarchia dziedziczenia.",
+      "Page Object i fixtures powinny współpracować: fixture dostarcza gotowy kontekst, POM opisuje zachowanie strony."
+    ],
+    "commonMistakes": [
+      {
+        "mistake": "God Page Object",
+        "solution": "Podziel dużą klasę na stronę, komponenty i wyspecjalizowane helpery domenowe."
+      },
+      {
+        "mistake": "Publiczne lokatory używane bezpośrednio w testach",
+        "solution": "Udostępniaj metody lub czytelne gettery opisujące intencję, nie surową strukturę DOM."
+      },
+      {
+        "mistake": "Asercje ukryte w metodach akcji",
+        "solution": "Oddziel akcję od weryfikacji albo nazwij metodę jednoznacznie, np. expectLoginError."
+      },
+      {
+        "mistake": "Dziedziczenie BasePage z dziesiątkami metod",
+        "solution": "BasePage utrzymuj mały; resztę przenieś do komponentów, usług lub kompozycji."
+      }
     ]
   }
 };
