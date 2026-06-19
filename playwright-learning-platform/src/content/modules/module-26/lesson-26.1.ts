@@ -4,165 +4,200 @@ export const lesson26_1: Lesson = {
   "id": "26.1",
   "moduleId": 26,
   "title": "Mobile web vs native vs hybrid",
-  "duration": "90 min",
-  "description": "Różnice w strategii testów, ryzyka urządzeń, viewporty, PWA i responsive design",
+  "duration": "120 min",
+  "description": "Różnice między responsive web, PWA, aplikacją natywną i hybrydową oraz ich konsekwencje dla strategii testów.",
+  "order": 1,
+  "difficulty": "advanced",
+  "tags": [
+    "mobile",
+    "responsive",
+    "pwa",
+    "native",
+    "hybrid",
+    "strategy"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: Mobile web vs native vs hybrid, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# Mobile web vs native vs hybrid\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **Mobile web vs native vs hybrid** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** Różnice w strategii testów, ryzyka urządzeń, viewporty, PWA i responsive design.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`mobile`, `pwa`, `responsive`\n",
+    "objective": "Po ukończeniu lekcji potrafisz odróżnić mobile web, PWA, aplikacje native i hybrid, dobrać narzędzia testowe do typu produktu oraz zaprojektować strategię testów mobilnych opartą na ryzyku.",
+    "theory": "# Mobile web vs native vs hybrid\n\n## 1. Mobilność to nie tylko mniejszy ekran\n\nTestowanie mobilne bywa błędnie sprowadzane do sprawdzenia responsywności. Tymczasem urządzenie mobilne jest osobnym środowiskiem: ma ograniczoną baterię, niestabilną sieć, system uprawnień, gesty, sensory, powiadomienia, deep linki i różne wersje systemu operacyjnego. Tester full stack musi rozumieć, jaki typ aplikacji testuje, ponieważ od tego zależy wybór narzędzi i ryzyk.\n\n## 2. Mobile web i responsive web\n\nMobile web to strona działająca w przeglądarce mobilnej. Testujemy layout, viewporty, dotyk, klawiaturę ekranową, wydajność, Core Web Vitals, cookies, CORS i zachowanie w Safari/Chrome. Playwright jest tu bardzo przydatny, szczególnie dla emulacji viewportów i przeglądarek, ale realne urządzenia nadal są ważne.\n\n## 3. PWA\n\nProgressive Web App łączy web z wybranymi możliwościami aplikacji instalowanej: service worker, cache, offline mode, manifest, ikona na ekranie, czasem push notifications. PWA wymaga testów cache, aktualizacji service workera i zachowania offline.\n\n## 4. Native i hybrid\n\nAplikacja native jest budowana dla Androida lub iOS i korzysta z API systemu. Aplikacja hybrid łączy webview z warstwą natywną. Tu Playwright nie wystarczy; często używamy Appium, XCUITest, Espresso, device farm i logów systemowych.\n\n## 5. Strategia testów\n\nNie testujemy wszystkich urządzeń. Projektujemy macierz opartą na danych użytkowników, ryzyku, wersjach OS, rozdzielczościach i krytycznych funkcjach. Inaczej testujemy bankowość mobilną, inaczej katalog treści, a inaczej aplikację kurierską używającą GPS i aparatu.\n\n## 6. Podsumowanie\n\nPierwsze pytanie w mobile testingu brzmi: jaki typ aplikacji testujemy i jakie funkcje urządzenia są częścią ryzyka? Dopiero potem wybieramy Playwright, Appium, testy manualne, device farm albo monitoring produkcyjny.\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: Mobile web vs native vs hybrid\nimport { test, expect } from '@playwright/test';\n\ntest.describe('Mobile web vs native vs hybrid', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 26.1.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '26.1', title: 'Mobile web vs native vs hybrid', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: Mobile web vs native vs hybrid\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "type MobileAppKind = 'mobile-web' | 'pwa' | 'native' | 'hybrid';\n\ntype MobileRisk = {\n  kind: MobileAppKind;\n  risks: string[];\n  suggestedTools: string[];\n};\n\nconst pwaStrategy: MobileRisk = {\n  kind: 'pwa',\n  risks: ['offline cache', 'service worker update', 'push notifications'],\n  suggestedTools: ['Playwright', 'real device smoke', 'Lighthouse'],\n};\n",
+      "# Przykład macierzy minimalnej\n- iPhone, aktualny iOS, Safari\n- Android średniej klasy, aktualny Chrome\n- Android starszy, poprzednia wersja systemu\n- Tablet, orientacja pozioma\n"
     ],
     "exercises": [
       {
         "id": "ex-26-1-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „Mobile web vs native vs hybrid” i przypisz do każdego konkretną technikę testowania."
+        "title": "Macierz urządzeń",
+        "description": "Dla tematu „Mobile web vs native vs hybrid” zaprojektuj minimalną macierz urządzeń, systemów i rozdzielczości opartą na ryzyku."
       },
       {
         "id": "ex-26-1-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "Stan początkowy",
+        "description": "Opisz setup testu: instalacja aplikacji, dane lokalne, uprawnienia, sesja i sieć."
       },
       {
         "id": "ex-26-1-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Scenariusz negatywny",
+        "description": "Dodaj wariant odmowy uprawnienia, utraty sieci, wygasłej sesji lub błędnego deep linku."
       },
       {
         "id": "ex-26-1-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Diagnostyka mobilna",
+        "description": "Wskaż artefakty potrzebne przy awarii: screenshot, wideo, logcat/syslog, device info i network logs."
       },
       {
         "id": "ex-26-1-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "CI mobile",
+        "description": "Zaprojektuj, które testy mobilne uruchamiać w PR, nocą i przed wydaniem."
       },
       {
         "id": "ex-26-1-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "Ryzyko UX",
+        "description": "Opisz, jak przetestujesz gesty, klawiaturę ekranową, orientację i przerwanie aplikacji."
       }
     ],
     "quiz": [
       {
         "id": "q26-1-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Czym różni się mobile web od aplikacji native?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Mobile web działa w przeglądarce, native korzysta z API systemu i jest instalowana jako aplikacja",
+          "Niczym",
+          "Native zawsze jest stroną HTML",
+          "Mobile web nie wymaga sieci"
         ],
-        "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "correctAnswer": 0,
+        "explanation": "Typ aplikacji decyduje o narzędziach, ryzykach i sposobie automatyzacji."
       },
       {
         "id": "q26-1-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Dlaczego realne urządzenia są ważne?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Ujawniają problemy sprzętowe, systemowe, sieciowe i wydajnościowe niewidoczne w emulatorze",
+          "Bo emulatory nigdy nie działają",
+          "Bo zastępują wszystkie testy",
+          "Tylko do screenshotów"
         ],
-        "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "correctAnswer": 0,
+        "explanation": "Emulator nie oddaje w pełni zachowania prawdziwego urządzenia."
       },
       {
         "id": "q26-1-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „Mobile web vs native vs hybrid”?",
+        "question": "Co jest kluczowe w testach uprawnień?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "Sprawdzenie przyznania, odmowy i zmiany uprawnień",
+          "Tylko happy path",
+          "Ukrycie promptów systemowych",
+          "Brak resetu aplikacji"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "Uprawnienia są częścią przepływu użytkownika i źródłem wielu błędów."
       },
       {
         "id": "q26-1-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Po co testować deep links?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "Aby sprawdzić wejście do aplikacji z zewnętrznego kontekstu",
+          "Aby zmienić CSS",
+          "Aby ominąć routing",
+          "Wyłącznie dla desktopu"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 0,
+        "explanation": "Deep linki są częstym sposobem wejścia z e-maila, push notification lub kampanii."
       },
       {
         "id": "q26-1-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Co powinien zawierać raport awarii mobilnej?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "Model urządzenia, OS, wersję aplikacji, logi, screenshot/wideo i kroki reprodukcji",
+          "Tylko nazwę testu",
+          "Sam kolor ekranu",
+          "Bez danych środowiska"
         ],
-        "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "correctAnswer": 0,
+        "explanation": "Bez informacji o urządzeniu i systemie awaria mobilna bywa niemożliwa do odtworzenia."
       },
       {
         "id": "q26-1-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Kiedy device farm jest szczególnie przydatna?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Gdy potrzebujemy pokryć wiele realnych urządzeń bez ich lokalnego utrzymywania",
+          "Do testowania wyłącznie unit",
+          "Do zastąpienia strategii",
+          "Nigdy"
         ],
-        "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "correctAnswer": 0,
+        "explanation": "Device farm daje dostęp do macierzy urządzeń i systemów."
+      },
+      {
+        "id": "q26-1-7",
+        "question": "Co odróżnia dobry test offline mode?",
+        "options": [
+          "Jawnie przełącza sieć, sprawdza komunikat i synchronizację po powrocie online",
+          "Dodaje sleep",
+          "Ignoruje dane lokalne",
+          "Działa tylko na desktopie"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Offline mode wymaga kontroli sieci i stanu lokalnego."
+      },
+      {
+        "id": "q26-1-8",
+        "question": "Najważniejsza zasada lekcji „Mobile web vs native vs hybrid” to:",
+        "options": [
+          "Testy mobilne muszą kontrolować urządzenie, system i stan aplikacji",
+          "Wystarczy jeden emulator",
+          "Uprawnień nie testujemy",
+          "Sieć zawsze jest stabilna"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Mobilność oznacza zmienne urządzenia, warunki i integracje z systemem."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
-      },
-      {
-        "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
-      },
-      {
         "title": "Appium Documentation",
-        "url": "https://appium.io/docs/en/latest/"
+        "url": "https://appium.io/docs/en/latest/",
+        "description": "Dokumentacja Appium, standardu automatyzacji aplikacji mobilnych."
+      },
+      {
+        "title": "Android Developers - Test apps on Android",
+        "url": "https://developer.android.com/training/testing",
+        "description": "Oficjalne materiały Google o testowaniu aplikacji Android."
+      },
+      {
+        "title": "Apple Developer - Testing",
+        "url": "https://developer.apple.com/testing/",
+        "description": "Materiały Apple o testowaniu aplikacji iOS i ekosystemu Apple."
+      },
+      {
+        "title": "BrowserStack App Automate",
+        "url": "https://www.browserstack.com/docs/app-automate",
+        "description": "Dokumentacja testowania aplikacji mobilnych na device farm."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „Mobile web vs native vs hybrid” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "Macierz urządzeń powinna wynikać z danych użytkowników i ryzyka, nie z listy wszystkich możliwych modeli.",
+      "Emulator jest świetny do szybkiej informacji zwrotnej, ale realne urządzenie ujawnia problemy sprzętowe, sieciowe i systemowe.",
+      "W testach mobilnych szczególnie dbaj o stan aplikacji: uprawnienia, pamięć, sieć, sesję i dane lokalne.",
+      "Każdy test deep linku, offline mode lub push notification powinien mieć jawny setup i cleanup stanu urządzenia."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Testowanie wyłącznie na jednym emulatorze",
+        "solution": "Zbuduj małą, ryzykową macierz urządzeń obejmującą realne modele, OS i rozdzielczości."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "Ignorowanie uprawnień systemowych",
+        "solution": "Testuj odmowę, przyznanie i zmianę uprawnień dla kamery, lokalizacji, powiadomień i plików."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Brak kontroli stanu aplikacji",
+        "solution": "Czyść dane aplikacji, resetuj sesję i jawnie ustawiaj warunki początkowe."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Mylenie mobile web z native",
+        "solution": "Dobierz narzędzia i strategię do typu aplikacji: RWD/PWA, hybrid albo native."
       }
     ]
-  },
-  "order": 1,
-  "tags": [
-    "mobile",
-    "pwa",
-    "responsive"
-  ],
-  "difficulty": "advanced"
+  }
 };
