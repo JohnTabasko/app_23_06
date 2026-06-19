@@ -4,164 +4,199 @@ export const lesson22_4: Lesson = {
   "id": "22.4",
   "moduleId": 22,
   "title": "Eventual consistency i procesy biznesowe",
-  "duration": "90 min",
-  "description": "Sagi, polling, correlation ID, distributed workflows i asercje na stan końcowy",
+  "duration": "135 min",
+  "description": "Sagi, polling, correlation ID, distributed workflows, asercje na stan końcowy i testowanie procesów rozłożonych w czasie.",
+  "order": 4,
+  "difficulty": "advanced",
+  "tags": [
+    "eventual-consistency",
+    "saga",
+    "distributed-workflow",
+    "polling",
+    "correlation-id"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: Eventual consistency i procesy biznesowe, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# Eventual consistency i procesy biznesowe\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **Eventual consistency i procesy biznesowe** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** Sagi, polling, correlation ID, distributed workflows i asercje na stan końcowy.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`eventual-consistency`, `saga`\n",
+    "objective": "Po ukończeniu lekcji potrafisz projektować testy procesów rozproszonych, które nie są spójne natychmiast, rozumiesz wzorzec sagi i umiesz definiować asercje na stan końcowy oraz diagnostykę przepływu.",
+    "theory": "# Eventual consistency i procesy biznesowe\n\n## 1. Spójność natychmiastowa nie zawsze jest możliwa\n\nW systemie rozproszonym nie każda usługa widzi ten sam stan w tej samej chwili. Zamówienie może być opłacone w payments, ale jeszcze niewidoczne jako opłacone w orders. Faktura może powstać kilka sekund później. To nie musi być błąd — o ile system ma jasne zasady i ostatecznie osiąga poprawny stan.\n\nEventual consistency oznacza, że system staje się spójny po pewnym czasie. Tester musi wiedzieć, kiedy czekać, na co czekać i kiedy uznać proces za nieudany.\n\n## 2. Saga\n\nSaga to wzorzec zarządzania długim procesem biznesowym przez serię lokalnych transakcji i zdarzeń. Jeżeli jeden krok się nie powiedzie, system wykonuje akcje kompensujące. Przykład: jeżeli płatność przeszła, ale rezerwacja magazynu się nie udała, trzeba zwrócić płatność albo anulować zamówienie.\n\n## 3. Polling i timeouty domenowe\n\nW testach procesów asynchronicznych polling jest lepszy niż stały sleep. Polling pyta system o stan aż do sukcesu lub sensownego timeoutu domenowego.\n\nTimeout powinien wynikać z wymagań procesu. Jeżeli faktura ma pojawić się do 30 sekund, test nie powinien czekać losowych 5 minut ani tylko 1 sekundy.\n\n## 4. Asercje na stan końcowy\n\nTest procesu rozproszonego powinien sprawdzać kilka warstw:\n\n- status w API;\n- rekordy w bazie;\n- zdarzenia opublikowane lub skonsumowane;\n- logi z correlation ID;\n- brak duplikatów;\n- ewentualną akcję kompensującą.\n\n## 5. Case study: płatność, magazyn, faktura\n\nUżytkownik składa zamówienie. Payments zatwierdza płatność, inventory rezerwuje towar, invoices wystawia fakturę. Jeżeli inventory odrzuci rezerwację, saga powinna anulować zamówienie i zainicjować zwrot. Test musi objąć zarówno ścieżkę sukcesu, jak i kompensację.\n\n## 6. Podsumowanie\n\nTestowanie eventual consistency wymaga cierpliwości, ale nie dowolnego czekania. Potrzebne są jawne stany, correlation ID, polling i kryteria zakończenia. Najważniejsze pytanie brzmi: czy proces dochodzi do właściwego, spójnego stanu końcowego?\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: Eventual consistency i procesy biznesowe\nimport { test, expect } from '@playwright/test';\n\ntest.describe('Eventual consistency i procesy biznesowe', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 22.4.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '22.4', title: 'Eventual consistency i procesy biznesowe', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: Eventual consistency i procesy biznesowe\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "async function waitForOrderStatus(orderId: string, expected: string, timeoutMs = 30000) {\n  const started = Date.now();\n  while (Date.now() - started < timeoutMs) {\n    const order = await ordersApi.get(orderId);\n    if (order.status === expected) return order;\n    await new Promise((resolve) => setTimeout(resolve, 500));\n  }\n  throw new Error(`Order ${orderId} did not reach status ${expected}`);\n}\n",
+      "test('compensates payment when inventory reservation fails', async () => {\n  const correlationId = `saga-${Date.now()}`;\n  const orderId = await startCheckout({ sku: 'OUT-OF-STOCK', correlationId });\n\n  const order = await waitForOrderStatus(orderId, 'cancelled');\n  expect(order.cancellationReason).toBe('inventory_unavailable');\n\n  const refund = await paymentsApi.findRefundByOrder(orderId);\n  expect(refund.status).toBe('created');\n});\n"
     ],
     "exercises": [
       {
         "id": "ex-22-4-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „Eventual consistency i procesy biznesowe” i przypisz do każdego konkretną technikę testowania."
+        "title": "Mapa zależności",
+        "description": "Dla przepływu z lekcji „Eventual consistency i procesy biznesowe” narysuj usługi, komunikaty, kontrakty i miejsca możliwej awarii."
       },
       {
         "id": "ex-22-4-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "Scenariusz duplikatu",
+        "description": "Zaprojektuj test pokazujący, co stanie się po dwukrotnym dostarczeniu tego samego komunikatu lub webhooka."
       },
       {
         "id": "ex-22-4-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Stan końcowy",
+        "description": "Zdefiniuj asercje na stan końcowy procesu asynchronicznego w API, bazie i logach."
       },
       {
         "id": "ex-22-4-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Błąd zależności",
+        "description": "Opisz, jak przetestujesz niedostępność jednej usługi bez wyłączania całego środowiska."
       },
       {
         "id": "ex-22-4-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "Diagnostyka",
+        "description": "Dodaj plan correlation ID, logów i metryk dla przepływu między usługami."
       },
       {
         "id": "ex-22-4-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "Strategia testów",
+        "description": "Podziel testy na unit, contract, integration, async workflow i E2E. Uzasadnij wybór."
       }
     ],
     "quiz": [
       {
         "id": "q22-4-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Co jest największym wyzwaniem w testowaniu mikroserwisów?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Granice między usługami, kontrakty i zachowanie asynchroniczne",
+          "Kolor przycisków",
+          "Brak możliwości pisania testów",
+          "Wyłącznie składnia TypeScript"
         ],
-        "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "correctAnswer": 0,
+        "explanation": "Mikroserwisy wprowadzają niezależne wdrożenia, sieć, kolejki i eventual consistency."
       },
       {
         "id": "q22-4-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Czym jest eventual consistency?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Stan systemu staje się spójny po pewnym czasie",
+          "Natychmiastowa blokada każdego rekordu",
+          "Brak spójności na zawsze",
+          "Rodzaj selektora CSS"
         ],
-        "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "correctAnswer": 0,
+        "explanation": "W systemach asynchronicznych spójność może pojawić się dopiero po przetworzeniu zdarzeń."
       },
       {
         "id": "q22-4-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „Eventual consistency i procesy biznesowe”?",
+        "question": "Po co stosować correlation ID?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "Aby prześledzić jeden przepływ przez wiele usług",
+          "Aby zmienić kolor logów",
+          "Aby zastąpić testy",
+          "Aby ukryć błędy"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "Correlation ID łączy requesty, zdarzenia i logi jednego procesu biznesowego."
       },
       {
         "id": "q22-4-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Dlaczego idempotencja jest ważna?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "Bo retry i duplikaty nie powinny powodować podwójnego skutku",
+          "Bo usuwa potrzebę logów",
+          "Bo przyspiesza CSS",
+          "Bo działa tylko w UI"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 0,
+        "explanation": "Systemy rozproszone muszą radzić sobie z powtórzeniami komunikatów i żądań."
       },
       {
         "id": "q22-4-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Co oznacza DLQ?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "Dead-letter queue dla komunikatów nieprzetworzonych",
+          "Dynamiczny locator query",
+          "Dokumentację lokalną jakości",
+          "Deployment lock queue"
         ],
-        "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "correctAnswer": 0,
+        "explanation": "DLQ przechowuje komunikaty, których nie udało się poprawnie obsłużyć."
       },
       {
         "id": "q22-4-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Jak testować proces asynchroniczny?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Asercjami na stan końcowy i kontrolowanym oczekiwaniem",
+          "Jednym sleep bez sprawdzania",
+          "Tylko screenshotem",
+          "Bez danych"
         ],
-        "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "correctAnswer": 0,
+        "explanation": "Test powinien czekać na znaczący rezultat, a nie na arbitralny czas."
+      },
+      {
+        "id": "q22-4-7",
+        "question": "Co jest celem service virtualization?",
+        "options": [
+          "Kontrolowane zastąpienie zależności w testach integracji",
+          "Usunięcie API",
+          "Zastąpienie bazy fontem",
+          "Wyłączenie CI"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Wirtualizacja usług pozwala testować scenariusze trudne lub kosztowne na prawdziwych zależnościach."
+      },
+      {
+        "id": "q22-4-8",
+        "question": "Jaki nawyk jest kluczowy w lekcji „Eventual consistency i procesy biznesowe”?",
+        "options": [
+          "Myślenie o przepływie przez granice usług i awarie pośrednie",
+          "Pisanie tylko E2E",
+          "Ignorowanie kolejek",
+          "Brak obserwowalności"
+        ],
+        "correctAnswer": 0,
+        "explanation": "W systemie rozproszonym jakość zależy od zachowania całego przepływu, nie pojedynczej funkcji."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
-      },
-      {
-        "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
-      },
-      {
         "title": "Martin Fowler - Microservices",
-        "url": "https://martinfowler.com/articles/microservices.html"
+        "url": "https://martinfowler.com/articles/microservices.html",
+        "description": "Klasyczne omówienie architektury mikroserwisowej i jej konsekwencji organizacyjnych."
+      },
+      {
+        "title": "Enterprise Integration Patterns",
+        "url": "https://www.enterpriseintegrationpatterns.com/",
+        "description": "Katalog wzorców integracji systemów, kolejek, routerów i transformacji komunikatów."
+      },
+      {
+        "title": "Kafka Documentation",
+        "url": "https://kafka.apache.org/documentation/",
+        "description": "Dokumentacja platformy zdarzeniowej Apache Kafka."
+      },
+      {
+        "title": "Webhook Security Guidelines",
+        "url": "https://owasp.org/www-project-web-security-testing-guide/",
+        "description": "Praktyki bezpieczeństwa przy komunikacji HTTP i integracjach zewnętrznych."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „Eventual consistency i procesy biznesowe” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "W systemach asynchronicznych testuj stan końcowy i zdarzenia pośrednie, nie tylko status pierwszego żądania.",
+      "Każdy przepływ między usługami powinien mieć correlation ID widoczne w logach i komunikatach.",
+      "Retry bez idempotencji jest prostą drogą do duplikatów i niespójności danych.",
+      "W testach mikroserwisów jawnie zapisuj, które zależności są prawdziwe, które zamockowane, a które zwirtualizowane."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Testowanie mikroserwisu jak monolitu",
+        "solution": "Oddziel testy kontraktów, integracji, zdarzeń i przepływów end-to-end."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "Brak idempotencji przy retry",
+        "solution": "Stosuj klucze idempotencji i testuj ponowienia oraz duplikaty komunikatów."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Asercje natychmiast po operacji async",
+        "solution": "Czekaj na obserwowalny stan końcowy z rozsądnym pollingiem i timeoutem."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Brak dead-letter queue w testach kolejek",
+        "solution": "Sprawdzaj zachowanie dla komunikatów niepoprawnych i nieprzetwarzalnych."
       }
     ]
-  },
-  "order": 4,
-  "tags": [
-    "eventual-consistency",
-    "saga"
-  ],
-  "difficulty": "advanced"
+  }
 };

@@ -4,164 +4,198 @@ export const lesson22_1: Lesson = {
   "id": "22.1",
   "moduleId": 22,
   "title": "Architektura mikroserwisowa dla testerów",
-  "duration": "90 min",
-  "description": "Granice usług, zależności, test strategy, test doubles i środowiska integracyjne",
+  "duration": "135 min",
+  "description": "Granice usług, zależności, kontrakty, test doubles, środowiska integracyjne i strategia testów w systemie rozproszonym.",
+  "order": 1,
+  "difficulty": "advanced",
+  "tags": [
+    "microservices",
+    "architecture",
+    "service-boundaries",
+    "test-strategy"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: Architektura mikroserwisowa dla testerów, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# Architektura mikroserwisowa dla testerów\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **Architektura mikroserwisowa dla testerów** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** Granice usług, zależności, test strategy, test doubles i środowiska integracyjne.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`microservices`, `architecture`\n",
+    "objective": "Po ukończeniu lekcji rozumiesz konsekwencje architektury mikroserwisowej dla testowania, potrafisz mapować zależności między usługami i projektować strategię testów obejmującą kontrakty, integracje oraz krytyczne przepływy end-to-end.",
+    "theory": "# Architektura mikroserwisowa dla testerów\n\n## 1. Mikroserwisy zmieniają naturę błędów\n\nW monolicie wiele błędów pozostaje wewnątrz jednego procesu. W mikroserwisach błąd często rodzi się na granicy: w kontrakcie API, kolejce, konfiguracji sieci, wersji schematu, opóźnieniu zdarzeń albo niezgodności założeń między zespołami. Tester full stack musi więc myśleć nie tylko o funkcji, ale o przepływie informacji przez wiele usług.\n\nMikroserwisy obiecują niezależne wdrożenia i skalowanie zespołów. Ceną jest złożoność operacyjna. Każda usługa może być poprawna sama w sobie, a system jako całość może zawieść z powodu złego kontraktu, braku idempotencji albo opóźnionego zdarzenia.\n\n## 2. Granice usług\n\nGranica usługi powinna odpowiadać granicy odpowiedzialności domenowej. Dla testera granica jest miejscem szczególnego ryzyka. Trzeba zapytać: jakie dane przekraczają granicę, kto jest właścicielem kontraktu, jak wygląda autoryzacja, jak obsługiwane są błędy i czy przepływ jest synchroniczny czy asynchroniczny.\n\n## 3. Strategia testów w mikroserwisach\n\nNie da się skutecznie testować mikroserwisów wyłącznie przez E2E. Potrzebna jest warstwowa strategia:\n\n- testy jednostkowe logiki usługi;\n- testy kontraktowe między konsumentami i providerami;\n- testy integracyjne adapterów;\n- testy kolejek i zdarzeń;\n- testy krytycznych przepływów E2E;\n- testy odporności na niedostępność zależności;\n- monitoring i alerty w środowiskach po wdrożeniu.\n\n## 4. Środowiska testowe\n\nPełne środowisko wszystkich mikroserwisów jest kosztowne i trudne w utrzymaniu. Dlatego stosuje się środowiska częściowe, service virtualization, contract testing i ephemeral environments. Celem jest kontrolowanie zależności bez utraty zaufania do integracji.\n\n## 5. Case study: zamówienie w systemie usługowym\n\nCheckout wywołuje usługę koszyka, płatności, magazynu, faktur i powiadomień. Test E2E pokazuje, że zakup działa, ale nie wyjaśnia, która usługa odpowiada za awarię. Dobra strategia dodaje kontrakty, testy zdarzeń magazynowych, test integracyjny płatności na sandboxie i obserwowalność przez correlation ID.\n\n## 6. Podsumowanie\n\nTestowanie mikroserwisów jest testowaniem granic, kontraktów i zachowania w czasie. Tester musi umieć rozłożyć system na przepływy i ryzyka, a następnie dobrać poziomy testów tak, aby nie budować kosztownej piramidy z samych E2E.\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: Architektura mikroserwisowa dla testerów\nimport { test, expect } from '@playwright/test';\n\ntest.describe('Architektura mikroserwisowa dla testerów', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 22.1.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '22.1', title: 'Architektura mikroserwisowa dla testerów', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: Architektura mikroserwisowa dla testerów\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "type ServiceDependency = {\n  consumer: string;\n  provider: string;\n  protocol: 'http' | 'event' | 'database' | 'webhook';\n  contractOwner: string;\n  criticality: 'low' | 'medium' | 'high';\n};\n\nconst checkoutMap: ServiceDependency[] = [\n  { consumer: 'checkout-ui', provider: 'orders-api', protocol: 'http', contractOwner: 'orders-team', criticality: 'high' },\n  { consumer: 'orders-api', provider: 'payments-api', protocol: 'http', contractOwner: 'payments-team', criticality: 'high' },\n  { consumer: 'orders-api', provider: 'inventory-events', protocol: 'event', contractOwner: 'inventory-team', criticality: 'high' },\n];\n",
+      "# Pytania do mapy integracji\n- Kto jest właścicielem kontraktu?\n- Czy komunikacja jest synchroniczna czy asynchroniczna?\n- Jak wygląda retry?\n- Czy operacja jest idempotentna?\n- Jak znajdziemy przepływ w logach?\n"
     ],
     "exercises": [
       {
         "id": "ex-22-1-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „Architektura mikroserwisowa dla testerów” i przypisz do każdego konkretną technikę testowania."
+        "title": "Mapa zależności",
+        "description": "Dla przepływu z lekcji „Architektura mikroserwisowa dla testerów” narysuj usługi, komunikaty, kontrakty i miejsca możliwej awarii."
       },
       {
         "id": "ex-22-1-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "Scenariusz duplikatu",
+        "description": "Zaprojektuj test pokazujący, co stanie się po dwukrotnym dostarczeniu tego samego komunikatu lub webhooka."
       },
       {
         "id": "ex-22-1-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Stan końcowy",
+        "description": "Zdefiniuj asercje na stan końcowy procesu asynchronicznego w API, bazie i logach."
       },
       {
         "id": "ex-22-1-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Błąd zależności",
+        "description": "Opisz, jak przetestujesz niedostępność jednej usługi bez wyłączania całego środowiska."
       },
       {
         "id": "ex-22-1-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "Diagnostyka",
+        "description": "Dodaj plan correlation ID, logów i metryk dla przepływu między usługami."
       },
       {
         "id": "ex-22-1-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "Strategia testów",
+        "description": "Podziel testy na unit, contract, integration, async workflow i E2E. Uzasadnij wybór."
       }
     ],
     "quiz": [
       {
         "id": "q22-1-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Co jest największym wyzwaniem w testowaniu mikroserwisów?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Granice między usługami, kontrakty i zachowanie asynchroniczne",
+          "Kolor przycisków",
+          "Brak możliwości pisania testów",
+          "Wyłącznie składnia TypeScript"
         ],
-        "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "correctAnswer": 0,
+        "explanation": "Mikroserwisy wprowadzają niezależne wdrożenia, sieć, kolejki i eventual consistency."
       },
       {
         "id": "q22-1-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Czym jest eventual consistency?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Stan systemu staje się spójny po pewnym czasie",
+          "Natychmiastowa blokada każdego rekordu",
+          "Brak spójności na zawsze",
+          "Rodzaj selektora CSS"
         ],
-        "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "correctAnswer": 0,
+        "explanation": "W systemach asynchronicznych spójność może pojawić się dopiero po przetworzeniu zdarzeń."
       },
       {
         "id": "q22-1-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „Architektura mikroserwisowa dla testerów”?",
+        "question": "Po co stosować correlation ID?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "Aby prześledzić jeden przepływ przez wiele usług",
+          "Aby zmienić kolor logów",
+          "Aby zastąpić testy",
+          "Aby ukryć błędy"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "Correlation ID łączy requesty, zdarzenia i logi jednego procesu biznesowego."
       },
       {
         "id": "q22-1-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Dlaczego idempotencja jest ważna?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "Bo retry i duplikaty nie powinny powodować podwójnego skutku",
+          "Bo usuwa potrzebę logów",
+          "Bo przyspiesza CSS",
+          "Bo działa tylko w UI"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 0,
+        "explanation": "Systemy rozproszone muszą radzić sobie z powtórzeniami komunikatów i żądań."
       },
       {
         "id": "q22-1-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Co oznacza DLQ?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "Dead-letter queue dla komunikatów nieprzetworzonych",
+          "Dynamiczny locator query",
+          "Dokumentację lokalną jakości",
+          "Deployment lock queue"
         ],
-        "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "correctAnswer": 0,
+        "explanation": "DLQ przechowuje komunikaty, których nie udało się poprawnie obsłużyć."
       },
       {
         "id": "q22-1-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Jak testować proces asynchroniczny?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Asercjami na stan końcowy i kontrolowanym oczekiwaniem",
+          "Jednym sleep bez sprawdzania",
+          "Tylko screenshotem",
+          "Bez danych"
         ],
-        "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "correctAnswer": 0,
+        "explanation": "Test powinien czekać na znaczący rezultat, a nie na arbitralny czas."
+      },
+      {
+        "id": "q22-1-7",
+        "question": "Co jest celem service virtualization?",
+        "options": [
+          "Kontrolowane zastąpienie zależności w testach integracji",
+          "Usunięcie API",
+          "Zastąpienie bazy fontem",
+          "Wyłączenie CI"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Wirtualizacja usług pozwala testować scenariusze trudne lub kosztowne na prawdziwych zależnościach."
+      },
+      {
+        "id": "q22-1-8",
+        "question": "Jaki nawyk jest kluczowy w lekcji „Architektura mikroserwisowa dla testerów”?",
+        "options": [
+          "Myślenie o przepływie przez granice usług i awarie pośrednie",
+          "Pisanie tylko E2E",
+          "Ignorowanie kolejek",
+          "Brak obserwowalności"
+        ],
+        "correctAnswer": 0,
+        "explanation": "W systemie rozproszonym jakość zależy od zachowania całego przepływu, nie pojedynczej funkcji."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
-      },
-      {
-        "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
-      },
-      {
         "title": "Martin Fowler - Microservices",
-        "url": "https://martinfowler.com/articles/microservices.html"
+        "url": "https://martinfowler.com/articles/microservices.html",
+        "description": "Klasyczne omówienie architektury mikroserwisowej i jej konsekwencji organizacyjnych."
+      },
+      {
+        "title": "Enterprise Integration Patterns",
+        "url": "https://www.enterpriseintegrationpatterns.com/",
+        "description": "Katalog wzorców integracji systemów, kolejek, routerów i transformacji komunikatów."
+      },
+      {
+        "title": "Kafka Documentation",
+        "url": "https://kafka.apache.org/documentation/",
+        "description": "Dokumentacja platformy zdarzeniowej Apache Kafka."
+      },
+      {
+        "title": "Webhook Security Guidelines",
+        "url": "https://owasp.org/www-project-web-security-testing-guide/",
+        "description": "Praktyki bezpieczeństwa przy komunikacji HTTP i integracjach zewnętrznych."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „Architektura mikroserwisowa dla testerów” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "W systemach asynchronicznych testuj stan końcowy i zdarzenia pośrednie, nie tylko status pierwszego żądania.",
+      "Każdy przepływ między usługami powinien mieć correlation ID widoczne w logach i komunikatach.",
+      "Retry bez idempotencji jest prostą drogą do duplikatów i niespójności danych.",
+      "W testach mikroserwisów jawnie zapisuj, które zależności są prawdziwe, które zamockowane, a które zwirtualizowane."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Testowanie mikroserwisu jak monolitu",
+        "solution": "Oddziel testy kontraktów, integracji, zdarzeń i przepływów end-to-end."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "Brak idempotencji przy retry",
+        "solution": "Stosuj klucze idempotencji i testuj ponowienia oraz duplikaty komunikatów."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Asercje natychmiast po operacji async",
+        "solution": "Czekaj na obserwowalny stan końcowy z rozsądnym pollingiem i timeoutem."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Brak dead-letter queue w testach kolejek",
+        "solution": "Sprawdzaj zachowanie dla komunikatów niepoprawnych i nieprzetwarzalnych."
       }
     ]
-  },
-  "order": 1,
-  "tags": [
-    "microservices",
-    "architecture"
-  ],
-  "difficulty": "advanced"
+  }
 };
