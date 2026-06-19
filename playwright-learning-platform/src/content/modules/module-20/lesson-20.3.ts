@@ -4,165 +4,200 @@ export const lesson20_3: Lesson = {
   "id": "20.3",
   "moduleId": 20,
   "title": "Transakcje, izolacja i race conditions",
-  "duration": "90 min",
-  "description": "ACID, poziomy izolacji, deadlocki, concurrent updates i testowanie spójności",
+  "duration": "135 min",
+  "description": "ACID, poziomy izolacji, rollback, deadlocki, concurrent updates, lost update i testowanie spójności procesów równoległych.",
+  "order": 3,
+  "difficulty": "advanced",
+  "tags": [
+    "transactions",
+    "acid",
+    "isolation",
+    "race-condition",
+    "deadlock",
+    "concurrency"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: Transakcje, izolacja i race conditions, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# Transakcje, izolacja i race conditions\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **Transakcje, izolacja i race conditions** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** ACID, poziomy izolacji, deadlocki, concurrent updates i testowanie spójności.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`transactions`, `isolation`, `race-condition`\n",
+    "objective": "Po ukończeniu lekcji rozumiesz podstawy transakcji i izolacji, potrafisz rozpoznać typowe problemy współbieżności oraz zaprojektować testy wykrywające lost update, duplikaty i niespójny stan procesu.",
+    "theory": "# Transakcje, izolacja i race conditions\n\n## 1. Dlaczego współbieżność jest trudna?\n\nAplikacja działa poprawnie dla jednego użytkownika, ale produkcja rzadko jest jednoosobowa. Dwa żądania mogą równocześnie zarezerwować ostatnią sztukę produktu, dwie płatności mogą zostać ponowione, a dwa procesy mogą próbować zmienić ten sam rekord. Współbieżność ujawnia błędy, których nie widać w prostym happy path.\n\n## 2. ACID\n\nTransakcja jest jednostką pracy w bazie. Klasyczne właściwości ACID oznaczają:\n\n- **Atomicity** — całość albo nic;\n- **Consistency** — transakcja prowadzi bazę z jednego poprawnego stanu do drugiego;\n- **Isolation** — równoległe transakcje nie powinny niekontrolowanie sobie przeszkadzać;\n- **Durability** — zatwierdzone dane pozostają zapisane.\n\nTester nie musi być administratorem bazy, ale powinien rozumieć, jakie ryzyka wynikają z naruszenia tych właściwości.\n\n## 3. Poziomy izolacji\n\nBazy oferują różne poziomy izolacji. Niższa izolacja może być szybsza, ale pozwala na zjawiska takie jak dirty read, non-repeatable read czy phantom read. Wyższa izolacja zwiększa bezpieczeństwo, ale może zmniejszać przepustowość i powodować konflikty.\n\nW testach najważniejsze jest zrozumienie, czy wymaganie biznesowe dopuszcza chwilową niespójność. System raportowy może tolerować opóźnienie, ale płatności i stany magazynowe zwykle wymagają silniejszej kontroli.\n\n## 4. Lost update i idempotencja\n\nLost update występuje, gdy dwa procesy odczytują ten sam stan, oba obliczają nową wartość i jeden zapis nadpisuje drugi. Przykład: dwa równoległe żądania zmniejszają stan magazynu z 1 do 0, ale oba kończą się sukcesem.\n\nIdempotencja oznacza, że ponowienie tej samej operacji nie powoduje podwójnego skutku. Jest krytyczna w płatnościach, webhookach i integracjach zewnętrznych.\n\n## 5. Deadlocki\n\nDeadlock pojawia się, gdy dwie transakcje czekają na zasoby zablokowane przez siebie nawzajem. Bazy zwykle wykrywają deadlock i przerywają jedną transakcję, ale aplikacja musi umieć zareagować: ponowić operację, zwrócić czytelny błąd albo zapisać zdarzenie diagnostyczne.\n\n## 6. Jak testować współbieżność?\n\nTesty współbieżności są trudne, bo błędy mogą być probabilistyczne. Pomagają:\n\n- równoległe żądania przez `Promise.all`;\n- powtarzanie scenariusza wiele razy;\n- kontrolowane bariery synchronizacji w testowym środowisku;\n- asercje na końcowy stan bazy;\n- metryki i logi konfliktów.\n\n## 7. Case study: ostatnia sztuka produktu\n\nSklep ma jeden egzemplarz produktu. Dwóch użytkowników próbuje kupić go jednocześnie. Poprawny system powinien dopuścić tylko jedno zamówienie albo jedno potwierdzenie rezerwacji. Test nie powinien sprawdzać wyłącznie statusów HTTP; musi sprawdzić końcowy stan magazynu, liczbę zamówień i ewentualne wpisy odrzuconych rezerwacji.\n\n## 8. Podsumowanie\n\nTransakcje są mechanizmem ochrony spójności, ale nie zwalniają zespołu z projektowania scenariuszy współbieżnych. Full stack tester powinien umieć zapytać: co się stanie, jeśli ta operacja zostanie wykonana dwa razy, równolegle albo po częściowej awarii?\n\n## Pytania kontrolne\n\n1. Co oznacza atomicity?\n2. Czym jest lost update?\n3. Dlaczego idempotencja jest ważna w płatnościach?\n4. Jak testować zakup ostatniej sztuki produktu?\n5. Jakie sygnały diagnostyczne pomagają przy deadlockach?\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: Transakcje, izolacja i race conditions\nimport { test, expect } from '@playwright/test';\n\ntest.describe('Transakcje, izolacja i race conditions', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 20.3.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '20.3', title: 'Transakcje, izolacja i race conditions', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: Transakcje, izolacja i race conditions\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "import { expect, test } from '@playwright/test';\n\ntest('only one user can reserve the last item', async ({ request }) => {\n  const productId = await createProduct({ stock: 1 });\n\n  const [first, second] = await Promise.all([\n    request.post('/api/reservations', { data: { productId, idempotencyKey: 'r-1' } }),\n    request.post('/api/reservations', { data: { productId, idempotencyKey: 'r-2' } }),\n  ]);\n\n  const statuses = [first.status(), second.status()].sort();\n  expect(statuses).toEqual([201, 409]);\n\n  const stock = await readStockFromDb(productId);\n  expect(stock).toBe(0);\n});\n",
+      "-- Ochrona przed lost update przez warunkowy UPDATE.\nUPDATE products\nSET stock = stock - 1\nWHERE id = :product_id\n  AND stock > 0;\n\n-- Test powinien sprawdzić liczbę zmienionych wierszy.\n"
     ],
     "exercises": [
       {
         "id": "ex-20-3-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „Transakcje, izolacja i race conditions” i przypisz do każdego konkretną technikę testowania."
+        "title": "Ostatnia sztuka",
+        "description": "Zaprojektuj test równoległej rezerwacji produktu ze stanem magazynu 1."
       },
       {
         "id": "ex-20-3-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "Idempotency key",
+        "description": "Sprawdź, że ponowienie płatności z tym samym kluczem nie tworzy drugiej transakcji."
       },
       {
         "id": "ex-20-3-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Lost update",
+        "description": "Opisz scenariusz, w którym dwa równoległe zapisy mogłyby nadpisać wynik."
       },
       {
         "id": "ex-20-3-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Rollback",
+        "description": "Napisz pseudokod testu, który po błędzie w połowie procesu potwierdza rollback."
       },
       {
         "id": "ex-20-3-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "Deadlock diagnostics",
+        "description": "Wskaż logi i metryki potrzebne do analizy deadlocka."
       },
       {
         "id": "ex-20-3-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "Poziom izolacji",
+        "description": "Dla procesu raportowego i płatności zaproponuj wymagania izolacji i uzasadnij różnice."
       }
     ],
     "quiz": [
       {
         "id": "q20-3-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Co oznacza atomicity?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Transakcja wykonuje się w całości albo wcale",
+          "Zapytanie jest szybkie",
+          "Tabela ma indeks",
+          "Użytkownik ma rolę admina"
         ],
-        "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "correctAnswer": 0,
+        "explanation": "Atomicity chroni przed częściowym zapisem procesu."
       },
       {
         "id": "q20-3-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Czym jest lost update?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Nadpisaniem zmiany przez równoległy zapis",
+          "Brakiem CSS",
+          "Usunięciem testu",
+          "Typem mocka"
         ],
-        "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "correctAnswer": 0,
+        "explanation": "Dwa procesy mogą zapisać wynik oparty na starym odczycie."
       },
       {
         "id": "q20-3-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „Transakcje, izolacja i race conditions”?",
+        "question": "Co oznacza idempotencja?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "Ponowienie operacji nie powoduje podwójnego skutku",
+          "Operacja zawsze jest wolna",
+          "Brak transakcji",
+          "Dowolny status HTTP"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "Idempotencja chroni przed skutkami retry i duplikatów."
       },
       {
         "id": "q20-3-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Jak testować współbieżność?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "Równoległe żądania i asercja końcowego stanu",
+          "Tylko screenshot",
+          "SELECT bez WHERE",
+          "Jedno kliknięcie lokalnie"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 0,
+        "explanation": "Liczy się końcowa spójność po równoległych operacjach."
       },
       {
         "id": "q20-3-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Czym jest deadlock?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "Wzajemne oczekiwanie transakcji na zablokowane zasoby",
+          "Błąd literówki",
+          "Brak indeksu CSS",
+          "Test manualny"
         ],
-        "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "correctAnswer": 0,
+        "explanation": "Deadlock wymaga obsługi i diagnostyki w aplikacji."
       },
       {
         "id": "q20-3-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Co sprawdzić przy zakupie ostatniej sztuki?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Liczbę udanych rezerwacji i końcowy stock",
+          "Tylko tekst przycisku",
+          "Wyłącznie status pierwszego requestu",
+          "Nic w bazie"
         ],
-        "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "correctAnswer": 0,
+        "explanation": "Statusy HTTP i stan bazy muszą być spójne."
+      },
+      {
+        "id": "q20-3-7",
+        "question": "Co pomaga przy testach probabilistycznych?",
+        "options": [
+          "Powtórzenia, równoległość i końcowe asercje stanu",
+          "Brak asercji",
+          "Losowy sleep",
+          "Usunięcie logów"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Błędy współbieżności mogą wymagać wielu prób i dobrej obserwowalności."
+      },
+      {
+        "id": "q20-3-8",
+        "question": "Dlaczego poziom izolacji jest kompromisem?",
+        "options": [
+          "Wpływa na spójność i wydajność",
+          "Dotyczy tylko UI",
+          "Zastępuje indeksy",
+          "Nie wpływa na system"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Silniejsza izolacja zwiększa bezpieczeństwo, ale może kosztować przepustowość."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
-      },
-      {
-        "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
-      },
-      {
         "title": "PostgreSQL Documentation",
-        "url": "https://www.postgresql.org/docs/"
+        "url": "https://www.postgresql.org/docs/",
+        "description": "Dokumentacja jednej z najpopularniejszych relacyjnych baz danych."
+      },
+      {
+        "title": "SQLite Documentation",
+        "url": "https://www.sqlite.org/docs.html",
+        "description": "Przystępne źródło wiedzy o SQL, transakcjach i działaniu lekkiej bazy relacyjnej."
+      },
+      {
+        "title": "Use The Index, Luke",
+        "url": "https://use-the-index-luke.com/",
+        "description": "Praktyczny przewodnik po indeksach i wydajności zapytań SQL."
+      },
+      {
+        "title": "Martin Fowler - Evolutionary Database Design",
+        "url": "https://martinfowler.com/articles/evodb.html",
+        "description": "Klasyczny tekst o migracjach i ewolucji schematu bazy danych."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „Transakcje, izolacja i race conditions” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "Współbieżność testuj na końcowym stanie, nie tylko na statusach odpowiedzi.",
+      "Idempotency key powinien pojawić się w testach płatności i webhooków.",
+      "Deadlock bez logów jest koszmarem diagnostycznym — dodaj correlation ID.",
+      "Warunkowy UPDATE często jest prostszą ochroną niż skomplikowana logika aplikacji."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Testowanie współbieżności jednym requestem",
+        "solution": "Użyj równoległych operacji i sprawdź stan końcowy."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "Brak idempotencji",
+        "solution": "Dodaj klucze idempotencji i testy ponowienia."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Ignorowanie rollbacku",
+        "solution": "Sprawdzaj, że częściowy błąd nie zostawia połowicznego stanu."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Brak diagnostyki deadlocków",
+        "solution": "Loguj transakcje, correlation ID i konflikty blokad."
       }
     ]
-  },
-  "order": 3,
-  "tags": [
-    "transactions",
-    "isolation",
-    "race-condition"
-  ],
-  "difficulty": "advanced"
+  }
 };

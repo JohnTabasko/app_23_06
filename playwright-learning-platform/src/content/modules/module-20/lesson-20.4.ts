@@ -4,165 +4,200 @@ export const lesson20_4: Lesson = {
   "id": "20.4",
   "moduleId": 20,
   "title": "Migracje, seedowanie i cleanup",
-  "duration": "90 min",
-  "description": "Strategie danych testowych, rollback, fixtures DB, reset środowiska i testy migracji",
+  "duration": "135 min",
+  "description": "Strategie migracji schematu, seed danych, rollback, fixtures DB, czyszczenie środowiska i testowanie zmian struktury bazy.",
+  "order": 4,
+  "difficulty": "intermediate",
+  "tags": [
+    "migrations",
+    "seed",
+    "cleanup",
+    "fixtures",
+    "rollback",
+    "test-data"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: Migracje, seedowanie i cleanup, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# Migracje, seedowanie i cleanup\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **Migracje, seedowanie i cleanup** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** Strategie danych testowych, rollback, fixtures DB, reset środowiska i testy migracji.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`migrations`, `seed`, `cleanup`\n",
+    "objective": "Po ukończeniu lekcji potrafisz zaplanować bezpieczne migracje bazy, przygotować deterministyczne seedowanie i cleanup danych testowych oraz włączyć kontrolę migracji do pipeline’u jakości.",
+    "theory": "# Migracje, seedowanie i cleanup\n\n## 1. Baza danych zmienia się razem z produktem\n\nSchemat bazy nie jest statyczny. Pojawiają się nowe tabele, kolumny, indeksy, constraints i dane słownikowe. Każda taka zmiana może zepsuć aplikację, testy, raporty, integracje albo migrację produkcyjną. Dlatego migracje powinny być traktowane jak kod: wersjonowane, reviewowane, testowane i możliwe do odtworzenia.\n\n## 2. Migracje forward i rollback\n\nMigracja forward wprowadza zmianę. Rollback pozwala ją cofnąć. Nie każdą migrację da się łatwo odwrócić, szczególnie gdy usuwa dane lub zmienia ich znaczenie. W takich przypadkach potrzebny jest plan bezpieczeństwa: backup, migracja wieloetapowa, feature flag albo okres kompatybilności.\n\nTester powinien pytać: co stanie się, jeśli wdrożenie zatrzyma się w połowie? Czy stara wersja aplikacji działa z nowym schematem? Czy nowa wersja działa, gdy migracja jeszcze nie została wykonana?\n\n## 3. Seed danych\n\nSeed to kontrolowany zestaw danych startowych. W testach powinien być minimalny i deterministyczny. Zbyt bogaty seed prowadzi do niejawnych zależności: test przechodzi, bo w bazie przypadkiem istnieje użytkownik admin. Lepsza praktyka to tworzenie danych per test albo per suite, z jasno opisanym celem.\n\n## 4. Cleanup\n\nDane testowe muszą być sprzątane. Strategie:\n\n- rollback transakcji;\n- usuwanie po `run_id`;\n- reset bazy po suite;\n- kontenery efemeryczne;\n- osobny tenant testowy;\n- TTL dla danych testowych.\n\nCleanup powinien być bezpieczny. Zapytanie `DELETE FROM users` bez filtra jest nieakceptowalne w środowisku współdzielonym.\n\n## 5. Testowanie migracji\n\nMigrację warto testować na kopii danych podobnych do produkcyjnych. Minimalny zestaw testów obejmuje:\n\n- migrację pustej bazy;\n- migrację bazy z istniejącymi danymi;\n- zgodność constraints i indeksów;\n- działanie aplikacji po migracji;\n- rollback lub plan awaryjny;\n- czas wykonania dla dużych tabel.\n\n## 6. Case study: dodanie pola tenant_id\n\nZespół dodaje `tenant_id` do tabeli orders. Sama kolumna to za mało. Trzeba uzupełnić dane historyczne, dodać NOT NULL, indeksy, unikalność w kontekście tenant-a i sprawdzić, że wszystkie zapytania filtrują po tenant_id. Testy powinny obejmować migrację istniejących zamówień oraz brak wycieku danych między tenantami.\n\n## 7. Podsumowanie\n\nMigracje i dane testowe są fundamentem stabilnych testów full stack. Bez deterministycznego stanu, bezpiecznego cleanupu i testowania schematu nawet najlepsza automatyzacja będzie krucha. Tester powinien traktować bazę jako aktywną część produktu, a nie czarną skrzynkę.\n\n## Pytania kontrolne\n\n1. Dlaczego migracje powinny być reviewowane jak kod?\n2. Co to jest seed deterministyczny?\n3. Jak sprzątać dane w środowisku współdzielonym?\n4. Jak testować migrację na istniejących danych?\n5. Jakie ryzyka niesie dodanie tenant_id do istniejącej tabeli?\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: Migracje, seedowanie i cleanup\nimport { test, expect } from '@playwright/test';\n\ntest.describe('Migracje, seedowanie i cleanup', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 20.4.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '20.4', title: 'Migracje, seedowanie i cleanup', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: Migracje, seedowanie i cleanup\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "-- Cleanup danych konkretnego przebiegu testów.\nDELETE FROM audit_events WHERE correlation_id = :run_id;\nDELETE FROM order_items WHERE order_id IN (SELECT id FROM orders WHERE external_id = :run_id);\nDELETE FROM orders WHERE external_id = :run_id;\n",
+      "-- Migracja wieloetapowa, przykład koncepcyjny.\n-- 1. Dodaj kolumnę nullable.\nALTER TABLE orders ADD COLUMN tenant_id UUID;\n\n-- 2. Uzupełnij dane historyczne.\nUPDATE orders SET tenant_id = customers.tenant_id\nFROM customers\nWHERE customers.id = orders.customer_id;\n\n-- 3. Dopiero po weryfikacji wymuś NOT NULL i indeks.\nALTER TABLE orders ALTER COLUMN tenant_id SET NOT NULL;\nCREATE INDEX idx_orders_tenant_external ON orders (tenant_id, external_id);\n"
     ],
     "exercises": [
       {
         "id": "ex-20-4-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „Migracje, seedowanie i cleanup” i przypisz do każdego konkretną technikę testowania."
+        "title": "Plan migracji",
+        "description": "Zaprojektuj migrację dodającą tenant_id do istniejącej tabeli orders."
       },
       {
         "id": "ex-20-4-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "Seed minimalny",
+        "description": "Przygotuj minimalny zestaw danych startowych dla testów koszyka."
       },
       {
         "id": "ex-20-4-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Cleanup po run_id",
+        "description": "Napisz zapytania usuwające dane testowe powiązane z jednym run_id."
       },
       {
         "id": "ex-20-4-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Test rollbacku",
+        "description": "Opisz, jak sprawdzisz plan awaryjny dla migracji usuwającej kolumnę."
       },
       {
         "id": "ex-20-4-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "Dane produkcyjnie podobne",
+        "description": "Wskaż, jakie dane są potrzebne do testu migracji dużej tabeli zamówień."
       },
       {
         "id": "ex-20-4-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "Review migracji",
+        "description": "Przygotuj checklistę review dla migracji bazy danych."
       }
     ],
     "quiz": [
       {
         "id": "q20-4-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Dlaczego migracje są kodem?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Zmieniają zachowanie systemu i muszą być wersjonowane oraz reviewowane",
+          "Bo są napisane w HTML",
+          "Bo nie wpływają na dane",
+          "Bo służą tylko testerom"
         ],
-        "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "correctAnswer": 0,
+        "explanation": "Migracja może zepsuć produkcję tak samo jak błąd aplikacji."
       },
       {
         "id": "q20-4-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Jaki powinien być dobry seed testowy?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Minimalny i deterministyczny",
+          "Ogromny i nieopisany",
+          "Losowy bez kontroli",
+          "Taki sam jak produkcja z danymi osobowymi"
         ],
-        "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "correctAnswer": 0,
+        "explanation": "Seed powinien wspierać testy, nie tworzyć ukryte zależności."
       },
       {
         "id": "q20-4-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „Migracje, seedowanie i cleanup”?",
+        "question": "Jak bezpiecznie sprzątać dane w środowisku współdzielonym?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "Po run_id lub innym jednoznacznym filtrze",
+          "DELETE FROM users bez WHERE",
+          "Ręcznie raz w miesiącu",
+          "Nie sprzątać"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "Cleanup musi usuwać wyłącznie dane danego testu."
       },
       {
         "id": "q20-4-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Co testować przy migracji istniejących danych?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "Pustą bazę i bazę z realistycznymi danymi",
+          "Tylko nowy UI",
+          "Wyłącznie lint",
+          "Nic"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 0,
+        "explanation": "Migracja często działa na pustej bazie, a pada na danych historycznych."
       },
       {
         "id": "q20-4-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Kiedy migracja powinna być wieloetapowa?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "Gdy zmiana może złamać kompatybilność lub dotyczy dużych danych",
+          "Zawsze dla literówki",
+          "Nigdy",
+          "Tylko w CSS"
         ],
-        "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "correctAnswer": 0,
+        "explanation": "Wieloetapowość zmniejsza ryzyko wdrożenia."
       },
       {
         "id": "q20-4-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Co jest antywzorcem cleanupu?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Szeroki DELETE bez filtra",
+          "Usuwanie po run_id",
+          "Rollback transakcji",
+          "Kontener efemeryczny"
         ],
-        "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "correctAnswer": 0,
+        "explanation": "DELETE bez filtra może zniszczyć cudze dane."
+      },
+      {
+        "id": "q20-4-7",
+        "question": "Dlaczego testować czas migracji?",
+        "options": [
+          "Duże tabele mogą blokować wdrożenie lub aplikację",
+          "Bo każdy test musi mierzyć czas UI",
+          "To nie ma znaczenia",
+          "Tylko dla aplikacji mobilnych"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Długa migracja może być ryzykiem operacyjnym."
+      },
+      {
+        "id": "q20-4-8",
+        "question": "Co powinno znaleźć się w review migracji?",
+        "options": [
+          "Rollback, wpływ na dane, indeksy, constraints i kompatybilność",
+          "Tylko nazwa pliku",
+          "Kolor terminala",
+          "Lista testerów"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Review migracji musi uwzględniać bezpieczeństwo danych i wdrożenia."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
-      },
-      {
-        "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
-      },
-      {
         "title": "PostgreSQL Documentation",
-        "url": "https://www.postgresql.org/docs/"
+        "url": "https://www.postgresql.org/docs/",
+        "description": "Dokumentacja jednej z najpopularniejszych relacyjnych baz danych."
+      },
+      {
+        "title": "SQLite Documentation",
+        "url": "https://www.sqlite.org/docs.html",
+        "description": "Przystępne źródło wiedzy o SQL, transakcjach i działaniu lekkiej bazy relacyjnej."
+      },
+      {
+        "title": "Use The Index, Luke",
+        "url": "https://use-the-index-luke.com/",
+        "description": "Praktyczny przewodnik po indeksach i wydajności zapytań SQL."
+      },
+      {
+        "title": "Martin Fowler - Evolutionary Database Design",
+        "url": "https://martinfowler.com/articles/evodb.html",
+        "description": "Klasyczny tekst o migracjach i ewolucji schematu bazy danych."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „Migracje, seedowanie i cleanup” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "Migrację testuj na danych istniejących, nie tylko na pustej bazie.",
+      "Seed powinien być mały i jawny; resztę danych twórz w testach.",
+      "Cleanup bez filtra jest defektem bezpieczeństwa środowiska.",
+      "Przy dużych zmianach schematu myśl o kompatybilności starej i nowej wersji aplikacji."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Migracje bez rollbacku lub planu awaryjnego",
+        "solution": "Opisz, jak cofnąć zmianę albo jak bezpiecznie przejść przez wdrożenie."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "Zbyt duży seed",
+        "solution": "Utrzymuj minimalne dane bazowe i twórz resztę per test."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Cleanup usuwający cudze dane",
+        "solution": "Filtruj po run_id, tenant_id lub danych utworzonych przez test."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Brak testu na danych historycznych",
+        "solution": "Uruchamiaj migrację na reprezentatywnej kopii danych."
       }
     ]
-  },
-  "order": 4,
-  "tags": [
-    "migrations",
-    "seed",
-    "cleanup"
-  ],
-  "difficulty": "intermediate"
+  }
 };

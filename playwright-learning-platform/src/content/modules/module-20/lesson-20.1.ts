@@ -4,165 +4,200 @@ export const lesson20_1: Lesson = {
   "id": "20.1",
   "moduleId": 20,
   "title": "SQL essentials",
-  "duration": "90 min",
-  "description": "SELECT, JOIN, GROUP BY, agregacje, filtry, sortowanie i czytanie danych testowych",
+  "duration": "135 min",
+  "description": "SELECT, JOIN, GROUP BY, agregacje, filtry, sortowanie i czytanie danych testowych w relacyjnej bazie danych.",
+  "order": 1,
+  "difficulty": "intermediate",
+  "tags": [
+    "sql",
+    "select",
+    "join",
+    "group-by",
+    "data-validation",
+    "database-testing"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: SQL essentials, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# SQL essentials\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **SQL essentials** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** SELECT, JOIN, GROUP BY, agregacje, filtry, sortowanie i czytanie danych testowych.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`sql`, `select`, `join`\n",
+    "objective": "Po ukończeniu lekcji potrafisz pisać czytelne zapytania SQL do weryfikacji danych testowych, rozumiesz podstawowe operacje SELECT/JOIN/GROUP BY i wiesz, jak używać SQL jako narzędzia diagnostycznego w pracy full stack testera.",
+    "theory": "# SQL essentials\n\n## 1. Dlaczego tester full stack potrzebuje SQL?\n\nInterfejs użytkownika pokazuje skutek, API pokazuje kontrakt komunikacji, ale baza danych często ujawnia prawdę o stanie systemu. Jeżeli użytkownik widzi zamówienie jako opłacone, API zwraca status `paid`, a tabela płatności zawiera niezaksięgowaną transakcję, mamy problem spójności, którego nie da się dobrze zrozumieć bez zajrzenia do danych.\n\nSQL jest dla testera językiem obserwacji. Nie służy wyłącznie do przygotowywania danych; pozwala weryfikować skutki działań UI i API, diagnozować błędy środowiskowe, analizować migracje, sprawdzać audyt i potwierdzać integralność procesów biznesowych.\n\n## 2. SELECT jako mikroskop\n\nPodstawowe zapytanie `SELECT` powinno być precyzyjne. Zamiast pobierać wszystko przez `SELECT *`, lepiej wskazać pola istotne dla hipotezy testowej. Zapytanie testowe jest częścią dokumentacji: pokazuje, co dokładnie uznajemy za dowód poprawności.\n\n```sql\nSELECT id, status, total_gross, currency\nFROM orders\nWHERE external_id = :run_id;\n```\n\nTakie zapytanie mówi: interesuje nas konkretne zamówienie utworzone w danym przebiegu testów, jego status, kwota i waluta. Nie pobieramy pól przypadkowych.\n\n## 3. Filtrowanie i deterministyczne dane\n\nTesty powinny odwoływać się do danych w sposób jednoznaczny. Najczęściej używamy `run_id`, `external_id`, unikalnego e-maila albo identyfikatora zwróconego przez API. Zapytania bez precyzyjnego `WHERE` są niebezpieczne: mogą przejść przypadkiem, bo w bazie istnieją stare dane.\n\nW praktyce warto przyjąć zasadę: każdy test tworzący dane zapisuje unikalny identyfikator, który później pojawia się w asercjach, logach i cleanupie.\n\n## 4. JOIN: sprawdzanie relacji\n\nSystemy biznesowe rzadko zapisują wszystko w jednej tabeli. Zamówienie ma pozycje, płatność, historię statusów, adres dostawy i wpis audytowy. `JOIN` pozwala zobaczyć spójny obraz procesu.\n\n```sql\nSELECT o.id, o.status, i.sku, i.quantity\nFROM orders o\nJOIN order_items i ON i.order_id = o.id\nWHERE o.external_id = :run_id;\n```\n\nDzięki temu test może sprawdzić nie tylko, że zamówienie istnieje, lecz także że zapisano właściwe pozycje.\n\n## 5. Agregacje i GROUP BY\n\nAgregacje pomagają odpowiadać na pytania ilościowe: ile pozycji ma zamówienie, jaka jest suma płatności, ile zdarzeń audytu zapisano, czy nie powstały duplikaty. `COUNT`, `SUM`, `MIN`, `MAX` i `AVG` są codziennymi narzędziami diagnostycznymi.\n\n```sql\nSELECT order_id, COUNT(*) AS items_count, SUM(quantity) AS total_quantity\nFROM order_items\nWHERE order_id = :order_id\nGROUP BY order_id;\n```\n\n## 6. Sortowanie i najnowszy stan\n\nW systemach z historią zdarzeń często interesuje nas ostatni wpis. Wtedy używamy `ORDER BY created_at DESC` oraz `LIMIT 1`. Trzeba jednak uważać: jeśli dwa zdarzenia mogą mieć ten sam timestamp, lepiej sortować dodatkowo po rosnącym identyfikatorze.\n\n## 7. Case study: zamówienie po checkout\n\nPo przejściu checkoutu test E2E widzi ekran sukcesu. Test API zwraca `201 Created`. SQL pozwala sprawdzić trzecią warstwę: czy w bazie istnieje zamówienie, pozycje zamówienia, płatność i wpis audytowy. Jeżeli UI i API wyglądają poprawnie, ale brakuje audytu, błąd może mieć znaczenie regulacyjne.\n\n## 8. Podsumowanie\n\nSQL jest podstawowym narzędziem testera full stack. Pozwala przejść od obserwacji powierzchownej do weryfikacji stanu systemu. Dobrze napisane zapytanie jest precyzyjne, deterministyczne i powiązane z ryzykiem testowym.\n\n## Pytania kontrolne\n\n1. Dlaczego `SELECT *` bywa złą praktyką w testach?\n2. Po co używać unikalnego `run_id` w danych testowych?\n3. Kiedy potrzebny jest JOIN?\n4. Jak wykryć duplikaty danych za pomocą SQL?\n5. Jak sprawdzić ostatni status procesu w tabeli historii?\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: SQL essentials\nimport { test, expect } from '@playwright/test';\n\ntest.describe('SQL essentials', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 20.1.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '20.1', title: 'SQL essentials', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: SQL essentials\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "-- Weryfikacja zamówienia i jego pozycji po teście API/UI.\nSELECT\n  o.id,\n  o.status,\n  o.total_gross,\n  i.sku,\n  i.quantity\nFROM orders o\nJOIN order_items i ON i.order_id = o.id\nWHERE o.external_id = :run_id\nORDER BY i.sku;\n",
+      "-- Wykrywanie duplikatów zdarzeń audytowych.\nSELECT event_type, entity_id, COUNT(*) AS occurrences\nFROM audit_events\nWHERE correlation_id = :correlation_id\nGROUP BY event_type, entity_id\nHAVING COUNT(*) > 1;\n"
     ],
     "exercises": [
       {
         "id": "ex-20-1-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „SQL essentials” i przypisz do każdego konkretną technikę testowania."
+        "title": "SELECT diagnostyczny",
+        "description": "Napisz zapytanie pobierające tylko pola potrzebne do potwierdzenia statusu zamówienia utworzonego w teście."
       },
       {
         "id": "ex-20-1-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "JOIN zamówienia i pozycji",
+        "description": "Połącz tabele orders i order_items, filtrując po external_id testu."
       },
       {
         "id": "ex-20-1-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Agregacja",
+        "description": "Policz liczbę pozycji i łączną ilość produktów w zamówieniu."
       },
       {
         "id": "ex-20-1-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Duplikaty",
+        "description": "Napisz zapytanie wykrywające zdublowane wpisy audytu dla jednego correlation_id."
       },
       {
         "id": "ex-20-1-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "Ostatni status",
+        "description": "Pobierz ostatni wpis z historii statusów zamówienia, uwzględniając sortowanie deterministyczne."
       },
       {
         "id": "ex-20-1-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "SQL jako asercja",
+        "description": "Opisz, które zapytania SQL dodasz do testu checkoutu i dlaczego."
       }
     ],
     "quiz": [
       {
         "id": "q20-1-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Po co testerowi SQL?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Do weryfikacji i diagnozy stanu systemu w bazie danych",
+          "Wyłącznie do stylowania UI",
+          "Do zastąpienia wszystkich testów",
+          "Tylko dla administratorów baz"
         ],
-        "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "correctAnswer": 0,
+        "explanation": "SQL pozwala sprawdzić rzeczywisty stan danych po operacjach UI/API."
       },
       {
         "id": "q20-1-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Dlaczego warto unikać SELECT * w testach?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Bo pobiera pola nieistotne i zaciemnia intencję asercji",
+          "Bo SQL go nie obsługuje",
+          "Bo zawsze zmienia dane",
+          "Bo działa tylko w produkcji"
         ],
-        "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "correctAnswer": 0,
+        "explanation": "Precyzyjny SELECT dokumentuje, które dane są dowodem poprawności."
       },
       {
         "id": "q20-1-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „SQL essentials”?",
+        "question": "Do czego służy JOIN?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "Do łączenia powiązanych danych z wielu tabel",
+          "Do usuwania indeksów",
+          "Do formatowania kodu",
+          "Do instalacji zależności"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "JOIN pozwala sprawdzić relacje, np. zamówienie i jego pozycje."
       },
       {
         "id": "q20-1-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Jak wykryć duplikaty?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "GROUP BY z HAVING COUNT(*) > 1",
+          "ORDER BY bez WHERE",
+          "SELECT bez tabeli",
+          "Tylko przez UI"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 0,
+        "explanation": "Grupowanie i HAVING pozwalają znaleźć powtarzające się rekordy."
       },
       {
         "id": "q20-1-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Po co używać run_id?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "Aby jednoznacznie powiązać dane z przebiegiem testu",
+          "Aby spowolnić zapytania",
+          "Aby ukryć dane",
+          "Aby zastąpić cleanup"
         ],
-        "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "correctAnswer": 0,
+        "explanation": "run_id pomaga filtrować dane i diagnozować testy równoległe."
       },
       {
         "id": "q20-1-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Co jest częstym błędem w SQL testowym?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Brak precyzyjnego WHERE",
+          "Użycie aliasów",
+          "Sprawdzenie COUNT",
+          "JOIN po kluczu obcym"
         ],
-        "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "correctAnswer": 0,
+        "explanation": "Bez WHERE test może korzystać ze starych lub cudzych danych."
+      },
+      {
+        "id": "q20-1-7",
+        "question": "Która agregacja policzy rekordy?",
+        "options": [
+          "COUNT(*)",
+          "SUM(text)",
+          "ORDER BY",
+          "LIMIT"
+        ],
+        "correctAnswer": 0,
+        "explanation": "COUNT zwraca liczbę rekordów w grupie lub wyniku."
+      },
+      {
+        "id": "q20-1-8",
+        "question": "Jak pobrać najnowszy wpis historii?",
+        "options": [
+          "ORDER BY created_at DESC, id DESC LIMIT 1",
+          "SELECT * bez sortowania",
+          "DELETE FROM history",
+          "GROUP BY bez agregacji"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Sortowanie malejące i LIMIT pozwalają wskazać ostatni rekord."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
-      },
-      {
-        "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
-      },
-      {
         "title": "PostgreSQL Documentation",
-        "url": "https://www.postgresql.org/docs/"
+        "url": "https://www.postgresql.org/docs/",
+        "description": "Dokumentacja jednej z najpopularniejszych relacyjnych baz danych."
+      },
+      {
+        "title": "SQLite Documentation",
+        "url": "https://www.sqlite.org/docs.html",
+        "description": "Przystępne źródło wiedzy o SQL, transakcjach i działaniu lekkiej bazy relacyjnej."
+      },
+      {
+        "title": "Use The Index, Luke",
+        "url": "https://use-the-index-luke.com/",
+        "description": "Praktyczny przewodnik po indeksach i wydajności zapytań SQL."
+      },
+      {
+        "title": "Martin Fowler - Evolutionary Database Design",
+        "url": "https://martinfowler.com/articles/evodb.html",
+        "description": "Klasyczny tekst o migracjach i ewolucji schematu bazy danych."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „SQL essentials” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "Każde zapytanie testowe powinno mieć jasną hipotezę.",
+      "Unikalny identyfikator przebiegu testu ułatwia asercje i cleanup.",
+      "JOIN jest często lepszym dowodem niż kilka niezależnych SELECT-ów.",
+      "SQL w testach powinien być czytelny dla osoby diagnozującej awarię."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Brak WHERE",
+        "solution": "Filtruj po ID utworzonym przez test, run_id lub correlation_id."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "SELECT * jako asercja",
+        "solution": "Pobieraj tylko pola istotne dla sprawdzanej hipotezy."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Ignorowanie relacji",
+        "solution": "Sprawdzaj tabele zależne przez JOIN."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Asercje oparte na starych danych",
+        "solution": "Twórz dane deterministycznie i izoluj je per test."
       }
     ]
-  },
-  "order": 1,
-  "tags": [
-    "sql",
-    "select",
-    "join"
-  ],
-  "difficulty": "intermediate"
+  }
 };
