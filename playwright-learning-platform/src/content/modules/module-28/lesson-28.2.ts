@@ -4,165 +4,201 @@ export const lesson28_2: Lesson = {
   "id": "28.2",
   "moduleId": 28,
   "title": "Projekt końcowy: UI + API + DB + CI",
-  "duration": "90 min",
-  "description": "Zakres projektu, architektura frameworka, test plan, dane, raporty i kryteria zaliczenia",
+  "duration": "180 min",
+  "description": "Zakres projektu, architektura frameworka, test plan, dane, raporty, praktyczny egzamin i kryteria zaliczenia full stack testera.",
+  "order": 2,
+  "difficulty": "expert",
+  "tags": [
+    "capstone",
+    "portfolio",
+    "ui",
+    "api",
+    "db",
+    "ci",
+    "exam"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: Projekt końcowy: UI + API + DB + CI, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# Projekt końcowy: UI + API + DB + CI\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **Projekt końcowy: UI + API + DB + CI** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** Zakres projektu, architektura frameworka, test plan, dane, raporty i kryteria zaliczenia.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`capstone`, `portfolio`, `ci`\n",
+    "objective": "Po ukończeniu lekcji potrafisz zaprojektować projekt końcowy obejmujący UI, API, DB, CI, raportowanie i diagnostykę oraz opisać go w sposób nadający się do portfolio i oceny rekrutacyjnej.",
+    "theory": "# Projekt końcowy: UI + API + DB + CI\n\n## 1. Projekt jako dowód umiejętności\n\nProjekt końcowy nie powinien być zbiorem przypadkowych testów. Ma udowodnić, że potrafisz myśleć jak tester full stack: rozumiesz ryzyko, dobierasz poziomy testów, kontrolujesz dane, diagnozujesz awarie i włączasz testy w proces CI.\n\nDobry projekt jest mniejszy, ale spójny. Lepiej pokazać jeden przepływ checkoutu przez UI, API, bazę i pipeline niż dwadzieścia testów klikających formularze bez architektury.\n\n## 2. Minimalny zakres\n\nProjekt powinien zawierać:\n\n- test UI krytycznego przepływu;\n- testy API happy path i negative path;\n- weryfikację bazy danych;\n- dane testowe i cleanup;\n- raport HTML/JUnit;\n- trace/screenshot na awarii;\n- GitHub Actions lub inny CI;\n- README z instrukcją uruchomienia;\n- opis strategii testów i kompromisów.\n\n## 3. Architektura\n\nWarto wydzielić Page Objects, API clients, builders, fixtures, assertions i config. Nie chodzi o tworzenie nadmiarowych warstw, lecz o czytelny podział odpowiedzialności. Każda abstrakcja powinna zmniejszać złożoność testu, a nie ją ukrywać.\n\n## 4. Kryteria zaliczenia\n\nProjekt powinien przechodzić lokalnie i w CI. Powinien mieć jasne komendy, stabilne dane i raport. Kryteria zaliczenia muszą być jawne: lint, typecheck, testy, raporty, brak sekretów, dokumentacja i praktyczne zadania.\n\n## 5. Podsumowanie\n\nProjekt końcowy jest symulacją realnej pracy. Ma pokazać nie tylko, że umiesz użyć Playwrighta, ale że potrafisz zbudować utrzymywalny system testów i wyjaśnić swoje decyzje.\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: Projekt końcowy: UI + API + DB + CI\nimport { test, expect } from '@playwright/test';\n\ntest.describe('Projekt końcowy: UI + API + DB + CI', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 28.2.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '28.2', title: 'Projekt końcowy: UI + API + DB + CI', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: Projekt końcowy: UI + API + DB + CI\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "# Struktura projektu końcowego\n.\n├── tests/\n│   ├── e2e/\n│   ├── api/\n│   └── db/\n├── src/\n│   ├── pages/\n│   ├── clients/\n│   ├── builders/\n│   ├── fixtures/\n│   └── config/\n├── .github/workflows/e2e.yml\n├── playwright.config.ts\n└── README.md\n",
+      "# Kryteria quality gate\n- npm run lint\n- npm run typecheck\n- npx playwright test --grep @smoke\n- raport HTML jako artefakt\n- trace na awarii\n- brak sekretów w repozytorium\n"
     ],
     "exercises": [
       {
         "id": "ex-28-2-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „Projekt końcowy: UI + API + DB + CI” i przypisz do każdego konkretną technikę testowania."
+        "title": "Opis kompetencji",
+        "description": "Dla tematu „Projekt końcowy: UI + API + DB + CI” zapisz, jakie kompetencje junior/mid/senior powinien pokazać kandydat."
       },
       {
         "id": "ex-28-2-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "Artefakt portfolio",
+        "description": "Przygotuj fragment README, diagram, raport lub checklistę, który udowadnia daną umiejętność."
       },
       {
         "id": "ex-28-2-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Decyzja architektoniczna",
+        "description": "Napisz krótkie ADR opisujące ważny wybór w projekcie testowym i jego konsekwencje."
       },
       {
         "id": "ex-28-2-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Pytanie rekrutacyjne",
+        "description": "Przygotuj odpowiedź metodą STAR na pytanie dotyczące awarii, flaky testu albo wyboru strategii."
       },
       {
         "id": "ex-28-2-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "Quality gate",
+        "description": "Zdefiniuj kryteria zaliczenia projektu: testy, lint, typy, raporty, praktyka i dokumentacja."
       },
       {
         "id": "ex-28-2-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "Plan rozwoju",
+        "description": "Wskaż trzy braki w projekcie i zaproponuj kolejność ich uzupełniania."
       }
     ],
     "quiz": [
       {
         "id": "q28-2-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Co powinno udowadniać dobre portfolio QA Automation?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Umiejętność podejmowania decyzji testowych i utrzymania projektu, nie tylko pisania skryptów",
+          "Wyłącznie liczbę plików",
+          "Tylko znajomość jednego selektora",
+          "Brak dokumentacji"
         ],
-        "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "correctAnswer": 0,
+        "explanation": "Portfolio ma pokazać dojrzałość inżynierską: strategię, architekturę, diagnostykę i utrzymanie."
       },
       {
         "id": "q28-2-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Co jest najważniejsze w README projektu?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Cel, zakres, instrukcja uruchomienia, struktura i interpretacja wyników",
+          "Losowy cytat",
+          "Same badge bez treści",
+          "Brak komend"
         ],
-        "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "correctAnswer": 0,
+        "explanation": "README powinno pozwolić szybko zrozumieć projekt i uruchomić go bez zgadywania."
       },
       {
         "id": "q28-2-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „Projekt końcowy: UI + API + DB + CI”?",
+        "question": "Po co opisywać kompromisy w projekcie?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "Aby pokazać świadomość ograniczeń i kierunki rozwoju",
+          "Aby ukryć braki",
+          "Aby zmniejszyć wiarygodność",
+          "Nie wolno ich opisywać"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "Świadome kompromisy są oznaką dojrzałości, nie słabości."
       },
       {
         "id": "q28-2-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Co powinien obejmować projekt końcowy full stack testera?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "UI, API, DB, CI, raportowanie, dane, diagnostykę i opis strategii",
+          "Tylko jeden test loginu",
+          "Wyłącznie screenshoty",
+          "Brak asercji"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 0,
+        "explanation": "Projekt ma pokazać pracę przez cały stack jakości."
       },
       {
         "id": "q28-2-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Jak odpowiadać na pytania o doświadczenie?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "Konkretnie: sytuacja, zadanie, działanie, rezultat",
+          "Ogólnikami bez przykładów",
+          "Tylko nazwami narzędzi",
+          "Unikać liczb i efektów"
         ],
-        "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "correctAnswer": 0,
+        "explanation": "Metoda STAR pomaga opisać realny wkład i wynik działania."
       },
       {
         "id": "q28-2-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Co odróżnia zadanie rekrutacyjne dobrej jakości?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Ma jasne kryteria, czytelny kod, testy, raport i uzasadnione decyzje",
+          "Jest największe możliwe",
+          "Nie ma README",
+          "Nie da się uruchomić"
         ],
-        "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "correctAnswer": 0,
+        "explanation": "Rekruter ocenia nie tylko wynik, ale też proces i utrzymywalność."
+      },
+      {
+        "id": "q28-2-7",
+        "question": "Czym jest matryca kompetencji?",
+        "options": [
+          "Opis poziomów umiejętności i oczekiwań na różnych etapach rozwoju",
+          "Tabela kolorów UI",
+          "Lista sekretów",
+          "Raport błędów produkcyjnych"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Matryca pomaga ocenić aktualny poziom i planować rozwój."
+      },
+      {
+        "id": "q28-2-8",
+        "question": "Najważniejszy rezultat lekcji „Projekt końcowy: UI + API + DB + CI” to:",
+        "options": [
+          "Umiejętność pokazania kompetencji przez działający, udokumentowany i uzasadniony projekt",
+          "Zapamiętanie nazwy narzędzia",
+          "Ukrycie procesu pracy",
+          "Brak kryteriów zaliczenia"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Portfolio i egzamin mają potwierdzać praktyczne kompetencje, nie tylko wiedzę teoretyczną."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
-      },
-      {
-        "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
-      },
-      {
         "title": "GitHub Docs - About READMEs",
-        "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes"
+        "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes",
+        "description": "Jak pisać czytelne README dla projektu publikowanego na GitHubie."
+      },
+      {
+        "title": "GitHub Skills",
+        "url": "https://skills.github.com/",
+        "description": "Praktyczne materiały GitHuba pomagające przygotować repozytorium i workflow."
+      },
+      {
+        "title": "The STAR Method",
+        "url": "https://www.themuse.com/advice/star-interview-method",
+        "description": "Popularna metoda opowiadania o doświadczeniu podczas rozmowy rekrutacyjnej."
+      },
+      {
+        "title": "Playwright Best Practices",
+        "url": "https://playwright.dev/docs/best-practices",
+        "description": "Oficjalne dobre praktyki Playwright przydatne w projekcie portfolio."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „Projekt końcowy: UI + API + DB + CI” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "Portfolio powinno pokazywać decyzje inżynierskie, nie tylko liczbę testów.",
+      "README projektu jest pierwszym code review rekrutera — musi wyjaśniać cel, zakres, uruchomienie i interpretację wyników.",
+      "Projekt końcowy powinien mieć znane kompromisy i opisane ograniczenia; to buduje wiarygodność.",
+      "Na rozmowie technicznej mów językiem ryzyka, diagnostyki i decyzji, nie tylko narzędzi."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Portfolio jako zrzut przypadkowych testów",
+        "solution": "Zbuduj spójny projekt z architekturą, strategią testów, raportami i uzasadnieniem decyzji."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "README bez instrukcji uruchomienia",
+        "solution": "Dodaj wymagania, instalację, komendy, strukturę projektu i przykładowe wyniki."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Brak opisu kompromisów",
+        "solution": "Napisz, co świadomie pominięto, dlaczego i jak rozwinąć projekt dalej."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Przygotowanie tylko pod live coding",
+        "solution": "Ćwicz również rozmowę o strategii, debugowaniu, CI, danych i obserwowalności."
       }
     ]
-  },
-  "order": 2,
-  "tags": [
-    "capstone",
-    "portfolio",
-    "ci"
-  ],
-  "difficulty": "expert"
+  }
 };
