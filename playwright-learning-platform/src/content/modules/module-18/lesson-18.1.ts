@@ -4,165 +4,200 @@ export const lesson18_1: Lesson = {
   "id": "18.1",
   "moduleId": 18,
   "title": "TypeScript essentials dla automatyzacji",
-  "duration": "90 min",
-  "description": "Typy, interfejsy, union types, generics, utility types i modelowanie danych testowych",
+  "duration": "135 min",
+  "description": "Typy, interfejsy, union types, generics, utility types i modelowanie danych testowych w kodzie automatyzacji.",
+  "order": 1,
+  "difficulty": "beginner",
+  "tags": [
+    "typescript",
+    "types",
+    "interfaces",
+    "generics",
+    "test-data",
+    "type-safety"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: TypeScript essentials dla automatyzacji, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# TypeScript essentials dla automatyzacji\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **TypeScript essentials dla automatyzacji** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** Typy, interfejsy, union types, generics, utility types i modelowanie danych testowych.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`typescript`, `types`, `generics`\n",
+    "objective": "Po ukończeniu lekcji rozumiesz, jak TypeScript zwiększa bezpieczeństwo i czytelność kodu testowego, potrafisz modelować dane testowe typami oraz świadomie używać interfejsów, union types i generics w automatyzacji.",
+    "theory": "# TypeScript essentials dla automatyzacji\n\n## 1. Dlaczego tester automatyzujący potrzebuje TypeScriptu?\n\nTypeScript nie jest ozdobą dodaną do JavaScriptu. W projektach testowych pełni rolę systemu wczesnego ostrzegania. Pozwala wykrywać niezgodności danych, literówki w nazwach pól, nieobsłużone warianty odpowiedzi API i błędne kontrakty helperów zanim test zostanie uruchomiony w przeglądarce lub pipeline CI.\n\nW automatyzacji testów szczególnie często pracujemy z danymi: użytkownikami, zamówieniami, tokenami, odpowiedziami API, konfiguracją środowiska, rolami i stanami procesu. Bez typów te struktury łatwo zamieniają się w luźne obiekty `any`, których poprawność sprawdzamy dopiero w czasie wykonania. TypeScript przenosi część tej kontroli do edytora i kompilatora.\n\nDobrze napisany typ jest formą dokumentacji. Mówi: „ten helper wymaga użytkownika z rolą administratora”, „ten endpoint zwraca jedną z trzech wartości statusu”, „ten builder może przyjąć częściowe dane, ale wynik zawsze jest kompletnym obiektem”.\n\n## 2. Typy podstawowe i modelowanie domeny\n\nW testach rzadko wystarcza `string` i `number`. Jeżeli każde ID, rola i status są zwykłym stringiem, łatwo przekazać `orderId` tam, gdzie oczekiwany był `userId`. Nie zawsze warto przesadzać z zaawansowanym modelowaniem, ale podstawowe rozróżnienia bardzo poprawiają czytelność.\n\nPrzykład domenowy:\n\n```typescript\ntype UserRole = 'admin' | 'manager' | 'customer' | 'guest';\ntype OrderStatus = 'new' | 'paid' | 'shipped' | 'cancelled';\n\ninterface TestUser {\n  id: string;\n  email: string;\n  role: UserRole;\n  active: boolean;\n}\n\ninterface OrderSummary {\n  id: string;\n  status: OrderStatus;\n  totalGross: number;\n  currency: 'PLN' | 'EUR' | 'USD';\n}\n```\n\nTakie typy ograniczają przypadkowość. Jeżeli status zamówienia może mieć tylko cztery wartości, testy i helpery powinny to odzwierciedlać.\n\n## 3. Interfejsy i typy: kiedy których używać?\n\nW praktyce testowej można używać zarówno `interface`, jak i `type`. Interfejs dobrze sprawdza się przy opisie kształtu obiektów, zwłaszcza gdy reprezentują encje domenowe lub odpowiedzi API. `type` jest wygodny dla aliasów, union types, typów warunkowych i kompozycji.\n\nNie warto prowadzić dogmatycznych sporów. Ważniejsze jest, aby zespół miał spójną konwencję. Przykładowo: `interface` dla obiektów domenowych, `type` dla wariantów i aliasów.\n\n## 4. Union types jako ochrona przed nieobsłużonymi wariantami\n\nUnion type, czyli typ sumaryczny, pozwala zapisać skończoną listę możliwych wartości. Jest niezwykle przydatny w testach statusów, ról, trybów środowiska, typów błędów i etapów procesu.\n\n```typescript\ntype PaymentState = 'created' | 'authorized' | 'captured' | 'failed' | 'refunded';\n\nfunction isFinalPaymentState(state: PaymentState): boolean {\n  return state === 'captured' || state === 'failed' || state === 'refunded';\n}\n```\n\nJeżeli później dodamy stan `chargeback`, kompilator pomoże znaleźć miejsca, w których logika wymaga aktualizacji — pod warunkiem, że nie uciekamy do `any`.\n\n## 5. Generics w helperach testowych\n\nGenerics pozwalają pisać helpery, które są elastyczne, ale nadal bezpieczne typowo. W testach API często tworzymy funkcje opakowujące request i zwracające odpowiedź określonego typu.\n\n```typescript\nasync function getJson<T>(response: APIResponse): Promise<T> {\n  expect(response.headers()['content-type']).toContain('application/json');\n  return await response.json() as T;\n}\n\nconst order = await getJson<OrderSummary>(response);\nexpect(order.status).toBe('paid');\n```\n\nTaki helper nie sprawdza jeszcze schematu runtime — do tego potrzebny byłby Zod, Ajv albo walidacja kontraktu — ale porządkuje kod testu i pozwala edytorowi podpowiadać właściwe pola.\n\n## 6. Utility types w danych testowych\n\nTypeScript oferuje typy narzędziowe, które świetnie pasują do builderów danych testowych:\n\n- `Partial<T>` — część pól obiektu;\n- `Required<T>` — wszystkie pola wymagane;\n- `Pick<T, K>` — wybrane pola;\n- `Omit<T, K>` — obiekt bez wskazanych pól;\n- `Record<K, T>` — mapa kluczy do wartości.\n\nPrzykład:\n\n```typescript\ninterface CreateUserRequest {\n  email: string;\n  password: string;\n  role: UserRole;\n  marketingConsent: boolean;\n}\n\nfunction buildUser(overrides: Partial<CreateUserRequest> = {}): CreateUserRequest {\n  return {\n    email: `qa-${Date.now()}@example.test`,\n    password: 'Correct-Horse-Battery-7!',\n    role: 'customer',\n    marketingConsent: false,\n    ...overrides,\n  };\n}\n```\n\nDzięki `Partial` test może nadpisać tylko to, co istotne dla scenariusza.\n\n## 7. Największy wróg: `any`\n\n`any` wyłącza TypeScript tam, gdzie najbardziej go potrzebujemy. Oczywiście czasem pojawia się na granicy z zewnętrznym światem: odpowiedź API, dane z pliku, import JSON. Jednak dobrą praktyką jest jak najszybsze przekształcenie nieznanego wejścia w jawny typ.\n\nLepszą alternatywą bywa `unknown`. Wymusza ono sprawdzenie typu przed użyciem:\n\n```typescript\nfunction parseScore(value: unknown): number {\n  if (typeof value !== 'number') {\n    throw new Error('Score must be a number');\n  }\n  return value;\n}\n```\n\nW testach, które mają dostarczać wiarygodnej informacji, nie warto rezygnować z tej kontroli.\n\n## 8. Case study: typy dla testów API zamówień\n\nZespół testuje endpoint `/api/orders/:id`. Bez typów test zawiera wiele odwołań do pól przez stringi. Po zmianie `total` na `totalGross` część testów nadal się kompiluje, ale pada dopiero w runtime. Po wprowadzeniu interfejsu `OrderSummary` i helpera `getJson<OrderSummary>` edytor natychmiast wskazuje miejsca wymagające aktualizacji. To nie tylko wygoda — to skrócenie pętli informacji zwrotnej.\n\n## 9. Podsumowanie\n\nTypeScript w automatyzacji jest narzędziem porządku. Pomaga utrzymać spójność danych, kontraktów i helperów. Nie zastępuje testów ani walidacji runtime, ale znacząco zmniejsza liczbę błędów przypadkowych. Full stack tester powinien traktować typy jak część strategii jakości kodu testowego.\n\n## Pytania kontrolne\n\n1. Kiedy `unknown` jest bezpieczniejsze niż `any`?\n2. Jak union types pomagają w testowaniu statusów procesu?\n3. Dlaczego `Partial<T>` jest przydatne w builderach danych testowych?\n4. Czego TypeScript nie sprawdza w odpowiedzi API w czasie runtime?\n5. Jak typy mogą poprawić code review testów?\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: TypeScript essentials dla automatyzacji\nimport { test, expect } from '@playwright/test';\n\ntest.describe('TypeScript essentials dla automatyzacji', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 18.1.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '18.1', title: 'TypeScript essentials dla automatyzacji', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: TypeScript essentials dla automatyzacji\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "import { expect, type APIResponse } from '@playwright/test';\n\ntype UserRole = 'admin' | 'manager' | 'customer';\ntype OrderStatus = 'new' | 'paid' | 'cancelled';\n\ninterface OrderSummary {\n  id: string;\n  status: OrderStatus;\n  totalGross: number;\n  ownerRole: UserRole;\n}\n\nasync function getJson<T>(response: APIResponse): Promise<T> {\n  expect(response.headers()['content-type']).toContain('application/json');\n  return await response.json() as T;\n}\n\nconst order = await getJson<OrderSummary>(response);\nexpect(order.status).toBe('paid');\n",
+      "type Environment = 'local' | 'staging' | 'production';\n\ninterface TestConfig {\n  baseURL: string;\n  retries: number;\n  destructiveTestsEnabled: boolean;\n}\n\nconst configByEnvironment: Record<Environment, TestConfig> = {\n  local: { baseURL: 'http://localhost:3000', retries: 0, destructiveTestsEnabled: true },\n  staging: { baseURL: 'https://staging.example.test', retries: 2, destructiveTestsEnabled: true },\n  production: { baseURL: 'https://example.com', retries: 0, destructiveTestsEnabled: false },\n};\n"
     ],
     "exercises": [
       {
         "id": "ex-18-1-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „TypeScript essentials dla automatyzacji” i przypisz do każdego konkretną technikę testowania."
+        "title": "Model domeny",
+        "description": "Zaprojektuj typy dla użytkownika, zamówienia i płatności w aplikacji e-commerce. Uwzględnij role i statusy jako union types."
       },
       {
         "id": "ex-18-1-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "Builder danych",
+        "description": "Napisz funkcję buildUser(overrides), która używa Partial<T> i zawsze zwraca kompletny obiekt użytkownika."
       },
       {
         "id": "ex-18-1-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Unknown zamiast any",
+        "description": "Przepisz funkcję przyjmującą any tak, aby przyjmowała unknown i wykonywała jawne sprawdzenie typu."
       },
       {
         "id": "ex-18-1-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Typowana odpowiedź API",
+        "description": "Napisz helper getJson<T>() i użyj go w teście endpointu zamówień."
       },
       {
         "id": "ex-18-1-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "Utility types",
+        "description": "Użyj Pick i Omit do utworzenia typów CreateUserRequest oraz PublicUserProfile."
       },
       {
         "id": "ex-18-1-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "Code review typów",
+        "description": "Przejrzyj przykładowy helper testowy i wskaż miejsca, w których any ukrywa ryzyko."
       }
     ],
     "quiz": [
       {
         "id": "q18-1-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Jaka jest główna korzyść z TypeScriptu w automatyzacji?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Szybsze kliknięcia w UI",
+          "Wcześniejsze wykrywanie niespójności danych i kontraktów",
+          "Brak potrzeby testów",
+          "Automatyczna naprawa flaky testów"
         ],
         "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "explanation": "TypeScript wykrywa wiele problemów już podczas pisania i kompilacji kodu."
       },
       {
         "id": "q18-1-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Kiedy warto użyć union type?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Dla skończonej listy statusów lub ról",
+          "Dla dowolnego JSON-a bez struktury",
+          "Tylko w CSS",
+          "Nigdy w testach"
         ],
-        "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "correctAnswer": 0,
+        "explanation": "Union types dobrze modelują ograniczony zbiór możliwych wartości."
       },
       {
         "id": "q18-1-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „TypeScript essentials dla automatyzacji”?",
+        "question": "Dlaczego any jest ryzykowne?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "Bo wyłącza kontrolę typów",
+          "Bo zawsze spowalnia testy",
+          "Bo nie działa w Playwright",
+          "Bo służy tylko do stringów"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "any pozwala na dowolne operacje, więc błędy wychodzą dopiero w runtime."
       },
       {
         "id": "q18-1-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Do czego służy Partial<T>?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "Do oznaczenia wszystkich pól jako opcjonalnych",
+          "Do usunięcia wszystkich pól",
+          "Do zmiany typu na string",
+          "Do walidacji runtime"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 0,
+        "explanation": "Partial<T> jest przydatne np. w builderach danych testowych z nadpisaniami."
       },
       {
         "id": "q18-1-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Czego TypeScript nie gwarantuje samodzielnie?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "Poprawności danych przychodzących z API w runtime",
+          "Podpowiedzi pól w edytorze",
+          "Spójności union type",
+          "Błędów kompilacji przy złym typie"
         ],
-        "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "correctAnswer": 0,
+        "explanation": "Dane z zewnątrz wymagają walidacji runtime, np. schematem."
       },
       {
         "id": "q18-1-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Co jest dobrą praktyką przy danych z pliku lub API?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Od razu traktować je jako any",
+          "Przyjąć unknown i jawnie zwalidować lub zmapować do typu",
+          "Ignorować typy",
+          "Zawsze parsować jako string"
         ],
         "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "explanation": "Granice systemu wymagają walidacji, bo TypeScript nie widzi runtime’u."
+      },
+      {
+        "id": "q18-1-7",
+        "question": "Co najlepiej opisuje typ jako dokumentację?",
+        "options": [
+          "Typ mówi, jakiego kształtu danych oczekuje kod",
+          "Typ zastępuje wszystkie komentarze",
+          "Typ jest widoczny tylko w przeglądarce",
+          "Typ nie ma znaczenia dla review"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Typy opisują kontrakty funkcji, helperów i danych testowych."
+      },
+      {
+        "id": "q18-1-8",
+        "question": "Kiedy generics są przydatne?",
+        "options": [
+          "Gdy helper ma działać dla wielu typów, zachowując informację typową",
+          "Tylko przy CSS",
+          "Wyłącznie w testach manualnych",
+          "Nigdy w API"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Generics pozwalają pisać elastyczne i typowane funkcje pomocnicze."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
-      },
-      {
-        "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
-      },
-      {
         "title": "TypeScript Handbook",
-        "url": "https://www.typescriptlang.org/docs/"
+        "url": "https://www.typescriptlang.org/docs/",
+        "description": "Oficjalny podręcznik języka TypeScript."
+      },
+      {
+        "title": "Node.js Documentation",
+        "url": "https://nodejs.org/docs/latest/api/",
+        "description": "Dokumentacja runtime’u Node.js i jego standardowych modułów."
+      },
+      {
+        "title": "Git Documentation",
+        "url": "https://git-scm.com/doc",
+        "description": "Oficjalna dokumentacja systemu kontroli wersji Git."
+      },
+      {
+        "title": "Conventional Commits",
+        "url": "https://www.conventionalcommits.org/",
+        "description": "Standard opisywania zmian w historii repozytorium."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „TypeScript essentials dla automatyzacji” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "Typuj dane domenowe, nie tylko parametry funkcji. To ułatwia rozmowę o wymaganiach.",
+      "Unikaj any w helperach współdzielonych — tam błąd rozprzestrzenia się na cały projekt.",
+      "Union type dla statusów procesu często ujawnia nieobsłużone przypadki podczas review.",
+      "TypeScript nie zastępuje walidacji odpowiedzi API; łącz typy z kontraktami lub schematami runtime."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Używanie any dla wygody",
+        "solution": "Zastąp any typem domenowym, generic albo unknown z walidacją."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "Zbyt ogólne stringi dla statusów",
+        "solution": "Użyj union type, np. 'new' | 'paid' | 'cancelled'."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Brak typów w builderach danych",
+        "solution": "Builder powinien przyjmować Partial<T> i zwracać kompletny T."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Wiara, że typ gwarantuje poprawność JSON-a z API",
+        "solution": "Waliduj dane zewnętrzne schematem lub jawnie sprawdzaj kształt odpowiedzi."
       }
     ]
-  },
-  "order": 1,
-  "tags": [
-    "typescript",
-    "types",
-    "generics"
-  ],
-  "difficulty": "beginner"
+  }
 };

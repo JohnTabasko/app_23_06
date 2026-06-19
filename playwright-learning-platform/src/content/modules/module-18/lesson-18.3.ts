@@ -4,165 +4,200 @@ export const lesson18_3: Lesson = {
   "id": "18.3",
   "moduleId": 18,
   "title": "Node.js, npm i struktura projektu testowego",
-  "duration": "90 min",
-  "description": "package.json, scripts, env variables, konfiguracja, pliki, procesy i uruchamianie narzędzi",
+  "duration": "120 min",
+  "description": "package.json, scripts, env variables, konfiguracja, filesystem, procesy, struktura katalogów i uruchamianie narzędzi testowych.",
+  "order": 3,
+  "difficulty": "beginner",
+  "tags": [
+    "node",
+    "npm",
+    "package-json",
+    "env",
+    "project-structure",
+    "configuration"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: Node.js, npm i struktura projektu testowego, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# Node.js, npm i struktura projektu testowego\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **Node.js, npm i struktura projektu testowego** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** package.json, scripts, env variables, konfiguracja, pliki, procesy i uruchamianie narzędzi.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`node`, `npm`, `project-structure`\n",
+    "objective": "Po ukończeniu lekcji potrafisz zorganizować projekt testowy w Node.js, świadomie używać package.json i skryptów npm, zarządzać konfiguracją środowiskową oraz projektować strukturę katalogów wspierającą utrzymanie testów.",
+    "theory": "# Node.js, npm i struktura projektu testowego\n\n## 1. Projekt testowy jako aplikacja\n\nFramework testowy jest aplikacją. Ma zależności, konfigurację, strukturę katalogów, punkty wejścia, artefakty, logi i cykl życia. Jeśli traktujemy testy jak zbiór luźnych skryptów, szybko pojawia się chaos: nie wiadomo, jak uruchomić regresję, gdzie dodać helper, które zmienne środowiskowe są wymagane i dlaczego lokalnie działa, a w CI nie.\n\nNode.js i npm są fundamentem większości współczesnych projektów Playwright. Tester full stack powinien rozumieć je na tyle, aby diagnozować problemy instalacji, wersji, skryptów, konfiguracji i środowiska.\n\n## 2. package.json jako kontrakt uruchomieniowy\n\n`package.json` opisuje, czym jest projekt i jak go uruchamiać. Dla zespołu testowego najważniejsze są skrypty. Powinny być przewidywalne i nazwane zgodnie z intencją:\n\n```json\n{\n  \"scripts\": {\n    \"test\": \"playwright test\",\n    \"test:smoke\": \"playwright test --grep @smoke\",\n    \"test:headed\": \"playwright test --headed\",\n    \"test:debug\": \"playwright test --debug\",\n    \"lint\": \"eslint .\",\n    \"typecheck\": \"tsc --noEmit\"\n  }\n}\n```\n\nDobrze zaprojektowane skrypty są dokumentacją. Nowa osoba w zespole nie powinna pytać, jak uruchomić smoke testy — powinna zobaczyć to w `npm run`.\n\n## 3. npm ci kontra npm install\n\nW CI używamy zwykle `npm ci`, ponieważ instaluje zależności dokładnie według `package-lock.json`. `npm install` może aktualizować lockfile i wprowadzać różnice między środowiskami. Determinizm zależności jest częścią stabilności testów.\n\nJeżeli testy przechodzą lokalnie, ale padają w CI, jednym z pierwszych pytań powinno być: czy oba środowiska używają tej samej wersji Node.js i tych samych zależności?\n\n## 4. Zmienne środowiskowe i konfiguracja\n\nTesty potrzebują konfiguracji: bazowego URL, danych logowania, flag, identyfikatorów tenantów, adresów usług pomocniczych. Nie należy wpisywać sekretów w kod. Konfigurację środowiskową wczytujemy przez `process.env`, a następnie walidujemy.\n\nPrzykład:\n\n```typescript\nfunction requireEnv(name: string): string {\n  const value = process.env[name];\n  if (!value) throw new Error(`Missing required env variable: ${name}`);\n  return value;\n}\n```\n\nBrak walidacji zmiennych prowadzi do błędów późnych i nieczytelnych. Lepiej przerwać start testów komunikatem „Missing BASE_URL” niż otrzymać serię timeoutów.\n\n## 5. Struktura katalogów\n\nNie istnieje jedna idealna struktura, ale dobra struktura ujawnia odpowiedzialności. Przykład:\n\n```text\ntests/\n  e2e/\n  api/\n  contract/\n  accessibility/\nsrc/\n  pages/\n  components/\n  fixtures/\n  clients/\n  builders/\n  assertions/\n  config/\n```\n\nStruktura powinna odpowiadać architekturze testów. Jeżeli projekt ma silną warstwę API, warto wydzielić klientów API. Jeżeli dużo pracuje z danymi, potrzebne są builders i cleanup. Jeżeli ma wiele stron, Page Object Model powinien być podzielony rozsądnie.\n\n## 6. Artefakty testowe\n\nTesty generują raporty, trace, screenshoty, video, pliki pobrane i logi. Muszą mieć przewidywalne miejsce i nie powinny trafiać do repozytorium. `.gitignore` powinien obejmować:\n\n```text\nnode_modules/\nplaywright-report/\ntest-results/\n.env\n.env.*\n```\n\nW CI artefakty powinny być publikowane nawet wtedy, gdy testy się nie powiodą. Raport po nieudanym teście jest często cenniejszy niż raport po sukcesie.\n\n## 7. Case study: „u mnie działa”\n\nZespół ma flaky pipeline. Lokalnie testy przechodzą, w CI padają na braku zmiennej `BASE_URL`. Problem nie był widoczny, bo konfiguracja była odczytywana bez walidacji, a testy po prostu próbowały otworzyć `undefined/login`. Po dodaniu modułu konfiguracji z walidacją błąd stał się natychmiastowy i czytelny. Czas diagnozy spadł z kilkudziesięciu minut do kilku sekund.\n\n## 8. Podsumowanie\n\nNode.js, npm i struktura projektu są niewidoczną infrastrukturą automatyzacji. Dobrze zaprojektowane skrypty, walidowana konfiguracja i czytelna organizacja katalogów sprawiają, że testy są łatwe do uruchomienia, utrzymania i diagnozowania. Bez tego nawet najlepsze scenariusze szybko stają się kosztowne.\n\n## Pytania kontrolne\n\n1. Dlaczego w CI preferujemy npm ci?\n2. Jakie skrypty powinien mieć profesjonalny projekt testowy?\n3. Dlaczego warto walidować zmienne środowiskowe na starcie?\n4. Jak rozdzielić katalogi pages, fixtures, clients i builders?\n5. Jakie artefakty powinny być ignorowane przez Git, ale publikowane w CI?\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: Node.js, npm i struktura projektu testowego\nimport { test, expect } from '@playwright/test';\n\ntest.describe('Node.js, npm i struktura projektu testowego', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 18.3.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '18.3', title: 'Node.js, npm i struktura projektu testowego', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: Node.js, npm i struktura projektu testowego\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "// src/config/env.ts\nexport function requireEnv(name: string): string {\n  const value = process.env[name];\n  if (!value) {\n    throw new Error(`Missing required environment variable: ${name}`);\n  }\n  return value;\n}\n\nexport const testEnv = {\n  baseURL: requireEnv('BASE_URL'),\n  adminEmail: requireEnv('ADMIN_EMAIL'),\n  runId: process.env.RUN_ID ?? `local-${Date.now()}`,\n};\n",
+      "{\n  \"scripts\": {\n    \"test\": \"playwright test\",\n    \"test:smoke\": \"playwright test --grep @smoke\",\n    \"test:api\": \"playwright test tests/api\",\n    \"test:e2e\": \"playwright test tests/e2e\",\n    \"test:debug\": \"playwright test --debug\",\n    \"lint\": \"eslint src tests\",\n    \"typecheck\": \"tsc --noEmit\"\n  }\n}\n"
     ],
     "exercises": [
       {
         "id": "ex-18-3-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „Node.js, npm i struktura projektu testowego” i przypisz do każdego konkretną technikę testowania."
+        "title": "Projekt package.json",
+        "description": "Zaprojektuj sekcję scripts dla projektu z testami smoke, API, E2E, debug, lint i typecheck."
       },
       {
         "id": "ex-18-3-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "Walidacja env",
+        "description": "Napisz moduł konfiguracji, który wymaga BASE_URL i ADMIN_EMAIL oraz dodaje domyślny RUN_ID."
       },
       {
         "id": "ex-18-3-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Struktura katalogów",
+        "description": "Zaproponuj strukturę projektu testowego dla aplikacji SaaS z UI, API, DB i kontraktami."
       },
       {
         "id": "ex-18-3-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Gitignore",
+        "description": "Przygotuj .gitignore dla projektu Playwright, uwzględniając raporty, trace, sekrety i zależności."
       },
       {
         "id": "ex-18-3-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "Diagnoza CI",
+        "description": "Opisz procedurę diagnozy sytuacji: lokalnie działa, w CI nie działa."
       },
       {
         "id": "ex-18-3-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "Artefakty",
+        "description": "Zaprojektuj strategię publikacji raportów i trace w CI dla testów zakończonych błędem."
       }
     ],
     "quiz": [
       {
         "id": "q18-3-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Dlaczego npm ci jest preferowane w CI?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Instaluje zależności deterministycznie z lockfile",
+          "Zawsze aktualizuje zależności",
+          "Nie wymaga package.json",
+          "Uruchamia testy automatycznie"
         ],
-        "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "correctAnswer": 0,
+        "explanation": "npm ci używa package-lock.json i zapewnia powtarzalność instalacji."
       },
       {
         "id": "q18-3-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Co powinien komunikować dobry skrypt npm?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Intencję uruchomienia",
+          "Tylko nazwisko autora",
+          "Losowy skrót",
+          "Sekret produkcyjny"
         ],
-        "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "correctAnswer": 0,
+        "explanation": "Nazwa skryptu powinna mówić, co zostanie uruchomione i po co."
       },
       {
         "id": "q18-3-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „Node.js, npm i struktura projektu testowego”?",
+        "question": "Dlaczego walidujemy zmienne środowiskowe?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "Aby błędy konfiguracji były wczesne i czytelne",
+          "Aby ukryć problemy",
+          "Aby spowolnić testy",
+          "Aby uniknąć TypeScriptu"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "Brak konfiguracji powinien zostać wykryty przed startem długiej serii testów."
       },
       {
         "id": "q18-3-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Co nie powinno trafiać do repozytorium?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "Sekrety, node_modules, raporty i trace",
+          "Kod testów",
+          "Konfiguracja przykładowa",
+          "README"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 0,
+        "explanation": "Artefakty i sekrety są generowane lub poufne; nie powinny być commitowane."
       },
       {
         "id": "q18-3-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Po co wydzielać clients dla API?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "Aby ukryć logikę requestów i ujednolicić komunikację z API",
+          "Aby zwiększyć liczbę plików bez powodu",
+          "Aby zastąpić asercje",
+          "Tylko dla CSS"
         ],
-        "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "correctAnswer": 0,
+        "explanation": "Klienci API porządkują requesty, autoryzację i obsługę odpowiedzi."
       },
       {
         "id": "q18-3-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Kiedy publikować artefakty w CI?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Szczególnie przy błędach, najlepiej zawsze dla raportów diagnostycznych",
+          "Nigdy",
+          "Tylko lokalnie",
+          "Wyłącznie po release"
         ],
-        "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "correctAnswer": 0,
+        "explanation": "Artefakty po awarii są kluczowe do diagnozy."
+      },
+      {
+        "id": "q18-3-7",
+        "question": "Co oznacza 'projekt testowy jest aplikacją'?",
+        "options": [
+          "Ma zależności, konfigurację, strukturę i cykl życia",
+          "Nie wymaga utrzymania",
+          "Nie potrzebuje CI",
+          "Nie powinien mieć package.json"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Framework testowy musi być utrzymywany jak każdy inny projekt programistyczny."
+      },
+      {
+        "id": "q18-3-8",
+        "question": "Co jest pierwszym krokiem przy problemie 'lokalnie działa, w CI nie'?",
+        "options": [
+          "Porównać wersje, zależności, env i artefakty",
+          "Usunąć test",
+          "Dodać waitForTimeout",
+          "Zignorować pipeline"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Różnice środowiskowe są częstą przyczyną takich problemów."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
-      },
-      {
-        "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
-      },
-      {
         "title": "TypeScript Handbook",
-        "url": "https://www.typescriptlang.org/docs/"
+        "url": "https://www.typescriptlang.org/docs/",
+        "description": "Oficjalny podręcznik języka TypeScript."
+      },
+      {
+        "title": "Node.js Documentation",
+        "url": "https://nodejs.org/docs/latest/api/",
+        "description": "Dokumentacja runtime’u Node.js i jego standardowych modułów."
+      },
+      {
+        "title": "Git Documentation",
+        "url": "https://git-scm.com/doc",
+        "description": "Oficjalna dokumentacja systemu kontroli wersji Git."
+      },
+      {
+        "title": "Conventional Commits",
+        "url": "https://www.conventionalcommits.org/",
+        "description": "Standard opisywania zmian w historii repozytorium."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „Node.js, npm i struktura projektu testowego” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "Uruchom `npm run` w nowym projekcie — lista skryptów powinna sama wyjaśniać podstawowy workflow.",
+      "Waliduj konfigurację na starcie, zanim testy zaczną generować mylące timeouty.",
+      "Artefakty testów ignoruj w Git, ale publikuj w CI.",
+      "Struktura katalogów powinna odzwierciedlać odpowiedzialności, nie osobiste preferencje autora."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Brak lockfile albo ignorowanie go w CI",
+        "solution": "Commituj package-lock.json i używaj npm ci."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "Sekrety w kodzie",
+        "solution": "Używaj zmiennych środowiskowych i secret managera w CI."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Nieczytelne skrypty",
+        "solution": "Nazwij skrypty zgodnie z intencją: test:smoke, test:api, typecheck."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Brak publikacji artefaktów",
+        "solution": "Uploaduj raporty, trace i screenshoty zawsze, gdy testy mogą się nie powieść."
       }
     ]
-  },
-  "order": 3,
-  "tags": [
-    "node",
-    "npm",
-    "project-structure"
-  ],
-  "difficulty": "beginner"
+  }
 };
