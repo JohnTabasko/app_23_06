@@ -4,168 +4,198 @@ export const lesson21_2: Lesson = {
   "id": "21.2",
   "moduleId": 21,
   "title": "Consumer-driven contract testing z Pact",
-  "duration": "90 min",
-  "description": "Consumer, provider, broker, verification i workflow kontraktów między zespołami",
+  "duration": "135 min",
+  "description": "Consumer, provider, Pact Broker, publikacja kontraktów, provider verification i workflow kontraktów między zespołami.",
+  "order": 2,
+  "difficulty": "advanced",
+  "tags": [
+    "pact",
+    "consumer-driven-contracts",
+    "provider-verification",
+    "pact-broker"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: Consumer-driven contract testing z Pact, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# Consumer-driven contract testing z Pact\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **Consumer-driven contract testing z Pact** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** Consumer, provider, broker, verification i workflow kontraktów między zespołami.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`pact`, `consumer-driven-contracts`\n",
+    "objective": "Po ukończeniu lekcji rozumiesz ideę consumer-driven contract testing, potrafisz zaprojektować kontrakt z perspektywy konsumenta i wiesz, jak provider weryfikuje zgodność bez uruchamiania pełnego E2E.",
+    "theory": "# Consumer-driven contract testing z Pact\n\n## 1. Problem niezależnych zespołów\n\nW architekturze usługowej frontend, backend, aplikacja mobilna i mikroserwisy często rozwijają się niezależnie. Każdy zespół może mieć własny cykl wdrożeń. Błąd integracji pojawia się wtedy nie dlatego, że pojedyncza usługa nie działa, lecz dlatego, że dostawca zmienił coś, czego potrzebował konsument.\n\nConsumer-driven contract testing odwraca perspektywę. To konsument opisuje, czego potrzebuje od providera. Provider weryfikuje, czy nadal spełnia te oczekiwania.\n\n## 2. Consumer i provider\n\n**Consumer** to system korzystający z API. **Provider** to system dostarczający API. W Pact consumer zapisuje interakcję: dla danego requestu oczekuję takiej odpowiedzi. Ta interakcja staje się kontraktem publikowanym do Pact Brokera. Provider pobiera kontrakt i uruchamia weryfikację przeciw własnej implementacji.\n\n## 3. Co testuje Pact?\n\nPact nie testuje całej logiki biznesowej providera. Sprawdza, czy provider potrafi odpowiedzieć zgodnie z oczekiwaniami konsumenta. To subtelna, ale ważna różnica. Dzięki temu test jest szybki i precyzyjny: wykrywa niezgodność interfejsu, a nie każdy możliwy błąd systemu.\n\n## 4. Provider states\n\nProvider musi umieć przygotować stan wymagany przez kontrakt, np. „zamówienie ord-123 istnieje i należy do użytkownika”. Provider states są jawnie nazwanymi warunkami początkowymi. To chroni kontrakty przed zależnością od przypadkowych danych.\n\n## 5. Case study: aplikacja mobilna i Orders API\n\nAplikacja mobilna potrzebuje pola `estimatedDeliveryDate`. Backend planuje refaktor odpowiedzi. Bez kontraktu zmiana może trafić na staging i dopiero tam złamać aplikację. Z Pact kontrakt mobilnego konsumenta zostanie zweryfikowany w pipeline providera, zanim zmiana zostanie wdrożona.\n\n## 6. Podsumowanie\n\nPact jest narzędziem współpracy między zespołami. Największa wartość nie leży w samej bibliotece, lecz w procesie: konsumenci jawnie opisują potrzeby, providerzy weryfikują kompatybilność, a broker staje się miejscem prawdy o relacjach między usługami.\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: Consumer-driven contract testing z Pact\nimport { test, expect } from '@playwright/test';\n\ntest.describe('Consumer-driven contract testing z Pact', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 21.2.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '21.2', title: 'Consumer-driven contract testing z Pact', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: Consumer-driven contract testing z Pact\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "// Przykład koncepcyjny testu konsumenta Pact.\nawait provider.addInteraction({\n  state: 'order ord-123 exists',\n  uponReceiving: 'a request for order details',\n  withRequest: { method: 'GET', path: '/orders/ord-123' },\n  willRespondWith: {\n    status: 200,\n    headers: { 'Content-Type': 'application/json' },\n    body: {\n      id: 'ord-123',\n      status: 'paid',\n      estimatedDeliveryDate: '2026-06-21',\n    },\n  },\n});\n",
+      "# Typowy pipeline\n# 1. Consumer test -> publikuje pact\n# 2. Provider verification -> pobiera pact z brokera\n# 3. can-i-deploy -> sprawdza zgodność wersji\n"
     ],
     "exercises": [
       {
         "id": "ex-21-2-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „Consumer-driven contract testing z Pact” i przypisz do każdego konkretną technikę testowania."
+        "title": "Mapa konsumentów",
+        "description": "Dla API z tematu „Consumer-driven contract testing z Pact” wypisz konsumentów i pola, których naprawdę potrzebują."
       },
       {
         "id": "ex-21-2-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "Scenariusze negatywne",
+        "description": "Dodaj do kontraktu odpowiedzi 400, 401, 403 i 404 wraz z przykładowym body błędu."
       },
       {
         "id": "ex-21-2-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Breaking czy non-breaking",
+        "description": "Oceń dziesięć przykładowych zmian API i oznacz, które są łamiące."
       },
       {
         "id": "ex-21-2-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Walidacja w CI",
+        "description": "Zaprojektuj etap pipeline’u, który blokuje PR przy niezgodności kontraktu."
       },
       {
         "id": "ex-21-2-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "Review kontraktu",
+        "description": "Przygotuj checklistę review OpenAPI/Pact dla nowego endpointu."
       },
       {
         "id": "ex-21-2-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "Plan wersjonowania",
+        "description": "Opisz, jak bezpiecznie wycofać używane pole z publicznego API."
       }
     ],
     "quiz": [
       {
         "id": "q21-2-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Czym jest kontrakt API?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Umową opisującą oczekiwany sposób komunikacji między systemami",
+          "Logiem z produkcji",
+          "Zrzutem ekranu UI",
+          "Dowolnym testem E2E"
         ],
-        "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "correctAnswer": 0,
+        "explanation": "Kontrakt określa strukturę, znaczenie i zasady komunikacji między konsumentem i dostawcą."
       },
       {
         "id": "q21-2-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Dlaczego sama dokumentacja nie wystarcza?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Bo może rozjechać się z implementacją",
+          "Bo API nie potrzebuje dokumentacji",
+          "Bo dokumentacja zawsze spowalnia testy",
+          "Bo zastępuje monitoring"
         ],
-        "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "correctAnswer": 0,
+        "explanation": "Kontrakt musi być wykonywalny i walidowany, inaczej szybko staje się nieaktualny."
       },
       {
         "id": "q21-2-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „Consumer-driven contract testing z Pact”?",
+        "question": "Co jest przykładem breaking change?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "Usunięcie pola używanego przez konsumenta",
+          "Dodanie opcjonalnego pola",
+          "Poprawienie literówki w opisie",
+          "Dodanie przykładu do dokumentacji"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "Usunięcie lub zmiana semantyki używanego pola może złamać konsumenta."
       },
       {
         "id": "q21-2-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Kiedy contract test daje największą wartość?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "Gdy wiele usług rozwija się niezależnie",
+          "Gdy aplikacja nie ma API",
+          "Wyłącznie w testach wizualnych",
+          "Tylko przy CSS"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 0,
+        "explanation": "Kontrakty ograniczają ryzyko integracji między zespołami i usługami."
       },
       {
         "id": "q21-2-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Co powinien zawierać kontrakt poza 200 OK?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "Błędy walidacji, autoryzację i format response",
+          "Kolor przycisku",
+          "Nazwę branchy",
+          "Instrukcję instalacji IDE"
         ],
-        "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "correctAnswer": 0,
+        "explanation": "Konsumenci muszą wiedzieć, jak API zachowuje się w scenariuszach negatywnych."
       },
       {
         "id": "q21-2-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Co jest celem governance API?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Utrzymanie spójnych zasad projektowania, wersjonowania i kontroli zmian API",
+          "Ręczne klikanie endpointów",
+          "Wyłączenie review",
+          "Zastąpienie testów unit"
         ],
-        "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "correctAnswer": 0,
+        "explanation": "Governance porządkuje ewolucję API w skali organizacji."
+      },
+      {
+        "id": "q21-2-7",
+        "question": "Dlaczego warto publikować kontrakty w CI?",
+        "options": [
+          "Aby inne zespoły mogły je zweryfikować przed integracją",
+          "Aby ukryć zmiany",
+          "Aby ominąć review",
+          "Aby zmniejszyć czytelność"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Publikacja kontraktów umożliwia automatyczną weryfikację zgodności providerów."
+      },
+      {
+        "id": "q21-2-8",
+        "question": "Jaki jest najważniejszy rezultat lekcji „Consumer-driven contract testing z Pact”?",
+        "options": [
+          "Umiejętność myślenia o API jako o wersjonowanej umowie",
+          "Zapamiętanie jednego narzędzia",
+          "Rezygnacja z testów API",
+          "Przeniesienie wszystkiego do E2E"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Najważniejsze jest rozumienie kontraktu i jego wpływu na stabilność integracji."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
-      },
-      {
-        "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
+        "title": "OpenAPI Specification",
+        "url": "https://spec.openapis.org/oas/latest.html",
+        "description": "Oficjalna specyfikacja OpenAPI."
       },
       {
         "title": "Pact Documentation",
-        "url": "https://docs.pact.io/"
+        "url": "https://docs.pact.io/",
+        "description": "Dokumentacja narzędzia do consumer-driven contract testing."
       },
       {
-        "title": "OpenAPI Specification",
-        "url": "https://spec.openapis.org/oas/latest.html"
+        "title": "OWASP API Security Top 10",
+        "url": "https://owasp.org/www-project-api-security/",
+        "description": "Lista najważniejszych ryzyk bezpieczeństwa API."
+      },
+      {
+        "title": "Google API Improvement Proposals",
+        "url": "https://google.aip.dev/",
+        "description": "Praktyczne zalecenia projektowania i ewolucji API."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „Consumer-driven contract testing z Pact” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "Kontrakt API powinien być traktowany jak publiczna umowa, nie jak dokumentacja generowana po fakcie.",
+      "Breaking change to nie tylko usunięcie pola; zmianą łamiącą może być też zawężenie zakresu wartości albo zmiana semantyki błędu.",
+      "Test kontraktowy nie zastępuje testu bezpieczeństwa ani wydajności, lecz chroni zgodność oczekiwań między usługami.",
+      "W pipeline warto rozróżniać błąd implementacji od błędu samej specyfikacji."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Specyfikacja nieaktualna wobec implementacji",
+        "solution": "Waliduj requesty i response’y w CI oraz wymagaj aktualizacji OpenAPI w PR."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "Kontrakt opisuje tylko happy path",
+        "solution": "Dodaj statusy błędów, formaty walidacji i przypadki braku uprawnień."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Brak właściciela kontraktu",
+        "solution": "Ustal odpowiedzialność za wersjonowanie i review zmian API."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Consumer testuje szczegóły providera",
+        "solution": "Kontrakt powinien opisywać potrzebne zachowanie, nie wewnętrzną implementację usługi."
       }
     ]
-  },
-  "order": 2,
-  "tags": [
-    "pact",
-    "consumer-driven-contracts"
-  ],
-  "difficulty": "advanced"
+  }
 };

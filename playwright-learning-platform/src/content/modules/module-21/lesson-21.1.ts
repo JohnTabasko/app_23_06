@@ -4,169 +4,199 @@ export const lesson21_1: Lesson = {
   "id": "21.1",
   "moduleId": 21,
   "title": "OpenAPI jako kontrakt",
-  "duration": "90 min",
-  "description": "Specyfikacja jako źródło prawdy, schema validation, examples i lintowanie API",
+  "duration": "135 min",
+  "description": "Specyfikacja OpenAPI jako wykonywalna umowa API: schematy, przykłady, walidacja, lintowanie i dokumentowanie scenariuszy błędów.",
+  "order": 1,
+  "difficulty": "advanced",
+  "tags": [
+    "openapi",
+    "schema",
+    "api-contract",
+    "swagger",
+    "api-testing"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: OpenAPI jako kontrakt, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# OpenAPI jako kontrakt\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **OpenAPI jako kontrakt** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** Specyfikacja jako źródło prawdy, schema validation, examples i lintowanie API.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`openapi`, `schema`, `api-contract`\n",
+    "objective": "Po ukończeniu lekcji potrafisz traktować OpenAPI jako źródło prawdy o kontrakcie usługi, projektować schematy request/response, opisywać błędy i walidować zgodność implementacji w pipeline.",
+    "theory": "# OpenAPI jako kontrakt\n\n## 1. Kontrakt zamiast opisu po fakcie\n\nOpenAPI bywa używane jako ładna dokumentacja endpointów. To za mało. W dojrzałym projekcie specyfikacja jest kontraktem: opisuje, czego mogą oczekiwać konsumenci i do czego zobowiązuje się dostawca. Jeżeli implementacja odbiega od specyfikacji, mamy błąd — albo w kodzie, albo w kontrakcie.\n\nKontrakt powinien powstawać przed implementacją albo równolegle z nią. Dzięki temu frontend, backend, QA i integratorzy zewnętrzni mogą rozmawiać o konkretach: polach, typach, statusach, przykładach i semantyce błędów.\n\n## 2. Co powinien opisywać dobry kontrakt?\n\nDobry dokument OpenAPI zawiera nie tylko ścieżki i status 200. Powinien opisywać:\n\n- parametry ścieżki, query i nagłówki;\n- body requestu;\n- body odpowiedzi sukcesu;\n- odpowiedzi błędów;\n- autoryzację;\n- przykłady;\n- ograniczenia wartości;\n- wersjonowanie;\n- znaczenie pól, nie tylko ich typ.\n\nSzczególnie ważne są błędy. Konsument API musi wiedzieć, czy brak uprawnień oznacza 401, 403 czy 404; czy walidacja zwraca listę pól; czy kod błędu jest stabilny i możliwy do obsłużenia.\n\n## 3. Schematy i przykłady\n\nSchemat określa strukturę, ale przykład ułatwia zrozumienie. Warto dodawać przykłady realistyczne, nie minimalne do granic bezużyteczności. Jeżeli API obsługuje waluty, statusy i role, przykłady powinny pokazywać prawdziwe warianty.\n\n## 4. Walidacja kontraktu\n\nOpenAPI staje się naprawdę wartościowe dopiero wtedy, gdy jest walidowane automatycznie. Można sprawdzać, czy odpowiedzi z testów API pasują do schematu, czy specyfikacja przechodzi linting oraz czy PR zmieniający API aktualizuje kontrakt.\n\n## 5. Case study: endpoint zamówień\n\nEndpoint `GET /orders/{id}` zwraca zamówienie. Bez kontraktu frontend zakłada, że `status` jest stringiem, aplikacja mobilna oczekuje `total`, a backend zmienia nazwę pola na `totalGross`. Wszystko kompiluje się osobno, integracja pada późno. OpenAPI pozwala wykryć tę zmianę jako niezgodność kontraktu.\n\n## 6. Podsumowanie\n\nOpenAPI jest narzędziem porozumienia. Jego celem nie jest stworzenie pięknej strony dokumentacji, lecz utrzymanie spójnej, testowalnej i wersjonowanej umowy między systemami.\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: OpenAPI jako kontrakt\nimport { test, expect } from '@playwright/test';\n\ntest.describe('OpenAPI jako kontrakt', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 21.1.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '21.1', title: 'OpenAPI jako kontrakt', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: OpenAPI jako kontrakt\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "openapi: 3.1.0\ninfo:\n  title: Orders API\n  version: 1.0.0\npaths:\n  /orders/{id}:\n    get:\n      parameters:\n        - name: id\n          in: path\n          required: true\n          schema: { type: string }\n      responses:\n        '200':\n          description: Order found\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/Order'\n        '403':\n          description: User has no access to this order\ncomponents:\n  schemas:\n    Order:\n      type: object\n      required: [id, status, totalGross]\n      properties:\n        id: { type: string }\n        status: { type: string, enum: [new, paid, cancelled] }\n        totalGross: { type: number, minimum: 0 }\n",
+      "// Pseudokod walidacji response względem OpenAPI w teście API.\nconst response = await request.get('/orders/ord-123');\nexpect(response.status()).toBe(200);\n\nconst body = await response.json();\nvalidateAgainstOpenApi('/orders/{id}', 'get', 200, body);\n"
     ],
     "exercises": [
       {
         "id": "ex-21-1-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „OpenAPI jako kontrakt” i przypisz do każdego konkretną technikę testowania."
+        "title": "Mapa konsumentów",
+        "description": "Dla API z tematu „OpenAPI jako kontrakt” wypisz konsumentów i pola, których naprawdę potrzebują."
       },
       {
         "id": "ex-21-1-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "Scenariusze negatywne",
+        "description": "Dodaj do kontraktu odpowiedzi 400, 401, 403 i 404 wraz z przykładowym body błędu."
       },
       {
         "id": "ex-21-1-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Breaking czy non-breaking",
+        "description": "Oceń dziesięć przykładowych zmian API i oznacz, które są łamiące."
       },
       {
         "id": "ex-21-1-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Walidacja w CI",
+        "description": "Zaprojektuj etap pipeline’u, który blokuje PR przy niezgodności kontraktu."
       },
       {
         "id": "ex-21-1-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "Review kontraktu",
+        "description": "Przygotuj checklistę review OpenAPI/Pact dla nowego endpointu."
       },
       {
         "id": "ex-21-1-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "Plan wersjonowania",
+        "description": "Opisz, jak bezpiecznie wycofać używane pole z publicznego API."
       }
     ],
     "quiz": [
       {
         "id": "q21-1-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Czym jest kontrakt API?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Umową opisującą oczekiwany sposób komunikacji między systemami",
+          "Logiem z produkcji",
+          "Zrzutem ekranu UI",
+          "Dowolnym testem E2E"
         ],
-        "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "correctAnswer": 0,
+        "explanation": "Kontrakt określa strukturę, znaczenie i zasady komunikacji między konsumentem i dostawcą."
       },
       {
         "id": "q21-1-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Dlaczego sama dokumentacja nie wystarcza?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Bo może rozjechać się z implementacją",
+          "Bo API nie potrzebuje dokumentacji",
+          "Bo dokumentacja zawsze spowalnia testy",
+          "Bo zastępuje monitoring"
         ],
-        "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "correctAnswer": 0,
+        "explanation": "Kontrakt musi być wykonywalny i walidowany, inaczej szybko staje się nieaktualny."
       },
       {
         "id": "q21-1-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „OpenAPI jako kontrakt”?",
+        "question": "Co jest przykładem breaking change?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "Usunięcie pola używanego przez konsumenta",
+          "Dodanie opcjonalnego pola",
+          "Poprawienie literówki w opisie",
+          "Dodanie przykładu do dokumentacji"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "Usunięcie lub zmiana semantyki używanego pola może złamać konsumenta."
       },
       {
         "id": "q21-1-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Kiedy contract test daje największą wartość?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "Gdy wiele usług rozwija się niezależnie",
+          "Gdy aplikacja nie ma API",
+          "Wyłącznie w testach wizualnych",
+          "Tylko przy CSS"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 0,
+        "explanation": "Kontrakty ograniczają ryzyko integracji między zespołami i usługami."
       },
       {
         "id": "q21-1-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Co powinien zawierać kontrakt poza 200 OK?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "Błędy walidacji, autoryzację i format response",
+          "Kolor przycisku",
+          "Nazwę branchy",
+          "Instrukcję instalacji IDE"
         ],
-        "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "correctAnswer": 0,
+        "explanation": "Konsumenci muszą wiedzieć, jak API zachowuje się w scenariuszach negatywnych."
       },
       {
         "id": "q21-1-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Co jest celem governance API?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Utrzymanie spójnych zasad projektowania, wersjonowania i kontroli zmian API",
+          "Ręczne klikanie endpointów",
+          "Wyłączenie review",
+          "Zastąpienie testów unit"
         ],
-        "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "correctAnswer": 0,
+        "explanation": "Governance porządkuje ewolucję API w skali organizacji."
+      },
+      {
+        "id": "q21-1-7",
+        "question": "Dlaczego warto publikować kontrakty w CI?",
+        "options": [
+          "Aby inne zespoły mogły je zweryfikować przed integracją",
+          "Aby ukryć zmiany",
+          "Aby ominąć review",
+          "Aby zmniejszyć czytelność"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Publikacja kontraktów umożliwia automatyczną weryfikację zgodności providerów."
+      },
+      {
+        "id": "q21-1-8",
+        "question": "Jaki jest najważniejszy rezultat lekcji „OpenAPI jako kontrakt”?",
+        "options": [
+          "Umiejętność myślenia o API jako o wersjonowanej umowie",
+          "Zapamiętanie jednego narzędzia",
+          "Rezygnacja z testów API",
+          "Przeniesienie wszystkiego do E2E"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Najważniejsze jest rozumienie kontraktu i jego wpływu na stabilność integracji."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
-      },
-      {
-        "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
+        "title": "OpenAPI Specification",
+        "url": "https://spec.openapis.org/oas/latest.html",
+        "description": "Oficjalna specyfikacja OpenAPI."
       },
       {
         "title": "Pact Documentation",
-        "url": "https://docs.pact.io/"
+        "url": "https://docs.pact.io/",
+        "description": "Dokumentacja narzędzia do consumer-driven contract testing."
       },
       {
-        "title": "OpenAPI Specification",
-        "url": "https://spec.openapis.org/oas/latest.html"
+        "title": "OWASP API Security Top 10",
+        "url": "https://owasp.org/www-project-api-security/",
+        "description": "Lista najważniejszych ryzyk bezpieczeństwa API."
+      },
+      {
+        "title": "Google API Improvement Proposals",
+        "url": "https://google.aip.dev/",
+        "description": "Praktyczne zalecenia projektowania i ewolucji API."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „OpenAPI jako kontrakt” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "Kontrakt API powinien być traktowany jak publiczna umowa, nie jak dokumentacja generowana po fakcie.",
+      "Breaking change to nie tylko usunięcie pola; zmianą łamiącą może być też zawężenie zakresu wartości albo zmiana semantyki błędu.",
+      "Test kontraktowy nie zastępuje testu bezpieczeństwa ani wydajności, lecz chroni zgodność oczekiwań między usługami.",
+      "W pipeline warto rozróżniać błąd implementacji od błędu samej specyfikacji."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Specyfikacja nieaktualna wobec implementacji",
+        "solution": "Waliduj requesty i response’y w CI oraz wymagaj aktualizacji OpenAPI w PR."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "Kontrakt opisuje tylko happy path",
+        "solution": "Dodaj statusy błędów, formaty walidacji i przypadki braku uprawnień."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Brak właściciela kontraktu",
+        "solution": "Ustal odpowiedzialność za wersjonowanie i review zmian API."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Consumer testuje szczegóły providera",
+        "solution": "Kontrakt powinien opisywać potrzebne zachowanie, nie wewnętrzną implementację usługi."
       }
     ]
-  },
-  "order": 1,
-  "tags": [
-    "openapi",
-    "schema",
-    "api-contract"
-  ],
-  "difficulty": "advanced"
+  }
 };

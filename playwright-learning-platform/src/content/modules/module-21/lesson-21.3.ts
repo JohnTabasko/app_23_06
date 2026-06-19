@@ -4,168 +4,198 @@ export const lesson21_3: Lesson = {
   "id": "21.3",
   "moduleId": 21,
   "title": "Wersjonowanie API i backward compatibility",
-  "duration": "90 min",
-  "description": "Breaking changes, deprecation policy, compatibility matrix i testy regresji kontraktów",
+  "duration": "135 min",
+  "description": "Breaking changes, kompatybilność wsteczna, deprecation policy, wersjonowanie endpointów i bezpieczna ewolucja kontraktów.",
+  "order": 3,
+  "difficulty": "advanced",
+  "tags": [
+    "api-versioning",
+    "backward-compatibility",
+    "breaking-change",
+    "deprecation"
+  ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz wyjaśnić temat: Wersjonowanie API i backward compatibility, zaprojektować scenariusze pozytywne/negatywne/brzegowe, dobrać poziom testu, przygotować dane i zaplanować diagnostykę awarii.",
-    "theory": "# Wersjonowanie API i backward compatibility\n\n## Dlaczego to jest ważne dla Full Stack Testera?\n\nFull stack tester nie sprawdza wyłącznie interfejsu użytkownika. Musi rozumieć cały przepływ: wymaganie biznesowe, frontend, API, bazę danych, infrastrukturę, pipeline CI/CD oraz sygnały diagnostyczne z systemu. Temat **Wersjonowanie API i backward compatibility** pomaga domknąć lukę między samą automatyzacją a odpowiedzialnością za jakość produktu.\n\n**Zakres lekcji:** Breaking changes, deprecation policy, compatibility matrix i testy regresji kontraktów.\n\n## Model myślenia\n\nPrzy każdym zadaniu testowym zadawaj pytania:\n\n1. Jakie ryzyko biznesowe lub techniczne adresuję?\n2. Na którym poziomie testu uzyskam najlepszy stosunek wartości do kosztu utrzymania?\n3. Jakie dane, środowisko i zależności są potrzebne?\n4. Co zobaczę w logach, metrykach lub raporcie, gdy scenariusz się nie powiedzie?\n5. Czy wynik testu jest deterministyczny i możliwy do powtórzenia lokalnie oraz w CI?\n\n## Praktyczna procedura\n\n### 1. Zdefiniuj cel\n\nNie zaczynaj od narzędzia. Najpierw zapisz, co ma być udowodnione. Przykład: „użytkownik bez uprawnień nie może pobrać danych innego tenant-a”, „migracja zachowuje liczbę zamówień”, „p95 endpointu koszyka nie przekracza 300 ms przy 100 RPS”.\n\n### 2. Dobierz poziom testu\n\n- **Unit/component** — szybka informacja zwrotna i logika lokalna.\n- **Integration/API/contract** — zachowanie między komponentami.\n- **E2E** — krytyczne przepływy użytkownika i integracja całego systemu.\n- **Exploratory/manual** — nieznane ryzyka, UX, edge cases i szybkie uczenie się produktu.\n\n### 3. Zaprojektuj dane i środowisko\n\nDane testowe powinny być izolowane, opisane i możliwe do posprzątania. Jeżeli test używa współdzielonego środowiska, dodaj unikalne identyfikatory, timestampy lub namespace per run.\n\n### 4. Dodaj diagnostykę\n\nDobry test nie tylko failuje — dobry test pomaga zrozumieć dlaczego. Stosuj `test.step`, załączniki, correlation ID, trace, screenshoty, logi request/response i raporty maszynowe.\n\n## Antywzorce\n\n- automatyzowanie wszystkiego na poziomie E2E,\n- ukrywanie niestabilności przez `waitForTimeout`,\n- brak scenariuszy negatywnych,\n- zależność od kolejności testów,\n- brak danych do reprodukcji błędu,\n- testy bez jasnego związku z ryzykiem lub wymaganiem.\n\n## Checklist ukończenia lekcji\n\n- [ ] Potrafisz wyjaśnić, po co ten temat istnieje w strategii jakości.\n- [ ] Umiesz wskazać przynajmniej trzy ryzyka typowe dla tego obszaru.\n- [ ] Potrafisz zaprojektować scenariusz pozytywny, negatywny i brzegowy.\n- [ ] Wiesz, jakie artefakty diagnostyczne powinny zostać po uruchomieniu testu.\n- [ ] Umiesz opisać, kiedy nie automatyzować danego przypadku.\n\n## Słowa kluczowe\n\n`api-versioning`, `compatibility`\n",
+    "objective": "Po ukończeniu lekcji potrafisz ocenić, czy zmiana API jest łamiąca, zaplanować jej bezpieczne wdrożenie oraz zaprojektować politykę deprecacji i wersjonowania kontraktów.",
+    "theory": "# Wersjonowanie API i backward compatibility\n\n## 1. API żyje dłużej niż implementacja\n\nKod providera można refaktoryzować często, ale kontrakt API jest zależnością dla innych systemów. Konsumenci budują na nim własny kod, testy i procesy biznesowe. Dlatego API wymaga szczególnej ostrożności przy zmianach.\n\nKompatybilność wsteczna oznacza, że istniejący konsumenci mogą nadal działać bez zmian. Nie każda zmiana w API jest łamiąca. Dodanie opcjonalnego pola zwykle jest bezpieczne. Usunięcie pola, zmiana typu, zmiana znaczenia statusu albo zmiana formatu błędu może złamać integrację.\n\n## 2. Typowe breaking changes\n\nZmiany łamiące to między innymi:\n\n- usunięcie pola z odpowiedzi;\n- zmiana typu pola;\n- zmiana pola wymaganego na request;\n- usunięcie statusu lub zmiana semantyki statusu;\n- zawężenie enum;\n- zmiana paginacji;\n- zmiana kodów błędów;\n- zaostrzenie autoryzacji bez okresu przejściowego.\n\n## 3. Deprecation policy\n\nDeprecation to zapowiedź wycofania funkcji lub pola. Powinna zawierać: co zostanie usunięte, dlaczego, od kiedy, jak migrować i gdzie sprawdzić użycie. Dobra polityka deprecacji daje konsumentom czas oraz narzędzia do przejścia.\n\n## 4. Strategie wersjonowania\n\nPopularne strategie:\n\n- wersja w ścieżce, np. `/v1/orders`;\n- wersja w nagłówku;\n- wersjonowanie przez media type;\n- ewolucja kompatybilna bez formalnej wersji.\n\nNie ma jednej najlepszej odpowiedzi. Ważne, aby strategia była spójna i zrozumiała.\n\n## 5. Case study: zmiana total na totalGross\n\nBackend chce zmienić `total` na `totalGross`, bo system zaczyna obsługiwać kwoty netto. Bez okresu kompatybilności frontend i aplikacja mobilna mogą przestać działać. Bezpieczniejsza ścieżka: dodać `totalGross`, zostawić `total` jako deprecated, monitorować użycie, zaktualizować konsumentów, dopiero później usunąć stare pole.\n\n## 6. Podsumowanie\n\nWersjonowanie API jest zarządzaniem zaufaniem. Każda zmiana kontraktu powinna być oceniona z perspektywy konsumentów, przetestowana i zakomunikowana. Backward compatibility to jedna z najważniejszych cech dojrzałego API.\n",
     "codeExamples": [
-      "// Szablon testu z diagnostyką: Wersjonowanie API i backward compatibility\nimport { test, expect } from '@playwright/test';\n\ntest.describe('Wersjonowanie API i backward compatibility', () => {\n  test('weryfikuje zachowanie i zostawia kontekst diagnostyczny', async ({ page, request }, testInfo) => {\n    const runId = `${testInfo.project.name}-${Date.now()}`;\n\n    await test.step('Arrange: przygotuj dane i korelację', async () => {\n      testInfo.annotations.push({ type: 'runId', description: runId });\n      // TODO: utwórz dane przez API/DB/fixture zamiast używać danych współdzielonych.\n    });\n\n    await test.step('Act: wykonaj operację objętą ryzykiem', async () => {\n      // TODO: zastąp przykładową akcję konkretnym przepływem dla lekcji 21.3.\n      await page.goto('/');\n    });\n\n    await test.step('Assert: sprawdź rezultat widoczny dla użytkownika lub kontraktu', async () => {\n      await expect(page.locator('body')).toBeVisible();\n    });\n\n    await testInfo.attach('context.json', {\n      body: JSON.stringify({ lesson: '21.3', title: 'Wersjonowanie API i backward compatibility', runId }, null, 2),\n      contentType: 'application/json',\n    });\n  });\n});",
-      "// Mini-checklista jako kod: Wersjonowanie API i backward compatibility\ntype QualityCheck = {\n  area: 'data' | 'assertion' | 'diagnostics' | 'environment';\n  name: string;\n  passed: boolean;\n  evidence?: string;\n};\n\nexport function evaluateReadiness(checks: QualityCheck[]) {\n  const failed = checks.filter(check => !check.passed);\n  return {\n    ready: failed.length === 0,\n    failedAreas: [...new Set(failed.map(check => check.area))],\n    summary: failed.length === 0\n      ? 'Scenariusz gotowy do CI'\n      : `Popraw obszary: ${failed.map(check => check.name).join(', ')}`,\n  };\n}\n\n// Przykład użycia w review:\nconst readiness = evaluateReadiness([\n  { area: 'data', name: 'izolowane dane testowe', passed: true },\n  { area: 'diagnostics', name: 'trace lub attachment', passed: true },\n]);\nconsole.log(readiness.summary);"
+      "// Macierz oceny zmian API.\ntype ApiChange = {\n  description: string;\n  breaking: boolean;\n  mitigation: string;\n};\n\nconst changes: ApiChange[] = [\n  { description: 'Add optional field totalGross', breaking: false, mitigation: 'Document field and add examples' },\n  { description: 'Remove field total', breaking: true, mitigation: 'Deprecate first and monitor usage' },\n  { description: 'Change status enum paid -> captured', breaking: true, mitigation: 'Support both values during migration' },\n];\n",
+      "Deprecation: true\nSunset: 2026-12-31\nLink: <https://docs.example.test/migration/total-gross>; rel=\"deprecation\"\n"
     ],
     "exercises": [
       {
         "id": "ex-21-3-1",
-        "title": "Mapa ryzyk",
-        "description": "Wypisz 5 ryzyk dla tematu „Wersjonowanie API i backward compatibility” i przypisz do każdego konkretną technikę testowania."
+        "title": "Mapa konsumentów",
+        "description": "Dla API z tematu „Wersjonowanie API i backward compatibility” wypisz konsumentów i pola, których naprawdę potrzebują."
       },
       {
         "id": "ex-21-3-2",
-        "title": "Scenariusz pozytywny i negatywny",
-        "description": "Zaprojektuj dwa scenariusze: happy path oraz przypadek błędu/uprawnień/walidacji."
+        "title": "Scenariusze negatywne",
+        "description": "Dodaj do kontraktu odpowiedzi 400, 401, 403 i 404 wraz z przykładowym body błędu."
       },
       {
         "id": "ex-21-3-3",
-        "title": "Dane i środowisko",
-        "description": "Opisz, jak przygotujesz dane testowe, jak je posprzątasz i jak unikniesz konfliktów między testami."
+        "title": "Breaking czy non-breaking",
+        "description": "Oceń dziesięć przykładowych zmian API i oznacz, które są łamiące."
       },
       {
         "id": "ex-21-3-4",
-        "title": "Automatyzacja lub decyzja „nie automatyzować”",
-        "description": "Wybierz poziom testu i uzasadnij, dlaczego nie używasz wyłącznie E2E."
+        "title": "Walidacja w CI",
+        "description": "Zaprojektuj etap pipeline’u, który blokuje PR przy niezgodności kontraktu."
       },
       {
         "id": "ex-21-3-5",
-        "title": "Diagnostyka awarii",
-        "description": "Dodaj plan logów, trace, screenshotów, correlation ID albo metryk potrzebnych do analizy błędu."
+        "title": "Review kontraktu",
+        "description": "Przygotuj checklistę review OpenAPI/Pact dla nowego endpointu."
       },
       {
         "id": "ex-21-3-6",
-        "title": "Code review",
-        "description": "Przygotuj krótką checklistę review i oceń przykładowy test lub konfigurację."
+        "title": "Plan wersjonowania",
+        "description": "Opisz, jak bezpiecznie wycofać używane pole z publicznego API."
       }
     ],
     "quiz": [
       {
         "id": "q21-3-1",
-        "question": "Co jest pierwszym krokiem w pracy full stack testera?",
+        "question": "Czym jest kontrakt API?",
         "options": [
-          "Wybór biblioteki",
-          "Zrozumienie ryzyka i oczekiwanego rezultatu",
-          "Dodanie timeoutów",
-          "Uruchomienie wszystkich testów E2E"
+          "Umową opisującą oczekiwany sposób komunikacji między systemami",
+          "Logiem z produkcji",
+          "Zrzutem ekranu UI",
+          "Dowolnym testem E2E"
         ],
-        "correctAnswer": 1,
-        "explanation": "Narzędzie dobiera się dopiero po zrozumieniu ryzyka i celu testu."
+        "correctAnswer": 0,
+        "explanation": "Kontrakt określa strukturę, znaczenie i zasady komunikacji między konsumentem i dostawcą."
       },
       {
         "id": "q21-3-2",
-        "question": "Kiedy test E2E jest dobrym wyborem?",
+        "question": "Dlaczego sama dokumentacja nie wystarcza?",
         "options": [
-          "Dla każdej funkcji pomocniczej",
-          "Dla krytycznego przepływu, którego nie da się wiarygodnie sprawdzić niżej",
-          "Zawsze zamiast unit testów",
-          "Tylko lokalnie"
+          "Bo może rozjechać się z implementacją",
+          "Bo API nie potrzebuje dokumentacji",
+          "Bo dokumentacja zawsze spowalnia testy",
+          "Bo zastępuje monitoring"
         ],
-        "correctAnswer": 1,
-        "explanation": "E2E ma wysoki koszt, więc powinien chronić najważniejsze przepływy i integracje."
+        "correctAnswer": 0,
+        "explanation": "Kontrakt musi być wykonywalny i walidowany, inaczej szybko staje się nieaktualny."
       },
       {
         "id": "q21-3-3",
-        "question": "Jak zwiększyć wartość diagnostyczną testów w temacie „Wersjonowanie API i backward compatibility”?",
+        "question": "Co jest przykładem breaking change?",
         "options": [
-          "Ukryć błędy w catch",
-          "Dodać kroki, załączniki, correlation ID i jasne asercje",
-          "Wydłużyć globalny timeout",
-          "Usunąć raporty"
+          "Usunięcie pola używanego przez konsumenta",
+          "Dodanie opcjonalnego pola",
+          "Poprawienie literówki w opisie",
+          "Dodanie przykładu do dokumentacji"
         ],
-        "correctAnswer": 1,
-        "explanation": "Diagnostyka skraca czas od awarii do znalezienia przyczyny."
+        "correctAnswer": 0,
+        "explanation": "Usunięcie lub zmiana semantyki używanego pola może złamać konsumenta."
       },
       {
         "id": "q21-3-4",
-        "question": "Co zwykle powoduje flaky testy?",
+        "question": "Kiedy contract test daje największą wartość?",
         "options": [
-          "Izolowane dane",
-          "Asercje na stan końcowy",
-          "Współdzielony stan, sztuczne timeouty i zależność od kolejności",
-          "Czytelne nazwy testów"
+          "Gdy wiele usług rozwija się niezależnie",
+          "Gdy aplikacja nie ma API",
+          "Wyłącznie w testach wizualnych",
+          "Tylko przy CSS"
         ],
-        "correctAnswer": 2,
-        "explanation": "Flaky testy najczęściej wynikają z niedeterministycznych danych, środowiska lub oczekiwań."
+        "correctAnswer": 0,
+        "explanation": "Kontrakty ograniczają ryzyko integracji między zespołami i usługami."
       },
       {
         "id": "q21-3-5",
-        "question": "Co powinien zawierać dobry bug report?",
+        "question": "Co powinien zawierać kontrakt poza 200 OK?",
         "options": [
-          "Tylko screenshot",
-          "Kroki reprodukcji, wynik oczekiwany, wynik aktualny, środowisko i dowody",
-          "Same logi",
-          "Komentarz „nie działa”"
+          "Błędy walidacji, autoryzację i format response",
+          "Kolor przycisku",
+          "Nazwę branchy",
+          "Instrukcję instalacji IDE"
         ],
-        "correctAnswer": 1,
-        "explanation": "Bug report musi umożliwiać reprodukcję i ocenę wpływu problemu."
+        "correctAnswer": 0,
+        "explanation": "Konsumenci muszą wiedzieć, jak API zachowuje się w scenariuszach negatywnych."
       },
       {
         "id": "q21-3-6",
-        "question": "Dlaczego scenariusze negatywne są ważne?",
+        "question": "Co jest celem governance API?",
         "options": [
-          "Bo zastępują dokumentację",
-          "Bo weryfikują granice systemu, walidację i obsługę błędów",
-          "Bo są zawsze szybsze",
-          "Bo nie wymagają danych"
+          "Utrzymanie spójnych zasad projektowania, wersjonowania i kontroli zmian API",
+          "Ręczne klikanie endpointów",
+          "Wyłączenie review",
+          "Zastąpienie testów unit"
         ],
-        "correctAnswer": 1,
-        "explanation": "System musi być poprawny nie tylko dla happy path, ale też dla błędów i nadużyć."
+        "correctAnswer": 0,
+        "explanation": "Governance porządkuje ewolucję API w skali organizacji."
+      },
+      {
+        "id": "q21-3-7",
+        "question": "Dlaczego warto publikować kontrakty w CI?",
+        "options": [
+          "Aby inne zespoły mogły je zweryfikować przed integracją",
+          "Aby ukryć zmiany",
+          "Aby ominąć review",
+          "Aby zmniejszyć czytelność"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Publikacja kontraktów umożliwia automatyczną weryfikację zgodności providerów."
+      },
+      {
+        "id": "q21-3-8",
+        "question": "Jaki jest najważniejszy rezultat lekcji „Wersjonowanie API i backward compatibility”?",
+        "options": [
+          "Umiejętność myślenia o API jako o wersjonowanej umowie",
+          "Zapamiętanie jednego narzędzia",
+          "Rezygnacja z testów API",
+          "Przeniesienie wszystkiego do E2E"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Najważniejsze jest rozumienie kontraktu i jego wpływu na stabilność integracji."
       }
     ],
     "references": [
       {
-        "title": "Playwright Documentation",
-        "url": "https://playwright.dev/docs/intro"
-      },
-      {
-        "title": "ISTQB Glossary",
-        "url": "https://glossary.istqb.org/"
+        "title": "OpenAPI Specification",
+        "url": "https://spec.openapis.org/oas/latest.html",
+        "description": "Oficjalna specyfikacja OpenAPI."
       },
       {
         "title": "Pact Documentation",
-        "url": "https://docs.pact.io/"
+        "url": "https://docs.pact.io/",
+        "description": "Dokumentacja narzędzia do consumer-driven contract testing."
       },
       {
-        "title": "OpenAPI Specification",
-        "url": "https://spec.openapis.org/oas/latest.html"
+        "title": "OWASP API Security Top 10",
+        "url": "https://owasp.org/www-project-api-security/",
+        "description": "Lista najważniejszych ryzyk bezpieczeństwa API."
+      },
+      {
+        "title": "Google API Improvement Proposals",
+        "url": "https://google.aip.dev/",
+        "description": "Praktyczne zalecenia projektowania i ewolucji API."
       }
     ],
     "tipsAndTricks": [
-      "Dla tematu „Wersjonowanie API i backward compatibility” zawsze zapisz, jakie ryzyko testujesz i jakie ryzyko świadomie zostawiasz poza zakresem.",
-      "Jeżeli awaria testu nie daje jasnej hipotezy przyczyny, popraw diagnostykę przed dodaniem kolejnego testu.",
-      "Dobieraj poziom testu do kosztu utrzymania: szybkie kontrole niżej, krytyczne przepływy wyżej.",
-      "W review pytaj nie tylko „czy test przechodzi?”, ale też „czy będzie czytelny za 6 miesięcy?”."
+      "Kontrakt API powinien być traktowany jak publiczna umowa, nie jak dokumentacja generowana po fakcie.",
+      "Breaking change to nie tylko usunięcie pola; zmianą łamiącą może być też zawężenie zakresu wartości albo zmiana semantyki błędu.",
+      "Test kontraktowy nie zastępuje testu bezpieczeństwa ani wydajności, lecz chroni zgodność oczekiwań między usługami.",
+      "W pipeline warto rozróżniać błąd implementacji od błędu samej specyfikacji."
     ],
     "commonMistakes": [
       {
-        "mistake": "Automatyzacja bez zrozumienia ryzyka",
-        "solution": "Najpierw zapisz cel testu i kryterium sukcesu, dopiero potem wybierz narzędzie."
+        "mistake": "Specyfikacja nieaktualna wobec implementacji",
+        "solution": "Waliduj requesty i response’y w CI oraz wymagaj aktualizacji OpenAPI w PR."
       },
       {
-        "mistake": "Wszystko jako E2E",
-        "solution": "Przenieś szybkie i deterministyczne kontrole na poziom unit, integration albo contract."
+        "mistake": "Kontrakt opisuje tylko happy path",
+        "solution": "Dodaj statusy błędów, formaty walidacji i przypadki braku uprawnień."
       },
       {
-        "mistake": "Brak izolacji danych",
-        "solution": "Stosuj unikalne dane per run, seedowanie, cleanup albo transakcje rollback."
+        "mistake": "Brak właściciela kontraktu",
+        "solution": "Ustal odpowiedzialność za wersjonowanie i review zmian API."
       },
       {
-        "mistake": "Słaba diagnostyka",
-        "solution": "Dodaj test.step, trace, logi, attachmenty i identyfikatory korelacyjne."
+        "mistake": "Consumer testuje szczegóły providera",
+        "solution": "Kontrakt powinien opisywać potrzebne zachowanie, nie wewnętrzną implementację usługi."
       }
     ]
-  },
-  "order": 3,
-  "tags": [
-    "api-versioning",
-    "compatibility"
-  ],
-  "difficulty": "advanced"
+  }
 };
