@@ -8,6 +8,54 @@ import { Toaster } from '@components/Toaster';
 import { AchievementPopup } from '@components/AchievementPopup';
 import { allModules } from '@content/modules';
 
+function OnboardingOverlay({ onClose }: { onClose: () => void }) {
+  const steps = [
+    {
+      icon: '🧭',
+      title: 'Ucz się ścieżką, nie listą plików',
+      text: 'Dashboard pokazuje moduły, postęp i najlepszy kolejny krok. Możesz wejść do modułu albo kontynuować ostatnio rozpoczętą lekcję.',
+    },
+    {
+      icon: '📖',
+      title: 'Czytaj w trybie podręcznikowym',
+      text: 'Lekcje mają spis treści, lepszą typografię, przykłady, ćwiczenia i quizy. W długich rozdziałach korzystaj z prawego panelu nawigacji.',
+    },
+    {
+      icon: '🧪',
+      title: 'Zdaj praktykę, odblokuj certyfikat',
+      text: 'Sekcja Praktyka zapisuje wyniki do SQLite. Certyfikat odblokuje się po zaliczeniu wymaganych zadań egzaminacyjnych.',
+    },
+  ];
+
+  return (
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm animate-fade-in">
+      <div className="w-full max-w-3xl rounded-3xl border border-border bg-card p-5 shadow-2xl">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <div className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">Witaj w kursie</div>
+            <h2 className="mt-3 text-2xl font-bold tracking-tight">Playwright Learning Platform</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Krótki przewodnik po najważniejszych funkcjach aplikacji.</p>
+          </div>
+          <button onClick={onClose} className="rounded-xl px-3 py-2 text-xs text-muted-foreground hover:bg-accent hover:text-foreground">Pomiń</button>
+        </div>
+        <div className="mt-5 grid gap-3 md:grid-cols-3">
+          {steps.map((step) => (
+            <div key={step.title} className="rounded-2xl border border-border bg-background/60 p-4">
+              <div className="text-3xl">{step.icon}</div>
+              <h3 className="mt-3 text-sm font-semibold">{step.title}</h3>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{step.text}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-muted-foreground">Możesz wrócić do nawigacji, wyszukiwarki i praktyki z panelu bocznego.</p>
+          <button onClick={onClose} className="rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90">Rozpocznij</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const {
     theme,
@@ -29,6 +77,7 @@ export default function App() {
 
   const [loading, setLoading] = useState(true);
   const [showAchievement, setShowAchievement] = useState<{ title: string; icon: string } | null>(null);
+  const [showOnboarding, setShowOnboarding] = useState(false);
 
   // Initialize from DB
   useEffect(() => {
@@ -82,6 +131,16 @@ export default function App() {
       }
     }
     init();
+  }, []);
+
+  useEffect(() => {
+    const seen = window.localStorage.getItem('playwright-learning-onboarding-seen');
+    if (!seen) setShowOnboarding(true);
+  }, []);
+
+  const handleCloseOnboarding = useCallback(() => {
+    window.localStorage.setItem('playwright-learning-onboarding-seen', 'true');
+    setShowOnboarding(false);
   }, []);
 
   // Keyboard shortcuts
@@ -178,6 +237,8 @@ export default function App() {
           onClose={() => setShowAchievement(null)}
         />
       )}
+
+      {showOnboarding && <OnboardingOverlay onClose={handleCloseOnboarding} />}
 
       <Toaster />
     </div>

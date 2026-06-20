@@ -3,7 +3,7 @@ import { useAppStore } from '@stores/appStore';
 import { getNextLesson, getPrevLesson, loadLessonById } from '@content/modules';
 import { cn } from '@lib/utils';
 import type { Module, ViewMode } from '../types';
-import { BookOpen, Code2, HelpCircle, Play, Bookmark, StickyNote, ArrowLeft, ArrowRight, CheckCircle2, TrendingUp, Clock, Sparkles, GraduationCap, Target } from 'lucide-react';
+import { BookOpen, Code2, HelpCircle, Play, Bookmark, StickyNote, ArrowLeft, ArrowRight, CheckCircle2, TrendingUp, Clock, Sparkles, GraduationCap, Target, Maximize2, Minimize2 } from 'lucide-react';
 
 const LessonView = lazy(() => import('./LessonView').then((m) => ({ default: m.LessonView })));
 const QuizView = lazy(() => import('./QuizView').then((m) => ({ default: m.QuizView })));
@@ -22,8 +22,12 @@ function CourseDashboard({ modules }: { modules: Module[] }) {
   const totalLessons = modules.reduce((acc, module) => acc + module.lessons.length, 0);
   const completed = Object.values(progress).filter((item) => item.completed).length;
   const percentage = totalLessons ? Math.round((completed / totalLessons) * 100) : 0;
-  const nextLesson = modules.flatMap((module) => module.lessons.map((lesson) => ({ module, lesson })))
-    .find(({ module, lesson }) => !progress[`${module.id}-${lesson.id}`]?.completed);
+  const allLessonRefs = modules.flatMap((module) => module.lessons.map((lesson) => ({ module, lesson })));
+  const recentLesson = allLessonRefs
+    .map((item) => ({ ...item, accessedAt: progress[`${item.module.id}-${item.lesson.id}`]?.lastAccessed }))
+    .filter((item) => item.accessedAt)
+    .sort((a, b) => new Date(b.accessedAt!).getTime() - new Date(a.accessedAt!).getTime())[0];
+  const nextLesson = recentLesson ?? allLessonRefs.find(({ module, lesson }) => !progress[`${module.id}-${lesson.id}`]?.completed);
 
   if (overviewModule) {
     const moduleProgress = getModuleProgress(overviewModule.id, overviewModule.lessons.length);
@@ -74,7 +78,7 @@ function CourseDashboard({ modules }: { modules: Module[] }) {
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">Witaj w centrum nauki</h1>
           <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">Kontynuuj kurs, wybierz moduł lub przejdź do praktyki. Dashboard pokazuje postęp bez zmuszania Cię do zaczynania od konkretnej lekcji.</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            {nextLesson && <button onClick={() => setCurrentLesson(nextLesson.module.id, nextLesson.lesson.id)} className="rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90">Kontynuuj naukę</button>}
+            {nextLesson && <button onClick={() => setCurrentLesson(nextLesson.module.id, nextLesson.lesson.id)} className="rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90">{recentLesson ? 'Wróć do ostatniej lekcji' : 'Kontynuuj naukę'}</button>}
             <button onClick={() => setOverviewModuleId(1)} className="rounded-xl border border-border bg-background/70 px-4 py-2 text-sm font-medium hover:bg-accent">Przegląd modułów</button>
           </div>
         </div>
@@ -123,6 +127,7 @@ export function MainContent({ modules, currentModuleId, currentLessonId }: MainC
   } = useAppStore();
 
   const [showNotes, setShowNotes] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
 
   const currentModule = useMemo(
     () => modules.find((m) => m.id === currentModuleId),
@@ -233,6 +238,16 @@ export function MainContent({ modules, currentModuleId, currentLessonId }: MainC
         </div>
 
         <div className="flex items-center gap-1">
+          <button
+            onClick={() => setFocusMode(!focusMode)}
+            className={cn(
+              'p-1.5 rounded-md transition-colors',
+              focusMode ? 'bg-primary/10 text-primary' : 'hover:bg-accent text-muted-foreground'
+            )}
+            title={focusMode ? 'Wyłącz tryb skupienia' : 'Tryb skupienia'}
+          >
+            {focusMode ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+          </button>
           {/* Notes toggle */}
           <button
             onClick={() => setShowNotes(!showNotes)}
@@ -274,7 +289,7 @@ export function MainContent({ modules, currentModuleId, currentLessonId }: MainC
       </div>
 
       {/* View tabs */}
-      <div className="flex items-center gap-1 px-3 py-2 border-b border-border/70 bg-card/50 shrink-0 overflow-x-auto">
+      {!focusMode && <div className="flex items-center gap-1 px-3 py-2 border-b border-border/70 bg-card/50 shrink-0 overflow-x-auto">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -290,7 +305,7 @@ export function MainContent({ modules, currentModuleId, currentLessonId }: MainC
             <span className="hidden sm:inline">{tab.label}</span>
           </button>
         ))}
-      </div>
+      </div>}
 
       {/* Content area */}
       <div className="flex-1 flex overflow-hidden">
@@ -311,7 +326,7 @@ export function MainContent({ modules, currentModuleId, currentLessonId }: MainC
         </div>
 
         {/* Notes panel */}
-        {showNotes && (
+        {showNotes && !focusMode && (
           <div className="w-72 shrink-0">
             <Suspense fallback={<ContentFallback />}><NotesPanel moduleId={currentModule.id} lessonId={currentLesson.id} /></Suspense>
           </div>
@@ -319,7 +334,7 @@ export function MainContent({ modules, currentModuleId, currentLessonId }: MainC
       </div>
 
       {/* Bottom navigation */}
-      <div className="flex items-center justify-between px-4 py-3 border-t border-border/70 bg-card/80 shrink-0">
+      {!focusMode && <div className="flex items-center justify-between px-4 py-3 border-t border-border/70 bg-card/80 shrink-0">
         <button
           onClick={() => prevLesson && handleNavigate(prevLesson.moduleId, prevLesson.lessonId)}
           className={cn(
@@ -349,7 +364,7 @@ export function MainContent({ modules, currentModuleId, currentLessonId }: MainC
           Następna lekcja
           <ArrowRight size={14} />
         </button>
-      </div>
+      </div>}
     </div>
   );
 }
