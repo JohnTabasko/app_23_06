@@ -103,7 +103,7 @@ export function QuizView({ moduleId, lessonId, questions }: QuizViewProps) {
   const allAnswered = questions.every((q) => answers[q.id] !== undefined);
 
   return (
-    <div className="h-full overflow-y-auto p-6 animate-fade-in">
+    <div className="h-full overflow-y-auto p-4 sm:p-6 animate-fade-in">
       <div className="max-w-3xl mx-auto">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-lg font-bold">Quiz</h2>
@@ -163,7 +163,7 @@ export function QuizView({ moduleId, lessonId, questions }: QuizViewProps) {
               <div
                 key={q.id}
                 className={cn(
-                  'border rounded-lg p-4 transition-colors',
+                  'border rounded-2xl p-4 transition-all bg-card/60 shadow-sm',
                   isCorrect && 'border-green-500/30 bg-green-500/5',
                   isWrong && 'border-destructive/30 bg-destructive/5',
                   !submitted && 'border-border hover:border-primary/30'
@@ -193,12 +193,12 @@ export function QuizView({ moduleId, lessonId, questions }: QuizViewProps) {
                         }}
                         disabled={submitted}
                         className={cn(
-                          'w-full text-left px-3 py-2 rounded-md text-sm transition-all',
-                          !submitted && 'hover:bg-accent cursor-pointer',
+                          'w-full text-left px-3 py-3 rounded-xl text-sm transition-all border border-border/70 bg-background/50',
+                          !submitted && 'hover:bg-accent hover:border-primary/30 cursor-pointer hover:translate-x-0.5',
                           isSelected && !submitted && 'bg-primary/10 border border-primary/30',
-                          isSelected && isCorrect && submitted && 'bg-green-500/20 border border-green-500/50 text-green-600',
-                          isSelected && isWrong && submitted && 'bg-destructive/20 border border-destructive/50 text-destructive',
-                          isCorrectOption && submitted && !isSelected && 'bg-green-500/10 border border-green-500/30',
+                          isSelected && isCorrect && submitted && 'bg-green-500/15 border-green-500/60 text-green-600 animate-checkmark',
+                          isSelected && isWrong && submitted && 'bg-destructive/15 border-destructive/60 text-destructive',
+                          isCorrectOption && submitted && !isSelected && 'bg-green-500/10 border-green-500/40',
                           !isSelected && !isCorrectOption && submitted && 'opacity-50'
                         )}
                       >
@@ -212,8 +212,9 @@ export function QuizView({ moduleId, lessonId, questions }: QuizViewProps) {
                 </div>
 
                 {submitted && showExplanations && q.explanation && (
-                  <div className="mt-3 ml-9 text-xs text-muted-foreground bg-accent/30 rounded p-2">
-                    💡 {q.explanation}
+                  <div className="mt-3 ml-9 text-xs rounded-xl border border-primary/20 bg-primary/5 p-3 text-muted-foreground">
+                    <div className="font-semibold text-primary mb-1">Wyjaśnienie</div>
+                    {q.explanation}
                   </div>
                 )}
               </div>

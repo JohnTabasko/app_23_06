@@ -1,11 +1,11 @@
-import React, { lazy, Suspense, useState } from 'react';
+import React, { lazy, Suspense, useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import type { Lesson } from '../types';
-import { ChevronDown, ChevronRight, Copy, Check, Play, Lightbulb, AlertTriangle, ExternalLink, Code2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, Copy, Check, Play, Lightbulb, AlertTriangle, ExternalLink, Code2, ListTree } from 'lucide-react';
 import { cn } from '@lib/utils';
 
 const Editor = lazy(() => import('@monaco-editor/react'));
@@ -140,6 +140,9 @@ function ExerciseCard({ exercise, index }: { exercise: Lesson['content']['exerci
 export function LessonView({ lesson, showExercises = false }: LessonViewProps) {
   const [showTips, setShowTips] = useState(true);
   const [showMistakes, setShowMistakes] = useState(true);
+  const toc = useMemo(() => [...lesson.content.theory.matchAll(/^#{2,3}\s+(.+)$/gm)]
+    .slice(0, 12)
+    .map((match) => ({ title: match[1].replace(/[`*_]/g, ''), level: match[0].startsWith('###') ? 3 : 2 })), [lesson.content.theory]);
 
   if (showExercises) {
     return (
@@ -171,8 +174,9 @@ export function LessonView({ lesson, showExercises = false }: LessonViewProps) {
   }
 
   return (
-    <div className="h-full overflow-y-auto p-6 animate-fade-in">
-      <div className="max-w-3xl mx-auto">
+    <div className="h-full overflow-y-auto p-4 sm:p-6 animate-fade-in reading-scroll">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
+        <article className="max-w-3xl mx-auto w-full rounded-3xl bg-card/40 p-0 sm:p-2">
         {/* Objective */}
         <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 mb-6">
           <h3 className="text-sm font-semibold text-primary mb-2 flex items-center gap-2">
@@ -320,6 +324,18 @@ export function LessonView({ lesson, showExercises = false }: LessonViewProps) {
             </ul>
           </div>
         )}
+        </article>
+        <aside className="hidden xl:block">
+          <div className="sticky top-4 rounded-2xl border border-border bg-card/70 p-4 shadow-sm">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground mb-3"><ListTree size={14} /> W tym rozdziale</div>
+            <div className="space-y-2">
+              <div className="h-1.5 rounded-full bg-secondary overflow-hidden"><div className="h-full w-2/3 progress-gradient" /></div>
+              {toc.length === 0 ? <p className="text-xs text-muted-foreground">Czytaj w swoim tempie — najważniejsze sekcje znajdziesz w treści lekcji.</p> : toc.map((item, index) => (
+                <div key={`${item.title}-${index}`} className={cn('text-xs leading-snug text-muted-foreground', item.level === 3 && 'pl-3 opacity-80')}>{item.title}</div>
+              ))}
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
   );

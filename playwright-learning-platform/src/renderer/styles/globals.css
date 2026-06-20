@@ -207,3 +207,43 @@ code {
     @apply bg-gradient-to-r from-violet-500 via-fuchsia-500 to-sky-400;
   }
 }
+
+/* Reading experience */
+.reading-scroll {
+  scroll-padding-top: 1rem;
+}
+
+.markdown-content {
+  @apply text-[15px] sm:text-base;
+}
+
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3 {
+  scroll-margin-top: 1rem;
+  letter-spacing: -0.025em;
+}
+
+.markdown-content h1 {
+  @apply text-3xl sm:text-4xl mb-5 mt-2;
+}
+
+.markdown-content h2 {
+  @apply text-2xl mt-9 mb-4 pb-2 border-b border-border/70;
+}
+
+.markdown-content h3 {
+  @apply text-xl mt-7 mb-3;
+}
+
+.markdown-content p {
+  @apply leading-8 text-foreground/85;
+}
+
+.markdown-content li {
+  @apply leading-7 text-foreground/80;
+}
+
+.markdown-content strong {
+  @apply text-foreground font-semibold;
+}

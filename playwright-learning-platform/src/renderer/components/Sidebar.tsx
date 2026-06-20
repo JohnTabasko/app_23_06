@@ -58,7 +58,7 @@ export function Sidebar({ modules, currentModuleId, currentLessonId, onSelectLes
   if (!isOpen) return null;
 
   return (
-    <aside className="w-80 flex flex-col rounded-2xl app-surface shrink-0 overflow-hidden">
+    <aside className="w-full md:w-80 md:max-w-80 max-h-[42vh] md:max-h-none flex flex-col rounded-2xl app-surface shrink-0 overflow-hidden">
       <div className="border-b border-border/70 p-3">
         <div className="mb-2 flex items-center justify-between px-1">
           <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Nawigacja</span>

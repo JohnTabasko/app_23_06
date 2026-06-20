@@ -58,8 +58,8 @@ interface AppState {
 
 export const useAppStore = create<AppState>((set, get) => ({
   // Initial state
-  currentModuleId: 1,
-  currentLessonId: '1.1',
+  currentModuleId: null,
+  currentLessonId: null,
   currentView: 'theory',
   sidebarSection: 'modules',
   sidebarOpen: true,

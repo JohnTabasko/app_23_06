@@ -339,17 +339,18 @@ export function PracticalLab() {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold mb-2 flex items-center gap-2"><Trophy size={15} /> Zadania walidowane</h3>
-          <div className="space-y-1.5">
+          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2"><Trophy size={15} /> Ścieżka egzaminu praktycznego</h3>
+          <div className="space-y-2">
             {LAB_TASKS.map((task) => {
               const saved = results[task.id];
+              const status = saved?.score === 100 ? 'Zaliczone' : saved ? 'W toku' : 'Do zrobienia';
               return (
                 <button
                   key={task.id}
                   onClick={() => setSelectedTaskId(task.id)}
                   className={cn(
-                    'w-full text-left rounded-lg border p-3 transition-colors',
-                    selectedTask.id === task.id ? 'border-primary bg-primary/5' : 'border-border hover:bg-accent/40'
+                    'w-full text-left rounded-2xl border p-3 transition-all',
+                    selectedTask.id === task.id ? 'border-primary bg-primary/5 shadow-sm ring-1 ring-primary/20' : 'border-border hover:bg-accent/40 hover:border-primary/30'
                   )}
                 >
                   <div className="flex items-center gap-2">
@@ -359,7 +360,7 @@ export function PracticalLab() {
                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent text-muted-foreground uppercase">
                       {task.level}
                     </span>
-                    {saved?.score === 100 && <CheckCircle2 size={13} className="text-green-500 ml-auto" />}
+                    <span className={cn('ml-auto rounded-full px-2 py-0.5 text-[10px] font-medium', saved?.score === 100 ? 'bg-green-500/10 text-green-500' : saved ? 'bg-amber-500/10 text-amber-500' : 'bg-secondary text-muted-foreground')}>{status}</span>
                   </div>
                   <div className="text-xs font-medium mt-1">{task.title}</div>
                   {saved && <div className="text-[10px] text-muted-foreground mt-1">Ostatni wynik: {saved.score}%</div>}
@@ -369,7 +370,7 @@ export function PracticalLab() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-4">
+        <div className="rounded-2xl border border-border bg-card/80 p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-2">
             <Code2 size={16} className="text-primary" />
             <h3 className="font-semibold text-sm">{selectedTask.title}</h3>
@@ -381,20 +382,20 @@ export function PracticalLab() {
           <textarea
             value={code}
             onChange={(event) => setCode(event.target.value)}
-            className="w-full h-64 rounded-lg border border-border bg-background p-3 text-xs font-mono text-muted-foreground outline-none focus:border-primary resize-y"
+            className="w-full h-64 rounded-2xl border border-border bg-background/70 p-3 text-xs font-mono text-muted-foreground outline-none focus:border-primary resize-y"
             spellCheck={false}
           />
 
           <div className="flex items-center gap-2 mt-3">
             <button
               onClick={handleValidate}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90"
             >
               <PlayCircle size={14} /> Sprawdź rozwiązanie
             </button>
             <button
               onClick={handleReset}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-md bg-secondary text-xs font-medium hover:bg-secondary/80"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-secondary text-xs font-medium hover:bg-secondary/80"
             >
               <RotateCcw size={14} /> Reset
             </button>
@@ -419,7 +420,7 @@ export function PracticalLab() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-4">
+        <div className="rounded-2xl border border-border bg-card/80 p-4 shadow-sm">
           <h3 className="text-sm font-semibold mb-3 flex items-center gap-2"><Network size={15} /> Mini aplikacje do ćwiczeń</h3>
           <div className="grid gap-2">
             {MINI_APPS.map((app) => (

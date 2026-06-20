@@ -3,7 +3,7 @@ import { useAppStore } from '@stores/appStore';
 import { getNextLesson, getPrevLesson, loadLessonById } from '@content/modules';
 import { cn } from '@lib/utils';
 import type { Module, ViewMode } from '../types';
-import { BookOpen, Code2, HelpCircle, Play, Bookmark, StickyNote, ArrowLeft, ArrowRight, CheckCircle2, TrendingUp, Clock } from 'lucide-react';
+import { BookOpen, Code2, HelpCircle, Play, Bookmark, StickyNote, ArrowLeft, ArrowRight, CheckCircle2, TrendingUp, Clock, Sparkles, GraduationCap, Target } from 'lucide-react';
 
 const LessonView = lazy(() => import('./LessonView').then((m) => ({ default: m.LessonView })));
 const QuizView = lazy(() => import('./QuizView').then((m) => ({ default: m.QuizView })));
@@ -13,6 +13,96 @@ const ResumeTracker = lazy(() => import('./ResumeTracker').then((m) => ({ defaul
 
 function ContentFallback() {
   return <div className="h-full flex items-center justify-center text-xs text-muted-foreground animate-pulse">Ładowanie...</div>;
+}
+
+function CourseDashboard({ modules }: { modules: Module[] }) {
+  const { progress, setCurrentLesson, getModuleProgress } = useAppStore();
+  const [overviewModuleId, setOverviewModuleId] = useState<number | null>(null);
+  const overviewModule = modules.find((m) => m.id === overviewModuleId) ?? null;
+  const totalLessons = modules.reduce((acc, module) => acc + module.lessons.length, 0);
+  const completed = Object.values(progress).filter((item) => item.completed).length;
+  const percentage = totalLessons ? Math.round((completed / totalLessons) * 100) : 0;
+  const nextLesson = modules.flatMap((module) => module.lessons.map((lesson) => ({ module, lesson })))
+    .find(({ module, lesson }) => !progress[`${module.id}-${lesson.id}`]?.completed);
+
+  if (overviewModule) {
+    const moduleProgress = getModuleProgress(overviewModule.id, overviewModule.lessons.length);
+    return (
+      <div className="h-full overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <button onClick={() => setOverviewModuleId(null)} className="mb-4 text-xs text-muted-foreground hover:text-foreground">← Wróć do dashboardu</button>
+        <div className="rounded-3xl border border-border bg-card/80 p-6 shadow-sm">
+          <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+            <div>
+              <div className="text-4xl mb-3">{overviewModule.icon}</div>
+              <p className="text-xs uppercase tracking-[0.2em] text-primary font-semibold">Moduł {overviewModule.id}</p>
+              <h1 className="text-2xl sm:text-3xl font-bold mt-1">{overviewModule.title}</h1>
+              <p className="text-sm text-muted-foreground mt-2 max-w-2xl leading-relaxed">{overviewModule.description}</p>
+            </div>
+            <div className="min-w-40 rounded-2xl bg-secondary/60 p-4">
+              <div className="text-2xl font-bold text-primary">{moduleProgress}%</div>
+              <div className="text-xs text-muted-foreground">postępu modułu</div>
+              <div className="mt-3 h-2 rounded-full bg-background overflow-hidden"><div className="h-full progress-gradient" style={{ width: `${moduleProgress}%` }} /></div>
+            </div>
+          </div>
+          <div className="grid gap-2 mt-6">
+            {overviewModule.lessons.map((lesson) => {
+              const done = progress[`${overviewModule.id}-${lesson.id}`]?.completed;
+              return (
+                <button key={lesson.id} onClick={() => setCurrentLesson(overviewModule.id, lesson.id)} className="group flex items-center gap-3 rounded-2xl border border-border bg-background/50 p-3 text-left transition-all hover:border-primary/40 hover:bg-primary/5">
+                  <div className={cn('flex h-9 w-9 items-center justify-center rounded-xl border', done ? 'border-green-500/30 bg-green-500/10 text-green-500' : 'border-border bg-card text-muted-foreground')}>
+                    {done ? <CheckCircle2 size={18} /> : <BookOpen size={17} />}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm font-medium group-hover:text-primary">{lesson.title}</div>
+                    <div className="text-xs text-muted-foreground truncate">{lesson.description}</div>
+                  </div>
+                  <span className="text-[11px] text-muted-foreground">{lesson.duration}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-full overflow-y-auto p-4 sm:p-6 lg:p-8">
+      <section className="rounded-3xl border border-border bg-gradient-to-br from-primary/15 via-card to-card p-6 sm:p-8 shadow-sm overflow-hidden relative">
+        <div className="relative z-10 max-w-3xl">
+          <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary mb-4"><Sparkles size={14} /> Ścieżka Full Stack Testera</div>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">Witaj w centrum nauki</h1>
+          <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">Kontynuuj kurs, wybierz moduł lub przejdź do praktyki. Dashboard pokazuje postęp bez zmuszania Cię do zaczynania od konkretnej lekcji.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            {nextLesson && <button onClick={() => setCurrentLesson(nextLesson.module.id, nextLesson.lesson.id)} className="rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90">Kontynuuj naukę</button>}
+            <button onClick={() => setOverviewModuleId(1)} className="rounded-xl border border-border bg-background/70 px-4 py-2 text-sm font-medium hover:bg-accent">Przegląd modułów</button>
+          </div>
+        </div>
+        <div className="absolute right-6 top-6 hidden md:block text-7xl opacity-20">🎭</div>
+      </section>
+
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
+        <div className="rounded-2xl border border-border bg-card/80 p-4"><GraduationCap className="text-primary mb-2" size={20} /><div className="text-2xl font-bold">{completed}/{totalLessons}</div><div className="text-xs text-muted-foreground">ukończonych lekcji</div></div>
+        <div className="rounded-2xl border border-border bg-card/80 p-4"><TrendingUp className="text-primary mb-2" size={20} /><div className="text-2xl font-bold">{percentage}%</div><div className="text-xs text-muted-foreground">postępu kursu</div></div>
+        <div className="rounded-2xl border border-border bg-card/80 p-4"><Target className="text-primary mb-2" size={20} /><div className="text-2xl font-bold">6</div><div className="text-xs text-muted-foreground">zadań egzaminu praktycznego</div></div>
+      </section>
+
+      <section className="mt-6">
+        <div className="flex items-center justify-between mb-3"><h2 className="text-lg font-semibold">Moduły kursu</h2><span className="text-xs text-muted-foreground">{modules.length} modułów</span></div>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          {modules.map((module) => {
+            const moduleProgress = getModuleProgress(module.id, module.lessons.length);
+            return (
+              <button key={module.id} onClick={() => setOverviewModuleId(module.id)} className="rounded-2xl border border-border bg-card/80 p-4 text-left transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5">
+                <div className="flex items-start gap-3"><span className="text-2xl">{module.icon}</span><div className="min-w-0 flex-1"><div className="text-sm font-semibold truncate">{module.title}</div><div className="text-xs text-muted-foreground mt-1 line-clamp-2">{module.description}</div></div></div>
+                <div className="mt-4 flex items-center gap-2"><div className="h-2 flex-1 rounded-full bg-secondary overflow-hidden"><div className="h-full progress-gradient" style={{ width: `${moduleProgress}%` }} /></div><span className="text-[11px] text-muted-foreground w-9 text-right">{moduleProgress}%</span></div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
 }
 
 interface MainContentProps {
@@ -112,21 +202,7 @@ export function MainContent({ modules, currentModuleId, currentLessonId }: MainC
   }
 
   if (!currentModule || !currentLesson) {
-    return (
-      <div className="flex-1 flex overflow-hidden">
-        <div className="flex-1 flex items-center justify-center">
-          <div className="text-center text-muted-foreground max-w-md px-4">
-            <BookOpen size={48} className="mx-auto mb-4 opacity-30" />
-            <p className="text-lg">Wybierz lekcje z panelu bocznego</p>
-            <p className="text-sm mt-1">lub uzyj wyszukiwania (⌘K)</p>
-          </div>
-        </div>
-        {/* Resume tracker on the side */}
-        <div className="w-72 border-l border-border shrink-0 hidden lg:block">
-          <Suspense fallback={<ContentFallback />}><ResumeTracker /></Suspense>
-        </div>
-      </div>
-    );
+    return <CourseDashboard modules={modules} />;
   }
 
   const completed = currentModuleId && currentLessonId
@@ -143,7 +219,7 @@ export function MainContent({ modules, currentModuleId, currentLessonId }: MainC
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
       {/* Lesson header */}
-      <div className="flex items-center gap-2 px-4 py-2 border-b border-border bg-card shrink-0">
+      <div className="flex items-center gap-2 px-4 py-3 border-b border-border/70 bg-card/80 backdrop-blur shrink-0">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className="text-sm text-muted-foreground">
@@ -198,15 +274,15 @@ export function MainContent({ modules, currentModuleId, currentLessonId }: MainC
       </div>
 
       {/* View tabs */}
-      <div className="flex items-center gap-0.5 px-2 py-1 border-b border-border bg-card/50 shrink-0">
+      <div className="flex items-center gap-1 px-3 py-2 border-b border-border/70 bg-card/50 shrink-0 overflow-x-auto">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setCurrentView(tab.id)}
             className={cn(
-              'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors',
+              'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-all whitespace-nowrap',
               currentView === tab.id
-                ? 'bg-background text-foreground shadow-sm'
+                ? 'bg-background text-primary shadow-sm ring-1 ring-border'
                 : 'text-muted-foreground hover:text-foreground hover:bg-accent/50'
             )}
           >
@@ -243,7 +319,7 @@ export function MainContent({ modules, currentModuleId, currentLessonId }: MainC
       </div>
 
       {/* Bottom navigation */}
-      <div className="flex items-center justify-between px-4 py-2 border-t border-border bg-card shrink-0">
+      <div className="flex items-center justify-between px-4 py-3 border-t border-border/70 bg-card/80 shrink-0">
         <button
           onClick={() => prevLesson && handleNavigate(prevLesson.moduleId, prevLesson.lessonId)}
           className={cn(
@@ -263,7 +339,7 @@ export function MainContent({ modules, currentModuleId, currentLessonId }: MainC
         <button
           onClick={() => nextLesson && handleNavigate(nextLesson.moduleId, nextLesson.lessonId)}
           className={cn(
-            'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors',
+            'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-all whitespace-nowrap',
             nextLesson
               ? 'bg-primary/10 text-primary hover:bg-primary/20'
               : 'opacity-30 cursor-not-allowed text-muted-foreground'

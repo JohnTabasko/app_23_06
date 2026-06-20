@@ -142,7 +142,7 @@ export default function App() {
       />
 
       {/* Main Layout */}
-      <div className="flex-1 flex overflow-hidden p-2 gap-2">
+      <div className="flex-1 flex flex-col md:flex-row overflow-hidden p-2 gap-2">
         {/* Sidebar */}
         <Sidebar
           modules={allModules}
