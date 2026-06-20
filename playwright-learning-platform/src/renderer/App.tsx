@@ -73,6 +73,7 @@ export default function App() {
     setBookmarks,
     setAchievements,
     setUserStats,
+    setSidebarSection,
   } = useAppStore();
 
   const [loading, setLoading] = useState(true);
@@ -176,6 +177,11 @@ export default function App() {
     setSearchOpen(false);
   }, [setCurrentLesson, setSearchOpen]);
 
+  const handleOpenMobileSection = useCallback((section: Parameters<typeof setSidebarSection>[0]) => {
+    setSidebarSection(section);
+    if (!sidebarOpen) toggleSidebar();
+  }, [setSidebarSection, sidebarOpen, toggleSidebar]);
+
   if (loading) {
     return (
       <div className="h-screen w-screen flex items-center justify-center bg-background">
@@ -220,6 +226,17 @@ export default function App() {
           />
         </main>
       </div>
+
+      {/* Mobile quick navigation */}
+      <nav className="md:hidden fixed bottom-2 left-2 right-2 z-40 rounded-2xl border border-border bg-card/95 backdrop-blur-xl shadow-2xl shadow-black/20 px-2 py-2 no-print">
+        <div className="grid grid-cols-5 gap-1 text-[10px]">
+          <button onClick={() => handleOpenMobileSection('modules')} className="rounded-xl px-2 py-2 hover:bg-accent">📚<span className="block mt-0.5">Moduły</span></button>
+          <button onClick={() => setSearchOpen(true)} className="rounded-xl px-2 py-2 hover:bg-accent">🔎<span className="block mt-0.5">Szukaj</span></button>
+          <button onClick={() => handleOpenMobileSection('practice')} className="rounded-xl px-2 py-2 hover:bg-accent">🧪<span className="block mt-0.5">Praktyka</span></button>
+          <button onClick={() => handleOpenMobileSection('certificate')} className="rounded-xl px-2 py-2 hover:bg-accent">🎓<span className="block mt-0.5">Cert.</span></button>
+          <button onClick={() => handleOpenMobileSection('settings')} className="rounded-xl px-2 py-2 hover:bg-accent">⚙️<span className="block mt-0.5">Opcje</span></button>
+        </div>
+      </nav>
 
       {/* Search Dialog */}
       <SearchDialog

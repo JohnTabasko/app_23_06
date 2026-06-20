@@ -20,10 +20,23 @@ export function SearchDialog({ open, onOpenChange, modules, onSelectLesson }: Se
 
   const results = useMemo(() => {
     if (!query.trim()) {
-      return getAllLessons().slice(0, 8);
+      const recent = getAllLessons()
+        .map((item) => ({ ...item, accessedAt: useAppStore.getState().progress[`${item.module.id}-${item.lesson.id}`]?.lastAccessed }))
+        .filter((item) => item.accessedAt)
+        .sort((a, b) => new Date(b.accessedAt!).getTime() - new Date(a.accessedAt!).getTime())
+        .slice(0, 5);
+      return recent.length > 0 ? recent : getAllLessons().slice(0, 8);
     }
-    return searchLessons(query).slice(0, 10);
+    return searchLessons(query).slice(0, 12);
   }, [query]);
+
+  const groupedResults = useMemo(() => {
+    const groups = new Map<number, typeof results>();
+    for (const item of results) {
+      groups.set(item.module.id, [...(groups.get(item.module.id) ?? []), item]);
+    }
+    return [...groups.entries()].map(([moduleId, items]) => ({ moduleId, items }));
+  }, [results]);
 
   useEffect(() => {
     if (open) {
@@ -66,7 +79,7 @@ export function SearchDialog({ open, onOpenChange, modules, onSelectLesson }: Se
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Szukaj lekcji, tematów, tagów..."
+            placeholder="Szukaj lekcji, modułów, tagów..."
             className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/50"
           />
           <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-secondary rounded border border-border text-muted-foreground">
@@ -75,6 +88,11 @@ export function SearchDialog({ open, onOpenChange, modules, onSelectLesson }: Se
         </div>
 
         {/* Results */}
+        {!query.trim() && (
+          <div className="px-4 py-2 text-[11px] text-muted-foreground border-b border-border/60">
+            {results.some((item) => useAppStore.getState().progress[`${item.module.id}-${item.lesson.id}`]?.lastAccessed) ? 'Ostatnio otwierane lekcje' : 'Propozycje na start'}
+          </div>
+        )}
         <div className="max-h-96 overflow-y-auto">
           {results.length === 0 ? (
             <div className="px-4 py-8 text-center text-sm text-muted-foreground">
@@ -83,51 +101,47 @@ export function SearchDialog({ open, onOpenChange, modules, onSelectLesson }: Se
               <p className="text-xs mt-1">Spróbuj innych słów kluczowych</p>
             </div>
           ) : (
-            results.map(({ module, lesson }, index) => {
-              const completed = isLessonCompleted(module.id, lesson.id);
-              return (
-                <button
-                  key={`${module.id}-${lesson.id}`}
-                  onClick={() => onSelectLesson(module.id, lesson.id)}
-                  onMouseEnter={() => setSelectedIndex(index)}
-                  className={cn(
-                    'w-full flex items-center gap-3 px-4 py-3 text-left transition-colors',
-                    selectedIndex === index ? 'bg-accent' : 'hover:bg-accent/50'
-                  )}
-                >
-                  <span className="text-xl shrink-0">{module.icon}</span>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium truncate">{lesson.title}</span>
-                      {completed && (
-                        <span className="text-[10px] px-1 py-0.5 rounded bg-green-500/10 text-green-500 shrink-0">
-                          ✓
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                        <BookOpen size={10} />
-                        Moduł {module.id}
-                      </span>
-                      <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                        <Clock size={10} />
-                        {lesson.duration}
-                      </span>
-                      <span className={cn(
-                        'text-[10px] px-1 py-0.5 rounded',
-                        lesson.difficulty === 'beginner' ? 'bg-green-500/10 text-green-600' :
-                        lesson.difficulty === 'intermediate' ? 'bg-blue-500/10 text-blue-500' :
-                        'bg-purple-500/10 text-purple-500'
-                      )}>
-                        {lesson.difficulty === 'beginner' ? 'Podstawowy' : lesson.difficulty === 'intermediate' ? 'Średni' : 'Zaawansowany'}
-                      </span>
-                    </div>
+            (() => {
+              let flatIndex = 0;
+              return groupedResults.map((group) => (
+                <div key={group.moduleId}>
+                  <div className="sticky top-0 z-10 bg-popover/95 backdrop-blur px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground border-b border-border/60">
+                    {group.items[0]?.module.icon} Moduł {group.moduleId} · {group.items[0]?.module.title}
                   </div>
-                  <ChevronRight size={14} className="text-muted-foreground shrink-0" />
-                </button>
-              );
-            })
+                  {group.items.map(({ module, lesson }) => {
+                    const index = flatIndex++;
+                    const completed = isLessonCompleted(module.id, lesson.id);
+                    return (
+                      <button
+                        key={`${module.id}-${lesson.id}`}
+                        onClick={() => onSelectLesson(module.id, lesson.id)}
+                        onMouseEnter={() => setSelectedIndex(index)}
+                        className={cn(
+                          'w-full flex items-center gap-3 px-4 py-3 text-left transition-all',
+                          selectedIndex === index ? 'bg-primary/10 text-primary' : 'hover:bg-accent/50'
+                        )}
+                      >
+                        <span className="text-xl shrink-0">{module.icon}</span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium truncate">{lesson.title}</span>
+                            {completed && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-green-500/10 text-green-500 shrink-0">Zaliczone</span>}
+                          </div>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            <span className="text-[10px] text-muted-foreground flex items-center gap-1"><BookOpen size={10} /> Lekcja {lesson.id}</span>
+                            <span className="text-[10px] text-muted-foreground flex items-center gap-1"><Clock size={10} /> {lesson.duration}</span>
+                            <span className={cn('text-[10px] px-1 py-0.5 rounded', lesson.difficulty === 'beginner' ? 'bg-green-500/10 text-green-600' : lesson.difficulty === 'intermediate' ? 'bg-blue-500/10 text-blue-500' : 'bg-purple-500/10 text-purple-500')}>
+                              {lesson.difficulty === 'beginner' ? 'Podstawowy' : lesson.difficulty === 'intermediate' ? 'Średni' : 'Zaawansowany'}
+                            </span>
+                          </div>
+                        </div>
+                        <ChevronRight size={14} className="text-muted-foreground shrink-0" />
+                      </button>
+                    );
+                  })}
+                </div>
+              ));
+            })()
           )}
         </div>
 

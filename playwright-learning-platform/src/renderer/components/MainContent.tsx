@@ -85,10 +85,11 @@ function CourseDashboard({ modules }: { modules: Module[] }) {
         <div className="absolute right-6 top-6 hidden md:block text-7xl opacity-20">🎭</div>
       </section>
 
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
+      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mt-5">
         <div className="rounded-2xl border border-border bg-card/80 p-4"><GraduationCap className="text-primary mb-2" size={20} /><div className="text-2xl font-bold">{completed}/{totalLessons}</div><div className="text-xs text-muted-foreground">ukończonych lekcji</div></div>
         <div className="rounded-2xl border border-border bg-card/80 p-4"><TrendingUp className="text-primary mb-2" size={20} /><div className="text-2xl font-bold">{percentage}%</div><div className="text-xs text-muted-foreground">postępu kursu</div></div>
         <div className="rounded-2xl border border-border bg-card/80 p-4"><Target className="text-primary mb-2" size={20} /><div className="text-2xl font-bold">6</div><div className="text-xs text-muted-foreground">zadań egzaminu praktycznego</div></div>
+        <div className="rounded-2xl border border-border bg-card/80 p-4"><Clock className="text-primary mb-2" size={20} /><div className="text-sm font-semibold truncate">{nextLesson ? nextLesson.lesson.title : 'Kurs ukończony'}</div><div className="text-xs text-muted-foreground mt-1">najbliższy cel</div></div>
       </section>
 
       <section className="mt-6">
@@ -127,7 +128,7 @@ export function MainContent({ modules, currentModuleId, currentLessonId }: MainC
   } = useAppStore();
 
   const [showNotes, setShowNotes] = useState(false);
-  const [focusMode, setFocusMode] = useState(false);
+  const [focusMode, setFocusMode] = useState(() => window.localStorage.getItem('reader-focus-mode') === 'true');
 
   const currentModule = useMemo(
     () => modules.find((m) => m.id === currentModuleId),
@@ -156,6 +157,10 @@ export function MainContent({ modules, currentModuleId, currentLessonId }: MainC
       cancelled = true;
     };
   }, [currentModuleId, currentLessonId]);
+
+  useEffect(() => {
+    window.localStorage.setItem('reader-focus-mode', String(focusMode));
+  }, [focusMode]);
 
   const bookmarkKey = currentModuleId && currentLessonId
     ? `${currentModuleId}-${currentLessonId}`
