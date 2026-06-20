@@ -40,19 +40,19 @@ export function TopBar({ theme, onToggleTheme, onToggleSidebar, onOpenSearch, si
   };
 
   return (
-    <header className="h-12 flex items-center justify-between border-b border-border bg-card px-3 shrink-0 select-none">
+    <header className="h-14 flex items-center justify-between border-b border-border/70 bg-card/85 backdrop-blur-xl px-4 shrink-0 select-none shadow-sm">
       <div className="flex items-center gap-2">
         <button
           onClick={onToggleSidebar}
-          className="p-1.5 rounded-md hover:bg-accent transition-colors"
+          className="p-2 rounded-xl hover:bg-accent transition-colors"
           title={`${sidebarOpen ? 'Ukryj' : 'Pokaż'} panel boczny (Ctrl+B)`}
         >
           <Menu size={18} />
         </button>
 
         <div className="flex items-center gap-2 ml-1">
-          <span className="text-lg">🎭</span>
-          <span className="font-semibold text-sm hidden sm:inline">Playwright Learning Platform</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-lg shadow-inner">🎭</span>
+          <span className="font-semibold text-sm hidden sm:inline tracking-tight">Playwright Learning Platform</span>
           {currentModuleId && currentLessonId && (
             <>
               <ChevronRight size={14} className="text-muted-foreground hidden sm:block" />
@@ -68,7 +68,7 @@ export function TopBar({ theme, onToggleTheme, onToggleSidebar, onOpenSearch, si
         {/* Search trigger */}
         <button
           onClick={onOpenSearch}
-          className="flex items-center gap-2 px-3 py-1.5 text-xs text-muted-foreground bg-secondary/50 rounded-md border border-border hover:bg-secondary transition-colors"
+          className="flex items-center gap-2 px-3 py-2 text-xs text-muted-foreground bg-secondary/60 rounded-xl border border-border/80 hover:bg-secondary hover:text-foreground transition-all min-w-[13rem] justify-between"
           title="Szukaj (Ctrl+K)"
         >
           <Search size={14} />
@@ -81,7 +81,7 @@ export function TopBar({ theme, onToggleTheme, onToggleSidebar, onOpenSearch, si
         {/* Export */}
         <button
           onClick={handleExport}
-          className="p-1.5 rounded-md hover:bg-accent transition-colors text-muted-foreground"
+          className="p-2 rounded-xl hover:bg-accent transition-colors text-muted-foreground hover:text-foreground"
           title="Eksportuj dane"
         >
           <Download size={16} />
@@ -90,7 +90,7 @@ export function TopBar({ theme, onToggleTheme, onToggleSidebar, onOpenSearch, si
         {/* Import */}
         <button
           onClick={handleImport}
-          className="p-1.5 rounded-md hover:bg-accent transition-colors text-muted-foreground"
+          className="p-2 rounded-xl hover:bg-accent transition-colors text-muted-foreground hover:text-foreground"
           title="Importuj dane"
         >
           <Upload size={16} />
@@ -99,7 +99,7 @@ export function TopBar({ theme, onToggleTheme, onToggleSidebar, onOpenSearch, si
         {/* Theme toggle */}
         <button
           onClick={onToggleTheme}
-          className="p-1.5 rounded-md hover:bg-accent transition-colors"
+          className="p-2 rounded-xl hover:bg-accent transition-colors"
           title={theme === 'dark' ? 'Tryb jasny' : 'Tryb ciemny'}
         >
           {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
@@ -108,10 +108,10 @@ export function TopBar({ theme, onToggleTheme, onToggleSidebar, onOpenSearch, si
         {/* Progress indicator */}
         <div className="hidden md:flex items-center gap-2 ml-2 pl-2 border-l border-border">
           <div className="flex flex-col items-end">
-            <span className="text-xs font-medium">{overallProgress}%</span>
-            <div className="w-24 h-1.5 bg-secondary rounded-full overflow-hidden">
+            <span className="text-[11px] font-semibold text-primary">{overallProgress}% kursu</span>
+            <div className="w-28 h-2 bg-secondary rounded-full overflow-hidden ring-1 ring-border/60">
               <div
-                className="h-full bg-primary rounded-full transition-all duration-500"
+                className="h-full progress-gradient rounded-full transition-all duration-500"
                 style={{ width: `${overallProgress}%` }}
               />
             </div>

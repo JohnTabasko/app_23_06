@@ -4,56 +4,56 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
+    --background: 250 40% 98%;
+    --foreground: 240 18% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 240 18% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 262 83% 58%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 262 83% 58%;
-    --radius: 0.5rem;
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
+    --popover-foreground: 240 18% 10%;
+    --primary: 263 84% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 250 35% 94%;
+    --secondary-foreground: 244 34% 20%;
+    --muted: 250 30% 94%;
+    --muted-foreground: 240 8% 43%;
+    --accent: 260 45% 92%;
+    --accent-foreground: 258 70% 32%;
+    --destructive: 0 72% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 250 24% 88%;
+    --input: 250 24% 88%;
+    --ring: 263 84% 58%;
+    --radius: 0.85rem;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 240 18% 18%;
+    --sidebar-accent: 260 45% 94%;
+    --sidebar-accent-foreground: 258 70% 32%;
   }
 
   .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 5.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 5.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 262 83% 58%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --background: 240 24% 7%;
+    --foreground: 240 24% 96%;
+    --card: 240 22% 10%;
+    --card-foreground: 240 24% 96%;
+    --popover: 240 24% 9%;
+    --popover-foreground: 240 24% 96%;
+    --primary: 263 88% 66%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 242 22% 15%;
+    --secondary-foreground: 240 24% 96%;
+    --muted: 242 20% 16%;
+    --muted-foreground: 240 10% 70%;
+    --accent: 263 38% 19%;
+    --accent-foreground: 263 90% 82%;
+    --destructive: 0 62% 42%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 262 83% 58%;
-    --sidebar-background: 240 5.9% 7%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --border: 242 18% 20%;
+    --input: 242 18% 20%;
+    --ring: 263 88% 66%;
+    --sidebar-background: 240 26% 9%;
+    --sidebar-foreground: 240 18% 94%;
+    --sidebar-accent: 263 35% 18%;
+    --sidebar-accent-foreground: 263 90% 82%;
   }
 }
 
@@ -61,9 +61,26 @@
   * {
     @apply border-border;
   }
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-feature-settings: "rlig" 1, "calt" 1;
+    background:
+      radial-gradient(circle at 15% 10%, hsl(var(--primary) / 0.10), transparent 28rem),
+      radial-gradient(circle at 85% 0%, hsl(220 90% 60% / 0.08), transparent 24rem),
+      hsl(var(--background));
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.28);
+  }
+
+  button, a, input, textarea, select {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
 }
 
@@ -167,4 +184,26 @@ code {
 
 .animate-checkmark {
   animation: checkmark 0.4s ease-out;
+}
+
+@layer components {
+  .app-surface {
+    @apply bg-card/85 backdrop-blur-xl border border-border/80 shadow-xl shadow-black/5 dark:shadow-black/30;
+  }
+
+  .nav-tile {
+    @apply rounded-xl border border-transparent px-2 py-2 text-[10px] transition-all duration-200;
+  }
+
+  .nav-tile-active {
+    @apply border-primary/30 bg-primary/10 text-primary shadow-sm shadow-primary/10;
+  }
+
+  .nav-tile-idle {
+    @apply text-muted-foreground hover:border-border hover:bg-accent/60 hover:text-foreground;
+  }
+
+  .progress-gradient {
+    @apply bg-gradient-to-r from-violet-500 via-fuchsia-500 to-sky-400;
+  }
 }

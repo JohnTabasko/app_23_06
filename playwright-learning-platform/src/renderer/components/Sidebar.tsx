@@ -58,34 +58,46 @@ export function Sidebar({ modules, currentModuleId, currentLessonId, onSelectLes
   if (!isOpen) return null;
 
   return (
-    <aside className="w-64 flex flex-col border-r border-border bg-sidebar shrink-0">
-      <div className="flex border-b border-border px-1 pt-1 gap-0.5 overflow-x-auto">
+    <aside className="w-80 flex flex-col rounded-2xl app-surface shrink-0 overflow-hidden">
+      <div className="border-b border-border/70 p-3">
+        <div className="mb-2 flex items-center justify-between px-1">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Nawigacja</span>
+          <span className="text-[10px] text-muted-foreground">{modules.length} modułów</span>
+        </div>
+        <div className="grid grid-cols-4 gap-1.5">
         {sections.map((section) => (
-          <button key={section.id} onClick={() => setSidebarSection(section.id)}
-            className={cn('flex flex-col items-center gap-0.5 py-2 rounded-t-md text-[10px] transition-colors shrink-0',
-              sidebarSection === section.id ? 'bg-background text-foreground border-b-2 border-primary' : 'text-muted-foreground hover:text-foreground hover:bg-accent/50')}>
+          <button
+            key={section.id}
+            onClick={() => setSidebarSection(section.id)}
+            title={section.label}
+            className={cn(
+              'nav-tile flex flex-col items-center gap-1',
+              sidebarSection === section.id ? 'nav-tile-active' : 'nav-tile-idle'
+            )}
+          >
             {section.icon}
-            <span className="hidden lg:inline">{section.label}</span>
+            <span className="max-w-full truncate">{section.label}</span>
           </button>
         ))}
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto">
         {sidebarSection === 'modules' && (
-          <div className="py-2">
+          <div className="p-2 space-y-1">
             {modules.map((module) => {
               const progress = getModuleProgress(module.id, module.lessons.length);
               const isExpanded = expandedModules.has(module.id);
               return (
                 <div key={module.id} className="mb-0.5">
                   <button onClick={() => toggleModule(module.id)}
-                    className={cn('w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent/50 transition-colors', currentModuleId === module.id && 'bg-accent')}>
+                    className={cn('w-full flex items-center gap-2 px-3 py-2.5 text-sm rounded-xl hover:bg-accent/60 transition-all', currentModuleId === module.id && 'bg-primary/10 text-primary ring-1 ring-primary/20')}>
                     {isExpanded ? <ChevronDown size={14} className="text-muted-foreground shrink-0" /> : <ChevronRight size={14} className="text-muted-foreground shrink-0" />}
                     <span className="mr-1">{module.icon}</span>
                     <div className="flex-1 text-left min-w-0">
                       <div className="font-medium text-xs truncate">{module.title}</div>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <div className="flex-1 h-1 bg-secondary rounded-full overflow-hidden"><div className="h-full bg-primary rounded-full transition-all" style={{ width: `${progress}%` }} /></div>
+                        <div className="flex-1 h-1.5 bg-secondary rounded-full overflow-hidden"><div className="h-full progress-gradient rounded-full transition-all" style={{ width: `${progress}%` }} /></div>
                         <span className="text-[10px] text-muted-foreground">{progress}%</span>
                       </div>
                     </div>
@@ -97,8 +109,8 @@ export function Sidebar({ modules, currentModuleId, currentLessonId, onSelectLes
                         const isCurrent = currentModuleId === module.id && currentLessonId === lesson.id;
                         return (
                           <button key={lesson.id} onClick={() => onSelectLesson(module.id, lesson.id)}
-                            className={cn('w-full flex items-center gap-2 px-3 py-1.5 text-xs transition-colors rounded-md mx-1 my-0.5',
-                              isCurrent ? 'bg-primary/10 text-primary font-medium' : 'hover:bg-accent/50 text-muted-foreground')}>
+                            className={cn('w-full flex items-center gap-2 px-3 py-2 text-xs transition-all rounded-xl mx-1 my-0.5',
+                              isCurrent ? 'bg-primary/10 text-primary font-medium ring-1 ring-primary/20' : 'hover:bg-accent/50 text-muted-foreground hover:text-foreground')}>
                             {completed ? <CheckCircle2 size={14} className="text-green-500 shrink-0" /> : <Circle size={14} className="text-muted-foreground/50 shrink-0" />}
                             <span className="flex-1 text-left truncate">{lesson.title}</span>
                             <span className="text-[10px] text-muted-foreground shrink-0">{lesson.duration}</span>
@@ -171,10 +183,10 @@ export function Sidebar({ modules, currentModuleId, currentLessonId, onSelectLes
         </Suspense>
       </div>
 
-      <div className="p-3 border-t border-border">
+      <div className="p-4 border-t border-border/70 bg-background/30">
         <div className="flex items-center gap-2">
           <div className="flex-1 h-1.5 bg-secondary rounded-full overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-primary to-purple-400 rounded-full transition-all duration-500"
+            <div className="h-full progress-gradient rounded-full transition-all duration-500"
               style={{ width: `${(() => { let total=0,completed=0; for(const m of modules) for(const l of m.lessons) { total++; if(isLessonCompleted(m.id,l.id)) completed++; } return total>0?Math.round((completed/total)*100):0; })()}%` }} />
           </div>
           <span className="text-[10px] text-muted-foreground">
