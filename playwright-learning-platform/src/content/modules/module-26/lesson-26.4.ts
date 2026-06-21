@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory26_4 from './lesson-26.4.md?raw';
 
 export const lesson26_4: Lesson = {
   "id": "26.4",
   "moduleId": 26,
-  "title": "Permissions, deep links i offline mode",
-  "duration": "135 min",
-  "description": "Testowanie uprawnień systemowych, push notifications, deep linków, utraty sieci, cache lokalnego i synchronizacji po powrocie online.",
+  "title": "Uprawnienia, linki głębokie i tryb offline",
+  "duration": "6-8 godz.",
+  "description": "Testowanie uprawnień systemowych, powiadomienia push, deep linków, utraty sieci, cache lokalnego i synchronizacji po powrocie online.",
   "order": 4,
   "difficulty": "advanced",
   "tags": [
@@ -18,7 +19,7 @@ export const lesson26_4: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz testować przepływy zależne od systemu operacyjnego: uprawnienia, deep linki, powiadomienia, tryb offline i synchronizację danych po odzyskaniu sieci.",
-    "theory": "# Permissions, deep links i offline mode\n\n## 1. System operacyjny jako uczestnik testu\n\nW aplikacjach mobilnych system operacyjny nie jest tłem. Jest aktywnym uczestnikiem: pyta o uprawnienia, dostarcza powiadomienia, obsługuje deep linki, ogranicza działanie w tle i zarządza siecią. Test, który ignoruje system, nie pokrywa realnego doświadczenia użytkownika.\n\n## 2. Uprawnienia\n\nUprawnienia należy testować w kilku wariantach: pierwsze pytanie, zgoda, odmowa, późniejsza zmiana w ustawieniach, brak uprawnienia po aktualizacji aplikacji. Aplikacja powinna wyjaśniać, po co potrzebuje dostępu, i łagodnie obsługiwać odmowę.\n\n## 3. Deep links\n\nDeep link może prowadzić do szczegółów zamówienia, resetu hasła, zaproszenia do organizacji lub płatności. Test powinien sprawdzić link dla użytkownika zalogowanego, niezalogowanego, bez uprawnień i z nieistniejącym zasobem.\n\n## 4. Push notifications\n\nPowiadomienie jest wejściem do aplikacji z zewnątrz. Trzeba sprawdzić treść, routing po kliknięciu, zachowanie przy wygasłej sesji i brak duplikatów.\n\n## 5. Offline mode i synchronizacja\n\nTryb offline wymaga jasnej strategii: co można zrobić bez sieci, co jest blokowane, jak użytkownik widzi status, jak dane synchronizują się po powrocie online i jak rozwiązywane są konflikty.\n\n## 6. Case study: aplikacja kurierska\n\nKurier skanuje paczkę w magazynie bez stabilnej sieci. Aplikacja zapisuje zdarzenie lokalnie, pokazuje status „oczekuje na synchronizację”, a po powrocie online wysyła dane. Test musi sprawdzić lokalny zapis, komunikat UI, synchronizację, brak duplikatu i obsługę konfliktu.\n\n## 7. Podsumowanie\n\nNajtrudniejsze błędy mobilne pojawiają się na styku aplikacji i systemu: uprawnienia, linki, powiadomienia, offline. Profesjonalna strategia testów mobilnych musi obejmować te granice, nie tylko ekrany aplikacji.\n",
+    "theory": theory26_4,
     "codeExamples": [
       "// Pseudokod testu deep linku.\nawait device.openDeepLink('myapp://orders/ord-123');\nawait expect(app.getByText('Szczegóły zamówienia')).toBeVisible();\nawait expect(app.getByText('ord-123')).toBeVisible();\n",
       "// Pseudokod offline sync.\nawait device.setNetwork('offline');\nawait app.scanPackage('PKG-1');\nawait expect(app.getByText('Oczekuje na synchronizację')).toBeVisible();\n\nawait device.setNetwork('online');\nawait expect.poll(() => api.packageStatus('PKG-1')).toBe('synced');\n"
@@ -27,7 +28,7 @@ export const lesson26_4: Lesson = {
       {
         "id": "ex-26-4-1",
         "title": "Macierz urządzeń",
-        "description": "Dla tematu „Permissions, deep links i offline mode” zaprojektuj minimalną macierz urządzeń, systemów i rozdzielczości opartą na ryzyku."
+        "description": "Dla tematu „Uprawnienia, linki głębokie i tryb offline” zaprojektuj minimalną macierz urządzeń, systemów i rozdzielczości opartą na ryzyku."
       },
       {
         "id": "ex-26-4-2",
@@ -58,9 +59,9 @@ export const lesson26_4: Lesson = {
     "quiz": [
       {
         "id": "q26-4-1",
-        "question": "Czym różni się mobile web od aplikacji native?",
+        "question": "Czym różni się mobile web od aplikacji natywne?",
         "options": [
-          "Mobile web działa w przeglądarce, native korzysta z API systemu i jest instalowana jako aplikacja",
+          "Mobile web działa w przeglądarce, natywne korzysta z API systemu i jest instalowana jako aplikacja",
           "Niczym",
           "Native zawsze jest stroną HTML",
           "Mobile web nie wymaga sieci"
@@ -130,7 +131,7 @@ export const lesson26_4: Lesson = {
       },
       {
         "id": "q26-4-7",
-        "question": "Co odróżnia dobry test offline mode?",
+        "question": "Co odróżnia dobry test tryb offline?",
         "options": [
           "Jawnie przełącza sieć, sprawdza komunikat i synchronizację po powrocie online",
           "Dodaje sleep",
@@ -142,7 +143,7 @@ export const lesson26_4: Lesson = {
       },
       {
         "id": "q26-4-8",
-        "question": "Najważniejsza zasada lekcji „Permissions, deep links i offline mode” to:",
+        "question": "Najważniejsza zasada lekcji „Uprawnienia, linki głębokie i tryb offline” to:",
         "options": [
           "Testy mobilne muszą kontrolować urządzenie, system i stan aplikacji",
           "Wystarczy jeden emulator",
@@ -179,7 +180,7 @@ export const lesson26_4: Lesson = {
       "Macierz urządzeń powinna wynikać z danych użytkowników i ryzyka, nie z listy wszystkich możliwych modeli.",
       "Emulator jest świetny do szybkiej informacji zwrotnej, ale realne urządzenie ujawnia problemy sprzętowe, sieciowe i systemowe.",
       "W testach mobilnych szczególnie dbaj o stan aplikacji: uprawnienia, pamięć, sieć, sesję i dane lokalne.",
-      "Każdy test deep linku, offline mode lub push notification powinien mieć jawny setup i cleanup stanu urządzenia."
+      "Każdy test deep linku, tryb offline lub push notification powinien mieć jawny setup i cleanup stanu urządzenia."
     ],
     "commonMistakes": [
       {
@@ -195,8 +196,8 @@ export const lesson26_4: Lesson = {
         "solution": "Czyść dane aplikacji, resetuj sesję i jawnie ustawiaj warunki początkowe."
       },
       {
-        "mistake": "Mylenie mobile web z native",
-        "solution": "Dobierz narzędzia i strategię do typu aplikacji: RWD/PWA, hybrid albo native."
+        "mistake": "Mylenie mobile web z natywne",
+        "solution": "Dobierz narzędzia i strategię do typu aplikacji: RWD/PWA, hybrydowe albo natywne."
       }
     ]
   }

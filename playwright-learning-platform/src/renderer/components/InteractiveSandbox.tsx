@@ -8,7 +8,7 @@ interface SandboxTemplate {
   description: string;
   icon: React.ReactNode;
   initialCode: string;
-  expectedOutput?: string;
+  expectedWynik?: string;
   hints?: string[];
 }
 
@@ -35,7 +35,7 @@ test('pierwszy test', async ({ page }) => {
 
   console.log('Test zakonczony pomyslnie!');
 });`,
-    expectedOutput: 'Test zakonczony pomyslnie!',
+    expectedWynik: 'Test zakonczony pomyslnie!',
     hints: ['Uzyj page.goto() do nawigacji', 'expect(page).toHaveTitle() sprawdza tytul', 'page.locator() znajduje element na stronie'],
   },
   {
@@ -238,7 +238,7 @@ type LogEntry = { type: 'log' | 'error' | 'warn'; text: string; time: string };
 export function InteractiveSandbox() {
   const [selectedTemplate, setSelectedTemplate] = useState<string>(templates[0].id);
   const [code, setCode] = useState(templates[0].initialCode);
-  const [output, setOutput] = useState<LogEntry[]>([]);
+  const [output, setWynik] = useState<LogEntry[]>([]);
   const [isRunning, setIsRunning] = useState(false);
   const [hintIndex, setHintIndex] = useState<Record<string, number>>({});
   const outputRef = useRef<HTMLDivElement>(null);
@@ -251,13 +251,13 @@ export function InteractiveSandbox() {
     if (tmpl) {
       setCode(tmpl.initialCode);
     }
-    setOutput([]);
+    setWynik([]);
   };
 
   const handleReset = () => {
     const tmpl = templates.find(t => t.id === selectedTemplate);
     if (tmpl) setCode(tmpl.initialCode);
-    setOutput([]);
+    setWynik([]);
   };
 
   const handleCopy = async () => {
@@ -266,12 +266,12 @@ export function InteractiveSandbox() {
 
   const addLog = (type: LogEntry['type'], text: string) => {
     const time = new Date().toLocaleTimeString();
-    setOutput(prev => [...prev, { type, text, time }]);
+    setWynik(prev => [...prev, { type, text, time }]);
   };
 
   const handleRun = useCallback(async () => {
     setIsRunning(true);
-    setOutput([]);
+    setWynik([]);
     const startTime = Date.now();
 
     addLog('log', '\ud83d\ude80 Uruchamianie kodu...');
@@ -376,8 +376,8 @@ export function InteractiveSandbox() {
       addLog('log', '\u2501'.repeat(40));
       addLog('log', '\u2705 Wszystkie testy przeszly pomyslnie! (' + (elapsed / 1000).toFixed(1) + 's)');
 
-      if (currentTemplate.expectedOutput) {
-        addLog('log', '\ud83c\udfaf Oczekiwany wynik: ' + currentTemplate.expectedOutput);
+      if (currentTemplate.expectedWynik) {
+        addLog('log', '\ud83c\udfaf Oczekiwany wynik: ' + currentTemplate.expectedWynik);
       }
     } catch (err) {
       addLog('error', '\u274c Blad: ' + (err instanceof Error ? err.message : String(err)));
@@ -451,7 +451,7 @@ export function InteractiveSandbox() {
         )}
       </div>
 
-      {/* Editor + Output */}
+      {/* Editor + Wynik */}
       <div className="flex-1 flex overflow-hidden">
         {/* Code editor */}
         <div className="flex-1 flex flex-col border-r border-border">
@@ -477,12 +477,12 @@ export function InteractiveSandbox() {
           />
         </div>
 
-        {/* Output panel */}
+        {/* Wynik panel */}
         <div className="w-80 flex flex-col shrink-0">
           <div className="flex items-center justify-between px-3 py-1 border-b border-border bg-card/30 shrink-0">
             <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Konsola</span>
             <div className="flex items-center gap-0.5">
-              <button onClick={() => setOutput([])} className="p-1 rounded hover:bg-accent text-muted-foreground" title="Wyczysc">
+              <button onClick={() => setWynik([])} className="p-1 rounded hover:bg-accent text-muted-foreground" title="Wyczysc">
                 <Trash2 size={12} />
               </button>
               <button onClick={handleRun} disabled={isRunning}

@@ -6,7 +6,7 @@ import { lesson3_4 } from './lesson-3.4';
 
 export const module3: Module = {
   id: 3,
-  title: 'Assertions i Weryfikacje',
+  title: 'Asercje i weryfikacje',
   description: 'Opanuj web-first assertions, API testing, custom matchers i helper functions',
   duration: '15-18 godzin',
   level: 'beginner',

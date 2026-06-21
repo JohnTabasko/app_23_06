@@ -6,7 +6,19 @@ import { cn } from '@lib/utils';
 
 const DEFAULT_TEMPLATES = [
   {
-    name: 'Podstawowy test',
+    name: 'Szybki test API',
+    code: `import { test, expect } from '@playwright/test';
+
+test('rzeczywisty test API bez uruchamiania przeglądarki', async ({ request }) => {
+  const response = await request.get('https://example.com');
+
+  expect(response.status()).toBe(200);
+  console.log('Status odpowiedzi:', response.status());
+  console.log('✅ Ten wynik pochodzi z rzeczywistego uruchomienia Playwright.');
+});`,
+  },
+  {
+    name: 'Podstawowy test UI',
     code: `import { test, expect } from '@playwright/test';
 
 test('podstawowy test nawigacji', async ({ page }) => {
@@ -49,7 +61,7 @@ test('interakcje z formularzem', async ({ page }) => {
 });`,
   },
   {
-    name: 'API Testing',
+    name: 'Testowanie API',
     code: `import { test, expect } from '@playwright/test';
 
 test('test API endpoint', async ({ request }) => {
@@ -66,11 +78,11 @@ test('test API endpoint', async ({ request }) => {
   expect(body).toHaveProperty('body');
   
   console.log('✅ API test zakończony!');
-  console.log('📦 Response:', JSON.stringify(body, null, 2));
+  console.log('📦 Odpowiedź:', JSON.stringify(body, null, 2));
 });`,
   },
   {
-    name: 'Mobile emulation',
+    name: 'Emulacja urządzenia mobilnego',
     code: `import { test, expect, devices } from '@playwright/test';
 
 test.use({
@@ -83,7 +95,7 @@ test('test na urządzeniu mobilnym', async ({ page }) => {
   
   // Sprawdź viewport mobilny
   const viewport = page.viewportSize();
-  console.log(\`📱 Viewport: \${viewport?.width}x\${viewport?.height}\`);
+  console.log(\`📱 Obszar widoku: \${viewport?.width}x\${viewport?.height}\`);
   
   // Sprawdź czy działa touch
   await expect(page.locator('h1')).toBeVisible();
@@ -101,38 +113,43 @@ export function Playground() {
 
   const handleRun = useCallback(async () => {
     setExecuting(true);
-    setPlaygroundOutput('⏳ Uruchamianie testu...\n');
+    setPlaygroundOutput('⏳ Uruchamianie prawdziwego testu Playwright...\n');
 
-    // Simulate running the test (in a real app, this would execute in a sandbox)
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    try {
+      const result = await window.electronAPI?.runPlaygroundTest(playgroundCode);
 
-    setPlaygroundOutput(
-      `🔍 Analizowanie kodu testowego...
+      if (!result) {
+        setPlaygroundOutput(
+          '❌ Nie można uruchomić testu, ponieważ API Electron nie jest dostępne.\n' +
+          'Uruchom aplikację jako aplikację Electron, a nie jako sam podgląd renderera w przeglądarce.'
+        );
+        return;
+      }
 
-📋 Znaleziono testy:
-  - test() definicja znaleziona
-  - Asercje: expect() ✓
-  - Importy: @playwright/test ✓
+      const statusIcon = result.success ? '✅' : '❌';
+      const statusText = result.success ? 'TEST ZAKOŃCZONY SUKCESEM' : 'TEST ZAKOŃCZONY BŁĘDEM';
+      const duration = `${(result.durationMs / 1000).toFixed(2)} s`;
+      const timeoutLine = result.timedOut ? '\n⏱️ Test został przerwany po przekroczeniu limitu czasu procesu.' : '';
+      const errorLine = result.error ? `\n🚨 Błąd uruchomienia: ${result.error}\n` : '';
 
-⚡ Symulacja wykonania (Playground działa w trybie edukacyjnym):
-
-  ✓ page.goto() - nawigacja
-  ✓ expect(page).toHaveTitle() - asercja tytułu
-  ✓ locator.isVisible() - sprawdzenie elementu
-
-✅ Test przeszedłby pomyślnie!
-
-💡 Wskazówki:
-  • W rzeczywistej aplikacji ten kod uruchomiłby prawdziwy test Playwright
-  • Użyj 'npx playwright test' aby uruchomić test lokalnie
-  • Skopiuj kod do swojego projektu aby wypróbować na żywo
-
-📊 Statystyki:
-  • Liczba testów: 1
-  • Liczba asercji: 3
-  • Szacowany czas wykonania: ~2-3 sekundy`
-    );
-    setExecuting(false);
+      setPlaygroundOutput(
+        `${statusIcon} ${statusText}\n` +
+        `Kod wyjścia procesu: ${result.exitCode ?? 'brak'}\n` +
+        `Czas wykonania: ${duration}${timeoutLine}\n` +
+        `Plik testu: ${result.testFile}\n` +
+        `Katalog artefaktów: ${result.runDir}\n` +
+        `Polecenie: ${result.command}\n` +
+        `${errorLine}\n` +
+        `--- STDOUT ---\n${result.stdout || '(brak danych na standardowym wyjściu)'}\n\n` +
+        `--- STDERR ---\n${result.stderr || '(brak danych na standardowym wyjściu błędów)'}\n`
+      );
+    } catch (error) {
+      setPlaygroundOutput(
+        `❌ Nie udało się uruchomić testu.\n${error instanceof Error ? error.message : String(error)}`
+      );
+    } finally {
+      setExecuting(false);
+    }
   }, [playgroundCode, setPlaygroundOutput]);
 
   const handleReset = () => {
@@ -236,11 +253,11 @@ export function Playground() {
           </div>
         </div>
 
-        {/* Output panel */}
+        {/* Wynik panel */}
         <div className="lg:w-96 xl:w-112 flex flex-col border-t lg:border-t-0 lg:border-l border-border bg-card">
           <div className="flex items-center gap-2 px-3 py-1.5 border-b border-border shrink-0">
             <Terminal size={13} className="text-muted-foreground" />
-            <span className="text-xs font-medium text-muted-foreground">Output</span>
+            <span className="text-xs font-medium text-muted-foreground">Wynik</span>
           </div>
           <div className="flex-1 overflow-auto p-4">
             {playgroundOutput ? (
@@ -251,7 +268,7 @@ export function Playground() {
               <div className="h-full flex items-center justify-center">
                 <div className="text-center text-muted-foreground">
                   <Bug size={32} className="mx-auto mb-2 opacity-30" />
-                  <p className="text-xs">Kliknij "Uruchom" aby zobaczyć output</p>
+                  <p className="text-xs">Kliknij „Uruchom”, aby zobaczyć wynik</p>
                   <p className="text-[10px] mt-1 opacity-50">Edytuj kod w panelu po lewej</p>
                 </div>
               </div>

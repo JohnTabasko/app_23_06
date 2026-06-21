@@ -114,7 +114,18 @@ export interface UserStats {
   totalTimeSpent: number;
 }
 
-// ============ UI Types ============
+export interface ExerciseResultRow {
+  module_id: number;
+  lesson_id: string;
+  exercise_id: string;
+  score: number;
+  passed_checks: string;
+  answer?: string | null;
+  completed: number;
+  updated_at: string;
+}
+
+// ============ Typy interfejsu użytkownika ============
 
 export type ThemeMode = 'light' | 'dark';
 export type FontSize = 'small' | 'medium' | 'large';
@@ -180,8 +191,33 @@ export interface ElectronAPI {
     updatedAt: string | null;
   }>;
 
+  saveExerciseResult: (data: {
+    moduleId: number;
+    lessonId: string;
+    exerciseId: string;
+    score: number;
+    passedChecks: string[];
+    answer?: string;
+  }) => Promise<{ success: boolean; updatedAt: string }>;
+  getExerciseResult: (moduleId: number, lessonId: string, exerciseId: string) => Promise<ExerciseResultRow | null>;
+  getExerciseResultsForLesson: (moduleId: number, lessonId: string) => Promise<ExerciseResultRow[]>;
+  getAllExerciseResults: () => Promise<ExerciseResultRow[]>;
+
   exportData: () => Promise<{ success: boolean; path?: string }>;
   importData: () => Promise<{ success: boolean; error?: string }>;
+
+  runPlaygroundTest: (code: string) => Promise<{
+    success: boolean;
+    exitCode: number | null;
+    timedOut: boolean;
+    durationMs: number;
+    stdout: string;
+    stderr: string;
+    command: string;
+    runDir: string;
+    testFile: string;
+    error?: string;
+  }>;
 
   openExternal: (url: string) => Promise<void>;
 }

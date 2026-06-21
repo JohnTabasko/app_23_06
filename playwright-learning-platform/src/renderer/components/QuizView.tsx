@@ -48,7 +48,7 @@ export function QuizView({ moduleId, lessonId, questions }: QuizViewProps) {
       setSubmitted(true);
       setShowExplanations(true);
 
-      // Save to DB
+      // Save to Baza danych
       await window.electronAPI?.saveQuizResult({
         moduleId,
         lessonId,

@@ -1,10 +1,11 @@
 import type { Lesson } from '../../../renderer/types';
+import theory1_4 from './lesson-1.4.md?raw';
 
 export const lesson1_4: Lesson = {
   "id": "1.4",
   "moduleId": 1,
-  "title": "Konfiguracja playwright.config.ts - Deep Dive",
-  "duration": "120 min",
+  "title": "Konfiguracja playwright.config.ts — omówienie szczegółowe",
+  "duration": "6-8 godz.",
   "description": "Timeouty, projekty, use, baseURL, trace, screenshoty, video, retries, workers, reportery i konfiguracja CI.",
   "order": 4,
   "difficulty": "beginner",
@@ -18,7 +19,7 @@ export const lesson1_4: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji rozumiesz najważniejsze opcje playwright.config.ts i potrafisz skonfigurować projekt pod lokalny development, CI, diagnostykę awarii i wieloprzeglądarkowość.",
-    "theory": "# Konfiguracja playwright.config.ts — Deep Dive\n\n## 1. Konfiguracja jako polityka testów\n\n`playwright.config.ts` nie jest plikiem technicznym do skopiowania z dokumentacji. To zapis decyzji zespołu: jakie przeglądarki wspieramy, ile czasu dajemy testom, kiedy robimy retry, jakie raporty publikujemy i jakie artefakty zbieramy przy awarii.\n\n## 2. use i baseURL\n\nSekcja `use` określa domyślne zachowanie testów: `baseURL`, trace, screenshoty, video, viewport, locale, storageState. `baseURL` pozwala pisać `page.goto('/login')` zamiast pełnego adresu, co ułatwia zmianę środowiska.\n\n## 3. Projekty\n\nProjects pozwalają uruchamiać ten sam zestaw testów w różnych konfiguracjach: Chromium, Firefox, WebKit, mobile viewport, zalogowany użytkownik, różne locale. Nie każdy test musi działać we wszystkich projektach; strategia powinna wynikać z ryzyka.\n\n## 4. Retries i workers\n\nRetries pomagają przy przejściowych problemach, ale mogą maskować flaky testy. W CI często ustawiamy `retries: 2`, lokalnie `0`. Workers kontrolują równoległość; zbyt duża równoległość może przeciążyć środowisko lub dane testowe.\n\n## 5. Trace, screenshoty i video\n\nDobra diagnostyka jest bezcenna. `trace: 'retain-on-failure'`, screenshoty na awarii i raport HTML powinny być standardem. Nie warto jednak nagrywać wszystkiego zawsze, jeśli koszt jest wysoki.\n\n## 6. Reportery\n\nReporter HTML pomaga lokalnie i w artefaktach. JUnit jest przydatny dla CI. JSON może zasilać własne dashboardy. Konfiguracja reporterów powinna odpowiadać odbiorcom raportów.\n\n## 7. Podsumowanie\n\nKonfiguracja Playwright jest sercem frameworka. Każda opcja powinna mieć powód. Jeśli nikt nie wie, dlaczego timeout wynosi 90 sekund, to prawdopodobnie jest to dług techniczny.\n",
+    "theory": theory1_4,
     "codeExamples": [
       "import { defineConfig, devices } from '@playwright/test';\n\nexport default defineConfig({\n  testDir: './tests',\n  timeout: 30_000,\n  retries: process.env.CI ? 2 : 0,\n  workers: process.env.CI ? 4 : undefined,\n  reporter: [['html'], ['junit', { outputFile: 'test-results/junit.xml' }]],\n  use: {\n    baseURL: process.env.BASE_URL ?? 'http://localhost:3000',\n    trace: 'retain-on-failure',\n    screenshot: 'only-on-failure',\n    video: 'retain-on-failure',\n  },\n  projects: [\n    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },\n    { name: 'webkit', use: { ...devices['Desktop Safari'] } },\n    { name: 'mobile-chrome', use: { ...devices['Pixel 7'] } },\n  ],\n});\n",
       "// Antywzorzec\n// timeout: 180_000 // bo czasem CI jest wolne\n\n// Lepsze pytanie: który krok jest wolny i jaki stan naprawdę powinien być oczekiwany?\n"
@@ -27,7 +28,7 @@ export const lesson1_4: Lesson = {
       {
         "id": "ex-1-4-1",
         "title": "Notatka koncepcyjna",
-        "description": "Wyjaśnij własnymi słowami temat „Konfiguracja playwright.config.ts - Deep Dive” i wskaż, jakie ryzyko rozwiązuje w projekcie testowym."
+        "description": "Wyjaśnij własnymi słowami temat „Konfiguracja playwright.config.ts — omówienie szczegółowe” i wskaż, jakie ryzyko rozwiązuje w projekcie testowym."
       },
       {
         "id": "ex-1-4-2",
@@ -58,7 +59,7 @@ export const lesson1_4: Lesson = {
     "quiz": [
       {
         "id": "q1-4-1",
-        "question": "Jaki jest najważniejszy cel lekcji „Konfiguracja playwright.config.ts - Deep Dive”?",
+        "question": "Jaki jest najważniejszy cel lekcji „Konfiguracja playwright.config.ts — omówienie szczegółowe”?",
         "options": [
           "Zrozumienie fundamentu, na którym będą budowane stabilne testy",
           "Zapamiętanie przypadkowej komendy",
@@ -138,7 +139,7 @@ export const lesson1_4: Lesson = {
           "Każdy sleep jest bezpieczny"
         ],
         "correctAnswer": 0,
-        "explanation": "Auto-waiting pomaga przy UI, ale nie zastępuje oczekiwania na procesy domenowe."
+        "explanation": "Auto-waiting pomaga przy interfejs użytkownika, ale nie zastępuje oczekiwania na procesy domenowe."
       },
       {
         "id": "q1-4-8",

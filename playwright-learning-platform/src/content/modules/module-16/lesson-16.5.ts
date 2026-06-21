@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory16_5 from './lesson-16.5.md?raw';
 
 export const lesson16_5: Lesson = {
   "id": "16.5",
   "moduleId": 16,
   "title": "Testowanie integracji zewnętrznych",
-  "duration": "105 min",
-  "description": "Webhooks, file upload, payment integration, maps, SMS, Circuit Breaker, fallback UI i chaos testing.",
+  "duration": "6-8 godz.",
+  "description": "Webhooki, upload plików, integracje płatności, mapy, SMS, Circuit Breaker, zapasowy interfejs użytkownika i chaos testing.",
   "order": 5,
   "difficulty": "advanced",
   "tags": [
@@ -16,7 +17,7 @@ export const lesson16_5: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz projektować testy dla obszaru „Testowanie integracji zewnętrznych” z kontrolą środowiska, scenariuszami awarii, retry, idempotencją i artefaktami diagnostycznymi.",
-    "theory": "# Testowanie integracji zewnętrznych\n\n## 1. Granica zewnętrzna jako źródło ryzyka\n\nPłatności, SMS, mapy, webhooks, upload plików i zewnętrzne API działają poza pełną kontrolą zespołu. Testy muszą obejmować sukces, błąd, timeout, retry, duplikat i fallback UI.\n\n## 2. Webhooks i podpisy\n\nWebhook powinien mieć podpis, timestamp i idempotency key. Testuj poprawny webhook, błędny podpis, duplikat i niepoprawne body.\n\n## 3. File upload\n\nUpload wymaga sprawdzenia typu, rozmiaru, wielu plików, błędów walidacji i bezpieczeństwa nazw. Nie zakładaj, że sam wybór pliku wystarczy.\n\n## 4. Circuit breaker i fallback\n\nGdy zewnętrzna usługa pada, system powinien degradować się kontrolowanie: pokazać komunikat, zapisać retry, użyć fallbacku albo zablokować akcję. Circuit breaker chroni przed kaskadową awarią.\n\n## 5. Podsumowanie\n\nIntegracje zewnętrzne testuj przez kontrakt, sandbox, mocki błędów i obserwowalność. Najważniejsze są scenariusze nieidealne.\n",
+    "theory": theory16_5,
     "codeExamples": [
       "const webhook = signedWebhook({ id: 'evt-1', type: 'payment.succeeded', orderId });\nawait request.post('/webhooks/payments', webhook);\nawait request.post('/webhooks/payments', webhook);\n\nconst invoices = await db.invoice.findByOrderId(orderId);\nexpect(invoices).toHaveLength(1);\n",
       "await page.getByLabel('Plik').setInputFiles('fixtures/invoice.pdf');\nawait page.getByRole('button', { name: 'Wyślij' }).click();\nawait expect(page.getByText('Plik przesłany')).toBeVisible();\n"
@@ -163,7 +164,7 @@ export const lesson16_5: Lesson = {
         "description": "Biblioteka do uruchamiania zależności testowych w kontenerach."
       },
       {
-        "title": "Playwright Component Testing",
+        "title": "Testowanie komponentów w Playwright",
         "url": "https://playwright.dev/docs/test-components",
         "description": "Dokumentacja testowania komponentów w Playwright."
       },

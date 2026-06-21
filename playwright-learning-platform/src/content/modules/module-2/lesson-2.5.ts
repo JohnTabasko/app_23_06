@@ -1,10 +1,11 @@
 import type { Lesson } from '../../../renderer/types';
+import theory2_5 from './lesson-2.5.md?raw';
 
 export const lesson2_5: Lesson = {
   "id": "2.5",
   "moduleId": 2,
-  "title": "Locators API",
-  "duration": "90 min",
+  "title": "API lokatorów",
+  "duration": "6-8 godz.",
   "description": "Tworzenie lokatorów, filtrowanie, kolekcje, nth, first, last, chaining i asercje na elementach",
   "order": 5,
   "difficulty": "beginner",
@@ -14,8 +15,8 @@ export const lesson2_5: Lesson = {
     "automation"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji rozumiesz temat: Locators API, potrafisz zastosować go w stabilnych testach Playwright oraz wiesz, jak unikać typowych pułapek synchronizacji i selektorów.",
-    "theory": "# Locators API\n\n## 1. Locator jako leniwy opis elementu\n\nLocator nie jest elementem DOM znalezionym raz na zawsze. To opis sposobu znalezienia elementu, rozwiązywany w momencie akcji lub asercji. Dzięki temu Playwright lepiej radzi sobie z dynamicznym UI.\n\n## 2. Chaining i filtrowanie\n\nLokatory można zawężać: `filter`, `has`, `hasText`, `locator` w obrębie innego lokatora. To pozwala opisać element w kontekście, np. przycisk „Usuń” w konkretnym wierszu tabeli.\n\n## 3. Kolekcje\n\n`first`, `last`, `nth` są użyteczne, ale mogą ukrywać niejednoznaczność. Jeżeli używasz `nth`, zapytaj, czy kolejność jest częścią wymagań. Często lepiej zawęzić lokator tekstem lub relacją.\n\n## 4. Asercje na lokatorach\n\nAsercje Playwright są retry-aware. `await expect(locator).toHaveText(...)` czeka, aż warunek będzie spełniony lub upłynie timeout.\n\n## 5. Podsumowanie\n\nLocators API pozwala pisać testy precyzyjne i odporne na zmiany DOM, jeśli opisujesz znaczenie elementu, a nie jego przypadkowe położenie.\n",
+    "objective": "Po ukończeniu lekcji rozumiesz temat: API lokatorów, potrafisz zastosować go w stabilnych testach Playwright oraz wiesz, jak unikać typowych pułapek synchronizacji i selektorów.",
+    "theory": theory2_5,
     "codeExamples": [
       "const row = page.getByRole('row').filter({ hasText: 'Zamówienie #123' });\nawait row.getByRole('button', { name: 'Szczegóły' }).click();\n",
       "await expect(page.getByRole('listitem')).toHaveCount(3);\nawait expect(page.getByTestId('order-status')).toHaveText('Opłacone');\n"
@@ -24,7 +25,7 @@ export const lesson2_5: Lesson = {
       {
         "id": "ex-2-5-1",
         "title": "Minimalny scenariusz",
-        "description": "Przygotuj krótki test dla tematu „Locators API”, zawierający akcję i asercję rezultatu."
+        "description": "Przygotuj krótki test dla tematu „API lokatorów”, zawierający akcję i asercję rezultatu."
       },
       {
         "id": "ex-2-5-2",
@@ -34,12 +35,12 @@ export const lesson2_5: Lesson = {
       {
         "id": "ex-2-5-3",
         "title": "Stabilizacja",
-        "description": "Usuń stały timeout i zastąp go oczekiwaniem na konkretny stan UI, API lub strony."
+        "description": "Usuń stały timeout i zastąp go oczekiwaniem na konkretny stan interfejsu użytkownika, API lub strony."
       },
       {
         "id": "ex-2-5-4",
         "title": "Diagnostyka",
-        "description": "Dodaj trace, screenshot na awarii albo test.step opisujący etapy scenariusza."
+        "description": "Dodaj trace, zrzut ekranu na awarii albo test.step opisujący etapy scenariusza."
       },
       {
         "id": "ex-2-5-5",
@@ -48,14 +49,14 @@ export const lesson2_5: Lesson = {
       },
       {
         "id": "ex-2-5-6",
-        "title": "Code review",
-        "description": "Przygotuj checklistę review dla testów wykorzystujących tę technikę."
+        "title": "Przegląd kodu",
+        "description": "Przygotuj checklistę przeglądu kodu dla testów wykorzystujących tę technikę."
       }
     ],
     "quiz": [
       {
         "id": "q2-5-1",
-        "question": "Jaki jest główny cel zagadnienia „Locators API”?",
+        "question": "Jaki jest główny cel zagadnienia „API lokatorów”?",
         "options": [
           "Stabilne i czytelne sterowanie przeglądarką w scenariuszach użytkownika",
           "Pisanie losowych sleepów",
@@ -164,7 +165,7 @@ export const lesson2_5: Lesson = {
       {
         "title": "Playwright Auto-waiting",
         "url": "https://playwright.dev/docs/actionability",
-        "description": "Opis mechanizmu actionability checks i automatycznego oczekiwania."
+        "description": "Opis mechanizmu sprawdzanie gotowości elementu do akcji i automatycznego oczekiwania."
       },
       {
         "title": "Playwright Screenshots",

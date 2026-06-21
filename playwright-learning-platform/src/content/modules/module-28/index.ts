@@ -6,8 +6,8 @@ import { lesson28_4 } from "./lesson-28.4";
 
 export const module28: Module = {
   id: 28,
-  title: "Portfolio i egzamin Full Stack Testera",
-  description: "Projekt końcowy UI+API+DB+CI+observability, matryca kompetencji, zadania rekrutacyjne i portfolio",
+  title: "Portfolio i egzamin testera full stack",
+  description: "Projekt końcowy UI + API + baza danych + CI + obserwowalność, matryca kompetencji, zadania rekrutacyjne i portfolio",
   duration: "25-35 godzin",
   level: "expert",
   icon: "🎓",

@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory13_2 from './lesson-13.2.md?raw';
 
 export const lesson13_2: Lesson = {
   "id": "13.2",
   "moduleId": 13,
   "title": "Testowanie wydajności aplikacji",
-  "duration": "105 min",
-  "description": "Core Web Vitals, Lighthouse CI, page load metrics, throttling, performance budgets i Navigation Timing API.",
+  "duration": "6-8 godz.",
+  "description": "Core Web Vitals, Lighthouse CI, metryki ładowania strony, throttling, budżety wydajnościowe i Navigation Timing API.",
   "order": 2,
   "difficulty": "advanced",
   "tags": [
@@ -16,7 +17,7 @@ export const lesson13_2: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz mierzyć i optymalizować obszar „Testowanie wydajności aplikacji” z użyciem baseline, metryk, budżetów wydajnościowych i świadomej analizy kompromisów.",
-    "theory": "# Testowanie wydajności aplikacji\n\n## 1. Wydajność z perspektywy użytkownika\n\nAplikacja może mieć szybki backend, a mimo to być wolna dla użytkownika. Frontend ładuje JavaScript, obrazy, fonty, wykonuje hydration, renderuje komponenty i reaguje na input. Dlatego testowanie wydajności aplikacji webowej wymaga metryk przeglądarkowych.\n\n## 2. Core Web Vitals\n\nNajważniejsze metryki to LCP, CLS i INP. LCP opisuje ładowanie największego elementu, CLS stabilność layoutu, INP responsywność interakcji. Te metryki są bliższe doświadczeniu użytkownika niż sam czas `load`.\n\n## 3. Lighthouse CI i budżety\n\nLighthouse CI pozwala automatyzować audyty i progi. Budżet może dotyczyć LCP, rozmiaru JS, liczby requestów, accessibility i SEO. W CI warto ustawić progi regresji, a nie tylko generować raport.\n\n## 4. Throttling\n\nTest tylko na szybkim laptopie i sieci światłowodowej daje fałszywy obraz. Slow 3G, słabszy CPU i urządzenia mobilne pokazują realne problemy części użytkowników.\n\n## 5. Podsumowanie\n\nWydajność aplikacji webowej to doświadczenie użytkownika mierzone w przeglądarce. Testuj ją metrykami, budżetami i scenariuszami użytkownika.\n",
+    "theory": theory13_2,
     "codeExamples": [
       "const metrics = await page.evaluate(() => {\n  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;\n  return {\n    domContentLoaded: navigation.domContentLoadedEventEnd - navigation.startTime,\n    load: navigation.loadEventEnd - navigation.startTime,\n  };\n});\nexpect(metrics.domContentLoaded).toBeLessThan(2000);\n",
       "# Lighthouse CI — przykład progu\nassertions:\n  largest-contentful-paint: ['error', { maxNumericValue: 2500 }]\n  cumulative-layout-shift: ['error', { maxNumericValue: 0.1 }]\n"
@@ -165,7 +166,7 @@ export const lesson13_2: Lesson = {
       {
         "title": "Lighthouse CI",
         "url": "https://github.com/GoogleChrome/lighthouse-ci",
-        "description": "Automatyzacja audytów Lighthouse i performance budgets w CI."
+        "description": "Automatyzacja audytów Lighthouse i budżety wydajnościowe w CI."
       },
       {
         "title": "Prometheus Documentation",

@@ -1,43 +1,44 @@
 import type { Lesson } from "../../../renderer/types";
+import theory24_4 from './lesson-24.4.md?raw';
 
 export const lesson24_4: Lesson = {
   "id": "24.4",
   "moduleId": 24,
-  "title": "Analiza bottlenecków i performance budget",
-  "duration": "135 min",
-  "description": "p95/p99, RPS, throughput, error rate, zasoby, baseline, wąskie gardła, regresje i raportowanie wyników wydajnościowych.",
+  "title": "Analiza wąskich gardeł i budżet wydajności",
+  "duration": "6-8 godz.",
+  "description": "p95/p99, RPS, przepustowość, współczynnik błędów, zasoby, baseline, wąskie gardła, regresje i raportowanie wyników wydajnościowych.",
   "order": 4,
   "difficulty": "advanced",
   "tags": [
-    "bottleneck",
+    "wąskie gardło",
     "p95",
     "p99",
-    "throughput",
+    "przepustowość",
     "performance-budget",
     "baseline"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz interpretować wyniki testów wydajnościowych, odróżniać objaw od przyczyny, definiować performance budget i przygotować raport prowadzący do decyzji technicznych.",
-    "theory": "# Analiza bottlenecków i performance budget\n\n## 1. Wynik testu to początek analizy\n\nInformacja „p95 wynosi 1200 ms” nie jest jeszcze diagnozą. To objaw. Trzeba ustalić, czy problem leży w aplikacji, bazie, sieci, cache, zewnętrznym API, puli połączeń, lockach, GC czy infrastrukturze. Analiza bottlenecków wymaga łączenia wyników testu z metrykami systemu.\n\n## 2. Percentyle i throughput\n\nŚrednia może wyglądać dobrze, gdy część użytkowników cierpi. Dlatego analizujemy p90, p95 i p99. Throughput mówi, ile pracy system wykonuje w czasie. Error rate pokazuje, czy wzrost szybkości nie został kupiony kosztem błędów.\n\n## 3. Baseline\n\nBaseline to punkt odniesienia. Bez baseline nie wiemy, czy wynik 400 ms jest dobry, zły czy po prostu inny. Baseline powinien być tworzony w kontrolowanym środowisku i aktualizowany świadomie po zmianach architektury.\n\n## 4. Performance budget\n\nPerformance budget to limit, którego nie chcemy przekraczać: p95 endpointu, rozmiar bundle, czas LCP, error rate. Budżet pozwala zamienić ogólne życzenie „ma być szybko” w konkretną bramkę jakości.\n\n## 5. Raport wydajnościowy\n\nDobry raport zawiera: cel, środowisko, wersję aplikacji, dane, profil obciążenia, wyniki, metryki infrastruktury, porównanie z baseline, wnioski i rekomendacje. Bez tych elementów wynik jest trudny do powtórzenia i obrony.\n\n## 6. Case study: wolny endpoint zamówień\n\nTest pokazuje p95 = 1800 ms dla `GET /orders`. Metryki aplikacji wskazują niski CPU, ale baza ma wysoki czas zapytań. EXPLAIN pokazuje sekwencyjny skan po dużej tabeli bez indeksu `(tenant_id, created_at)`. Bottleneck nie jest w Node.js, lecz w zapytaniu i indeksie.\n\n## 7. Podsumowanie\n\nAnaliza wydajności jest pracą detektywistyczną. Test generuje bodziec, metryki pokazują objawy, a dopiero korelacja sygnałów prowadzi do przyczyny. Performance budget pozwala utrzymać tę jakość w czasie.\n",
+    "objective": "Po ukończeniu lekcji potrafisz interpretować wyniki testów wydajnościowych, odróżniać objaw od przyczyny, definiować budżet wydajności i przygotować raport prowadzący do decyzji technicznych.",
+    "theory": theory24_4,
     "codeExamples": [
       "type PerformanceBudget = {\n  metric: string;\n  threshold: string;\n  reason: string;\n};\n\nconst budgets: PerformanceBudget[] = [\n  { metric: 'checkout_api_p95', threshold: '< 800ms', reason: 'Checkout wpływa bezpośrednio na konwersję' },\n  { metric: 'http_error_rate', threshold: '< 1%', reason: 'Błędy niszczą wiarygodność testu obciążeniowego' },\n  { metric: 'frontend_lcp_p75', threshold: '< 2500ms', reason: 'Core Web Vitals i doświadczenie użytkownika' },\n];\n",
-      "# Minimalna struktura raportu\n1. Cel testu\n2. Środowisko i wersja aplikacji\n3. Profil obciążenia\n4. Dane testowe\n5. Wyniki: p50/p95/p99, RPS, error rate\n6. Metryki systemowe\n7. Porównanie z baseline\n8. Wnioski i rekomendacje\n"
+      "# Minimalna struktura raportu\n1. Cel testu\n2. Środowisko i wersja aplikacji\n3. Profil obciążenia\n4. Dane testowe\n5. Wyniki: p50/p95/p99, RPS, współczynnik błędów\n6. Metryki systemowe\n7. Porównanie z baseline\n8. Wnioski i rekomendacje\n"
     ],
     "exercises": [
       {
         "id": "ex-24-4-1",
         "title": "Profil obciążenia",
-        "description": "Dla scenariusza „Analiza bottlenecków i performance budget” opisz liczbę użytkowników, ramp-up, czas trwania, dane wejściowe i kryteria sukcesu."
+        "description": "Dla scenariusza „Analiza wąskich gardeł i budżet wydajności” opisz liczbę użytkowników, ramp-up, czas trwania, dane wejściowe i kryteria sukcesu."
       },
       {
         "id": "ex-24-4-2",
         "title": "Metryki sukcesu",
-        "description": "Zdefiniuj p95, p99, error rate, throughput i progi akceptacji dla krytycznego endpointu."
+        "description": "Zdefiniuj p95, p99, współczynnik błędów, przepustowość i progi akceptacji dla krytycznego endpointu."
       },
       {
         "id": "ex-24-4-3",
-        "title": "Analiza bottlenecku",
-        "description": "Na podstawie hipotetycznych metryk CPU, DB i latency wskaż najbardziej prawdopodobne wąskie gardło."
+        "title": "Analiza wąskie gardłou",
+        "description": "Na podstawie hipotetycznych metryk CPU, Baza danych i latency wskaż najbardziej prawdopodobne wąskie gardło."
       },
       {
         "id": "ex-24-4-4",
@@ -75,7 +76,7 @@ export const lesson24_4: Lesson = {
           "Ukrywa ogon rozkładu i problemy części użytkowników",
           "Zawsze jest równa p95",
           "Nie da się jej policzyć",
-          "Dotyczy tylko UI"
+          "Dotyczy tylko interfejs użytkownika"
         ],
         "correctAnswer": 0,
         "explanation": "Percentyle pokazują doświadczenie wolniejszych żądań, których średnia może nie ujawniać."
@@ -98,7 +99,7 @@ export const lesson24_4: Lesson = {
         "options": [
           "Load sprawdza oczekiwane obciążenie, stress szuka granic systemu",
           "To dokładnie to samo",
-          "Stress jest tylko dla UI",
+          "Stress jest tylko dla interfejs użytkownika",
           "Load nie używa metryk"
         ],
         "correctAnswer": 0,
@@ -106,7 +107,7 @@ export const lesson24_4: Lesson = {
       },
       {
         "id": "q24-4-5",
-        "question": "Po co thresholds w k6?",
+        "question": "Po co progi jakości w k6?",
         "options": [
           "Aby automatycznie ocenić, czy wynik spełnia kryteria",
           "Aby ukryć błędy",
@@ -118,7 +119,7 @@ export const lesson24_4: Lesson = {
       },
       {
         "id": "q24-4-6",
-        "question": "Co jest typowym bottleneckiem?",
+        "question": "Co jest typowym wąskie gardłoiem?",
         "options": [
           "Baza danych, CPU, zewnętrzne API, blokady albo pula połączeń",
           "Kolor tekstu",
@@ -135,14 +136,14 @@ export const lesson24_4: Lesson = {
           "Rozmiar i rozkład danych wpływają na czas odpowiedzi",
           "Nie mają znaczenia",
           "Zawsze powinny być puste",
-          "Służą tylko do UI"
+          "Służą tylko do interfejs użytkownika"
         ],
         "correctAnswer": 0,
         "explanation": "Zapytania na pustej bazie mogą wyglądać świetnie, a na realistycznych danych — fatalnie."
       },
       {
         "id": "q24-4-8",
-        "question": "Najważniejsza myśl lekcji „Analiza bottlenecków i performance budget” to:",
+        "question": "Najważniejsza myśl lekcji „Analiza wąskich gardeł i budżet wydajności” to:",
         "options": [
           "Wydajność jest mierzalnym wymaganiem, nie subiektywnym wrażeniem",
           "Testy wydajnościowe nie wymagają celu",
@@ -157,7 +158,7 @@ export const lesson24_4: Lesson = {
       {
         "title": "Grafana k6 Documentation",
         "url": "https://grafana.com/docs/k6/latest/",
-        "description": "Dokumentacja k6: scenariusze, metryki, thresholds i uruchamianie testów obciążeniowych."
+        "description": "Dokumentacja k6: scenariusze, metryki, progi jakości i uruchamianie testów obciążeniowych."
       },
       {
         "title": "Apache JMeter User Manual",
@@ -188,14 +189,14 @@ export const lesson24_4: Lesson = {
       },
       {
         "mistake": "Analiza wyłącznie średniego czasu odpowiedzi",
-        "solution": "Używaj p90, p95, p99, error rate i throughput."
+        "solution": "Używaj p90, p95, p99, współczynnik błędów i przepustowość."
       },
       {
         "mistake": "Testy na nierealistycznych danych",
         "solution": "Przygotuj dane zbliżone rozmiarem i rozkładem do produkcyjnych."
       },
       {
-        "mistake": "Brak thresholds w CI",
+        "mistake": "Brak progi jakości w CI",
         "solution": "Dodaj progi jakości, które automatycznie wykrywają regresje wydajności."
       }
     ]

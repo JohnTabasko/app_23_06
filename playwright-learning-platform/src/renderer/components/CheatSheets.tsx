@@ -174,8 +174,8 @@ await expect(page.locator('li')).toHaveCount(5)
 ## URL / Title
 await expect(page).toHaveURL('https://example.com/dashboard')
 await expect(page).toHaveURL(/.*dashboard/)
-await expect(page).toHaveTitle('Dashboard')
-await expect(page).toHaveTitle(/Dashboard/)
+await expect(page).toHaveTitle('Panel')
+await expect(page).toHaveTitle(/Panel/)
 
 ## ID / JS Property
 await expect(page.locator('#main')).toHaveId('main')
@@ -246,7 +246,7 @@ export default defineConfig({
 npx playwright test                    # all tests
 npx playwright test --headed           # headed mode
 npx playwright test --debug            # Inspector
-npx playwright test --ui               # UI Mode
+npx playwright test --ui               # tryb UI
 npx playwright test --grep @smoke      # filter by tag
 npx playwright test --project=chromium # specific browser
 npx playwright test --shard=1/4        # sharding
@@ -308,7 +308,7 @@ expect: { timeout: 10000 },           // assertions
 use: { actionTimeout: 15000 }         // actions`
   },
   {
-    id: 'fixtures', title: 'Fixtures', icon: '🔧',
+    id: 'fixtures', title: 'Fikstury', icon: '🔧',
     content: `# Fixtures Playwright — ściąga
 
 ## Wbudowane fixtures

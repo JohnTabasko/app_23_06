@@ -7,8 +7,8 @@ import { lesson8_5 } from "./lesson-8.5";
 
 export const module8: Module = {
   id: 8,
-  title: "API Testing Advanced",
-  description: "REST API, GraphQL, contract testing, performance testing, organizacja API testow",
+  title: "Zaawansowane testowanie API",
+  description: "REST API, GraphQL, testy kontraktowe, testy wydajnościowe i organizacja testów API",
   duration: "18-22 godzin",
   level: "intermediate",
   icon: "🔌",

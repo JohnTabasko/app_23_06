@@ -1,10 +1,11 @@
 import type { Lesson } from "../../../renderer/types";
+import theory25_3 from './lesson-25.3.md?raw';
 
 export const lesson25_3: Lesson = {
   "id": "25.3",
   "moduleId": 25,
   "title": "Docker Compose dla środowisk testowych",
-  "duration": "135 min",
+  "duration": "6-8 godz.",
   "description": "Uruchamianie aplikacji, baz i zależności, healthchecki, sieci, wolumeny, seedowanie kontenerów i powtarzalność środowiska.",
   "order": 3,
   "difficulty": "intermediate",
@@ -17,9 +18,9 @@ export const lesson25_3: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz zaprojektować środowisko testowe w Docker Compose, dodać healthchecki, kontrolować dane i uruchamiać zależności w sposób powtarzalny lokalnie oraz w CI.",
-    "theory": "# Docker Compose dla środowisk testowych\n\n## 1. Powtarzalne środowisko\n\n„U mnie działa” najczęściej oznacza różnicę środowisk. Docker Compose pomaga opisać aplikację, bazę, kolejkę, mock server i inne zależności w jednym pliku. Dzięki temu tester i CI mogą uruchomić podobny zestaw usług.\n\n## 2. Usługi, sieci i wolumeny\n\nCompose tworzy sieć, w której usługi widzą się po nazwach. Baza może mieć wolumen, ale w testach często lepszy jest stan efemeryczny. Wolumen produkcyjny w testach może utrwalać błędy i powodować zależność od poprzednich przebiegów.\n\n## 3. Healthchecki\n\nStart kontenera nie oznacza gotowości usługi. Baza może jeszcze wykonywać inicjalizację, a API może nie mieć migracji. Healthcheck pozwala czekać na rzeczywistą gotowość.\n\n## 4. Seed i migracje\n\nŚrodowisko testowe powinno wykonywać migracje i przygotowywać minimalny seed. Najlepiej, jeśli seed jest jawny, mały i wersjonowany.\n\n## 5. Compose w CI\n\nW CI można uruchomić Compose przed testami, poczekać na healthcheck, uruchomić testy i zebrać logi kontenerów jako artefakty. Logi z nieudanego przebiegu są często kluczowe.\n\n## 6. Podsumowanie\n\nDocker Compose zamienia środowisko testowe w kod. To zwiększa powtarzalność, ułatwia onboarding i zmniejsza liczbę awarii wynikających z ręcznej konfiguracji.\n",
+    "theory": theory25_3,
     "codeExamples": [
-      "services:\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_PASSWORD: test\n      POSTGRES_DB: app_test\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U postgres\"]\n      interval: 5s\n      timeout: 3s\n      retries: 20\n\n  api:\n    build: .\n    depends_on:\n      db:\n        condition: service_healthy\n    environment:\n      DATABASE_URL: postgres://postgres:test@db:5432/app_test\n",
+      "services:\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_PASSWORD: test\n      POSTGRES_Baza danych: app_test\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U postgres\"]\n      interval: 5s\n      timeout: 3s\n      retries: 20\n\n  api:\n    build: .\n    depends_on:\n      db:\n        condition: service_healthy\n    environment:\n      DATABASE_URL: postgres://postgres:test@db:5432/app_test\n",
       "#!/usr/bin/env bash\nset -euo pipefail\n\ndocker compose up -d --build\ndocker compose ps\nnpm run test:integration\ndocker compose logs --no-color > compose.log\n"
     ],
     "exercises": [
@@ -96,7 +97,7 @@ export const lesson25_3: Lesson = {
         "question": "Po co używać Docker Compose w testach?",
         "options": [
           "Aby odtwarzać zestaw zależności w kontrolowany sposób",
-          "Aby ręcznie klikać UI",
+          "Aby ręcznie klikać interfejs użytkownika",
           "Aby zastąpić asercje",
           "Aby wyłączyć bazę danych"
         ],
@@ -110,7 +111,7 @@ export const lesson25_3: Lesson = {
           "dig lub nslookup",
           "toHaveText",
           "git revert",
-          "screenshot UI"
+          "screenshot interfejs użytkownika"
         ],
         "correctAnswer": 0,
         "explanation": "Narzędzia DNS pozwalają sprawdzić rozwiązywanie nazw."
@@ -171,7 +172,7 @@ export const lesson25_3: Lesson = {
       {
         "title": "Mozilla MDN - HTTP",
         "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
-        "description": "Rzetelne źródło wiedzy o HTTP, nagłówkach, cookies, CORS i TLS."
+        "description": "Rzetelne źródło wiedzy o HTTP, nagłówkach, ciasteczka, CORS i TLS."
       }
     ],
     "tipsAndTricks": [

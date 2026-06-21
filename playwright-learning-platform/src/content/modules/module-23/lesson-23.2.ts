@@ -1,23 +1,24 @@
 import type { Lesson } from "../../../renderer/types";
+import theory23_2 from './lesson-23.2.md?raw';
 
 export const lesson23_2: Lesson = {
   "id": "23.2",
   "moduleId": 23,
-  "title": "Correlation ID w testach",
-  "duration": "120 min",
-  "description": "Łączenie testów z logami backendu, trace ID w requestach, propagated headers i diagnostyka przepływów E2E.",
+  "title": "Identyfikator korelacji w testach",
+  "duration": "6-8 godz.",
+  "description": "Łączenie testów z logami backendu, ślady wykonania ID w żądaniach, propagowane nagłówki i diagnostyka przepływów E2E.",
   "order": 2,
   "difficulty": "advanced",
   "tags": [
     "correlation-id",
-    "trace-id",
+    "ślady wykonania-id",
     "diagnostics",
     "e2e",
     "headers"
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz zaprojektować przepływ correlation ID od testu przez frontend, API, kolejki i logi oraz wykorzystać go do szybkiej analizy awarii w CI.",
-    "theory": "# Correlation ID w testach\n\n## 1. Problem rozproszonego śladu\n\nGdy test E2E uruchamia checkout, w systemie powstaje wiele zdarzeń: request frontendu, wywołanie API, zapis w bazie, komunikat w kolejce, płatność, faktura, e-mail. Bez wspólnego identyfikatora każdy fragment żyje osobno. Correlation ID spina je w jedną opowieść.\n\n## 2. Jak przekazywać correlation ID?\n\nNajczęściej używa się nagłówków HTTP, np. `x-correlation-id`, `x-request-id` albo standardowego `traceparent`. Backend powinien przepisać identyfikator do logów, komunikatów i dalszych requestów. Jeśli identyfikator nie przychodzi, system może go wygenerować.\n\n## 3. Correlation ID w raporcie testu\n\nTest powinien zapisać correlation ID jako attachment lub adnotację. Dzięki temu osoba analizująca awarię w CI nie musi odtwarzać scenariusza, aby znaleźć logi. Wystarczy skopiować identyfikator do Kibany, Loki albo narzędzia trace.\n\n## 4. Case study: błąd faktury\n\nTest zakupu przechodzi przez płatność, ale nie pojawia się faktura. Correlation ID pozwala znaleźć event `order.paid`, request do invoices i błąd walidacji NIP. Bez niego zespół widziałby tylko brak faktury w UI.\n\n## 5. Podsumowanie\n\nCorrelation ID jest jedną z najprostszych i najbardziej opłacalnych praktyk diagnostycznych. Dla testera full stack to pomost między automatyzacją a obserwowalnością systemu.\n",
+    "theory": theory23_2,
     "codeExamples": [
       "test('checkout exposes correlation id for diagnostics', async ({ page, context }, testInfo) => {\n  const correlationId = `checkout-${Date.now()}`;\n  await context.setExtraHTTPHeaders({ 'x-correlation-id': correlationId });\n\n  await page.goto('/checkout');\n  await page.getByRole('button', { name: 'Zapłać' }).click();\n\n  await testInfo.attach('correlation-id.txt', {\n    body: correlationId,\n    contentType: 'text/plain',\n  });\n});\n",
       "// Propagacja w komunikacie zdarzeniowym.\nawait eventBus.publish('order.paid', {\n  payload: { orderId },\n  headers: { correlationId, causationId: commandId },\n});\n"
@@ -26,7 +27,7 @@ export const lesson23_2: Lesson = {
       {
         "id": "ex-23-2-1",
         "title": "Mapa sygnałów",
-        "description": "Dla przepływu „Correlation ID w testach” wypisz logi, metryki i trace potrzebne do diagnozy awarii."
+        "description": "Dla przepływu „Identyfikator korelacji w testach” wypisz logi, metryki i ślady wykonania potrzebne do diagnozy awarii."
       },
       {
         "id": "ex-23-2-2",
@@ -35,7 +36,7 @@ export const lesson23_2: Lesson = {
       },
       {
         "id": "ex-23-2-3",
-        "title": "Dashboard diagnostyczny",
+        "title": "Panel diagnostyczny",
         "description": "Opisz panel Grafany dla krytycznego endpointu: p95, error rate, throughput i saturacja."
       },
       {
@@ -46,7 +47,7 @@ export const lesson23_2: Lesson = {
       {
         "id": "ex-23-2-5",
         "title": "Analiza incydentu",
-        "description": "Na podstawie przykładowej awarii opisz, jak przejdziesz od testu do logów, trace i przyczyny."
+        "description": "Na podstawie przykładowej awarii opisz, jak przejdziesz od testu do logów, ślady wykonania i przyczyny."
       },
       {
         "id": "ex-23-2-6",
@@ -57,9 +58,9 @@ export const lesson23_2: Lesson = {
     "quiz": [
       {
         "id": "q23-2-1",
-        "question": "Jakie są trzy klasyczne filary observability?",
+        "question": "Jakie są trzy klasyczne filary obserwowalności?",
         "options": [
-          "Logi, metryki i trace",
+          "Logi, metryki i ślady wykonania",
           "HTML, CSS i JS",
           "Unit, mock i spy",
           "Merge, rebase i commit"
@@ -105,7 +106,7 @@ export const lesson23_2: Lesson = {
       },
       {
         "id": "q23-2-5",
-        "question": "Co oznacza alert fatigue?",
+        "question": "Co oznacza zmęczenie alertami?",
         "options": [
           "Zobojętnienie na zbyt liczne lub mało użyteczne alerty",
           "Brak testów jednostkowych",
@@ -117,7 +118,7 @@ export const lesson23_2: Lesson = {
       },
       {
         "id": "q23-2-6",
-        "question": "Kiedy trace rozproszony jest szczególnie przydatny?",
+        "question": "Kiedy ślady wykonania rozproszony jest szczególnie przydatny?",
         "options": [
           "Gdy request przechodzi przez wiele usług",
           "Tylko przy lokalnym CSS",
@@ -131,7 +132,7 @@ export const lesson23_2: Lesson = {
         "id": "q23-2-7",
         "question": "Co powinien zrobić test po wykryciu awarii krytycznego przepływu?",
         "options": [
-          "Zostawić kontekst diagnostyczny: correlation ID, trace, screenshot lub logi",
+          "Zostawić kontekst diagnostyczny: correlation ID, ślady wykonania, screenshot lub logi",
           "Ukryć błąd",
           "Usunąć raport",
           "Zawsze powtórzyć bez zapisu"
@@ -141,7 +142,7 @@ export const lesson23_2: Lesson = {
       },
       {
         "id": "q23-2-8",
-        "question": "Najważniejsza idea lekcji „Correlation ID w testach” to:",
+        "question": "Najważniejsza idea lekcji „Identyfikator korelacji w testach” to:",
         "options": [
           "Jakość trzeba umieć obserwować, nie tylko testować",
           "Metryki zastępują wymagania",
@@ -149,7 +150,7 @@ export const lesson23_2: Lesson = {
           "Logi są zbędne"
         ],
         "correctAnswer": 0,
-        "explanation": "Observability rozszerza testowanie o zdolność rozumienia działania systemu."
+        "explanation": "Obserwowalność rozszerza testowanie o zdolność rozumienia działania systemu."
       }
     ],
     "references": [
@@ -187,7 +188,7 @@ export const lesson23_2: Lesson = {
       },
       {
         "mistake": "Alerty na każdą drobną anomalię",
-        "solution": "Projektuj alerty wokół SLO i wpływu na użytkownika, aby uniknąć alert fatigue."
+        "solution": "Projektuj alerty wokół SLO i wpływu na użytkownika, aby uniknąć zmęczenie alertami."
       },
       {
         "mistake": "Brak dashboardu dla testowanych przepływów",
@@ -195,7 +196,7 @@ export const lesson23_2: Lesson = {
       },
       {
         "mistake": "Test kończy się na błędzie bez kontekstu",
-        "solution": "Dołącz trace, logi, request/response i dane środowiskowe do raportu testu."
+        "solution": "Dołącz ślady wykonania, logi, request/response i dane środowiskowe do raportu testu."
       }
     ]
   }

@@ -1,11 +1,12 @@
 import type { Lesson } from '../../../renderer/types';
+import theory2_4 from './lesson-2.4.md?raw';
 
 export const lesson2_4: Lesson = {
   "id": "2.4",
   "moduleId": 2,
-  "title": "Auto-waiting i Timeouts",
-  "duration": "90 min",
-  "description": "Mechanizm auto-waitingu, actionability checks, timeouty i stabilne oczekiwanie na stan",
+  "title": "Automatyczne oczekiwanie i limity czasu",
+  "duration": "6-8 godz.",
+  "description": "Mechanizm auto-waitingu, sprawdzanie gotowości elementu do akcji, timeouty i stabilne oczekiwanie na stan",
   "order": 4,
   "difficulty": "beginner",
   "tags": [
@@ -14,8 +15,8 @@ export const lesson2_4: Lesson = {
     "automation"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji rozumiesz temat: Auto-waiting i Timeouts, potrafisz zastosować go w stabilnych testach Playwright oraz wiesz, jak unikać typowych pułapek synchronizacji i selektorów.",
-    "theory": "# Auto-waiting i Timeouts\n\n## 1. Synchronizacja bez hazardu\n\nNajtrudniejsza część testów UI to synchronizacja. Element pojawia się po requestach, animacji, renderze albo zmianie stanu. Playwright pomaga przez auto-waiting: przed akcją sprawdza, czy element jest widoczny, stabilny, aktywny i możliwy do interakcji.\n\n## 2. Actionability\n\nKliknięcie to nie tylko znalezienie elementu w DOM. Element musi być widoczny, niezasłonięty, stabilny i włączony. Dzięki temu Playwright eliminuje wiele ręcznych waitów.\n\n## 3. Timeouty\n\nTimeout jest granicą cierpliwości testu, nie narzędziem naprawy. Zwiększanie timeoutu bez diagnozy ukrywa problem. Timeout powinien wynikać z oczekiwanego zachowania systemu.\n\n## 4. Oczekiwanie na stan\n\nZamiast `waitForTimeout` używaj `expect(locator).toBeVisible()`, `toHaveURL`, `waitForResponse`, `toHaveText` albo oczekiwania na rekord w API/DB.\n\n## 5. Podsumowanie\n\nStabilność testu bierze się z oczekiwania na znaczący stan, nie z długiego snu.\n",
+    "objective": "Po ukończeniu lekcji rozumiesz temat: Automatyczne oczekiwanie i limity czasu, potrafisz zastosować go w stabilnych testach Playwright oraz wiesz, jak unikać typowych pułapek synchronizacji i selektorów.",
+    "theory": theory2_4,
     "codeExamples": [
       "await page.getByRole('button', { name: 'Zapisz' }).click();\nawait expect(page.getByText('Zapisano zmiany')).toBeVisible();\n",
       "const [response] = await Promise.all([\n  page.waitForResponse((res) => res.url().includes('/api/orders') && res.status() === 201),\n  page.getByRole('button', { name: 'Złóż zamówienie' }).click(),\n]);\n"
@@ -24,7 +25,7 @@ export const lesson2_4: Lesson = {
       {
         "id": "ex-2-4-1",
         "title": "Minimalny scenariusz",
-        "description": "Przygotuj krótki test dla tematu „Auto-waiting i Timeouts”, zawierający akcję i asercję rezultatu."
+        "description": "Przygotuj krótki test dla tematu „Automatyczne oczekiwanie i limity czasu”, zawierający akcję i asercję rezultatu."
       },
       {
         "id": "ex-2-4-2",
@@ -34,12 +35,12 @@ export const lesson2_4: Lesson = {
       {
         "id": "ex-2-4-3",
         "title": "Stabilizacja",
-        "description": "Usuń stały timeout i zastąp go oczekiwaniem na konkretny stan UI, API lub strony."
+        "description": "Usuń stały timeout i zastąp go oczekiwaniem na konkretny stan interfejsu użytkownika, API lub strony."
       },
       {
         "id": "ex-2-4-4",
         "title": "Diagnostyka",
-        "description": "Dodaj trace, screenshot na awarii albo test.step opisujący etapy scenariusza."
+        "description": "Dodaj trace, zrzut ekranu na awarii albo test.step opisujący etapy scenariusza."
       },
       {
         "id": "ex-2-4-5",
@@ -48,14 +49,14 @@ export const lesson2_4: Lesson = {
       },
       {
         "id": "ex-2-4-6",
-        "title": "Code review",
-        "description": "Przygotuj checklistę review dla testów wykorzystujących tę technikę."
+        "title": "Przegląd kodu",
+        "description": "Przygotuj checklistę przeglądu kodu dla testów wykorzystujących tę technikę."
       }
     ],
     "quiz": [
       {
         "id": "q2-4-1",
-        "question": "Jaki jest główny cel zagadnienia „Auto-waiting i Timeouts”?",
+        "question": "Jaki jest główny cel zagadnienia „Automatyczne oczekiwanie i limity czasu”?",
         "options": [
           "Stabilne i czytelne sterowanie przeglądarką w scenariuszach użytkownika",
           "Pisanie losowych sleepów",
@@ -164,7 +165,7 @@ export const lesson2_4: Lesson = {
       {
         "title": "Playwright Auto-waiting",
         "url": "https://playwright.dev/docs/actionability",
-        "description": "Opis mechanizmu actionability checks i automatycznego oczekiwania."
+        "description": "Opis mechanizmu sprawdzanie gotowości elementu do akcji i automatycznego oczekiwania."
       },
       {
         "title": "Playwright Screenshots",

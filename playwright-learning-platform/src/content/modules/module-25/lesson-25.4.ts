@@ -1,23 +1,24 @@
 import type { Lesson } from "../../../renderer/types";
+import theory25_4 from './lesson-25.4.md?raw';
 
 export const lesson25_4: Lesson = {
   "id": "25.4",
   "moduleId": 25,
-  "title": "Kubernetes, secrets i feature flags",
-  "duration": "135 min",
-  "description": "Podstawy Kubernetes, pods, services, config maps, secrets, rollout, ephemeral environments, feature flags i kontrolowane wdrożenia.",
+  "title": "Kubernetes, sekrety i flagi funkcji",
+  "duration": "6-8 godz.",
+  "description": "Podstawy Kubernetes, pody, services, config maps, sekrety, rollout, środowiska efemeryczne, flagi funkcji i kontrolowane wdrożenia.",
   "order": 4,
   "difficulty": "advanced",
   "tags": [
     "kubernetes",
-    "secrets",
+    "sekrety",
     "feature-flags",
     "rollout",
     "ephemeral-environments"
   ],
   "content": {
     "objective": "Po ukończeniu lekcji rozumiesz podstawowe pojęcia Kubernetes, potrafisz czytać manifesty i status wdrożenia, znasz zasady bezpiecznej obsługi sekretów oraz rozumiesz testowanie feature flag i rolloutów.",
-    "theory": "# Kubernetes, secrets i feature flags\n\n## 1. Kubernetes oczami testera\n\nTester nie musi być administratorem klastra, ale powinien rozumieć podstawowe obiekty: Pod, Deployment, Service, ConfigMap, Secret, Ingress. Wiele problemów testowych wynika z rolloutów, konfiguracji, sekretów, limitów zasobów albo niedziałających readiness probes.\n\n## 2. Readiness i liveness\n\nReadiness probe mówi, czy aplikacja może przyjmować ruch. Liveness probe mówi, czy proces należy zrestartować. Testy uruchomione zanim readiness jest prawdziwe będą niestabilne. Dlatego pipeline powinien czekać na rollout, a nie na arbitralny czas.\n\n## 3. Secrets i konfiguracja\n\nSekrety powinny być przekazywane przez mechanizmy platformy, nie przez pliki w repozytorium. Tester musi również uważać, aby sekrety nie trafiły do raportów, screenshotów, trace ani logów.\n\n## 4. Feature flags\n\nFeature flag pozwala włączyć funkcję bez osobnego deployu. Dla testera oznacza to konieczność sprawdzenia wariantu włączonego, wyłączonego, częściowego rollouta i rollbacku. Flagi mogą też komplikować reprodukcję błędów, jeśli ich stan nie jest zapisany w raporcie.\n\n## 5. Ephemeral environments\n\nŚrodowisko efemeryczne tworzone dla pull requesta daje ogromną wartość: można testować zmianę w izolacji. Warunkiem jest automatyzacja tworzenia, seedowania, healthchecków i sprzątania.\n\n## 6. Podsumowanie\n\nKubernetes i feature flags przenoszą jakość w obszar wdrożeń. Tester full stack powinien rozumieć, jak funkcja trafia do użytkownika, jak jest konfigurowana i jak bezpiecznie ją wycofać.\n",
+    "theory": theory25_4,
     "codeExamples": [
       "# Przydatne komendy diagnostyczne\nkubectl get pods -n staging\nkubectl describe pod orders-api-abc123 -n staging\nkubectl logs deploy/orders-api -n staging --tail=100\nkubectl rollout status deploy/orders-api -n staging\n",
       "// Test zapisuje stan flagi w raporcie.\nconst flags = await featureFlagsClient.getAllForUser(testUser.id);\nawait testInfo.attach('feature-flags.json', {\n  body: JSON.stringify(flags, null, 2),\n  contentType: 'application/json',\n});\n"
@@ -26,7 +27,7 @@ export const lesson25_4: Lesson = {
       {
         "id": "ex-25-4-1",
         "title": "Procedura diagnostyczna",
-        "description": "Dla tematu „Kubernetes, secrets i feature flags” zapisz procedurę: komendy, oczekiwane wyniki i możliwe wnioski."
+        "description": "Dla tematu „Kubernetes, sekrety i flagi funkcji” zapisz procedurę: komendy, oczekiwane wyniki i możliwe wnioski."
       },
       {
         "id": "ex-25-4-2",
@@ -96,7 +97,7 @@ export const lesson25_4: Lesson = {
         "question": "Po co używać Docker Compose w testach?",
         "options": [
           "Aby odtwarzać zestaw zależności w kontrolowany sposób",
-          "Aby ręcznie klikać UI",
+          "Aby ręcznie klikać interfejs użytkownika",
           "Aby zastąpić asercje",
           "Aby wyłączyć bazę danych"
         ],
@@ -110,7 +111,7 @@ export const lesson25_4: Lesson = {
           "dig lub nslookup",
           "toHaveText",
           "git revert",
-          "screenshot UI"
+          "screenshot interfejs użytkownika"
         ],
         "correctAnswer": 0,
         "explanation": "Narzędzia DNS pozwalają sprawdzić rozwiązywanie nazw."
@@ -141,7 +142,7 @@ export const lesson25_4: Lesson = {
       },
       {
         "id": "q25-4-8",
-        "question": "Najważniejsza idea lekcji „Kubernetes, secrets i feature flags” to:",
+        "question": "Najważniejsza idea lekcji „Kubernetes, sekrety i flagi funkcji” to:",
         "options": [
           "Środowisko testowe musi być powtarzalne, obserwowalne i bezpiecznie konfigurowane",
           "Testy powinny zależeć od ręcznej konfiguracji",
@@ -171,7 +172,7 @@ export const lesson25_4: Lesson = {
       {
         "title": "Mozilla MDN - HTTP",
         "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
-        "description": "Rzetelne źródło wiedzy o HTTP, nagłówkach, cookies, CORS i TLS."
+        "description": "Rzetelne źródło wiedzy o HTTP, nagłówkach, ciasteczka, CORS i TLS."
       }
     ],
     "tipsAndTricks": [

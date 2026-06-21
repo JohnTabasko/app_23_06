@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory14_2 from './lesson-14.2.md?raw';
 
 export const lesson14_2: Lesson = {
   "id": "14.2",
   "moduleId": 14,
-  "title": "Accessibility Testing Complete",
-  "duration": "120 min",
-  "description": "WCAG 2.2, axe-core, keyboard navigation, ARIA, color contrast, semantic HTML i screen readers.",
+  "title": "Kompletne testowanie dostępności",
+  "duration": "6-8 godz.",
+  "description": "WCAG 2.2, axe-core, nawigacja klawiaturą, ARIA, kontrast kolorów, semantyczny HTML i czytniki ekranu.",
   "order": 2,
   "difficulty": "advanced",
   "tags": [
@@ -15,8 +16,8 @@ export const lesson14_2: Lesson = {
     "compliance"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz projektować testy dla obszaru „Accessibility Testing Complete”, łącząc automatyzację z analizą ryzyka, dowodami audytowymi i świadomą interpretacją wyników.",
-    "theory": "# Accessibility Testing Complete\n\n## 1. Dostępność jako prawo do używania produktu\n\nDostępność nie jest dodatkiem dla niewielkiej grupy użytkowników. To warunek jakości interfejsu. Semantyczny HTML, obsługa klawiatury, kontrast, etykiety i komunikaty błędów pomagają wszystkim użytkownikom, a dla części są konieczne.\n\n## 2. Automatyzacja i jej granice\n\naxe-core potrafi wykryć wiele naruszeń, ale nie oceni sensowności tekstu alternatywnego ani logicznego przepływu zadania. Automatyzacja powinna być połączona z testami klawiatury i przeglądem manualnym.\n\n## 3. Klawiatura i focus\n\nKażda interakcja krytyczna powinna być możliwa bez myszy. Modal powinien zatrzymywać focus, menu powinno dać się zamknąć Esc, a kolejność tabulacji powinna być logiczna.\n\n## 4. ARIA i semantyka\n\nARIA nie naprawia złego HTML. Najpierw używaj natywnych elementów: button, label, nav, main, form. ARIA stosuj wtedy, gdy semantyka natywna nie wystarcza.\n\n## 5. Podsumowanie\n\nDostępność to połączenie automatycznych reguł, semantyki, klawiatury i empatii dla realnych sposobów używania aplikacji.\n",
+    "objective": "Po ukończeniu lekcji potrafisz projektować testy dla obszaru „Kompletne testowanie dostępności”, łącząc automatyzację z analizą ryzyka, dowodami audytowymi i świadomą interpretacją wyników.",
+    "theory": theory14_2,
     "codeExamples": [
       "// Przykład z @axe-core/playwright — koncepcyjnie\nconst accessibilityScanResults = await new AxeBuilder({ page }).analyze();\nexpect(accessibilityScanResults.violations).toEqual([]);\n",
       "await page.keyboard.press('Tab');\nawait expect(page.getByRole('button', { name: 'Zapisz' })).toBeFocused();\n"
@@ -25,7 +26,7 @@ export const lesson14_2: Lesson = {
       {
         "id": "ex-14-2-1",
         "title": "Mapa ryzyk",
-        "description": "Dla tematu „Accessibility Testing Complete” wypisz ryzyka, dane testowe i oczekiwane dowody."
+        "description": "Dla tematu „Kompletne testowanie dostępności” wypisz ryzyka, dane testowe i oczekiwane dowody."
       },
       {
         "id": "ex-14-2-2",
@@ -119,7 +120,7 @@ export const lesson14_2: Lesson = {
         "question": "Co jest istotne w GDPR/RODO testing?",
         "options": [
           "Zgody, prawo do usunięcia, minimalizacja danych, audyt i retencja",
-          "Tylko UI banneru",
+          "Tylko interfejs użytkownika banneru",
           "Wyłącznie kolor cookies",
           "Brak logów"
         ],
@@ -140,7 +141,7 @@ export const lesson14_2: Lesson = {
       },
       {
         "id": "q14-2-8",
-        "question": "Najważniejsza zasada lekcji „Accessibility Testing Complete” to:",
+        "question": "Najważniejsza zasada lekcji „Kompletne testowanie dostępności” to:",
         "options": [
           "Testuj ryzyko i dowody, nie tylko narzędzie",
           "Zaufaj jednemu skanerowi",
@@ -153,7 +154,7 @@ export const lesson14_2: Lesson = {
     ],
     "references": [
       {
-        "title": "OWASP Web Security Testing Guide",
+        "title": "OWASP Web Bezpieczeństwo Testing Guide",
         "url": "https://owasp.org/www-project-web-security-testing-guide/",
         "description": "Przewodnik po testowaniu bezpieczeństwa aplikacji webowych."
       },
@@ -181,7 +182,7 @@ export const lesson14_2: Lesson = {
     ],
     "commonMistakes": [
       {
-        "mistake": "Security testing ograniczony do npm audit",
+        "mistake": "Bezpieczeństwo testing ograniczony do npm audit",
         "solution": "Łącz dependency audit z testami auth, authorization, headers, cookies, CORS, XSS i rate limiting."
       },
       {

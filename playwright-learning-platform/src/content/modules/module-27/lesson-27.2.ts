@@ -1,10 +1,11 @@
 import type { Lesson } from "../../../renderer/types";
+import theory27_2 from './lesson-27.2.md?raw';
 
 export const lesson27_2: Lesson = {
   "id": "27.2",
   "moduleId": 27,
-  "title": "Generowanie test cases i danych testowych",
-  "duration": "120 min",
+  "title": "Generowanie przypadków testowych i danych testowych",
+  "duration": "6-8 godz.",
   "description": "Tworzenie macierzy przypadków, danych brzegowych, scenariuszy negatywnych, danych syntetycznych i walidacja wyników AI.",
   "order": 2,
   "difficulty": "intermediate",
@@ -17,7 +18,7 @@ export const lesson27_2: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz używać AI do generowania szkiców przypadków testowych i danych syntetycznych, a następnie oceniać ich pokrycie, poprawność, bezpieczeństwo i przydatność w automatyzacji.",
-    "theory": "# Generowanie test cases i danych testowych\n\n## 1. AI jako generator wariantów\n\nModele językowe potrafią szybko wygenerować listy przypadków testowych, wartości brzegowych i scenariuszy negatywnych. To przydatne szczególnie wtedy, gdy chcemy poszerzyć perspektywę. Problem polega na tym, że wygenerowana lista może być nierówna: część przypadków jest cenna, część banalna, część błędna, a część niemożliwa do wykonania.\n\n## 2. Od szkicu do planu testów\n\nWynik AI należy traktować jako szkic. Tester powinien przypisać przypadki do ryzyk, usunąć duplikaty, określić poziom testu i dopisać kryteria sukcesu. Dobry przypadek testowy ma cel, dane, warunki początkowe, kroki i oczekiwany rezultat.\n\n## 3. Dane syntetyczne\n\nAI może pomóc tworzyć dane syntetyczne: nazwiska, adresy, opisy produktów, warianty CSV, błędne numery, przykłady JSON. Nie należy jednak generować danych przypominających realne osoby w sposób, który mógłby naruszać prywatność. Dane testowe powinny być sztuczne i oznaczone.\n\n## 4. Walidacja danych\n\nDane wygenerowane przez AI trzeba sprawdzić: czy spełniają format, czy nie zawierają sekretów, czy obejmują klasy równoważności, czy nie są kulturowo lub językowo stronnicze, czy nadają się do automatyzacji.\n\n## 5. Podsumowanie\n\nAI przyspiesza burzę mózgów, ale profesjonalny plan testów powstaje dopiero po selekcji, uporządkowaniu i powiązaniu przypadków z ryzykiem.\n",
+    "theory": theory27_2,
     "codeExamples": [
       "# Prompt do danych brzegowych\nWygeneruj dane testowe dla pola „kwota przelewu”.\nWarunki:\n- minimalna kwota: 1.00 PLN,\n- maksymalna kwota: 100000.00 PLN,\n- dwa miejsca po przecinku,\n- uwzględnij wartości poprawne, niepoprawne i brzegowe,\n- zwróć JSON z polami: value, expectedValidity, reason.\n",
       "type GeneratedCase = {\n  id: string;\n  input: unknown;\n  expectedValidity: boolean;\n  risk: string;\n  reviewedByHuman: boolean;\n};\n\nfunction acceptGeneratedCase(testCase: GeneratedCase) {\n  if (!testCase.reviewedByHuman) throw new Error('AI-generated case requires review');\n  return testCase;\n}\n"
@@ -26,7 +27,7 @@ export const lesson27_2: Lesson = {
       {
         "id": "ex-27-2-1",
         "title": "Prompt z kryteriami",
-        "description": "Napisz prompt dla tematu „Generowanie test cases i danych testowych”, zawierający kontekst, ograniczenia i format odpowiedzi."
+        "description": "Napisz prompt dla tematu „Generowanie przypadków testowych i danych testowych”, zawierający kontekst, ograniczenia i format odpowiedzi."
       },
       {
         "id": "ex-27-2-2",
@@ -141,7 +142,7 @@ export const lesson27_2: Lesson = {
       },
       {
         "id": "q27-2-8",
-        "question": "Najważniejszy wniosek z lekcji „Generowanie test cases i danych testowych” to:",
+        "question": "Najważniejszy wniosek z lekcji „Generowanie przypadków testowych i danych testowych” to:",
         "options": [
           "AI zwiększa produktywność tylko wtedy, gdy działa w ramach zasad jakości, prywatności i review",
           "AI zwalnia z myślenia",

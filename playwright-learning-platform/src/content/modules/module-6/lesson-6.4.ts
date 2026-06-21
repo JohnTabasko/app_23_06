@@ -1,11 +1,12 @@
 import type { Lesson } from '../../../renderer/types';
+import theory6_4 from './lesson-6.4.md?raw';
 
 export const lesson6_4: Lesson = {
   "id": "6.4",
   "moduleId": 6,
-  "title": "Zaawansowane wzorce POM",
-  "duration": "105 min",
-  "description": "Page Factory, Fluent API, Journey Pattern, Facade, Strategy, Builder i Dependency Injection.",
+  "title": "Zaawansowane wzorce obiektu strony",
+  "duration": "6-8 godz.",
+  "description": "Fabryka stron, płynne API, wzorzec podróży, fasada, strategia, builder i wstrzykiwanie zależności.",
   "order": 4,
   "difficulty": "intermediate",
   "tags": [
@@ -15,8 +16,8 @@ export const lesson6_4: Lesson = {
     "playwright"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz zastosować temat „Zaawansowane wzorce POM” w architekturze testów Playwright, rozumiesz jego zalety, ograniczenia i typowe antywzorce.",
-    "theory": "# Zaawansowane wzorce POM\n\n## 1. Wzorce jako odpowiedź na złożoność\n\nGdy projekt rośnie, proste Page Objecty mogą nie wystarczyć. Pojawiają się długie przepływy, wiele ról, konfiguracji i wariantów. Wtedy można sięgnąć po wzorce: Factory, Journey, Facade, Strategy, Builder. Każdy powinien rozwiązywać konkretny problem, nie być ozdobą architektury.\n\n## 2. Journey Pattern\n\nJourney opisuje długi przepływ biznesowy, np. zakup. Ukrywa szczegóły przechodzenia przez kilka stron, ale test nadal powinien jasno mówić, jaki proces sprawdza.\n\n## 3. Facade i Strategy\n\nFacade upraszcza złożony zestaw operacji, np. administracyjnych. Strategy pozwala wymieniać warianty, np. płatność kartą, przelewem i BLIK.\n\n## 4. Builder\n\nBuilder jest szczególnie użyteczny dla danych testowych. Pozwala tworzyć użytkowników, produkty i zamówienia z czytelnymi nadpisaniami.\n\n## 5. Podsumowanie\n\nZaawansowane wzorce mają sens dopiero wtedy, gdy redukują realną złożoność. Nie wprowadzaj ich na zapas.\n",
+    "objective": "Po ukończeniu lekcji potrafisz zastosować temat „Zaawansowane wzorce obiektu strony” w architekturze testów Playwright, rozumiesz jego zalety, ograniczenia i typowe antywzorce.",
+    "theory": theory6_4,
     "codeExamples": [
       "export class PurchaseJourney {\n  constructor(private readonly pages: { product: ProductPage; cart: CartPage; checkout: CheckoutPage }) {}\n\n  async buyProduct(name: string) {\n    await this.pages.product.open(name);\n    await this.pages.product.addToCart();\n    await this.pages.cart.proceedToCheckout();\n    await this.pages.checkout.payByCard();\n  }\n}\n",
       "class UserBuilder {\n  private user = { role: 'customer', active: true };\n  withRole(role: string) { this.user.role = role; return this; }\n  inactive() { this.user.active = false; return this; }\n  build() { return { ...this.user, email: `qa-${Date.now()}@example.test` }; }\n}\n"
@@ -25,12 +26,12 @@ export const lesson6_4: Lesson = {
       {
         "id": "ex-6-4-1",
         "title": "Projekt klasy",
-        "description": "Zaprojektuj Page Object lub komponent dla tematu „Zaawansowane wzorce POM”, wskazując odpowiedzialności publiczne i prywatne."
+        "description": "Zaprojektuj Page Object lub komponent dla tematu „Zaawansowane wzorce obiektu strony”, wskazując odpowiedzialności publiczne i prywatne."
       },
       {
         "id": "ex-6-4-2",
         "title": "Refaktor testu",
-        "description": "Przepisz test używający surowych lokatorów na test korzystający z POM/komponentów."
+        "description": "Przepisz test używający surowych lokatorów na test korzystający z wzorzec obiektu strony/komponentów."
       },
       {
         "id": "ex-6-4-3",
@@ -40,23 +41,23 @@ export const lesson6_4: Lesson = {
       {
         "id": "ex-6-4-4",
         "title": "Kompozycja",
-        "description": "Wydziel powtarzalny fragment UI do komponentu i użyj go w dwóch stronach."
+        "description": "Wydziel powtarzalny fragment interfejs użytkownika do komponentu i użyj go w dwóch stronach."
       },
       {
         "id": "ex-6-4-5",
         "title": "Fixture",
-        "description": "Dostarcz Page Object przez fixture Playwright i usuń ręczne `new` z testu."
+        "description": "Dostarcz Page Object przez fikstura Playwright i usuń ręczne `new` z testu."
       },
       {
         "id": "ex-6-4-6",
         "title": "Audyt antywzorców",
-        "description": "Wskaż trzy symptomy God Object, tight coupling albo fragile selectors i zaproponuj poprawki."
+        "description": "Wskaż trzy symptomy obiekt-bóg, silne sprzężenie albo kruche selektory i zaproponuj poprawki."
       }
     ],
     "quiz": [
       {
         "id": "q6-4-1",
-        "question": "Po co stosować Page Object Model?",
+        "question": "Po co stosować Wzorzec obiektu strony?",
         "options": [
           "Aby oddzielić intencję testu od szczegółów interfejsu",
           "Aby ukryć wszystkie asercje",
@@ -64,7 +65,7 @@ export const lesson6_4: Lesson = {
           "Aby zastąpić test runner"
         ],
         "correctAnswer": 0,
-        "explanation": "POM zwiększa utrzymywalność, gdy izoluje selektory i akcje strony."
+        "explanation": "wzorzec obiektu strony zwiększa utrzymywalność, gdy izoluje selektory i akcje strony."
       },
       {
         "id": "q6-4-2",
@@ -82,7 +83,7 @@ export const lesson6_4: Lesson = {
         "id": "q6-4-3",
         "question": "Kiedy komponent jest lepszy niż dziedziczenie?",
         "options": [
-          "Gdy ten sam fragment UI występuje na wielu stronach",
+          "Gdy ten sam fragment interfejs użytkownika występuje na wielu stronach",
           "Gdy chcemy ukryć błąd",
           "Nigdy",
           "Tylko w API"
@@ -104,11 +105,11 @@ export const lesson6_4: Lesson = {
       },
       {
         "id": "q6-4-5",
-        "question": "Dlaczego fixtures pasują do POM?",
+        "question": "Dlaczego fiksturas pasują do wzorzec obiektu strony?",
         "options": [
           "Dostarczają gotowe zależności i upraszczają setup testów",
           "Zastępują lokatory",
-          "Usuwają potrzebę Page Objectów",
+          "Usuwają potrzebę obiektów stron",
           "Działają tylko w unit testach"
         ],
         "correctAnswer": 0,
@@ -128,7 +129,7 @@ export const lesson6_4: Lesson = {
       },
       {
         "id": "q6-4-7",
-        "question": "Jak ograniczyć fragile selectors w POM?",
+        "question": "Jak ograniczyć kruche selektory w wzorzec obiektu strony?",
         "options": [
           "Używać getByRole/getByLabel/getByTestId i centralizować lokatory",
           "Używać nth-child wszędzie",
@@ -136,26 +137,26 @@ export const lesson6_4: Lesson = {
           "Nie robić review"
         ],
         "correctAnswer": 0,
-        "explanation": "Stabilne lokatory i enkapsulacja zmniejszają koszt zmian UI."
+        "explanation": "Stabilne lokatory i enkapsulacja zmniejszają koszt zmian interfejs użytkownika."
       },
       {
         "id": "q6-4-8",
-        "question": "Najważniejsza zasada lekcji „Zaawansowane wzorce POM” to:",
+        "question": "Najważniejsza zasada lekcji „Zaawansowane wzorce obiektu strony” to:",
         "options": [
           "Abstrakcja ma zwiększać czytelność i utrzymywalność, nie ukrywać sens testu",
           "Im więcej klas, tym lepiej",
-          "POM zastępuje strategię testów",
+          "wzorzec obiektu strony zastępuje strategię testów",
           "Każdy test musi być fluent"
         ],
         "correctAnswer": 0,
-        "explanation": "POM jest narzędziem, nie celem samym w sobie."
+        "explanation": "wzorzec obiektu strony jest narzędziem, nie celem samym w sobie."
       }
     ],
     "references": [
       {
-        "title": "Playwright Page Object Models",
+        "title": "Playwright Wzorzec obiektu stronys",
         "url": "https://playwright.dev/docs/pom",
-        "description": "Oficjalny przewodnik po Page Object Model w Playwright."
+        "description": "Oficjalny przewodnik po Wzorzec obiektu strony w Playwright."
       },
       {
         "title": "Martin Fowler - Page Object",
@@ -163,9 +164,9 @@ export const lesson6_4: Lesson = {
         "description": "Klasyczny tekst opisujący sens i granice wzorca Page Object."
       },
       {
-        "title": "Playwright Fixtures",
-        "url": "https://playwright.dev/docs/test-fixtures",
-        "description": "Dokumentacja fixtures i dependency injection w Playwright Test."
+        "title": "Playwright fiksturami",
+        "url": "https://playwright.dev/docs/test-fiksturas",
+        "description": "Dokumentacja fiksturas i dependency injection w Playwright Test."
       },
       {
         "title": "Clean Code TypeScript",
@@ -175,9 +176,9 @@ export const lesson6_4: Lesson = {
     ],
     "tipsAndTricks": [
       "Page Object ma ukrywać szczegóły interfejsu, ale nie sens scenariusza biznesowego.",
-      "Nie wkładaj do POM każdej asercji — akcje, odczyty i oczekiwania domenowe rozdzielaj świadomie.",
+      "Nie wkładaj do wzorzec obiektu strony każdej asercji — akcje, odczyty i oczekiwania domenowe rozdzielaj świadomie.",
       "Kompozycja komponentów często jest lepsza niż głęboka hierarchia dziedziczenia.",
-      "Page Object i fixtures powinny współpracować: fixture dostarcza gotowy kontekst, POM opisuje zachowanie strony."
+      "Page Object i fiksturas powinny współpracować: fikstura dostarcza gotowy kontekst, wzorzec obiektu strony opisuje zachowanie strony."
     ],
     "commonMistakes": [
       {

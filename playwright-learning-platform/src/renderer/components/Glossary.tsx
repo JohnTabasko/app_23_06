@@ -15,7 +15,7 @@ const GLOSSARY = [
   { term: 'HAR (HTTP Archive)', def: 'Format zapisu wszystkich requestów i responseów sieciowych. Playwright może nagrywać HAR (`recordHar`) i odtwarzać (`routeFromHAR`).' },
   { term: 'Headless mode', def: 'Tryb przeglądarki bez interfejsu graficznego. Szybszy i wymaga mniej zasobów. Domyślny w CI. Przeciwieństwo: headed mode.' },
   { term: 'Locator', def: 'Obiekt reprezentujący element(y) na stronie. Ma lazy evaluation i auto-retry. Preferowany nad przestarzałym ElementHandle.' },
-  { term: 'Page Object Model (POM)', def: 'Wzorzec projektowy enkapsulujący selektory i akcje strony w dedykowanej klasie. Testy używają metod POM zamiast bezpośrednich selektorów.' },
+  { term: 'Wzorzec obiektu strony (POM)', def: 'Wzorzec projektowy enkapsulujący selektory i akcje strony w dedykowanej klasie. Testy używają metod POM zamiast bezpośrednich selektorów.' },
   { term: 'Race condition', def: 'Sytuacja gdy kolejność wykonania operacji wpływa na wynik. W testach: sprawdzenie URL przed zakończeniem nawigacji. Rozwiązanie: Promise.all.' },
   { term: 'Retry', def: 'Automatyczne ponowienie testu po niepowodzeniu. Konfiguracja: `retries: process.env.CI ? 3 : 0`.' },
   { term: 'Route interception', def: 'Przechwytywanie requestów sieciowych przez `page.route()`. Umożliwia mockowanie odpowiedzi (fulfill), blokowanie (abort) lub modyfikację (continue).' },

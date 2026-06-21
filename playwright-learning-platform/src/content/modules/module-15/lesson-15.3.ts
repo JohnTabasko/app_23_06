@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory15_3 from './lesson-15.3.md?raw';
 
 export const lesson15_3: Lesson = {
   "id": "15.3",
   "moduleId": 15,
-  "title": "Complete Project Setup z CI/CD",
-  "duration": "150 min",
-  "description": "Repo setup, CI/CD, quality gates, conventional commits, conventions, documentation, secrets i release workflow.",
+  "title": "Pełna konfiguracja projektu z CI/CD",
+  "duration": "6-8 godz.",
+  "description": "Konfiguracja repozytorium, CI/CD, bramki jakości, Conventional Commits, konwencje, dokumentacja, sekrety i workflow wydawniczy.",
   "order": 3,
   "difficulty": "expert",
   "tags": [
@@ -15,8 +16,8 @@ export const lesson15_3: Lesson = {
     "qa-automation"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz zaprojektować i ocenić projekt „Complete Project Setup z CI/CD” jako spójny system testów full stack z danymi, CI, raportowaniem i dokumentacją.",
-    "theory": "# Complete Project Setup z CI/CD\n\n## 1. Projekt bez CI nie jest kompletny\n\nPortfolio testowe powinno pokazywać nie tylko testy, ale również sposób ich uruchamiania i oceny. CI jest dowodem, że projekt działa poza komputerem autora. Quality gate pokazuje, jakie standardy muszą zostać spełnione.\n\n## 2. Repo setup\n\nRepozytorium powinno zawierać README, skrypty npm, konfigurację Playwright, strukturę katalogów, .gitignore, przykładowe env, workflow CI i dokumentację decyzji. Sekrety muszą być poza repozytorium.\n\n## 3. Quality gates\n\nMinimalny gate: lint, typecheck, smoke test, raport. Rozszerzony: API tests, DB checks, visual, security smoke, performance smoke, brak critical failures.\n\n## 4. Conventional commits i PR template\n\nKonwencje pomagają pokazać profesjonalizm. PR powinien opisywać cel, ryzyko, sposób weryfikacji i wpływ na dane/CI.\n\n## 5. Podsumowanie\n\nKompletny setup pokazuje, że potrafisz zbudować projekt, który ktoś inny może uruchomić, ocenić i rozwijać.\n",
+    "objective": "Po ukończeniu lekcji potrafisz zaprojektować i ocenić projekt „Pełna konfiguracja projektu z CI/CD” jako spójny system testów full stack z danymi, CI, raportowaniem i dokumentacją.",
+    "theory": theory15_3,
     "codeExamples": [
       "name: quality-gate\non: [pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 20, cache: 'npm' }\n      - run: npm ci\n      - run: npx playwright install --with-deps\n      - run: npm run lint\n      - run: npm run typecheck\n      - run: npm run test:smoke\n      - uses: actions/upload-artifact@v4\n        if: always()\n        with: { name: playwright-report, path: playwright-report }\n",
       "# PR checklist\n- [ ] Ryzyko opisane\n- [ ] Dane testowe izolowane\n- [ ] Raport i trace dostępne\n- [ ] Brak sekretów\n- [ ] README zaktualizowane\n"
@@ -25,7 +26,7 @@ export const lesson15_3: Lesson = {
       {
         "id": "ex-15-3-1",
         "title": "Mapa zakresu",
-        "description": "Dla projektu „Complete Project Setup z CI/CD” zapisz moduły funkcjonalne, ryzyka i poziomy testów."
+        "description": "Dla projektu „Pełna konfiguracja projektu z CI/CD” zapisz moduły funkcjonalne, ryzyka i poziomy testów."
       },
       {
         "id": "ex-15-3-2",
@@ -140,7 +141,7 @@ export const lesson15_3: Lesson = {
       },
       {
         "id": "q15-3-8",
-        "question": "Najważniejsza zasada lekcji „Complete Project Setup z CI/CD” to:",
+        "question": "Najważniejsza zasada lekcji „Pełna konfiguracja projektu z CI/CD” to:",
         "options": [
           "Projekt ma być spójny, uruchamialny i diagnostyczny",
           "Ma być jak największy",
@@ -164,7 +165,7 @@ export const lesson15_3: Lesson = {
       },
       {
         "title": "OWASP Testing Guide",
-        "url": "https://owasp.org/www-project-web-security-testing-guide/",
+        "url": "https://owasp.org/www-project-web-bezpieczeństwo-testing-guide/",
         "description": "Źródło inspiracji dla scenariuszy bezpieczeństwa w projektach końcowych."
       },
       {
@@ -177,7 +178,7 @@ export const lesson15_3: Lesson = {
       "Projekt real-world powinien pokazywać decyzje, kompromisy i ryzyka, nie tylko dużą liczbę testów.",
       "Każdy projekt portfolio potrzebuje README, komend uruchomieniowych, raportów i przykładowej awarii z diagnostyką.",
       "Zakres projektu dobieraj tak, aby dało się go utrzymać; pełny stack w małej skali jest lepszy niż ogromny chaos.",
-      "W projekcie końcowym pokaż UI, API, dane, CI i raportowanie jako jeden spójny system jakości."
+      "W projekcie końcowym pokaż interfejs użytkownika, API, dane, CI i raportowanie jako jeden spójny system jakości."
     ],
     "commonMistakes": [
       {

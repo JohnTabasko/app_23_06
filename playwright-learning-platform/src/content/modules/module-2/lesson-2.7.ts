@@ -1,10 +1,11 @@
 import type { Lesson } from '../../../renderer/types';
+import theory2_7 from './lesson-2.7.md?raw';
 
 export const lesson2_7: Lesson = {
   "id": "2.7",
   "moduleId": 2,
   "title": "Akcje zaawansowane",
-  "duration": "90 min",
+  "duration": "6-8 godz.",
   "description": "Checkboxy, radio, selecty, upload/download plików i kontrolki wymagające dodatkowej weryfikacji",
   "order": 7,
   "difficulty": "beginner",
@@ -15,7 +16,7 @@ export const lesson2_7: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji rozumiesz temat: Akcje zaawansowane, potrafisz zastosować go w stabilnych testach Playwright oraz wiesz, jak unikać typowych pułapek synchronizacji i selektorów.",
-    "theory": "# Akcje zaawansowane\n\n## 1. Kontrolki mają stan\n\nCheckbox, radio, select, upload i download nie powinny być testowane wyłącznie przez akcję. Trzeba sprawdzić stan: czy checkbox jest zaznaczony, czy select ma właściwą wartość, czy plik został przyjęty, czy download ma oczekiwaną nazwę i treść.\n\n## 2. Checkbox i radio\n\nUżywaj `check()` i `uncheck()` zamiast zwykłego clicka, gdy testujesz stan kontrolki. Playwright upewnia się, że końcowy stan jest właściwy.\n\n## 3. Select\n\n`selectOption` pozwala wybierać po value, label lub index. Najczęściej najstabilniejsze jest value, jeśli jest częścią kontraktu formularza.\n\n## 4. Upload i download\n\nUpload wymaga pliku testowego. Download powinien być oczekiwany równolegle z akcją, która go wyzwala, podobnie jak response.\n\n## 5. Podsumowanie\n\nZaawansowane akcje wymagają asercji stanu i artefaktów. Samo kliknięcie kontrolki nie jest wystarczającym dowodem.\n",
+    "theory": theory2_7,
     "codeExamples": [
       "await page.getByLabel('Akceptuję regulamin').check();\nawait expect(page.getByLabel('Akceptuję regulamin')).toBeChecked();\n\nawait page.getByLabel('Kraj').selectOption('PL');\nawait expect(page.getByLabel('Kraj')).toHaveValue('PL');\n",
       "const downloadPromise = page.waitForEvent('download');\nawait page.getByRole('button', { name: 'Pobierz raport' }).click();\nconst download = await downloadPromise;\nexpect(download.suggestedFilename()).toContain('raport');\n"
@@ -34,12 +35,12 @@ export const lesson2_7: Lesson = {
       {
         "id": "ex-2-7-3",
         "title": "Stabilizacja",
-        "description": "Usuń stały timeout i zastąp go oczekiwaniem na konkretny stan UI, API lub strony."
+        "description": "Usuń stały timeout i zastąp go oczekiwaniem na konkretny stan interfejsu użytkownika, API lub strony."
       },
       {
         "id": "ex-2-7-4",
         "title": "Diagnostyka",
-        "description": "Dodaj trace, screenshot na awarii albo test.step opisujący etapy scenariusza."
+        "description": "Dodaj trace, zrzut ekranu na awarii albo test.step opisujący etapy scenariusza."
       },
       {
         "id": "ex-2-7-5",
@@ -48,8 +49,8 @@ export const lesson2_7: Lesson = {
       },
       {
         "id": "ex-2-7-6",
-        "title": "Code review",
-        "description": "Przygotuj checklistę review dla testów wykorzystujących tę technikę."
+        "title": "Przegląd kodu",
+        "description": "Przygotuj checklistę przeglądu kodu dla testów wykorzystujących tę technikę."
       }
     ],
     "quiz": [
@@ -164,7 +165,7 @@ export const lesson2_7: Lesson = {
       {
         "title": "Playwright Auto-waiting",
         "url": "https://playwright.dev/docs/actionability",
-        "description": "Opis mechanizmu actionability checks i automatycznego oczekiwania."
+        "description": "Opis mechanizmu sprawdzanie gotowości elementu do akcji i automatycznego oczekiwania."
       },
       {
         "title": "Playwright Screenshots",

@@ -121,7 +121,7 @@ auth/state.json`,
   {
     id: 'pom',
     title: 'Playwright + POM',
-    description: 'Szablon z Page Object Model, komponentami i fixtures. Dla srednich i duzych projektow.',
+    description: 'Szablon z Wzorzec obiektu strony, komponentami i fixtures. Dla srednich i duzych projektow.',
     icon: <FolderTree size={16} />,
     tags: ['playwright', 'pom', 'components', 'fixtures'],
     files: [

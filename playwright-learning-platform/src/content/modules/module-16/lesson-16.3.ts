@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory16_3 from './lesson-16.3.md?raw';
 
 export const lesson16_3: Lesson = {
   "id": "16.3",
   "moduleId": 16,
   "title": "Testowanie WebSocket i SSE",
-  "duration": "105 min",
-  "description": "WebSocket, Server-Sent Events, CDP monitoring, reconnection, multi-user scenarios i real-time communication.",
+  "duration": "6-8 godz.",
+  "description": "WebSocket, Server-Sent Events, monitoring CDP, ponowne połączenie, scenariusze wielu użytkowników i komunikacja w czasie rzeczywistym.",
   "order": 3,
   "difficulty": "advanced",
   "tags": [
@@ -16,7 +17,7 @@ export const lesson16_3: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz projektować testy dla obszaru „Testowanie WebSocket i SSE” z kontrolą środowiska, scenariuszami awarii, retry, idempotencją i artefaktami diagnostycznymi.",
-    "theory": "# Testowanie WebSocket i SSE\n\n## 1. Real-time to inny model komunikacji\n\nHTTP request ma początek i koniec. WebSocket utrzymuje kanał dwukierunkowy, a SSE strumień zdarzeń z serwera do klienta. Testy muszą więc sprawdzać nie tylko odpowiedź, ale sekwencję wiadomości w czasie.\n\n## 2. Co testować?\n\nPołączenie, autoryzację, wysyłkę, odbiór, reconnect, duplikaty, kolejność, wielu użytkowników i zachowanie po utracie sieci. Warto też sprawdzić, czy wiadomości zawierają correlation ID albo identyfikator zdarzenia.\n\n## 3. Multi-user\n\nReal-time często oznacza kilku użytkowników: czat, dashboard, status zamówienia. Test może używać dwóch contextów i sprawdzać, czy akcja jednego użytkownika pojawia się u drugiego.\n\n## 4. Podsumowanie\n\nTesty real-time wymagają kontroli czasu i zdarzeń. Unikaj sleep; czekaj na konkretną wiadomość lub stan UI.\n",
+    "theory": theory16_3,
     "codeExamples": [
       "await page.evaluate(() => {\n  window.__messages = [];\n  const ws = new WebSocket('ws://localhost:3000/ws');\n  ws.onmessage = (event) => window.__messages.push(event.data);\n});\n\nawait expect.poll(() => page.evaluate(() => window.__messages.length)).toBeGreaterThan(0);\n",
       "const admin = await browser.newContext({ storageState: 'admin.json' });\nconst user = await browser.newContext({ storageState: 'user.json' });\n// admin zmienia status, user widzi aktualizację w czasie rzeczywistym\n"
@@ -163,7 +164,7 @@ export const lesson16_3: Lesson = {
         "description": "Biblioteka do uruchamiania zależności testowych w kontenerach."
       },
       {
-        "title": "Playwright Component Testing",
+        "title": "Testowanie komponentów w Playwright",
         "url": "https://playwright.dev/docs/test-components",
         "description": "Dokumentacja testowania komponentów w Playwright."
       },

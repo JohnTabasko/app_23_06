@@ -1,22 +1,23 @@
 import type { Lesson } from "../../../renderer/types";
+import theory11_5 from './lesson-11.5.md?raw';
 
 export const lesson11_5: Lesson = {
   "id": "11.5",
   "moduleId": 11,
-  "title": "CI/CD Best Practices i optymalizacja",
-  "duration": "105 min",
-  "description": "Fast feedback, caching, sharding, quality gates, flaky handling, security, cost optimization i test tagging strategy.",
+  "title": "Dobre praktyki i optymalizacja CI/CD",
+  "duration": "6-8 godz.",
+  "description": "Szybki feedback, cache, dzielenie testów, bramki jakości, obsługa niestabilnych testów, bezpieczeństwo, optymalizacja kosztów i strategia tagowania.",
   "order": 5,
   "difficulty": "advanced",
   "tags": [
     "ci-cd",
     "playwright",
     "pipeline",
-    "artifacts"
+    "artefakty"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz zaprojektować pipeline dla tematu „CI/CD Best Practices i optymalizacja”, który daje szybki feedback, publikuje artefakty diagnostyczne i bezpiecznie obsługuje konfigurację oraz sekrety.",
-    "theory": "# CI/CD Best Practices i optymalizacja\n\n## 1. Fast feedback\n\nNajważniejsza wartość CI to szybka informacja. Jeśli PR czeka godzinę na wynik, zespół traci rytm. Dlatego pipeline powinien być warstwowy: szybki smoke w PR, szersza regresja nocą, pełna walidacja przed release.\n\n## 2. Caching i koszty\n\nCache zależności i przeglądarek skraca czas, ale musi być poprawnie kluczowany. Zbyt agresywny cache prowadzi do trudnych błędów. Optymalizacja kosztów obejmuje też dobór workerów, shardów i częstotliwości uruchomień.\n\n## 3. Quality gates\n\nQuality gate powinien odzwierciedlać ryzyko: smoke musi przejść w 100%, testy krytyczne nie mogą padać, flaky rate nie może przekraczać progu, a artefakty muszą być dostępne.\n\n## 4. Flaky handling process\n\nFlaky test nie może żyć bez właściciela. Proces powinien obejmować oznaczenie, ticket, analizę przyczyny, termin naprawy i metrykę flaky rate.\n\n## 5. Security\n\nPipeline ma dostęp do sekretów. Ogranicz uprawnienia tokenów, nie loguj sekretów, używaj środowisk chronionych i review zmian w workflow.\n\n## 6. Podsumowanie\n\nDojrzały pipeline jest szybki, bezpieczny, diagnostyczny i zarządzany metrykami. To nie tylko automatyzacja, ale system decyzyjny zespołu.\n",
+    "objective": "Po ukończeniu lekcji potrafisz zaprojektować pipeline dla tematu „Dobre praktyki i optymalizacja CI/CD”, który daje szybki feedback, publikuje artefakty diagnostyczne i bezpiecznie obsługuje konfigurację oraz sekrety.",
+    "theory": theory11_5,
     "codeExamples": [
       "# Przykład warstw pipeline\nPR:\n  - lint\n  - typecheck\n  - @smoke\nNightly:\n  - full regression\n  - visual tests\n  - API contract checks\nRelease:\n  - cross-browser\n  - performance smoke\n  - manual approval if critical failures\n",
       "type QualityGate = {\n  smokePassed: boolean;\n  criticalFailures: number;\n  flakyRate: number;\n  maxDurationMinutes: number;\n};\n\nfunction canMerge(gate: QualityGate) {\n  return gate.smokePassed && gate.criticalFailures === 0 && gate.flakyRate < 0.02;\n}\n"
@@ -25,7 +26,7 @@ export const lesson11_5: Lesson = {
       {
         "id": "ex-11-5-1",
         "title": "Pipeline podstawowy",
-        "description": "Dla tematu „CI/CD Best Practices i optymalizacja” zaprojektuj pipeline: install, typecheck/lint, test, artifacts."
+        "description": "Dla tematu „Dobre praktyki i optymalizacja CI/CD” zaprojektuj pipeline: install, typecheck/lint, test, artefakty."
       },
       {
         "id": "ex-11-5-2",
@@ -140,7 +141,7 @@ export const lesson11_5: Lesson = {
       },
       {
         "id": "q11-5-8",
-        "question": "Najważniejsza zasada lekcji „CI/CD Best Practices i optymalizacja” to:",
+        "question": "Najważniejsza zasada lekcji „Dobre praktyki i optymalizacja CI/CD” to:",
         "options": [
           "Pipeline ma skracać drogę od zmiany do decyzji bez utraty diagnostyki",
           "Pipeline powinien być jak najdłuższy",
@@ -160,12 +161,12 @@ export const lesson11_5: Lesson = {
       {
         "title": "GitHub Actions",
         "url": "https://docs.github.com/en/actions",
-        "description": "Dokumentacja workflow, matrix, artifacts, cache i secrets."
+        "description": "Dokumentacja workflow, matrix, artefakty, cache i sekrety."
       },
       {
         "title": "GitLab CI/CD",
         "url": "https://docs.gitlab.com/ee/ci/",
-        "description": "Dokumentacja stages, jobs, artifacts, cache, pages i parallel."
+        "description": "Dokumentacja stages, jobs, artefakty, cache, pages i parallel."
       },
       {
         "title": "Jenkins Pipeline",
@@ -190,7 +191,7 @@ export const lesson11_5: Lesson = {
       },
       {
         "mistake": "Sekrety w YAML lub logach",
-        "solution": "Używaj secrets/variables platformy i redakcji logów."
+        "solution": "Używaj sekrety/variables platformy i redakcji logów."
       },
       {
         "mistake": "Sharding bez stabilnych danych",

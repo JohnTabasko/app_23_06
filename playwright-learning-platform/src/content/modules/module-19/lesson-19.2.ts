@@ -1,10 +1,11 @@
 import type { Lesson } from "../../../renderer/types";
+import theory19_2 from './lesson-19.2.md?raw';
 
 export const lesson19_2: Lesson = {
   "id": "19.2",
   "moduleId": 19,
-  "title": "Mocki, stuby, fakes i spies",
-  "duration": "135 min",
+  "title": "Mocki, stuby, obiekty pozorne i szpiedzy",
+  "duration": "6-8 godz.",
   "description": "Dublerzy testowi, izolowanie zależności, mockowanie z umiarem, testowanie efektów ubocznych i granice wiarygodności testów izolowanych.",
   "order": 2,
   "difficulty": "intermediate",
@@ -18,7 +19,7 @@ export const lesson19_2: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji rozumiesz różnice między typami dublerów testowych, potrafisz izolować zależności bez utraty sensu testu oraz wiesz, kiedy mock pomaga, a kiedy czyni test mniej wiarygodnym.",
-    "theory": "# Mocki, stuby, fakes i spies\n\n## 1. Po co używać dublerów testowych?\n\nTest jednostkowy powinien koncentrować się na konkretnej jednostce zachowania. Jeżeli funkcja wysyła e-mail, zapisuje do bazy i wywołuje płatność, nie zawsze chcemy uruchamiać wszystkie te zależności. Dubler testowy zastępuje prawdziwy komponent kontrolowaną wersją, dzięki czemu test jest szybszy, deterministyczny i bezpieczny.\n\nJednocześnie każdy dubler oddala test od rzeczywistości. Jeżeli zamockujemy zbyt wiele, możemy udowodnić jedynie, że nasz kod współpracuje z naszym wyobrażeniem zależności. Dlatego mockowanie wymaga umiaru.\n\n## 2. Słownik dublerów\n\n- **Dummy** — obiekt przekazywany tylko dlatego, że sygnatura go wymaga; test go nie używa.\n- **Stub** — zwraca przygotowane odpowiedzi.\n- **Fake** — działająca, uproszczona implementacja, np. repozytorium w pamięci.\n- **Spy** — rejestruje wywołania, aby można było je sprawdzić.\n- **Mock** — obiekt z oczekiwaniami dotyczącymi interakcji.\n\nW codziennym języku zespoły często mówią „mock” na wszystko. Warto jednak znać różnice, bo pomagają dobrać właściwe narzędzie.\n\n## 3. Izolacja a wiarygodność\n\nIzolacja zwiększa szybkość i precyzję, ale zmniejsza realizm. Test z fake repozytorium może świetnie sprawdzać logikę serwisu, lecz nie wykryje błędu w SQL. Test z mockiem klienta płatności nie wykryje zmiany kontraktu API dostawcy. Dlatego testy izolowane muszą współistnieć z integracyjnymi i kontraktowymi.\n\n## 4. Kiedy mockować?\n\nMockowanie jest dobrym wyborem, gdy zależność jest wolna, niedeterministyczna, kosztowna, zewnętrzna albo niebezpieczna. Przykłady: bramka płatnicza, wysyłka SMS, usługa e-mail, losowy generator, zegar systemowy, API partnera.\n\nNie warto mockować wszystkiego automatycznie. Jeżeli zależność jest prostą funkcją domenową, lepiej przetestować ją razem z używającym ją kodem albo napisać osobny test jednostkowy.\n\n## 5. Testowanie interakcji\n\nSpy i mock są przydatne, gdy istotą zachowania jest interakcja: czy wysłano e-mail, czy opublikowano zdarzenie, czy zapisano audyt. Trzeba jednak uważać, aby nie testować przypadkowej kolejności prywatnych wywołań.\n\nPytanie brzmi: czy ta interakcja jest częścią kontraktu zachowania? Jeżeli tak — warto ją sprawdzić. Jeżeli nie — asercja na wywołanie stanie się kruchym szczegółem implementacji.\n\n## 6. Case study: płatność i e-mail\n\nPo udanej płatności system ma zapisać zamówienie jako opłacone i wysłać e-mail. Test jednostkowy serwisu może użyć fake repozytorium i spy dla mailera. Nie uruchamia prawdziwej poczty, ale sprawdza, że domenowe zdarzenie skutkuje komunikacją z mailerem. Osobny test integracyjny powinien sprawdzić, czy adapter mailera poprawnie komunikuje się z dostawcą albo sandboxem.\n\n## 7. Podsumowanie\n\nDublerzy testowi są narzędziami kontroli granic. Pozwalają pisać szybkie testy, ale wymagają świadomości, co tracimy przez izolację. Profesjonalny tester nie pyta „czy mockować?”, lecz „jakie ryzyko chcę odizolować i gdzie sprawdzę prawdziwą integrację?”.\n\n## Pytania kontrolne\n\n1. Czym różni się fake od stubu?\n2. Kiedy spy jest właściwym narzędziem?\n3. Jakie ryzyko niesie nadmierne mockowanie?\n4. Które zależności warto mockować w testach unit?\n5. Gdzie sprawdzić prawdziwy kontrakt z usługą zewnętrzną?\n",
+    "theory": theory19_2,
     "codeExamples": [
       "import { expect, it, vi } from 'vitest';\n\ninterface Mailer {\n  sendPaymentConfirmation(email: string, orderId: string): Promise<void>;\n}\n\nclass FakeOrderRepository {\n  private statuses = new Map<string, string>();\n  async markAsPaid(orderId: string) { this.statuses.set(orderId, 'paid'); }\n  async status(orderId: string) { return this.statuses.get(orderId); }\n}\n\nit('marks order as paid and sends confirmation', async () => {\n  const repo = new FakeOrderRepository();\n  const mailer: Mailer = { sendPaymentConfirmation: vi.fn().mockResolvedValue(undefined) };\n\n  await completePayment({ repo, mailer }, { orderId: 'ord-1', email: 'a@example.test' });\n\n  expect(await repo.status('ord-1')).toBe('paid');\n  expect(mailer.sendPaymentConfirmation).toHaveBeenCalledWith('a@example.test', 'ord-1');\n});\n",
       "// Antywzorzec: test kruchej implementacji.\nexpect(repository.beginTransaction).toHaveBeenCalledBefore(repository.save);\n\n// Lepsze pytanie: czy rezultat domenowy jest poprawny?\nexpect(await repository.findOrder(orderId)).toMatchObject({ status: 'paid' });\n"
@@ -62,7 +63,7 @@ export const lesson19_2: Lesson = {
         "options": [
           "Dubler zwracający przygotowane odpowiedzi",
           "Pełna baza produkcyjna",
-          "Raport coverage",
+          "Raport pokrycie kodu",
           "Test E2E"
         ],
         "correctAnswer": 0,

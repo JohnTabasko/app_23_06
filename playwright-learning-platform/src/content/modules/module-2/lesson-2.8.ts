@@ -1,10 +1,11 @@
 import type { Lesson } from '../../../renderer/types';
+import theory2_8 from './lesson-2.8.md?raw';
 
 export const lesson2_8: Lesson = {
   "id": "2.8",
   "moduleId": 2,
-  "title": "Hover, Focus, Drag & Drop",
-  "duration": "90 min",
+  "title": "Najechanie, fokus oraz przeciąganie i upuszczanie",
+  "duration": "6-8 godz.",
   "description": "Interakcje myszy, klawiatury, focus management, tooltipy, drag & drop i touch events",
   "order": 8,
   "difficulty": "beginner",
@@ -14,8 +15,8 @@ export const lesson2_8: Lesson = {
     "automation"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji rozumiesz temat: Hover, Focus, Drag & Drop, potrafisz zastosować go w stabilnych testach Playwright oraz wiesz, jak unikać typowych pułapek synchronizacji i selektorów.",
-    "theory": "# Hover, Focus, Drag & Drop\n\n## 1. Interakcje poza kliknięciem\n\nUżytkownik nie tylko klika. Najedzie kursorem, przechodzi klawiaturą, przeciąga element, otwiera tooltip, używa touch. Takie interakcje często ujawniają problemy dostępności i UX.\n\n## 2. Hover i tooltipy\n\nTooltip powinien pojawić się po hover lub focus, jeśli ma być dostępny również dla klawiatury. Test tylko hoverem może nie wykryć problemu dostępności.\n\n## 3. Focus\n\nFocus management jest kluczowy dla dostępności. Po otwarciu modala focus powinien trafić do modala, a po zamknięciu wrócić do elementu wyzwalającego.\n\n## 4. Drag & drop\n\nDrag & drop bywa trudny, bo implementacje różnią się między bibliotekami. Warto testować rezultat: zmienioną kolejność, zapisany stan, event API.\n\n## 5. Podsumowanie\n\nInterakcje złożone testuj przez ich sens dla użytkownika: widoczny tooltip, poprawny focus, zmienioną kolejność, dostępność klawiaturą.\n",
+    "objective": "Po ukończeniu lekcji rozumiesz temat: Najechanie, fokus oraz przeciąganie i upuszczanie, potrafisz zastosować go w stabilnych testach Playwright oraz wiesz, jak unikać typowych pułapek synchronizacji i selektorów.",
+    "theory": theory2_8,
     "codeExamples": [
       "await page.getByRole('button', { name: 'Pomoc' }).hover();\nawait expect(page.getByRole('tooltip')).toBeVisible();\n\nawait page.keyboard.press('Tab');\nawait expect(page.getByRole('button', { name: 'Pomoc' })).toBeFocused();\n",
       "await page.getByText('Zadanie A').dragTo(page.getByText('Kolumna Gotowe'));\nawait expect(page.getByTestId('done-column')).toContainText('Zadanie A');\n"
@@ -24,7 +25,7 @@ export const lesson2_8: Lesson = {
       {
         "id": "ex-2-8-1",
         "title": "Minimalny scenariusz",
-        "description": "Przygotuj krótki test dla tematu „Hover, Focus, Drag & Drop”, zawierający akcję i asercję rezultatu."
+        "description": "Przygotuj krótki test dla tematu „Najechanie, fokus oraz przeciąganie i upuszczanie”, zawierający akcję i asercję rezultatu."
       },
       {
         "id": "ex-2-8-2",
@@ -34,12 +35,12 @@ export const lesson2_8: Lesson = {
       {
         "id": "ex-2-8-3",
         "title": "Stabilizacja",
-        "description": "Usuń stały timeout i zastąp go oczekiwaniem na konkretny stan UI, API lub strony."
+        "description": "Usuń stały timeout i zastąp go oczekiwaniem na konkretny stan interfejsu użytkownika, API lub strony."
       },
       {
         "id": "ex-2-8-4",
         "title": "Diagnostyka",
-        "description": "Dodaj trace, screenshot na awarii albo test.step opisujący etapy scenariusza."
+        "description": "Dodaj trace, zrzut ekranu na awarii albo test.step opisujący etapy scenariusza."
       },
       {
         "id": "ex-2-8-5",
@@ -48,14 +49,14 @@ export const lesson2_8: Lesson = {
       },
       {
         "id": "ex-2-8-6",
-        "title": "Code review",
-        "description": "Przygotuj checklistę review dla testów wykorzystujących tę technikę."
+        "title": "Przegląd kodu",
+        "description": "Przygotuj checklistę przeglądu kodu dla testów wykorzystujących tę technikę."
       }
     ],
     "quiz": [
       {
         "id": "q2-8-1",
-        "question": "Jaki jest główny cel zagadnienia „Hover, Focus, Drag & Drop”?",
+        "question": "Jaki jest główny cel zagadnienia „Najechanie, fokus oraz przeciąganie i upuszczanie”?",
         "options": [
           "Stabilne i czytelne sterowanie przeglądarką w scenariuszach użytkownika",
           "Pisanie losowych sleepów",
@@ -164,7 +165,7 @@ export const lesson2_8: Lesson = {
       {
         "title": "Playwright Auto-waiting",
         "url": "https://playwright.dev/docs/actionability",
-        "description": "Opis mechanizmu actionability checks i automatycznego oczekiwania."
+        "description": "Opis mechanizmu sprawdzanie gotowości elementu do akcji i automatycznego oczekiwania."
       },
       {
         "title": "Playwright Screenshots",

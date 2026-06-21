@@ -1,10 +1,11 @@
 import type { Lesson } from '../../../renderer/types';
+import theory1_3 from './lesson-1.3.md?raw';
 
 export const lesson1_3: Lesson = {
   "id": "1.3",
   "moduleId": 1,
   "title": "Struktura projektu Playwright",
-  "duration": "105 min",
+  "duration": "6-8 godz.",
   "description": "Profesjonalna organizacja katalogów, konwencje nazewnictwa, testy, fixtures, page objects, dane i artefakty.",
   "order": 3,
   "difficulty": "beginner",
@@ -17,7 +18,7 @@ export const lesson1_3: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz zaprojektować czytelną strukturę projektu Playwright, oddzielić testy od helperów i danych oraz przygotować repozytorium do pracy zespołowej i CI.",
-    "theory": "# Struktura projektu Playwright\n\n## 1. Struktura jako architektura komunikacji\n\nKatalogi w projekcie testowym nie są kwestią estetyki. Mówią zespołowi, gdzie szukać testów, danych, klientów API, Page Objectów, fixtures i konfiguracji. Dobra struktura zmniejsza koszt dodawania nowych scenariuszy i ułatwia review.\n\n## 2. Minimalna struktura\n\nNa początku wystarczy prosta organizacja:\n\n```text\ntests/\n  e2e/\n  api/\nsrc/\n  pages/\n  fixtures/\n  clients/\n  builders/\n  assertions/\nplaywright.config.ts\n```\n\nNie warto tworzyć dziesięciu warstw abstrakcji od pierwszego dnia. Struktura powinna rosnąć razem z realną potrzebą.\n\n## 3. Nazewnictwo\n\nNazwy testów powinny opisywać zachowanie, nie implementację. `login.spec.ts` jest lepsze niż `test1.spec.ts`, ale jeszcze lepsze są nazwy scenariuszy w samym pliku: „użytkownik z poprawnymi danymi przechodzi do panelu”.\n\n## 4. Fixtures i dane\n\nFixtures przygotowują kontekst testu: użytkownika, dane, klienta API, Page Object. Dane testowe powinny być tworzone jawnie i izolowane. Struktura projektu powinna ułatwiać cleanup.\n\n## 5. Artefakty\n\nRaporty, trace, screenshoty i video nie należą do repozytorium. Powinny trafiać do `.gitignore`, ale w CI muszą być publikowane jako artefakty.\n\n## 6. Podsumowanie\n\nStruktura projektu jest pierwszym sygnałem dojrzałości frameworka. Dobra organizacja nie gwarantuje jakości, ale zła organizacja niemal zawsze prowadzi do długu testowego.\n",
+    "theory": theory1_3,
     "codeExamples": [
       "tests/\n  e2e/\n    checkout.spec.ts\n    login.spec.ts\n  api/\n    orders.api.spec.ts\nsrc/\n  pages/\n    LoginPage.ts\n    CheckoutPage.ts\n  clients/\n    OrdersClient.ts\n  builders/\n    userBuilder.ts\n  fixtures/\n    test.ts\n  config/\n    env.ts\n",
       "# .gitignore\nnode_modules/\nplaywright-report/\ntest-results/\n.env\n.env.*\n"
@@ -137,7 +138,7 @@ export const lesson1_3: Lesson = {
           "Każdy sleep jest bezpieczny"
         ],
         "correctAnswer": 0,
-        "explanation": "Auto-waiting pomaga przy UI, ale nie zastępuje oczekiwania na procesy domenowe."
+        "explanation": "Auto-waiting pomaga przy interfejs użytkownika, ale nie zastępuje oczekiwania na procesy domenowe."
       },
       {
         "id": "q1-3-8",

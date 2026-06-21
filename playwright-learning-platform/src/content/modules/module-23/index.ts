@@ -6,8 +6,8 @@ import { lesson23_4 } from "./lesson-23.4";
 
 export const module23: Module = {
   id: 23,
-  title: "Observability i diagnostyka systemów",
-  description: "Logi, metryki, trace, OpenTelemetry, correlation ID, Grafana, Prometheus, SLO i diagnoza incydentów",
+  title: "Obserwowalność i diagnostyka systemów",
+  description: "Logi, metryki, ślady wykonania, OpenTelemetry, identyfikator korelacji, Grafana, Prometheus, SLO i diagnoza incydentów",
   duration: "14-20 godzin",
   level: "advanced",
   icon: "🔭",

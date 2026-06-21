@@ -1,10 +1,11 @@
 import type { Lesson } from '../../../renderer/types';
+import theory3_4 from './lesson-3.4.md?raw';
 
 export const lesson3_4: Lesson = {
   "id": "3.4",
   "moduleId": 3,
-  "title": "Custom Assertions i Helper Functions",
-  "duration": "105 min",
+  "title": "Własne asercje i funkcje pomocnicze",
+  "duration": "6-8 godz.",
   "description": "Własne matchery, helpery, generatory danych, asercje domenowe i organizacja kodu pomocniczego w projekcie testowym.",
   "order": 4,
   "difficulty": "beginner",
@@ -15,8 +16,8 @@ export const lesson3_4: Lesson = {
     "test-architecture"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz tworzyć helpery i custom assertions, które zwiększają czytelność testów, a nie ukrywają ich sensu, oraz wiesz, jak organizować kod pomocniczy w projekcie.",
-    "theory": "# Custom Assertions i Helper Functions\n\n## 1. Po co tworzyć własne asercje?\n\nGdy ten sam wzorzec oczekiwania powtarza się w wielu testach, warto nadać mu nazwę domenową. `expectOrderToBePaid(order)` mówi więcej niż kilka technicznych asercji rozrzuconych po pliku. Własna asercja powinna jednak ujawniać intencję, nie ukrywać zbyt wiele.\n\n## 2. Helper a abstrakcja\n\nHelper jest dobry, gdy usuwa duplikację i poprawia czytelność. Jest zły, gdy staje się czarną skrzynką wykonującą pół testu. Test powinien nadal opowiadać scenariusz.\n\n## 3. Custom matcher\n\nCustom matcher jest przydatny, gdy chcesz rozszerzyć `expect` o powtarzalny język domenowy, np. `toBeValidMoneyAmount`, `toHaveApiError`, `toBeAccessibleDialog`. Matcher powinien mieć dobry komunikat błędu.\n\n## 4. Organizacja kodu\n\nHelpery warto dzielić według odpowiedzialności: builders, clients, assertions, fixtures, utils. Nie wrzucaj wszystkiego do `helpers.ts`.\n\n## 5. Podsumowanie\n\nWłasne asercje i helpery są narzędziem języka testów. Ich zadaniem jest sprawić, aby test był bliższy domenie i łatwiejszy w review.\n",
+    "objective": "Po ukończeniu lekcji potrafisz tworzyć helpery i własne asercje, które zwiększają czytelność testów, a nie ukrywają ich sensu, oraz wiesz, jak organizować kod pomocniczy w projekcie.",
+    "theory": theory3_4,
     "codeExamples": [
       "export async function expectOrderToBePaid(order: { status: string; paidAt?: string }) {\n  expect(order.status).toBe('paid');\n  expect(order.paidAt, 'paid order should contain paidAt timestamp').toBeTruthy();\n}\n",
       "expect.extend({\n  toBeValidMoneyAmount(received: number) {\n    const pass = Number.isFinite(received) && received >= 0;\n    return {\n      pass,\n      message: () => `expected ${received} to be a non-negative finite money amount`,\n    };\n  },\n});\n"
@@ -25,7 +26,7 @@ export const lesson3_4: Lesson = {
       {
         "id": "ex-3-4-1",
         "title": "Asercja rezultatu",
-        "description": "Dla tematu „Custom Assertions i Helper Functions” napisz test z asercją sprawdzającą realny efekt użytkownika lub kontraktu."
+        "description": "Dla tematu „Własne asercje i funkcje pomocnicze” napisz test z asercją sprawdzającą realny efekt użytkownika lub kontraktu."
       },
       {
         "id": "ex-3-4-2",
@@ -50,7 +51,7 @@ export const lesson3_4: Lesson = {
       {
         "id": "ex-3-4-6",
         "title": "Review asercji",
-        "description": "Przygotuj checklistę review dla asercji w testach UI/API."
+        "description": "Przygotuj checklistę review dla asercji w testach interfejsu użytkownika/API."
       }
     ],
     "quiz": [
@@ -76,7 +77,7 @@ export const lesson3_4: Lesson = {
           "Dowolny screenshot"
         ],
         "correctAnswer": 0,
-        "explanation": "Playwright czeka, aż warunek UI zostanie spełniony lub upłynie timeout."
+        "explanation": "Playwright czeka, aż warunek interfejsu użytkownika zostanie spełniony lub upłynie timeout."
       },
       {
         "id": "q3-4-3",
@@ -88,7 +89,7 @@ export const lesson3_4: Lesson = {
           "Działa tylko w API"
         ],
         "correctAnswer": 0,
-        "explanation": "Asercje locatorów są dostosowane do dynamicznego UI."
+        "explanation": "Asercje locatorów są dostosowane do dynamicznego interfejsu użytkownika."
       },
       {
         "id": "q3-4-4",
@@ -140,7 +141,7 @@ export const lesson3_4: Lesson = {
       },
       {
         "id": "q3-4-8",
-        "question": "Najważniejsza zasada lekcji „Custom Assertions i Helper Functions” to:",
+        "question": "Najważniejsza zasada lekcji „Własne asercje i funkcje pomocnicze” to:",
         "options": [
           "Asercja ma być konkretna, czytelna i powiązana z ryzykiem",
           "Asercje są opcjonalne",
@@ -158,7 +159,7 @@ export const lesson3_4: Lesson = {
         "description": "Oficjalny opis asercji Playwright i mechanizmu web-first assertions."
       },
       {
-        "title": "Playwright API Testing",
+        "title": "Playwright Testowanie API",
         "url": "https://playwright.dev/docs/api-testing",
         "description": "Dokumentacja testowania API w Playwright Test."
       },
@@ -170,12 +171,12 @@ export const lesson3_4: Lesson = {
       {
         "title": "Vitest Expect API",
         "url": "https://vitest.dev/api/expect.html",
-        "description": "Matcher API w Vitest, użyteczne przy custom assertions i testach niższych poziomów."
+        "description": "Matcher API w Vitest, użyteczne przy własne asercje i testach niższych poziomów."
       }
     ],
     "tipsAndTricks": [
       "Asercja powinna opisywać oczekiwany rezultat, a nie tylko potwierdzać, że kod się wykonał.",
-      "Web-first assertions są retry-aware — używaj ich zamiast ręcznego pollingu UI.",
+      "Web-first assertions są retry-aware — używaj ich zamiast ręcznego pollingu interfejsu użytkownika.",
       "W API sprawdzaj status, body, nagłówki i scenariusze negatywne; sam status 200 rzadko wystarcza.",
       "Helper lub custom matcher ma zwiększać czytelność intencji, a nie ukrywać istotne szczegóły testu."
     ],

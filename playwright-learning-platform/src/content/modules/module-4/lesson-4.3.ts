@@ -1,10 +1,11 @@
 import type { Lesson } from '../../../renderer/types';
+import theory4_3 from './lesson-4.3.md?raw';
 
 export const lesson4_3: Lesson = {
   "id": "4.3",
   "moduleId": 4,
   "title": "Shadow DOM",
-  "duration": "105 min",
+  "duration": "6-8 godz.",
   "description": "Web Components, open/closed shadow roots, sloty i strategie testowania komponentów ukrytych w Shadow DOM.",
   "order": 3,
   "difficulty": "intermediate",
@@ -15,7 +16,7 @@ export const lesson4_3: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz stosować technikę: Shadow DOM, rozumiesz jej ryzyka i umiesz projektować stabilne testy z diagnostyką oraz izolacją stanu.",
-    "theory": "# Shadow DOM\n\n## 1. Po co istnieje Shadow DOM?\n\nShadow DOM pozwala komponentom webowym izolować strukturę i style. Dla testera oznacza to dodatkową granicę. Playwright potrafi przechodzić przez open shadow roots w lokatorach, ale closed shadow roots pozostają niedostępne z zewnątrz.\n\n## 2. Open kontra closed\n\nOpen Shadow DOM można testować przez lokatory Playwright. Closed Shadow DOM wymaga innej strategii: testów komponentu, publicznego API komponentu, asercji efektu widocznego na stronie albo współpracy z zespołem frontendowym nad test id.\n\n## 3. Sloty\n\nSlot pozwala wstrzykiwać treść do komponentu. Testy powinny sprawdzać rezultat renderowania, nie prywatną strukturę komponentu.\n\n## 4. Podsumowanie\n\nShadow DOM zachęca do testowania zachowania komponentu, a nie jego wnętrzności. Jeżeli nie możesz dostać się do środka, prawdopodobnie powinieneś sprawdzić publiczny efekt.\n",
+    "theory": theory4_3,
     "codeExamples": [
       "await page.getByText('Komponent webowy').click();\nawait expect(page.getByRole('button', { name: 'Zapisz' })).toBeVisible();\n",
       "// Dla closed shadow root testuj publiczny skutek.\nawait page.getByTestId('date-picker').click();\nawait expect(page.getByText('Wybrano datę')).toBeVisible();\n"
@@ -81,7 +82,7 @@ export const lesson4_3: Lesson = {
         "id": "q4-3-3",
         "question": "Co jest właściwą asercją po mocku API?",
         "options": [
-          "Widoczna reakcja UI lub sprawdzony request/response",
+          "Widoczna reakcja interfejs użytkownika lub sprawdzony request/response",
           "Sam fakt wywołania route",
           "Brak expect",
           "Dowolny timeout"
@@ -105,7 +106,7 @@ export const lesson4_3: Lesson = {
         "id": "q4-3-5",
         "question": "Co jest antywzorcem w auth testach?",
         "options": [
-          "Logowanie przez UI w każdym scenariuszu niebędącym testem logowania",
+          "Logowanie przez interfejs użytkownika w każdym scenariuszu niebędącym testem logowania",
           "storageState w setupie",
           "osobny test logowania",
           "izolowane konta"
@@ -139,10 +140,10 @@ export const lesson4_3: Lesson = {
       },
       {
         "id": "q4-3-8",
-        "question": "Jak wybrać, czy testować technikę przez UI czy niżej?",
+        "question": "Jak wybrać, czy testować technikę przez interfejs użytkownika czy niżej?",
         "options": [
           "Na podstawie ryzyka i kosztu utrzymania",
-          "Zawsze przez UI",
+          "Zawsze przez interfejs użytkownika",
           "Zawsze przez mock",
           "Losowo"
         ],
@@ -154,7 +155,7 @@ export const lesson4_3: Lesson = {
       {
         "title": "Playwright Pages",
         "url": "https://playwright.dev/docs/pages",
-        "description": "Obsługa wielu stron, popupów i kontekstów."
+        "description": "Obsługa wielu stron, wyskakujących okien i kontekstów."
       },
       {
         "title": "Playwright Frames",
@@ -192,7 +193,7 @@ export const lesson4_3: Lesson = {
         "solution": "Mockuj tylko zależność istotną dla scenariusza i zostaw osobne testy integracyjne kontraktu."
       },
       {
-        "mistake": "Logowanie przez UI w każdym teście",
+        "mistake": "Logowanie przez interfejs użytkownika w każdym teście",
         "solution": "Użyj storageState przygotowanego w setupie i testuj samo logowanie osobno."
       }
     ]

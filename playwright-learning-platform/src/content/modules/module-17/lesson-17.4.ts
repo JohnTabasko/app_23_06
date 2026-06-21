@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory17_4 from './lesson-17.4.md?raw';
 
 export const lesson17_4: Lesson = {
   "id": "17.4",
   "moduleId": 17,
-  "title": "Exploratory testing i bug reporting",
-  "duration": "120 min",
-  "description": "Testowanie eksploracyjne, heurystyki, session-based testing, reprodukcja błędów, severity, priority i profesjonalne raporty defektów.",
+  "title": "Testowanie eksploracyjne i raportowanie błędów",
+  "duration": "6-8 godz.",
+  "description": "Testowanie eksploracyjne, heurystyki, testowanie sesyjne, reprodukcja błędów, waga błędu, priorytet i profesjonalne raporty defektów.",
   "order": 4,
   "difficulty": "beginner",
   "tags": [
@@ -17,9 +18,9 @@ export const lesson17_4: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz przeprowadzić sesję testowania eksploracyjnego, używać heurystyk do odkrywania ryzyk oraz napisać raport błędu, który umożliwia szybką reprodukcję i właściwą decyzję priorytetową.",
-    "theory": "# Exploratory testing i bug reporting\n\n## 1. Wprowadzenie: eksploracja jako zdyscyplinowane uczenie się\n\nTestowanie eksploracyjne bywa niesłusznie utożsamiane z przypadkowym klikaniem. W rzeczywistości jest to jedna z najbardziej wymagających intelektualnie form testowania. Łączy projektowanie, wykonanie i interpretację testów w jednej aktywności. Tester uczy się produktu, formułuje hipotezy, sprawdza je, obserwuje wyniki i na bieżąco dostosowuje kierunek badania.\n\nAutomatyzacja świetnie odpowiada na pytania, które już znamy. Eksploracja pomaga odkrywać pytania, których jeszcze nie zadaliśmy. Dlatego obie praktyki nie konkurują ze sobą, lecz się uzupełniają.\n\n## 2. Czym jest testowanie eksploracyjne?\n\nTestowanie eksploracyjne to jednoczesne projektowanie i wykonywanie testów, prowadzone z jasno określoną misją. Misją może być na przykład: „zbadać odporność formularza rejestracji na niepoprawne dane”, „sprawdzić zachowanie koszyka przy utracie połączenia” albo „ocenić dostępność kluczowego przepływu klawiaturą”.\n\nDobra sesja eksploracyjna ma:\n\n- cel lub charter;\n- ograniczony czas;\n- notatki z obserwacji;\n- listę znalezionych problemów i pytań;\n- decyzję, co warto zautomatyzować później.\n\n## 3. Heurystyki testowe\n\nHeurystyka to praktyczna reguła pomocnicza. Nie gwarantuje sukcesu, ale podpowiada, gdzie szukać problemów. Przykłady heurystyk:\n\n- **CRUD** — create, read, update, delete: czy każdy typ operacji działa i jest zabezpieczony?\n- **Granice** — minimum, maksimum, puste wartości, bardzo długie teksty, nietypowe znaki.\n- **Role i uprawnienia** — co widzi administrator, zwykły użytkownik, gość, użytkownik zablokowany?\n- **Czas** — strefy czasowe, koniec miesiąca, wygaśnięcie sesji, równoległe działania.\n- **Sieć** — wolne połączenie, offline, ponowienie żądania, błąd usługi zewnętrznej.\n- **Spójność** — czy UI, API, baza i e-mail pokazują ten sam stan?\n\nHeurystyki są szczególnie przydatne, gdy wymagania są niepełne. Pomagają testerowi prowadzić rozmowę z produktem i technologią.\n\n## 4. Session-based testing\n\nSession-based testing wprowadza dyscyplinę do eksploracji. Sesja ma zwykle 45–90 minut i określony charter. Po sesji tester przygotowuje krótkie podsumowanie:\n\n- co było celem;\n- co zostało sprawdzone;\n- jakie błędy znaleziono;\n- jakie pytania pozostały otwarte;\n- co warto zautomatyzować;\n- jakie ryzyka wymagają dalszej analizy.\n\nTaki zapis pozwala uniknąć wrażenia, że eksploracja jest niewidoczna lub niemierzalna.\n\n## 5. Profesjonalny bug report\n\nDobry raport błędu jest narzędziem komunikacji. Nie powinien oskarżać, spekulować ani ukrywać kontekstu. Powinien umożliwić reprodukcję i decyzję: jak poważny jest problem, jak pilnie trzeba go naprawić i kto powinien się nim zająć.\n\nMinimalna struktura:\n\n1. **Tytuł** — konkretny, opisujący skutek.\n2. **Środowisko** — wersja aplikacji, przeglądarka, dane konta, konfiguracja.\n3. **Kroki reprodukcji** — numerowane, możliwie minimalne.\n4. **Wynik aktualny** — co się stało.\n5. **Wynik oczekiwany** — co powinno się stać.\n6. **Dowody** — screenshot, wideo, trace, logi, request/response, correlation ID.\n7. **Wpływ** — kto cierpi i jak bardzo.\n8. **Częstotliwość** — zawsze, czasem, tylko w określonych warunkach.\n\n## 6. Severity i priority\n\n**Severity** opisuje dotkliwość techniczną lub biznesową błędu. **Priority** opisuje pilność naprawy. Błąd może mieć wysoką dotkliwość, ale niski priorytet, jeżeli dotyczy rzadkiego przypadku poza aktualnym zakresem wydania. Może też mieć niski severity, ale wysoki priorytet, jeśli psuje prezentację dla kluczowego klienta następnego dnia.\n\nTester powinien proponować ocenę, ale decyzja priorytetowa często należy do zespołu produktowego.\n\n## 7. Case study: błąd w koszyku\n\nPodczas eksploracji tester zauważa, że po dodaniu produktu, zmianie ilości i szybkim odświeżeniu strony koszyk czasem wraca do poprzedniego stanu. Słaby raport brzmiałby: „Koszyk czasem nie działa”. Dobry raport zawierałby:\n\n- dane użytkownika i produkt;\n- dokładną sekwencję działań;\n- informację, że problem występuje częściej przy wolnej sieci;\n- nagranie lub trace;\n- request aktualizujący ilość;\n- correlation ID;\n- informację, czy baza zawiera nową czy starą wartość.\n\nTaki raport skraca diagnozę z godzin do minut.\n\n## 8. Podsumowanie\n\nTestowanie eksploracyjne jest sztuką świadomego zadawania pytań systemowi. Bug report jest natomiast formą przekazania odkrycia w sposób użyteczny dla zespołu. Tester, który potrafi eksplorować i precyzyjnie raportować, wnosi do projektu wartość, której nie zastąpi nawet najlepszy zestaw automatycznych regresji.\n\n## Pytania kontrolne\n\n1. Czym różni się eksploracja od przypadkowego klikania?\n2. Jakie elementy powinien zawierać charter sesji eksploracyjnej?\n3. Jakie heurystyki zastosujesz do formularza płatności?\n4. Czym różni się severity od priority?\n5. Jakie dowody diagnostyczne najbardziej pomagają programiście?\n",
+    "theory": theory17_4,
     "codeExamples": [
-      "# Przykład charteru sesji eksploracyjnej\n\n## Misja\nZbadać odporność koszyka na równoległe działania użytkownika i problemy sieciowe.\n\n## Zakres\n- zmiana ilości produktów,\n- odświeżanie strony,\n- wolna sieć,\n- ponowienie żądań,\n- spójność UI/API/DB.\n\n## Czas\n60 minut.\n\n## Oczekiwane artefakty\nNotatki, lista błędów, pytania do PO, rekomendacje automatyzacji.\n",
+      "# Przykład charteru sesji eksploracyjnej\n\n## Misja\nZbadać odporność koszyka na równoległe działania użytkownika i problemy sieciowe.\n\n## Zakres\n- zmiana ilości produktów,\n- odświeżanie strony,\n- wolna sieć,\n- ponowienie żądań,\n- spójność interfejsu użytkownika/API/Baza danych.\n\n## Czas\n60 minut.\n\n## Oczekiwane artefakty\nNotatki, lista błędów, pytania do PO, rekomendacje automatyzacji.\n",
       "# Szablon raportu błędu\n\n## Tytuł\nKoszyk przywraca poprzednią ilość produktu po szybkim odświeżeniu strony.\n\n## Środowisko\nstaging, Chrome 124, użytkownik testowy qa+cart@example.com\n\n## Kroki reprodukcji\n1. Zaloguj się jako użytkownik testowy.\n2. Dodaj produkt „Laptop Pro” do koszyka.\n3. Zmień ilość z 1 na 2.\n4. Natychmiast odśwież stronę.\n\n## Wynik aktualny\nKoszyk pokazuje ilość 1, mimo że żądanie aktualizacji zwróciło 200.\n\n## Wynik oczekiwany\nKoszyk powinien zachować ilość 2 albo pokazać czytelny błąd synchronizacji.\n\n## Dowody\ntrace.zip, screenshot, correlationId=cart-2026-06-19-001\n"
     ],
     "exercises": [
@@ -45,8 +46,8 @@ export const lesson17_4: Lesson = {
       },
       {
         "id": "ex-17-4-5",
-        "title": "Severity vs priority",
-        "description": "Dla pięciu błędów zaproponuj severity i priority, a następnie uzasadnij różnice."
+        "title": "Severity vs priorytet",
+        "description": "Dla pięciu błędów zaproponuj waga błędu i priorytet, a następnie uzasadnij różnice."
       },
       {
         "id": "ex-17-4-6",
@@ -93,12 +94,12 @@ export const lesson17_4: Lesson = {
       },
       {
         "id": "q17-4-4",
-        "question": "Czym różni się severity od priority?",
+        "question": "Czym różni się waga błędu od priorytet?",
         "options": [
           "Niczym",
-          "Severity opisuje dotkliwość, priority pilność naprawy",
+          "Severity opisuje dotkliwość, priorytet pilność naprawy",
           "Priority jest zawsze ważniejsze",
-          "Severity dotyczy tylko UI"
+          "Severity dotyczy tylko interfejs użytkownika"
         ],
         "correctAnswer": 1,
         "explanation": "Błąd może być dotkliwy, ale niepilny, albo mało dotkliwy, lecz pilny biznesowo."
@@ -185,7 +186,7 @@ export const lesson17_4: Lesson = {
         "solution": "Podaj minimalne kroki, środowisko, dane i dowody diagnostyczne."
       },
       {
-        "mistake": "Mylenie severity z priority",
+        "mistake": "Mylenie waga błędu z priorytet",
         "solution": "Oddziel dotkliwość problemu od pilności jego naprawy."
       },
       {

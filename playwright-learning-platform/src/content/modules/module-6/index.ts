@@ -8,8 +8,8 @@ import { lesson6_6 } from './lesson-6.6';
 
 export const module6: Module = {
   id: 6,
-  title: 'Page Object Model',
-  description: 'Opanuj POM: od podstaw przez BasePage, Component Pattern, zaawansowane wzorce po integrację z Fixtures',
+  title: 'Wzorzec obiektu strony',
+  description: 'Opanuj wzorzec obiektu strony: od podstaw przez stronę bazową i komponenty po zaawansowane wzorce oraz integrację z fiksturami',
   duration: '18-22 godzin',
   level: 'intermediate',
   icon: '📄',

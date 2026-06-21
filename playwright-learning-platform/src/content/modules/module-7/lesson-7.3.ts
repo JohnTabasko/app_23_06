@@ -1,11 +1,12 @@
 import type { Lesson } from '../../../renderer/types';
+import theory7_3 from './lesson-7.3.md?raw';
 
 export const lesson7_3: Lesson = {
   "id": "7.3",
   "moduleId": 7,
   "title": "Dynamiczne generowanie danych testowych",
-  "duration": "105 min",
-  "description": "Faker.js, seed, localization, custom generators, bulk data i kontrola losowości.",
+  "duration": "6-8 godz.",
+  "description": "Faker.js, seed, lokalizacja, własne generatory, dane masowe i kontrola losowości.",
   "order": 3,
   "difficulty": "intermediate",
   "tags": [
@@ -15,8 +16,8 @@ export const lesson7_3: Lesson = {
     "builders"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz zaprojektować i utrzymywać dane testowe dla tematu „Dynamiczne generowanie danych testowych”, z uwzględnieniem izolacji, powtarzalności, prywatności i cleanupu.",
-    "theory": "# Dynamiczne generowanie danych testowych\n\n## 1. Realistyczne dane bez produkcji\n\nGeneratory takie jak Faker pozwalają tworzyć dane przypominające prawdziwe: nazwiska, adresy, produkty, numery, daty. Dzięki temu testy lepiej odzwierciedlają rzeczywistość, bez kopiowania danych produkcyjnych.\n\n## 2. Losowość kontrolowana\n\nLosowość bez kontroli utrudnia reprodukcję błędów. Jeśli test padł na losowo wygenerowanym nazwisku, musisz wiedzieć, jakie to było nazwisko. Używaj seed albo zapisuj dane w raporcie.\n\n## 3. Lokalizacja\n\nDane polskie mają specyfikę: znaki diakrytyczne, NIP, PESEL, kody pocztowe, formaty dat. Testy aplikacji działającej w Polsce powinny uwzględniać takie dane.\n\n## 4. Custom generators\n\nDla domeny warto tworzyć własne generatory: poprawny NIP testowy, SKU produktu, numer zamówienia, tenant, idempotency key.\n\n## 5. Podsumowanie\n\nFaker jest narzędziem realizmu, ale wymaga kontroli. Dane dynamiczne muszą być powtarzalne, diagnostyczne i zgodne z prywatnością.\n",
+    "objective": "Po ukończeniu lekcji potrafisz zaprojektować i utrzymywać dane testowe dla tematu „Dynamiczne generowanie danych testowych”, z uwzględnieniem izolacji, powtarzalności, prywatności i sprzątania danych.",
+    "theory": theory7_3,
     "codeExamples": [
       "import { fakerPL as faker } from '@faker-js/faker';\n\nfaker.seed(123);\n\nconst user = {\n  email: faker.internet.email().toLowerCase(),\n  firstName: faker.person.firstName(),\n  lastName: faker.person.lastName(),\n  city: faker.location.city(),\n};\n",
       "function generateSku(prefix = 'QA') {\n  return `${prefix}-${Date.now()}-${faker.string.alphanumeric(6).toUpperCase()}`;\n}\n"
@@ -61,7 +62,7 @@ export const lesson7_3: Lesson = {
           "Powtarzalność i izolacja",
           "Losowość bez kontroli",
           "Wspólne konto dla wszystkich",
-          "Brak cleanupu"
+          "Brak sprzątania danych"
         ],
         "correctAnswer": 0,
         "explanation": "CI uruchamia testy równolegle i często; dane muszą być deterministyczne oraz niezależne."
@@ -76,7 +77,7 @@ export const lesson7_3: Lesson = {
           "Aby zwiększyć flakiness"
         ],
         "correctAnswer": 0,
-        "explanation": "run_id ułatwia filtrowanie, diagnostykę i cleanup danych."
+        "explanation": "run_id ułatwia filtrowanie, diagnostykę i sprzątanie danych danych."
       },
       {
         "id": "q7-3-3",
@@ -116,7 +117,7 @@ export const lesson7_3: Lesson = {
       },
       {
         "id": "q7-3-6",
-        "question": "Co jest dobrą strategią cleanupu?",
+        "question": "Co jest dobrą strategią sprzątania danych?",
         "options": [
           "Usuwanie zasobów po ID zebranych w teście lub rollback transakcji",
           "DELETE bez WHERE",
@@ -177,7 +178,7 @@ export const lesson7_3: Lesson = {
       "Dane testowe powinny być jawne, izolowane i możliwe do posprzątania po przebiegu.",
       "Nie używaj danych produkcyjnych, jeśli nie są zanonimizowane i zgodne z polityką organizacji.",
       "Buildery i factory mają zwiększać czytelność scenariusza, a nie ukrywać ryzyko testowe.",
-      "Każdy test tworzący dane powinien mieć strategię cleanupu albo działać w izolowanym środowisku."
+      "Każdy test tworzący dane powinien mieć strategię sprzątania danych albo działać w izolowanym środowisku."
     ],
     "commonMistakes": [
       {
@@ -189,7 +190,7 @@ export const lesson7_3: Lesson = {
         "solution": "Ustawiaj seed lub zapisuj wygenerowane dane w raporcie testu."
       },
       {
-        "mistake": "Brak cleanupu danych tworzonych przez API",
+        "mistake": "Brak sprzątania danych danych tworzonych przez API",
         "solution": "Zbieraj identyfikatory utworzonych zasobów i usuwaj je w afterEach albo fixture."
       },
       {

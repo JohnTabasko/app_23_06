@@ -1,11 +1,12 @@
 import type { Lesson } from '../../../renderer/types';
+import theory5_4 from './lesson-5.4.md?raw';
 
 export const lesson5_4: Lesson = {
   "id": "5.4",
   "moduleId": 5,
-  "title": "Parallelization i Sharding",
-  "duration": "105 min",
-  "description": "Workers, fullyParallel, sharding, serial vs parallel, race conditions, izolacja danych i skalowanie testów w CI.",
+  "title": "Równoległość i dzielenie testów",
+  "duration": "6-8 godz.",
+  "description": "Workery, fullyParallel, dzielenie testów, tryb serial i parallel, warunki wyścigu, izolacja danych i skalowanie testów w CI.",
   "order": 4,
   "difficulty": "intermediate",
   "tags": [
@@ -16,8 +17,8 @@ export const lesson5_4: Lesson = {
     "ci-scaling"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz bezpiecznie przyspieszać suite przez workers i sharding, rozumiesz ryzyka równoległości oraz umiesz projektować dane i środowisko odporne na race conditions.",
-    "theory": "# Parallelization i Sharding\n\n## 1. Szybkość bez utraty zaufania\n\nRównoległość jest kusząca: więcej workerów, krótszy pipeline. Jednak przyspieszenie nie ma wartości, jeśli wyniki stają się niedeterministyczne. Warunkiem równoległości jest izolacja danych, kont, zasobów i środowiska.\n\n## 2. Workers\n\nWorker to proces wykonujący testy. Testy w różnych workerach nie powinny korzystać z tych samych modyfikowalnych danych. Jeśli dwa testy zmieniają tego samego użytkownika, równoległość ujawni problem.\n\n## 3. fullyParallel i serial\n\n`fullyParallel` zwiększa równoległość w obrębie plików. `serial` powinien być wyjątkiem, nie sposobem naprawy zależności między testami. Jeśli testy muszą działać w kolejności, być może testują jeden zbyt duży scenariusz.\n\n## 4. Sharding\n\nSharding dzieli suite między maszyny CI. Jest skuteczny przy dużych zestawach testów, ale wymaga spójnego raportowania i artefaktów. Każdy shard musi mieć dostęp do środowiska i danych.\n\n## 5. Podsumowanie\n\nSkalowanie testów to problem architektury danych i środowiska, nie tylko ustawienie liczby workerów.\n",
+    "objective": "Po ukończeniu lekcji potrafisz bezpiecznie przyspieszać pakiet testów przez workery i dzielenie testów, rozumiesz ryzyka równoległości oraz umiesz projektować dane i środowisko odporne na warunki wyścigu.",
+    "theory": theory5_4,
     "codeExamples": [
       "export default defineConfig({\n  fullyParallel: true,\n  workers: process.env.CI ? 4 : undefined,\n  retries: process.env.CI ? 2 : 0,\n});\n",
       "# Sharding w CI\nnpx playwright test --shard=1/4\nnpx playwright test --shard=2/4\nnpx playwright test --shard=3/4\nnpx playwright test --shard=4/4\n"
@@ -25,8 +26,8 @@ export const lesson5_4: Lesson = {
     "exercises": [
       {
         "id": "ex-5-4-1",
-        "title": "Struktura suite",
-        "description": "Dla tematu „Parallelization i Sharding” zaprojektuj strukturę test.describe/testów lub fixture odpowiadającą realnemu modułowi aplikacji."
+        "title": "Struktura pakietu",
+        "description": "Dla tematu „Równoległość i dzielenie testów” zaprojektuj strukturę test.describe/testów lub fixture odpowiadającą realnemu modułowi aplikacji."
       },
       {
         "id": "ex-5-4-2",
@@ -57,7 +58,7 @@ export const lesson5_4: Lesson = {
     "quiz": [
       {
         "id": "q5-4-1",
-        "question": "Jaka jest rola Playwright Test Runnera?",
+        "question": "Jaka jest rola Runner testów Playwrighta?",
         "options": [
           "Organizuje uruchamianie testów, izolację, fixtures, raporty i równoległość",
           "Zastępuje aplikację backendową",
@@ -141,7 +142,7 @@ export const lesson5_4: Lesson = {
       },
       {
         "id": "q5-4-8",
-        "question": "Najważniejsza zasada lekcji „Parallelization i Sharding” to:",
+        "question": "Najważniejsza zasada lekcji „Równoległość i dzielenie testów” to:",
         "options": [
           "Organizacja wykonania testów jest elementem strategii jakości",
           "Runner nie wymaga konfiguracji",
@@ -154,7 +155,7 @@ export const lesson5_4: Lesson = {
     ],
     "references": [
       {
-        "title": "Playwright Test Runner",
+        "title": "Runner testów Playwright",
         "url": "https://playwright.dev/docs/test-intro",
         "description": "Oficjalny przewodnik po runnerze Playwright Test."
       },

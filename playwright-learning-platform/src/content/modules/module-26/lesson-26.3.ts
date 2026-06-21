@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory26_3 from './lesson-26.3.md?raw';
 
 export const lesson26_3: Lesson = {
   "id": "26.3",
   "moduleId": 26,
-  "title": "Emulatory, real devices i device farms",
-  "duration": "120 min",
-  "description": "Kiedy używać emulatorów, kiedy real devices, BrowserStack/SauceLabs, matrix urządzeń, koszty i stabilność pipeline’u mobilnego.",
+  "title": "Emulatory, prawdziwe urządzenia i farmy urządzeń",
+  "duration": "6-8 godz.",
+  "description": "Kiedy używać emulatorów, kiedy prawdziwe urządzenia, BrowserStack/SauceLabs, matrix urządzeń, koszty i stabilność pipeline’u mobilnego.",
   "order": 3,
   "difficulty": "advanced",
   "tags": [
@@ -17,8 +18,8 @@ export const lesson26_3: Lesson = {
     "matrix"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz dobrać macierz urządzeń do ryzyka, rozumiesz różnice między emulatorami i real devices oraz wiesz, jak używać device farm bez nadmiernych kosztów i niestabilności.",
-    "theory": "# Emulatory, real devices i device farms\n\n## 1. Nie każde urządzenie jest równie ważne\n\nRynek mobilny jest fragmentowany. Nie da się testować wszystkiego. Profesjonalna strategia opiera się na danych: udziale urządzeń użytkowników, wersjach OS, krytycznych funkcjach i historii błędów. Macierz urządzeń powinna być mała, uzasadniona i regularnie aktualizowana.\n\n## 2. Emulatory i symulatory\n\nEmulatory są szybkie, tanie i wygodne w CI. Dobrze nadają się do smoke testów, testów UI i podstawowych przepływów. Nie odwzorowują jednak w pełni aparatu, GPS, wydajności, pamięci, sieci operatora, powiadomień i specyfiki sprzętu.\n\n## 3. Real devices\n\nRealne urządzenia ujawniają problemy niedostępne w emulatorze: wydajność na słabszym sprzęcie, zachowanie baterii, aparatu, klawiatury producenta, przerwania przez system i rzeczywistą sieć. Powinny być używane dla krytycznych przepływów oraz przed wydaniem.\n\n## 4. Device farms\n\nBrowserStack, SauceLabs i podobne platformy dają dostęp do wielu urządzeń bez lokalnego labu. Trzeba jednak kontrolować koszty, kolejki uruchomień i stabilność. Nie każdy test powinien trafiać na device farm w każdym PR.\n\n## 5. Strategia pipeline’u\n\nW PR uruchamiaj mały zestaw emulatorów i najważniejsze smoke testy. Nocą lub przed wydaniem uruchamiaj szerszą macierz real devices. Dla incydentów dodawaj test reprodukujący konkretny model lub OS.\n\n## 6. Podsumowanie\n\nEmulator daje szybkość, real device daje wiarygodność, device farm daje skalę. Dobra strategia łączy te trzy elementy według ryzyka i kosztu.\n",
+    "objective": "Po ukończeniu lekcji potrafisz dobrać macierz urządzeń do ryzyka, rozumiesz różnice między emulatorami i prawdziwe urządzenia oraz wiesz, jak używać device farm bez nadmiernych kosztów i niestabilności.",
+    "theory": theory26_3,
     "codeExamples": [
       "type DeviceTier = 'pr' | 'nightly' | 'release';\n\ntype DeviceProfile = {\n  name: string;\n  os: string;\n  tier: DeviceTier;\n  reason: string;\n};\n\nconst devices: DeviceProfile[] = [\n  { name: 'Pixel 7 emulator', os: 'Android 14', tier: 'pr', reason: 'szybki smoke' },\n  { name: 'iPhone 14 real device', os: 'iOS 17', tier: 'release', reason: 'krytyczny segment użytkowników' },\n];\n",
       "# Raport awarii mobilnej powinien zawierać:\n- model urządzenia,\n- wersję OS,\n- wersję aplikacji,\n- typ sieci,\n- orientację,\n- logi systemowe,\n- wideo lub screenshot.\n"
@@ -27,7 +28,7 @@ export const lesson26_3: Lesson = {
       {
         "id": "ex-26-3-1",
         "title": "Macierz urządzeń",
-        "description": "Dla tematu „Emulatory, real devices i device farms” zaprojektuj minimalną macierz urządzeń, systemów i rozdzielczości opartą na ryzyku."
+        "description": "Dla tematu „Emulatory, prawdziwe urządzenia i farmy urządzeń” zaprojektuj minimalną macierz urządzeń, systemów i rozdzielczości opartą na ryzyku."
       },
       {
         "id": "ex-26-3-2",
@@ -58,9 +59,9 @@ export const lesson26_3: Lesson = {
     "quiz": [
       {
         "id": "q26-3-1",
-        "question": "Czym różni się mobile web od aplikacji native?",
+        "question": "Czym różni się mobile web od aplikacji natywne?",
         "options": [
-          "Mobile web działa w przeglądarce, native korzysta z API systemu i jest instalowana jako aplikacja",
+          "Mobile web działa w przeglądarce, natywne korzysta z API systemu i jest instalowana jako aplikacja",
           "Niczym",
           "Native zawsze jest stroną HTML",
           "Mobile web nie wymaga sieci"
@@ -130,7 +131,7 @@ export const lesson26_3: Lesson = {
       },
       {
         "id": "q26-3-7",
-        "question": "Co odróżnia dobry test offline mode?",
+        "question": "Co odróżnia dobry test tryb offline?",
         "options": [
           "Jawnie przełącza sieć, sprawdza komunikat i synchronizację po powrocie online",
           "Dodaje sleep",
@@ -142,7 +143,7 @@ export const lesson26_3: Lesson = {
       },
       {
         "id": "q26-3-8",
-        "question": "Najważniejsza zasada lekcji „Emulatory, real devices i device farms” to:",
+        "question": "Najważniejsza zasada lekcji „Emulatory, prawdziwe urządzenia i farmy urządzeń” to:",
         "options": [
           "Testy mobilne muszą kontrolować urządzenie, system i stan aplikacji",
           "Wystarczy jeden emulator",
@@ -179,7 +180,7 @@ export const lesson26_3: Lesson = {
       "Macierz urządzeń powinna wynikać z danych użytkowników i ryzyka, nie z listy wszystkich możliwych modeli.",
       "Emulator jest świetny do szybkiej informacji zwrotnej, ale realne urządzenie ujawnia problemy sprzętowe, sieciowe i systemowe.",
       "W testach mobilnych szczególnie dbaj o stan aplikacji: uprawnienia, pamięć, sieć, sesję i dane lokalne.",
-      "Każdy test deep linku, offline mode lub push notification powinien mieć jawny setup i cleanup stanu urządzenia."
+      "Każdy test deep linku, tryb offline lub push notification powinien mieć jawny setup i cleanup stanu urządzenia."
     ],
     "commonMistakes": [
       {
@@ -195,8 +196,8 @@ export const lesson26_3: Lesson = {
         "solution": "Czyść dane aplikacji, resetuj sesję i jawnie ustawiaj warunki początkowe."
       },
       {
-        "mistake": "Mylenie mobile web z native",
-        "solution": "Dobierz narzędzia i strategię do typu aplikacji: RWD/PWA, hybrid albo native."
+        "mistake": "Mylenie mobile web z natywne",
+        "solution": "Dobierz narzędzia i strategię do typu aplikacji: RWD/PWA, hybrydowe albo natywne."
       }
     ]
   }

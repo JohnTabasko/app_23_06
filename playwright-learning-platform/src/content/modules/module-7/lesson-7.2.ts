@@ -1,11 +1,12 @@
 import type { Lesson } from '../../../renderer/types';
+import theory7_2 from './lesson-7.2.md?raw';
 
 export const lesson7_2: Lesson = {
   "id": "7.2",
   "moduleId": 7,
-  "title": "Data Builders i Factories",
-  "duration": "105 min",
-  "description": "Factory Pattern, Builder Pattern, fluent interface, nested builders, Object Mother i typowane dane domenowe.",
+  "title": "Budowniczowie danych i fabryki",
+  "duration": "6-8 godz.",
+  "description": "Wzorzec fabryki, wzorzec budowniczego, płynny interfejs, budowniczowie zagnieżdżeni, Object Mother i typowane dane domenowe.",
   "order": 2,
   "difficulty": "intermediate",
   "tags": [
@@ -15,8 +16,8 @@ export const lesson7_2: Lesson = {
     "builders"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz zaprojektować i utrzymywać dane testowe dla tematu „Data Builders i Factories”, z uwzględnieniem izolacji, powtarzalności, prywatności i cleanupu.",
-    "theory": "# Data Builders i Factories\n\n## 1. Dlaczego builder?\n\nObiekty testowe często mają wiele pól, z których w danym scenariuszu istotne są tylko dwa. Bez buildera test zalewa czytelnika szczegółami. Builder pozwala utworzyć kompletny, poprawny obiekt i nadpisać wyłącznie to, co ma znaczenie dla testu.\n\n## 2. Factory\n\nFactory tworzy gotowe warianty: użytkownik admin, gość, klient premium, produkt niedostępny. Jest prosta i dobra dla często używanych profili.\n\n## 3. Builder\n\nBuilder daje większą elastyczność. Fluent interface pozwala pisać dane jak zdanie: `new UserBuilder().asAdmin().inactive().build()`.\n\n## 4. Object Mother\n\nObject Mother udostępnia nazwane scenariusze danych, np. `Users.admin()`, `Orders.paid()`. Dobrze działa jako warstwa nad builderami, ale może stać się śmietnikiem, jeśli zawiera zbyt wiele wariantów.\n\n## 5. Podsumowanie\n\nBuildery i factory są językiem danych testowych. Ich celem jest czytelność scenariusza i ograniczenie przypadkowej duplikacji.\n",
+    "objective": "Po ukończeniu lekcji potrafisz zaprojektować i utrzymywać dane testowe dla tematu „Budowniczowie danych i fabryki”, z uwzględnieniem izolacji, powtarzalności, prywatności i sprzątania danych.",
+    "theory": theory7_2,
     "codeExamples": [
       "type User = { email: string; role: 'admin' | 'customer'; active: boolean };\n\nclass UserBuilder {\n  private user: User = { email: `qa-${Date.now()}@example.test`, role: 'customer', active: true };\n  asAdmin() { this.user.role = 'admin'; return this; }\n  inactive() { this.user.active = false; return this; }\n  withEmail(email: string) { this.user.email = email; return this; }\n  build(): User { return { ...this.user }; }\n}\n",
       "const Users = {\n  admin: () => new UserBuilder().asAdmin().build(),\n  inactiveCustomer: () => new UserBuilder().inactive().build(),\n};\n"
@@ -25,7 +26,7 @@ export const lesson7_2: Lesson = {
       {
         "id": "ex-7-2-1",
         "title": "Strategia danych",
-        "description": "Dla tematu „Data Builders i Factories” wybierz strategię danych i uzasadnij ją przez ryzyko, koszt i powtarzalność."
+        "description": "Dla tematu „Budowniczowie danych i fabryki” wybierz strategię danych i uzasadnij ją przez ryzyko, koszt i powtarzalność."
       },
       {
         "id": "ex-7-2-2",
@@ -61,7 +62,7 @@ export const lesson7_2: Lesson = {
           "Powtarzalność i izolacja",
           "Losowość bez kontroli",
           "Wspólne konto dla wszystkich",
-          "Brak cleanupu"
+          "Brak sprzątania danych"
         ],
         "correctAnswer": 0,
         "explanation": "CI uruchamia testy równolegle i często; dane muszą być deterministyczne oraz niezależne."
@@ -76,7 +77,7 @@ export const lesson7_2: Lesson = {
           "Aby zwiększyć flakiness"
         ],
         "correctAnswer": 0,
-        "explanation": "run_id ułatwia filtrowanie, diagnostykę i cleanup danych."
+        "explanation": "run_id ułatwia filtrowanie, diagnostykę i sprzątanie danych danych."
       },
       {
         "id": "q7-2-3",
@@ -116,7 +117,7 @@ export const lesson7_2: Lesson = {
       },
       {
         "id": "q7-2-6",
-        "question": "Co jest dobrą strategią cleanupu?",
+        "question": "Co jest dobrą strategią sprzątania danych?",
         "options": [
           "Usuwanie zasobów po ID zebranych w teście lub rollback transakcji",
           "DELETE bez WHERE",
@@ -140,7 +141,7 @@ export const lesson7_2: Lesson = {
       },
       {
         "id": "q7-2-8",
-        "question": "Najważniejsza zasada lekcji „Data Builders i Factories” to:",
+        "question": "Najważniejsza zasada lekcji „Budowniczowie danych i fabryki” to:",
         "options": [
           "Dane są częścią architektury testu i muszą być projektowane świadomie",
           "Dane można traktować przypadkowo",
@@ -177,7 +178,7 @@ export const lesson7_2: Lesson = {
       "Dane testowe powinny być jawne, izolowane i możliwe do posprzątania po przebiegu.",
       "Nie używaj danych produkcyjnych, jeśli nie są zanonimizowane i zgodne z polityką organizacji.",
       "Buildery i factory mają zwiększać czytelność scenariusza, a nie ukrywać ryzyko testowe.",
-      "Każdy test tworzący dane powinien mieć strategię cleanupu albo działać w izolowanym środowisku."
+      "Każdy test tworzący dane powinien mieć strategię sprzątania danych albo działać w izolowanym środowisku."
     ],
     "commonMistakes": [
       {
@@ -189,7 +190,7 @@ export const lesson7_2: Lesson = {
         "solution": "Ustawiaj seed lub zapisuj wygenerowane dane w raporcie testu."
       },
       {
-        "mistake": "Brak cleanupu danych tworzonych przez API",
+        "mistake": "Brak sprzątania danych danych tworzonych przez API",
         "solution": "Zbieraj identyfikatory utworzonych zasobów i usuwaj je w afterEach albo fixture."
       },
       {

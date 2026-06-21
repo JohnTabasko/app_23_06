@@ -1,6 +1,7 @@
 import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs';
+import { spawn } from 'child_process';
 import Database from 'better-sqlite3';
 
 let mainWindow: BrowserWindow | null = null;
@@ -32,6 +33,20 @@ type BackupPayload = {
   settings?: unknown[];
   userPoints?: unknown[];
   examResults?: unknown[];
+  exerciseResults?: unknown[];
+};
+
+type PlaygroundRunResult = {
+  success: boolean;
+  exitCode: number | null;
+  timedOut: boolean;
+  durationMs: number;
+  stdout: string;
+  stderr: string;
+  command: string;
+  runDir: string;
+  testFile: string;
+  error?: string;
 };
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -68,6 +83,150 @@ function normalizeUserStats(row: DbUserPointsRow | undefined) {
 function getDbPath(): string {
   const userDataPath = app.getPath('userData');
   return path.join(userDataPath, 'playwright-learning.db');
+}
+
+function getPlaywrightCliPath(): string {
+  try {
+    // In development this resolves from the project node_modules directory.
+    // In a packaged build it resolves from the bundled application dependencies.
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    return require.resolve('@playwright/test/cli');
+  } catch {
+    // Fallback for installations where the package entry layout differs.
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const packageJson = require.resolve('@playwright/test/package.json');
+    return path.join(path.dirname(packageJson), 'cli.js');
+  }
+}
+
+function getNodeCommand(): string {
+  return process.env.NODE_BINARY || (process.platform === 'win32' ? 'node.exe' : 'node');
+}
+
+function runPlaywrightTest(code: string): Promise<PlaygroundRunResult> {
+  return new Promise((resolve) => {
+    const startedAt = Date.now();
+    const runId = `run-${startedAt}-${Math.random().toString(36).slice(2, 8)}`;
+    const runDir = path.join(app.getPath('userData'), 'playground-runs', runId);
+    const testFile = path.join(runDir, 'playground.spec.ts');
+    const configFile = path.join(runDir, 'playwright.config.js');
+    const outputDir = path.join(runDir, 'wyniki-testu');
+
+    try {
+      fs.mkdirSync(runDir, { recursive: true });
+      fs.writeFileSync(testFile, code, 'utf-8');
+      fs.writeFileSync(configFile, `module.exports = {\n  testDir: ${JSON.stringify(runDir)},\n  timeout: 30_000,\n  expect: { timeout: 5_000 },\n  fullyParallel: false,\n  workers: 1,\n  reporter: [['line']],\n  outputDir: ${JSON.stringify(outputDir)},\n  use: {\n    headless: true,\n    trace: 'retain-on-failure',\n    screenshot: 'only-on-failure',\n    video: 'retain-on-failure',\n    ignoreHTTPSErrors: true,\n  },\n};\n`, 'utf-8');
+    } catch (error) {
+      resolve({
+        success: false,
+        exitCode: null,
+        timedOut: false,
+        durationMs: Date.now() - startedAt,
+        stdout: '',
+        stderr: '',
+        command: '',
+        runDir,
+        testFile,
+        error: error instanceof Error ? error.message : 'Nie udało się przygotować katalogu uruchomieniowego.',
+      });
+      return;
+    }
+
+    let cliPath: string;
+    try {
+      cliPath = getPlaywrightCliPath();
+    } catch (error) {
+      resolve({
+        success: false,
+        exitCode: null,
+        timedOut: false,
+        durationMs: Date.now() - startedAt,
+        stdout: '',
+        stderr: '',
+        command: '',
+        runDir,
+        testFile,
+        error: error instanceof Error
+          ? `Nie znaleziono pakietu @playwright/test: ${error.message}`
+          : 'Nie znaleziono pakietu @playwright/test.',
+      });
+      return;
+    }
+
+    const nodeModulesDir = path.resolve(path.dirname(cliPath), '..', '..');
+    const runNodeModules = path.join(runDir, 'node_modules');
+    try {
+      if (!fs.existsSync(runNodeModules) && fs.existsSync(nodeModulesDir)) {
+        fs.symlinkSync(nodeModulesDir, runNodeModules, process.platform === 'win32' ? 'junction' : 'dir');
+      }
+    } catch {
+      // Jeżeli symlink nie powstanie, Playwright nadal zwróci rzeczywisty błąd modułów w wyniku uruchomienia.
+    }
+
+    const nodeCommand = getNodeCommand();
+    const args = [cliPath, 'test', testFile, '--config', configFile, '--workers=1'];
+    const command = `${nodeCommand} ${args.map((arg) => arg.includes(' ') ? JSON.stringify(arg) : arg).join(' ')}`;
+    const child = spawn(nodeCommand, args, {
+      cwd: runDir,
+      env: {
+        ...process.env,
+        CI: '1',
+        FORCE_COLOR: '0',
+        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: process.env.PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD ?? '0',
+        NODE_PATH: [nodeModulesDir, process.env.NODE_PATH].filter(Boolean).join(path.delimiter),
+      },
+      windowsHide: true,
+    });
+
+    let stdout = '';
+    let stderr = '';
+    let timedOut = false;
+    const hardTimeoutMs = 60_000;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill('SIGKILL');
+    }, hardTimeoutMs);
+
+    child.stdout.on('data', (chunk: Buffer) => {
+      stdout += chunk.toString('utf-8');
+    });
+    child.stderr.on('data', (chunk: Buffer) => {
+      stderr += chunk.toString('utf-8');
+    });
+    child.on('error', (error) => {
+      clearTimeout(timer);
+      resolve({
+        success: false,
+        exitCode: null,
+        timedOut,
+        durationMs: Date.now() - startedAt,
+        stdout,
+        stderr,
+        command,
+        runDir,
+        testFile,
+        error: `Nie udało się uruchomić procesu Node.js. Sprawdź, czy polecenie „${nodeCommand}” jest dostępne w PATH. Szczegóły: ${error.message}`,
+      });
+    });
+    child.on('close', (exitCode) => {
+      clearTimeout(timer);
+      const durationMs = Date.now() - startedAt;
+      const browserHint = `${stdout}\n${stderr}`.includes('playwright install')
+        ? '\n\nWskazówka: test został uruchomiony naprawdę, ale Playwright nie znalazł wymaganej przeglądarki. Uruchom w projekcie: npx playwright install --with-deps chromium'
+        : '';
+      resolve({
+        success: exitCode === 0 && !timedOut,
+        exitCode,
+        timedOut,
+        durationMs,
+        stdout: `${stdout}${browserHint}`,
+        stderr,
+        command,
+        runDir,
+        testFile,
+      });
+    });
+  });
 }
 
 function initDatabase(): void {
@@ -146,6 +305,19 @@ function initDatabase(): void {
       submitted_code TEXT,
       completed BOOLEAN DEFAULT 0,
       updated_at TEXT DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS exercise_results (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      module_id INTEGER NOT NULL,
+      lesson_id TEXT NOT NULL,
+      exercise_id TEXT NOT NULL,
+      score INTEGER NOT NULL,
+      passed_checks TEXT NOT NULL,
+      answer TEXT,
+      completed BOOLEAN DEFAULT 0,
+      updated_at TEXT DEFAULT (datetime('now')),
+      UNIQUE(module_id, lesson_id, exercise_id)
     );
   `);
 
@@ -433,6 +605,7 @@ ipcMain.handle('app:exportData', async () => {
     settings: db!.prepare('SELECT * FROM settings').all(),
     userPoints: db!.prepare('SELECT * FROM user_points').all(),
     examResults: db!.prepare('SELECT * FROM exam_results').all(),
+    exerciseResults: db!.prepare('SELECT * FROM exercise_results').all(),
     exportedAt: new Date().toISOString(),
   };
 
@@ -494,6 +667,9 @@ ipcMain.handle('app:importData', async () => {
     );
     const insertExamResult = db!.prepare(
       'INSERT OR REPLACE INTO exam_results (task_id, area, title, score, passed_checks, submitted_code, completed, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    );
+    const insertExerciseResult = db!.prepare(
+      'INSERT OR REPLACE INTO exercise_results (module_id, lesson_id, exercise_id, score, passed_checks, answer, completed, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
     );
 
     const importTransaction = db!.transaction(() => {
@@ -576,6 +752,21 @@ ipcMain.handle('app:importData', async () => {
         );
       }
 
+      for (const item of data.exerciseResults ?? []) {
+        const exercise = asRecord(item);
+        if (!exercise) continue;
+        insertExerciseResult.run(
+          toInteger(exercise.module_id),
+          toStringValue(exercise.lesson_id),
+          toStringValue(exercise.exercise_id),
+          toInteger(exercise.score),
+          toStringValue(exercise.passed_checks, '[]'),
+          toStringOrNull(exercise.answer),
+          toInteger(exercise.completed),
+          toStringOrNull(exercise.updated_at) ?? new Date().toISOString()
+        );
+      }
+
       const firstUserPoints = (data.userPoints ?? []).map(asRecord).find(Boolean);
       if (firstUserPoints) {
         updateUserPoints.run(
@@ -593,6 +784,95 @@ ipcMain.handle('app:importData', async () => {
     console.error('Failed to import data:', error);
     return { success: false, error: error instanceof Error ? error.message : 'Unknown import error' };
   }
+});
+
+
+// Exercise results
+ipcMain.handle('db:saveExerciseResult', (_, data: {
+  moduleId: number;
+  lessonId: string;
+  exerciseId: string;
+  score: number;
+  passedChecks: string[];
+  answer?: string;
+}) => {
+  initDatabase();
+  const now = new Date().toISOString();
+  const score = Math.max(0, Math.min(100, Math.round(data.score)));
+  db!.prepare(
+    `INSERT INTO exercise_results (module_id, lesson_id, exercise_id, score, passed_checks, answer, completed, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(module_id, lesson_id, exercise_id) DO UPDATE SET
+       score = excluded.score,
+       passed_checks = excluded.passed_checks,
+       answer = excluded.answer,
+       completed = excluded.completed,
+       updated_at = excluded.updated_at`
+  ).run(
+    data.moduleId,
+    data.lessonId,
+    data.exerciseId,
+    score,
+    JSON.stringify(data.passedChecks ?? []),
+    data.answer ?? '',
+    score >= 80 ? 1 : 0,
+    now
+  );
+  return { success: true, updatedAt: now };
+});
+
+ipcMain.handle('db:getExerciseResult', (_, moduleId: number, lessonId: string, exerciseId: string) => {
+  initDatabase();
+  return db!.prepare(
+    'SELECT * FROM exercise_results WHERE module_id = ? AND lesson_id = ? AND exercise_id = ?'
+  ).get(moduleId, lessonId, exerciseId) ?? null;
+});
+
+ipcMain.handle('db:getExerciseResultsForLesson', (_, moduleId: number, lessonId: string) => {
+  initDatabase();
+  return db!.prepare(
+    'SELECT * FROM exercise_results WHERE module_id = ? AND lesson_id = ? ORDER BY updated_at DESC'
+  ).all(moduleId, lessonId);
+});
+
+ipcMain.handle('db:getAllExerciseResults', () => {
+  initDatabase();
+  return db!.prepare('SELECT * FROM exercise_results ORDER BY updated_at DESC').all();
+});
+
+// Playground
+ipcMain.handle('app:runPlaygroundTest', async (_, code: string) => {
+  if (typeof code !== 'string' || code.trim().length === 0) {
+    return {
+      success: false,
+      exitCode: null,
+      timedOut: false,
+      durationMs: 0,
+      stdout: '',
+      stderr: '',
+      command: '',
+      runDir: '',
+      testFile: '',
+      error: 'Edytor jest pusty — wpisz kod testu przed uruchomieniem.',
+    } satisfies PlaygroundRunResult;
+  }
+
+  if (code.length > 200_000) {
+    return {
+      success: false,
+      exitCode: null,
+      timedOut: false,
+      durationMs: 0,
+      stdout: '',
+      stderr: '',
+      command: '',
+      runDir: '',
+      testFile: '',
+      error: 'Kod jest zbyt długi dla placu zabaw. Skróć przykład do pojedynczej lekcji lub jednego scenariusza.',
+    } satisfies PlaygroundRunResult;
+  }
+
+  return runPlaywrightTest(code);
 });
 
 // External links

@@ -1,11 +1,12 @@
 import type { Lesson } from '../../../renderer/types';
+import theory4_5 from './lesson-4.5.md?raw';
 
 export const lesson4_5: Lesson = {
   "id": "4.5",
   "moduleId": 4,
-  "title": "Authentication Strategies",
-  "duration": "105 min",
-  "description": "storageState, JWT, OAuth, MFA, SSO, global setup, izolacja kont i testowanie scenariuszy uwierzytelniania.",
+  "title": "Strategie uwierzytelniania",
+  "duration": "6-8 godz.",
+  "description": "storageState, JWT, OAuth, MFA, SSO, konfiguracja globalna, izolacja kont i testowanie scenariuszy uwierzytelniania.",
   "order": 5,
   "difficulty": "intermediate",
   "tags": [
@@ -14,8 +15,8 @@ export const lesson4_5: Lesson = {
     "ui-testing"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz stosować technikę: Authentication Strategies, rozumiesz jej ryzyka i umiesz projektować stabilne testy z diagnostyką oraz izolacją stanu.",
-    "theory": "# Authentication Strategies\n\n## 1. Logowanie jako kosztowna zależność\n\nLogowanie przez UI w każdym teście jest wolne i kruche. Powinno być testowane osobno, a pozostałe scenariusze mogą korzystać z `storageState` przygotowanego w setupie. To przyspiesza suite i zmniejsza liczbę awarii niezwiązanych z testowanym obszarem.\n\n## 2. storageState\n\n`storageState` zapisuje cookies i localStorage. Można przygotować osobne stany dla admina, zwykłego użytkownika i gościa. Trzeba chronić te pliki, jeśli zawierają aktywne tokeny.\n\n## 3. OAuth, MFA i SSO\n\nDostawcy zewnętrzni mogą być trudni do automatyzacji. Często stosuje się środowiska testowe, konta techniczne, API do tworzenia sesji albo mock IdP. Sam przepływ logowania powinien mieć osobne testy smoke.\n\n## 4. Podsumowanie\n\nDobra strategia auth oddziela testowanie mechanizmu logowania od testowania funkcji dostępnych po zalogowaniu. Stan sesji jest danymi testowymi i wymaga izolacji.\n",
+    "objective": "Po ukończeniu lekcji potrafisz stosować technikę: Strategie uwierzytelniania, rozumiesz jej ryzyka i umiesz projektować stabilne testy z diagnostyką oraz izolacją stanu.",
+    "theory": theory4_5,
     "codeExamples": [
       "// global-setup.ts\nimport { chromium } from '@playwright/test';\n\nexport default async function globalSetup() {\n  const browser = await chromium.launch();\n  const page = await browser.newPage();\n  await page.goto('/login');\n  await page.getByLabel('E-mail').fill(process.env.ADMIN_EMAIL!);\n  await page.getByLabel('Hasło').fill(process.env.ADMIN_PASSWORD!);\n  await page.getByRole('button', { name: 'Zaloguj' }).click();\n  await page.context().storageState({ path: 'auth/admin.json' });\n  await browser.close();\n}\n",
       "// playwright.config.ts\nprojects: [\n  { name: 'admin', use: { storageState: 'auth/admin.json' } },\n  { name: 'customer', use: { storageState: 'auth/customer.json' } },\n]\n"
@@ -24,7 +25,7 @@ export const lesson4_5: Lesson = {
       {
         "id": "ex-4-5-1",
         "title": "Scenariusz podstawowy",
-        "description": "Napisz test wykorzystujący technikę „Authentication Strategies” i sprawdzający widoczny rezultat."
+        "description": "Napisz test wykorzystujący technikę „Strategie uwierzytelniania” i sprawdzający widoczny rezultat."
       },
       {
         "id": "ex-4-5-2",
@@ -55,7 +56,7 @@ export const lesson4_5: Lesson = {
     "quiz": [
       {
         "id": "q4-5-1",
-        "question": "Co jest najważniejsze przy technice „Authentication Strategies”?",
+        "question": "Co jest najważniejsze przy technice „Strategie uwierzytelniania”?",
         "options": [
           "Kontrolowanie zdarzenia, stanu i asercji rezultatu",
           "Dodanie stałego sleep",
@@ -81,7 +82,7 @@ export const lesson4_5: Lesson = {
         "id": "q4-5-3",
         "question": "Co jest właściwą asercją po mocku API?",
         "options": [
-          "Widoczna reakcja UI lub sprawdzony request/response",
+          "Widoczna reakcja interfejs użytkownika lub sprawdzony request/response",
           "Sam fakt wywołania route",
           "Brak expect",
           "Dowolny timeout"
@@ -105,7 +106,7 @@ export const lesson4_5: Lesson = {
         "id": "q4-5-5",
         "question": "Co jest antywzorcem w auth testach?",
         "options": [
-          "Logowanie przez UI w każdym scenariuszu niebędącym testem logowania",
+          "Logowanie przez interfejs użytkownika w każdym scenariuszu niebędącym testem logowania",
           "storageState w setupie",
           "osobny test logowania",
           "izolowane konta"
@@ -139,10 +140,10 @@ export const lesson4_5: Lesson = {
       },
       {
         "id": "q4-5-8",
-        "question": "Jak wybrać, czy testować technikę przez UI czy niżej?",
+        "question": "Jak wybrać, czy testować technikę przez interfejs użytkownika czy niżej?",
         "options": [
           "Na podstawie ryzyka i kosztu utrzymania",
-          "Zawsze przez UI",
+          "Zawsze przez interfejs użytkownika",
           "Zawsze przez mock",
           "Losowo"
         ],
@@ -154,7 +155,7 @@ export const lesson4_5: Lesson = {
       {
         "title": "Playwright Pages",
         "url": "https://playwright.dev/docs/pages",
-        "description": "Obsługa wielu stron, popupów i kontekstów."
+        "description": "Obsługa wielu stron, wyskakujących okien i kontekstów."
       },
       {
         "title": "Playwright Frames",
@@ -192,7 +193,7 @@ export const lesson4_5: Lesson = {
         "solution": "Mockuj tylko zależność istotną dla scenariusza i zostaw osobne testy integracyjne kontraktu."
       },
       {
-        "mistake": "Logowanie przez UI w każdym teście",
+        "mistake": "Logowanie przez interfejs użytkownika w każdym teście",
         "solution": "Użyj storageState przygotowanego w setupie i testuj samo logowanie osobno."
       }
     ]

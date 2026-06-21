@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory12_4 from './lesson-12.4.md?raw';
 
 export const lesson12_4: Lesson = {
   "id": "12.4",
   "moduleId": 12,
   "title": "Współpraca zespołowa i standardy",
-  "duration": "105 min",
-  "description": "Conventional commits, PR templates, CODEOWNERS, ADR, knowledge sharing, branching, code review i Definition of Done.",
+  "duration": "6-8 godz.",
+  "description": "Conventional Commits, szablony PR, CODEOWNERS, ADR, dzielenie wiedzy, branching, przegląd kodu i Definition of Done.",
   "order": 4,
   "difficulty": "advanced",
   "tags": [
@@ -16,7 +17,7 @@ export const lesson12_4: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz zastosować temat „Współpraca zespołowa i standardy” w sposób świadomy: rozpoznajesz korzyści, ograniczenia, antywzorce i wpływ na utrzymywalność testów.",
-    "theory": "# Współpraca zespołowa i standardy\n\n## 1. Jakość jest pracą zespołową\n\nNawet najlepszy tester nie utrzyma jakości samodzielnie. Standardy zespołowe pozwalają skalować dobre praktyki: jak nazywamy testy, jak opisujemy PR, kto reviewuje zmiany, jak dokumentujemy decyzje i kiedy uznajemy pracę za ukończoną.\n\n## 2. Conventional commits i PR templates\n\nCzytelne commity ułatwiają historię i changelog. PR template wymusza opis celu, ryzyka, testów i wpływu. To nie biurokracja, jeśli formularz pomaga reviewerowi szybciej zrozumieć zmianę.\n\n## 3. CODEOWNERS i review\n\nCODEOWNERS kieruje zmiany do właściwych osób. Review testów powinno oceniać strategię, dane, asercje, stabilność i diagnostykę, nie tylko składnię.\n\n## 4. ADR\n\nArchitecture Decision Record zapisuje ważne decyzje: kontekst, decyzję i konsekwencje. W testach warto dokumentować np. wybór POM, strategii danych, sharding czy contract testing.\n\n## 5. Definition of Done\n\nDoD powinno obejmować testy, dokumentację, observability, cleanup, bezpieczeństwo i raporty tam, gdzie są istotne.\n\n## 6. Podsumowanie\n\nStandardy są dobre, jeśli zmniejszają niepewność i przyspieszają współpracę. Powinny być krótkie, aktualne i używane w review.\n",
+    "theory": theory12_4,
     "codeExamples": [
       "# PR template\n## Cel\n\n## Ryzyko pokrywane przez zmianę\n\n## Jak zweryfikowano\n- [ ] lint\n- [ ] typecheck\n- [ ] testy lokalne\n- [ ] raport/trace dla zmian E2E\n\n## Wpływ na dane/CI/konfigurację\n",
       "# ADR\n## Kontekst\nSuite E2E rośnie i powtarzamy setup Page Objectów.\n## Decyzja\nWprowadzamy fixtures dla Page Objectów.\n## Konsekwencje\nTesty są krótsze, ale fixtures wymagają czytelnych nazw i cleanupu.\n"
@@ -80,7 +81,7 @@ export const lesson12_4: Lesson = {
       },
       {
         "id": "q12-4-3",
-        "question": "Co jest celem code review testów?",
+        "question": "Co jest celem przegląd kodu testów?",
         "options": [
           "Poprawa jakości informacji, stabilności i utrzymywalności",
           "Szukanie winnych",

@@ -1,10 +1,11 @@
 import type { Lesson } from "../../../renderer/types";
+import theory20_1 from './lesson-20.1.md?raw';
 
 export const lesson20_1: Lesson = {
   "id": "20.1",
   "moduleId": 20,
-  "title": "SQL essentials",
-  "duration": "135 min",
+  "title": "Podstawy SQL",
+  "duration": "6-8 godz.",
   "description": "SELECT, JOIN, GROUP BY, agregacje, filtry, sortowanie i czytanie danych testowych w relacyjnej bazie danych.",
   "order": 1,
   "difficulty": "intermediate",
@@ -18,9 +19,9 @@ export const lesson20_1: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz pisać czytelne zapytania SQL do weryfikacji danych testowych, rozumiesz podstawowe operacje SELECT/JOIN/GROUP BY i wiesz, jak używać SQL jako narzędzia diagnostycznego w pracy full stack testera.",
-    "theory": "# SQL essentials\n\n## 1. Dlaczego tester full stack potrzebuje SQL?\n\nInterfejs użytkownika pokazuje skutek, API pokazuje kontrakt komunikacji, ale baza danych często ujawnia prawdę o stanie systemu. Jeżeli użytkownik widzi zamówienie jako opłacone, API zwraca status `paid`, a tabela płatności zawiera niezaksięgowaną transakcję, mamy problem spójności, którego nie da się dobrze zrozumieć bez zajrzenia do danych.\n\nSQL jest dla testera językiem obserwacji. Nie służy wyłącznie do przygotowywania danych; pozwala weryfikować skutki działań UI i API, diagnozować błędy środowiskowe, analizować migracje, sprawdzać audyt i potwierdzać integralność procesów biznesowych.\n\n## 2. SELECT jako mikroskop\n\nPodstawowe zapytanie `SELECT` powinno być precyzyjne. Zamiast pobierać wszystko przez `SELECT *`, lepiej wskazać pola istotne dla hipotezy testowej. Zapytanie testowe jest częścią dokumentacji: pokazuje, co dokładnie uznajemy za dowód poprawności.\n\n```sql\nSELECT id, status, total_gross, currency\nFROM orders\nWHERE external_id = :run_id;\n```\n\nTakie zapytanie mówi: interesuje nas konkretne zamówienie utworzone w danym przebiegu testów, jego status, kwota i waluta. Nie pobieramy pól przypadkowych.\n\n## 3. Filtrowanie i deterministyczne dane\n\nTesty powinny odwoływać się do danych w sposób jednoznaczny. Najczęściej używamy `run_id`, `external_id`, unikalnego e-maila albo identyfikatora zwróconego przez API. Zapytania bez precyzyjnego `WHERE` są niebezpieczne: mogą przejść przypadkiem, bo w bazie istnieją stare dane.\n\nW praktyce warto przyjąć zasadę: każdy test tworzący dane zapisuje unikalny identyfikator, który później pojawia się w asercjach, logach i cleanupie.\n\n## 4. JOIN: sprawdzanie relacji\n\nSystemy biznesowe rzadko zapisują wszystko w jednej tabeli. Zamówienie ma pozycje, płatność, historię statusów, adres dostawy i wpis audytowy. `JOIN` pozwala zobaczyć spójny obraz procesu.\n\n```sql\nSELECT o.id, o.status, i.sku, i.quantity\nFROM orders o\nJOIN order_items i ON i.order_id = o.id\nWHERE o.external_id = :run_id;\n```\n\nDzięki temu test może sprawdzić nie tylko, że zamówienie istnieje, lecz także że zapisano właściwe pozycje.\n\n## 5. Agregacje i GROUP BY\n\nAgregacje pomagają odpowiadać na pytania ilościowe: ile pozycji ma zamówienie, jaka jest suma płatności, ile zdarzeń audytu zapisano, czy nie powstały duplikaty. `COUNT`, `SUM`, `MIN`, `MAX` i `AVG` są codziennymi narzędziami diagnostycznymi.\n\n```sql\nSELECT order_id, COUNT(*) AS items_count, SUM(quantity) AS total_quantity\nFROM order_items\nWHERE order_id = :order_id\nGROUP BY order_id;\n```\n\n## 6. Sortowanie i najnowszy stan\n\nW systemach z historią zdarzeń często interesuje nas ostatni wpis. Wtedy używamy `ORDER BY created_at DESC` oraz `LIMIT 1`. Trzeba jednak uważać: jeśli dwa zdarzenia mogą mieć ten sam timestamp, lepiej sortować dodatkowo po rosnącym identyfikatorze.\n\n## 7. Case study: zamówienie po checkout\n\nPo przejściu checkoutu test E2E widzi ekran sukcesu. Test API zwraca `201 Created`. SQL pozwala sprawdzić trzecią warstwę: czy w bazie istnieje zamówienie, pozycje zamówienia, płatność i wpis audytowy. Jeżeli UI i API wyglądają poprawnie, ale brakuje audytu, błąd może mieć znaczenie regulacyjne.\n\n## 8. Podsumowanie\n\nSQL jest podstawowym narzędziem testera full stack. Pozwala przejść od obserwacji powierzchownej do weryfikacji stanu systemu. Dobrze napisane zapytanie jest precyzyjne, deterministyczne i powiązane z ryzykiem testowym.\n\n## Pytania kontrolne\n\n1. Dlaczego `SELECT *` bywa złą praktyką w testach?\n2. Po co używać unikalnego `run_id` w danych testowych?\n3. Kiedy potrzebny jest JOIN?\n4. Jak wykryć duplikaty danych za pomocą SQL?\n5. Jak sprawdzić ostatni status procesu w tabeli historii?\n",
+    "theory": theory20_1,
     "codeExamples": [
-      "-- Weryfikacja zamówienia i jego pozycji po teście API/UI.\nSELECT\n  o.id,\n  o.status,\n  o.total_gross,\n  i.sku,\n  i.quantity\nFROM orders o\nJOIN order_items i ON i.order_id = o.id\nWHERE o.external_id = :run_id\nORDER BY i.sku;\n",
+      "-- Weryfikacja zamówienia i jego pozycji po teście API/interfejsu użytkownika.\nSELECT\n  o.id,\n  o.status,\n  o.total_gross,\n  i.sku,\n  i.quantity\nFROM orders o\nJOIN order_items i ON i.order_id = o.id\nWHERE o.external_id = :run_id\nORDER BY i.sku;\n",
       "-- Wykrywanie duplikatów zdarzeń audytowych.\nSELECT event_type, entity_id, COUNT(*) AS occurrences\nFROM audit_events\nWHERE correlation_id = :correlation_id\nGROUP BY event_type, entity_id\nHAVING COUNT(*) > 1;\n"
     ],
     "exercises": [
@@ -61,12 +62,12 @@ export const lesson20_1: Lesson = {
         "question": "Po co testerowi SQL?",
         "options": [
           "Do weryfikacji i diagnozy stanu systemu w bazie danych",
-          "Wyłącznie do stylowania UI",
+          "Wyłącznie do stylowania interfejs użytkownika",
           "Do zastąpienia wszystkich testów",
           "Tylko dla administratorów baz"
         ],
         "correctAnswer": 0,
-        "explanation": "SQL pozwala sprawdzić rzeczywisty stan danych po operacjach UI/API."
+        "explanation": "SQL pozwala sprawdzić rzeczywisty stan danych po operacjach interfejsu użytkownika/API."
       },
       {
         "id": "q20-1-2",
@@ -99,7 +100,7 @@ export const lesson20_1: Lesson = {
           "GROUP BY z HAVING COUNT(*) > 1",
           "ORDER BY bez WHERE",
           "SELECT bez tabeli",
-          "Tylko przez UI"
+          "Tylko przez interfejs użytkownika"
         ],
         "correctAnswer": 0,
         "explanation": "Grupowanie i HAVING pozwalają znaleźć powtarzające się rekordy."
@@ -111,7 +112,7 @@ export const lesson20_1: Lesson = {
           "Aby jednoznacznie powiązać dane z przebiegiem testu",
           "Aby spowolnić zapytania",
           "Aby ukryć dane",
-          "Aby zastąpić cleanup"
+          "Aby zastąpić sprzątanie danych"
         ],
         "correctAnswer": 0,
         "explanation": "run_id pomaga filtrować dane i diagnozować testy równoległe."
@@ -177,7 +178,7 @@ export const lesson20_1: Lesson = {
     ],
     "tipsAndTricks": [
       "Każde zapytanie testowe powinno mieć jasną hipotezę.",
-      "Unikalny identyfikator przebiegu testu ułatwia asercje i cleanup.",
+      "Unikalny identyfikator przebiegu testu ułatwia asercje i sprzątanie danych.",
       "JOIN jest często lepszym dowodem niż kilka niezależnych SELECT-ów.",
       "SQL w testach powinien być czytelny dla osoby diagnozującej awarię."
     ],

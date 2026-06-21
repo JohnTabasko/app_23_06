@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory15_1 from './lesson-15.1.md?raw';
 
 export const lesson15_1: Lesson = {
   "id": "15.1",
   "moduleId": 15,
-  "title": "E-commerce Application Testing Project",
-  "duration": "150 min",
-  "description": "Kompletny projekt e-commerce: auth, products, cart, checkout, API, visual, security i raportowanie.",
+  "title": "Projekt testowania aplikacji e-commerce",
+  "duration": "6-8 godz.",
+  "description": "Kompletny projekt e-commerce: uwierzytelnianie, produkty, koszyk, checkout, API, testy wizualne, bezpieczeństwo i raportowanie.",
   "order": 1,
   "difficulty": "expert",
   "tags": [
@@ -15,17 +16,17 @@ export const lesson15_1: Lesson = {
     "qa-automation"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz zaprojektować i ocenić projekt „E-commerce Application Testing Project” jako spójny system testów full stack z danymi, CI, raportowaniem i dokumentacją.",
-    "theory": "# E-commerce Application Testing Project\n\n## 1. Dlaczego e-commerce jest dobrym projektem końcowym?\n\nE-commerce łączy wiele ryzyk: logowanie, katalog, wyszukiwanie, koszyk, checkout, płatności, rabaty, stany magazynowe, e-maile, API, baza danych i bezpieczeństwo. To idealny mały model pracy full stack testera. Nie chodzi o pokrycie całego sklepu, lecz o zaprojektowanie spójnej strategii dla krytycznego przepływu sprzedażowego.\n\n## 2. Zakres minimalny\n\nProjekt powinien obejmować: smoke E2E dla zakupu, testy API produktów i zamówień, weryfikację bazy dla zamówienia, test autoryzacji, test wizualny kluczowego komponentu i pipeline publikujący raport.\n\n## 3. Dane i środowisko\n\nProdukty i użytkownicy powinny być tworzone przez API lub seed testowy. Każdy przebieg powinien mieć `run_id`, aby można było filtrować i usuwać dane. Płatności powinny korzystać z sandboxa lub mocka o jasno opisanych ograniczeniach.\n\n## 4. Ryzyka krytyczne\n\nNajważniejsze ryzyka to: brak możliwości zakupu, błędna kwota, zakup niedostępnego produktu, podwójna płatność, brak autoryzacji, niespójność UI/API/DB oraz brak diagnostyki awarii.\n\n## 5. Podsumowanie\n\nDobry projekt e-commerce pokazuje, że potrafisz łączyć UI, API, DB, dane, bezpieczeństwo i CI wokół jednego procesu biznesowego.\n",
+    "objective": "Po ukończeniu lekcji potrafisz zaprojektować i ocenić projekt „Projekt testowania aplikacji e-commerce” jako spójny system testów full stack z danymi, CI, raportowaniem i dokumentacją.",
+    "theory": theory15_1,
     "codeExamples": [
-      "# Minimalny zakres testów\n- @smoke E2E: guest checkout\n- API: products search, create order, forbidden admin access\n- DB: orders + order_items + audit_events\n- Visual: product card / checkout summary\n- Security: IDOR order access\n- CI: HTML/JUnit/trace artifacts\n",
-      "test('guest can complete checkout @smoke @critical', async ({ page, ordersClient }, testInfo) => {\n  const runId = `checkout-${Date.now()}`;\n  testInfo.annotations.push({ type: 'runId', description: runId });\n  // setup product -> UI checkout -> API/DB verification\n});\n"
+      "# Minimalny zakres testów\n- @smoke E2E: guest checkout\n- API: produkty search, create order, forbidden admin access\n- Baza danych: orders + order_items + audit_events\n- Visual: product card / checkout summary\n- Bezpieczeństwo: IDOR order access\n- CI: HTML/JUnit/trace artifacts\n",
+      "test('guest can complete checkout @smoke @critical', async ({ page, ordersClient }, testInfo) => {\n  const runId = `checkout-${Date.now()}`;\n  testInfo.annotations.push({ type: 'runId', description: runId });\n  // setup product -> interfejs użytkownika checkout -> API/Baza danych verification\n});\n"
     ],
     "exercises": [
       {
         "id": "ex-15-1-1",
         "title": "Mapa zakresu",
-        "description": "Dla projektu „E-commerce Application Testing Project” zapisz moduły funkcjonalne, ryzyka i poziomy testów."
+        "description": "Dla projektu „Projekt testowania aplikacji e-commerce” zapisz moduły funkcjonalne, ryzyka i poziomy testów."
       },
       {
         "id": "ex-15-1-2",
@@ -140,7 +141,7 @@ export const lesson15_1: Lesson = {
       },
       {
         "id": "q15-1-8",
-        "question": "Najważniejsza zasada lekcji „E-commerce Application Testing Project” to:",
+        "question": "Najważniejsza zasada lekcji „Projekt testowania aplikacji e-commerce” to:",
         "options": [
           "Projekt ma być spójny, uruchamialny i diagnostyczny",
           "Ma być jak największy",
@@ -164,7 +165,7 @@ export const lesson15_1: Lesson = {
       },
       {
         "title": "OWASP Testing Guide",
-        "url": "https://owasp.org/www-project-web-security-testing-guide/",
+        "url": "https://owasp.org/www-project-web-bezpieczeństwo-testing-guide/",
         "description": "Źródło inspiracji dla scenariuszy bezpieczeństwa w projektach końcowych."
       },
       {
@@ -177,7 +178,7 @@ export const lesson15_1: Lesson = {
       "Projekt real-world powinien pokazywać decyzje, kompromisy i ryzyka, nie tylko dużą liczbę testów.",
       "Każdy projekt portfolio potrzebuje README, komend uruchomieniowych, raportów i przykładowej awarii z diagnostyką.",
       "Zakres projektu dobieraj tak, aby dało się go utrzymać; pełny stack w małej skali jest lepszy niż ogromny chaos.",
-      "W projekcie końcowym pokaż UI, API, dane, CI i raportowanie jako jeden spójny system jakości."
+      "W projekcie końcowym pokaż interfejs użytkownika, API, dane, CI i raportowanie jako jeden spójny system jakości."
     ],
     "commonMistakes": [
       {

@@ -15,10 +15,10 @@ interface PathNode {
 
 const goals: { id: string; label: string; icon: React.ReactNode; desc: string }[] = [
   { id: 'from-scratch', label: 'Od zera do testera', icon: <BookOpen size={20} />, desc: 'Nigdy nie pisalem testow automatycznych. Chce nauczyc sie wszystkiego od podstaw.' },
-  { id: 'master-pom', label: 'Mistrz POM', icon: <Target size={20} />, desc: 'Piszac testy, ale chce opanowac Page Object Model, kompozycje i wzorce.' },
+  { id: 'master-pom', label: 'Mistrz POM', icon: <Target size={20} />, desc: 'Piszac testy, ale chce opanowac Wzorzec obiektu strony, kompozycje i wzorce.' },
   { id: 'ci-cd', label: 'CI/CD Expert', icon: <Zap size={20} />, desc: 'Chce zintegrowac testy z pipeline CI/CD, sharding, cache, monitoring.' },
   { id: 'api', label: 'API & Kontrakty', icon: <Globe size={20} />, desc: 'Interesuje mnie testowanie API, GraphQL, kontrakty (Pact), mocki.' },
-  { id: 'security', label: 'Security & Compliance', icon: <Shield size={20} />, desc: 'Chce testowac bezpieczenstwo, penetracje, RODO, WCAG, compliance.' },
+  { id: 'security', label: 'Bezpieczeństwo & Compliance', icon: <Shield size={20} />, desc: 'Chce testowac bezpieczenstwo, penetracje, RODO, WCAG, compliance.' },
 ];
 
 const levels: { id: string; label: string; desc: string }[] = [
@@ -34,25 +34,25 @@ const paths: Record<string, { title: string; desc: string; modules: PathNode[]; 
     totalWeeks: 12,
     modules: [
       { moduleId: 1, title: 'Wprowadzenie do Playwright', description: 'Instalacja, pierwszy test, architektura', icon: '\ud83d\ude80', estimatedWeeks: 1, reason: 'Fundament - musisz wiedziec jak dziala Playwright' },
-      { moduleId: 2, title: 'Podstawy testow', description: 'Selektory, akcje, asercje, nawigacja', icon: '\ud83d\udcdd', estimatedWeeks: 2, reason: 'Podstawowe techniki testowania UI' },
+      { moduleId: 2, title: 'Podstawy testow', description: 'Selektory, akcje, asercje, nawigacja', icon: '\ud83d\udcdd', estimatedWeeks: 2, reason: 'Podstawowe techniki testowania interfejsu użytkownika' },
       { moduleId: 3, title: 'Asercje i weryfikacje', description: 'Auto-waiting, expect API, matchers', icon: '\u2705', estimatedWeeks: 1, reason: 'Kluczowa umiejetnosc - pisanie poprawnych asercji' },
       { moduleId: 4, title: 'Interakcje Zaawansowane', description: 'Drag & drop, iframes, dialogs', icon: '\ud83d\udd8c\ufe0f', estimatedWeeks: 1, reason: 'Testy prawdziwych, zlozonych interfejsow' },
       { moduleId: 5, title: 'Test Runner', description: 'Konfiguracja, fixtures, tagi, organizacja', icon: '\u2699\ufe0f', estimatedWeeks: 1, reason: 'Zorganizowana struktura testow' },
-      { moduleId: 6, title: 'Page Object Model', description: 'POM, komponenty, fixtures', icon: '\ud83d\udcd0', estimatedWeeks: 2, reason: 'Podstawa utrzymywalnej automatyzacji' },
+      { moduleId: 6, title: 'Wzorzec obiektu strony', description: 'POM, komponenty, fixtures', icon: '\ud83d\udcd0', estimatedWeeks: 2, reason: 'Podstawa utrzymywalnej automatyzacji' },
       { moduleId: 9, title: 'Debugowanie', description: 'Inspector, Trace Viewer, VS Code', icon: '\ud83d\udd0d', estimatedWeeks: 1, reason: 'Umiejetnosc debugowania oszczedza godziny' },
       { moduleId: 10, title: 'Raportowanie', description: 'Reportery, quality gates, dashboards', icon: '\ud83d\udcca', estimatedWeeks: 1, reason: 'Raporty dla zespolu i managementu' },
       { moduleId: 11, title: 'CI/CD', description: 'GitHub Actions, Docker, optymalizacja', icon: '\u26a1', estimatedWeeks: 2, reason: 'Automatyzacja w pipeline' },
     ],
   },
   'master-pom': {
-    title: 'Mistrz Page Object Model',
+    title: 'Mistrz Wzorzec obiektu strony',
     desc: 'Od podstaw POM po zaawansowane wzorce projektowe.',
     totalWeeks: 5,
     modules: [
-      { moduleId: 6, title: 'Page Object Model', description: 'POM, komponenty, wzorce', icon: '\ud83d\udcd0', estimatedWeeks: 2, reason: 'Fundament POM' },
+      { moduleId: 6, title: 'Wzorzec obiektu strony', description: 'POM, komponenty, wzorce', icon: '\ud83d\udcd0', estimatedWeeks: 2, reason: 'Fundament POM' },
       { moduleId: 12, title: 'Best Practices', description: 'SOLID, refaktoryzacja, standardy', icon: '\ud83c\udf1f', estimatedWeeks: 1, reason: 'Kod testowy na poziomie produkcyjnym' },
-      { moduleId: 7, title: 'Test Data', description: 'Fixtures, fabryki, data-driven', icon: '\ud83d\udce6', estimatedWeeks: 1, reason: 'Dane testowe w POM' },
-      { moduleId: 16, title: 'Component Testing', description: 'Playwright CT, komponenty React/Vue', icon: '\ud83e\udde9', estimatedWeeks: 1, reason: 'Testowanie komponentow w izolacji' },
+      { moduleId: 7, title: 'Dane testowe', description: 'Fixtures, fabryki, data-driven', icon: '\ud83d\udce6', estimatedWeeks: 1, reason: 'Dane testowe w POM' },
+      { moduleId: 16, title: 'Testowanie komponentów', description: 'Playwright CT, komponenty React/Vue', icon: '\ud83e\udde9', estimatedWeeks: 1, reason: 'Testowanie komponentow w izolacji' },
     ],
   },
   'ci-cd': {
@@ -60,7 +60,7 @@ const paths: Record<string, { title: string; desc: string; modules: PathNode[]; 
     totalWeeks: 5,
     modules: [
       { moduleId: 11, title: 'CI/CD', description: 'GitHub Actions, Azure, CircleCI', icon: '\u26a1', estimatedWeeks: 2, reason: 'Konfiguracja pipeline' },
-      { moduleId: 13, title: 'Performance', description: 'Wydajnosc testow, monitoring', icon: '\u26a1', estimatedWeeks: 2, reason: 'Szybkie i stabilne CI' },
+      { moduleId: 13, title: 'Wydajność', description: 'Wydajnosc testow, monitoring', icon: '\u26a1', estimatedWeeks: 2, reason: 'Szybkie i stabilne CI' },
       { moduleId: 16, title: 'Docker', description: 'Testcontainers, docker-compose', icon: '\ud83d\udc33', estimatedWeeks: 1, reason: 'Konteneryzacja testow' },
     ],
   },
@@ -68,16 +68,16 @@ const paths: Record<string, { title: string; desc: string; modules: PathNode[]; 
     title: 'API & Kontrakty Expert', desc: 'REST, GraphQL, Pact, walidacja schematow.',
     totalWeeks: 4,
     modules: [
-      { moduleId: 8, title: 'API Testing', description: 'REST, GraphQL, kontrakty', icon: '\ud83d\udd0c', estimatedWeeks: 2, reason: 'Fundament testow API' },
-      { moduleId: 7, title: 'Test Data', description: 'Generowanie danych, mocki', icon: '\ud83d\udce6', estimatedWeeks: 1, reason: 'Dane testowe dla API' },
+      { moduleId: 8, title: 'Testowanie API', description: 'REST, GraphQL, kontrakty', icon: '\ud83d\udd0c', estimatedWeeks: 2, reason: 'Fundament testow API' },
+      { moduleId: 7, title: 'Dane testowe', description: 'Generowanie danych, mocki', icon: '\ud83d\udce6', estimatedWeeks: 1, reason: 'Dane testowe dla API' },
       { moduleId: 10, title: 'Raportowanie', description: 'Raporty API, quality gates', icon: '\ud83d\udcca', estimatedWeeks: 1, reason: 'Dokumentacja API testow' },
     ],
   },
   'security': {
-    title: 'Security & Compliance', desc: 'OWASP, RODO, WCAG, pentesty.',
+    title: 'Bezpieczeństwo & Compliance', desc: 'OWASP, RODO, WCAG, pentesty.',
     totalWeeks: 5,
     modules: [
-      { moduleId: 14, title: 'Security & Accessibility', description: 'OWASP, WCAG, compliance', icon: '\ud83d\udee1\ufe0f', estimatedWeeks: 3, reason: 'Podstawy security i a11y' },
+      { moduleId: 14, title: 'Bezpieczeństwo & Accessibility', description: 'OWASP, WCAG, compliance', icon: '\ud83d\udee1\ufe0f', estimatedWeeks: 3, reason: 'Podstawy security i a11y' },
       { moduleId: 16, title: 'Integracje', description: 'Webhooki, Circuit Breaker', icon: '\ud83d\udd17', estimatedWeeks: 1, reason: 'Testowanie zewnetrznych integracji' },
       { moduleId: 13, title: 'Monitoring', description: 'Prometheus, Grafana, alerty', icon: '\ud83d\udcc8', estimatedWeeks: 1, reason: 'Monitorowanie bezpieczenstwa' },
     ],

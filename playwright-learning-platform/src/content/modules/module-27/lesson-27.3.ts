@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory27_3 from './lesson-27.3.md?raw';
 
 export const lesson27_3: Lesson = {
   "id": "27.3",
   "moduleId": 27,
-  "title": "AI-assisted debugging i analiza logów",
-  "duration": "120 min",
-  "description": "Podsumowanie trace, logów, stack trace, hipotezy przyczyn, analiza flaky testów i ograniczenia automatycznych rekomendacji.",
+  "title": "Debugowanie wspierane przez sztuczną inteligencję i analiza logów",
+  "duration": "6-8 godz.",
+  "description": "Podsumowanie trace, logów, stack trace, hipotezy przyczyn, analiza niestabilnych testów i ograniczenia automatycznych rekomendacji.",
   "order": 3,
   "difficulty": "intermediate",
   "tags": [
@@ -16,8 +17,8 @@ export const lesson27_3: Lesson = {
     "root-cause"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz bezpiecznie używać AI do porządkowania logów, generowania hipotez przyczyn awarii i analizy flaky testów, zachowując kontrolę nad prywatnością oraz weryfikacją dowodów.",
-    "theory": "# AI-assisted debugging i analiza logów\n\n## 1. AI jako pomocnik w chaosie diagnostycznym\n\nAwaria testu często zostawia wiele materiału: stack trace, logi backendu, trace Playwrighta, screenshoty, requesty, metryki. AI może pomóc streścić ten materiał, wskazać możliwe zależności i zaproponować hipotezy. Nie może jednak samodzielnie potwierdzić przyczyny. Przyczynę potwierdzamy dowodem: reprodukcją, logiem, metryką, testem lub zmianą kodu.\n\n## 2. Bezpieczeństwo danych diagnostycznych\n\nLogi często zawierają tokeny, e-maile, identyfikatory użytkowników, adresy IP, dane płatności lub fragmenty requestów. Przed użyciem AI należy je zanonimizować. Warto zachować strukturę, ale usunąć wartości wrażliwe.\n\n## 3. Hipotezy, nie wyroki\n\nDobra odpowiedź AI powinna brzmieć jak lista hipotez z uzasadnieniem i sposobem weryfikacji. Jeśli model twierdzi „problem jest w bazie”, ale nie wskazuje dowodu, to tylko sugestia. Tester powinien zapytać: jaki log, metryka lub eksperyment potwierdzi tę hipotezę?\n\n## 4. Flaky tests\n\nAI może pomóc klasyfikować flaky testy: race condition, brak await, niestabilne dane, zależność od kolejności, problem środowiska, zbyt ogólny selektor. Warto dostarczyć historię uruchomień, różnice środowisk i fragment trace.\n\n## 5. Podsumowanie\n\nAI przyspiesza analizę, gdy pomaga porządkować dane i generować hipotezy. Największym błędem jest przyjęcie jej odpowiedzi bez dowodu.\n",
+    "objective": "Po ukończeniu lekcji potrafisz bezpiecznie używać AI do porządkowania logów, generowania hipotez przyczyn awarii i analizy niestabilnych testów, zachowując kontrolę nad prywatnością oraz weryfikacją dowodów.",
+    "theory": theory27_3,
     "codeExamples": [
       "# Prompt do analizy awarii\nPrzeanalizuj zanonimizowany log i stack trace.\nZwróć:\n1. trzy najbardziej prawdopodobne hipotezy,\n2. dowód z logu dla każdej hipotezy,\n3. dodatkowy eksperyment diagnostyczny,\n4. możliwą poprawkę testu lub aplikacji.\nNie zakładaj faktów, których nie ma w logu.\n",
       "function redactLog(log: string): string {\n  return log\n    .replace(/Bearer [A-Za-z0-9._-]+/g, 'Bearer <REDACTED>')\n    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, '<EMAIL>')\n    .replace(/card_[a-zA-Z0-9]+/g, 'card_<REDACTED>');\n}\n"
@@ -26,7 +27,7 @@ export const lesson27_3: Lesson = {
       {
         "id": "ex-27-3-1",
         "title": "Prompt z kryteriami",
-        "description": "Napisz prompt dla tematu „AI-assisted debugging i analiza logów”, zawierający kontekst, ograniczenia i format odpowiedzi."
+        "description": "Napisz prompt dla tematu „Debugowanie wspierane przez sztuczną inteligencję i analiza logów”, zawierający kontekst, ograniczenia i format odpowiedzi."
       },
       {
         "id": "ex-27-3-2",
@@ -141,7 +142,7 @@ export const lesson27_3: Lesson = {
       },
       {
         "id": "q27-3-8",
-        "question": "Najważniejszy wniosek z lekcji „AI-assisted debugging i analiza logów” to:",
+        "question": "Najważniejszy wniosek z lekcji „Debugowanie wspierane przez sztuczną inteligencję i analiza logów” to:",
         "options": [
           "AI zwiększa produktywność tylko wtedy, gdy działa w ramach zasad jakości, prywatności i review",
           "AI zwalnia z myślenia",

@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory13_3 from './lesson-13.3.md?raw';
 
 export const lesson13_3: Lesson = {
   "id": "13.3",
   "moduleId": 13,
   "title": "Strategie optymalizacji",
-  "duration": "105 min",
-  "description": "Measure-first, HTTP caching, browser pool, batching, lazy initialization, trade-off analysis i profiling tools.",
+  "duration": "6-8 godz.",
+  "description": "Najpierw pomiar, cache HTTP, pula przeglądarek, batching, leniwa inicjalizacja, analiza kompromisów i narzędzia profilowania.",
   "order": 3,
   "difficulty": "advanced",
   "tags": [
@@ -16,10 +17,10 @@ export const lesson13_3: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz mierzyć i optymalizować obszar „Strategie optymalizacji” z użyciem baseline, metryk, budżetów wydajnościowych i świadomej analizy kompromisów.",
-    "theory": "# Strategie optymalizacji\n\n## 1. Measure-first\n\nNajczęstszy błąd optymalizacji to działanie bez pomiaru. Zanim zmienisz kod, ustal, co jest wolne: test, setup, API, baza, przeglądarka, sieć czy render. Optymalizacja bez diagnozy często przenosi koszt w inne miejsce.\n\n## 2. Optymalizacja testów\n\nW testach najczęściej pomagają: reuse auth, API setup zamiast UI setup, równoległość, sharding, ograniczenie artefaktów do awarii, resource blocking i przeniesienie części kontroli na niższe poziomy testów.\n\n## 3. Optymalizacja aplikacji\n\nDla aplikacji web: caching, code splitting, lazy loading, redukcja JS, kompresja obrazów, CDN, optymalizacja zapytań API i bazy. Tester powinien rozumieć te techniki, aby projektować właściwe pomiary.\n\n## 4. Trade-off\n\nKażda optymalizacja ma koszt. Cache może powodować stary stan. Równoległość może ujawnić race conditions. Lazy loading może opóźnić interakcję. Dlatego po optymalizacji potrzebne są testy regresji funkcjonalnej.\n\n## 5. Podsumowanie\n\nOptymalizacja jest procesem: pomiar, hipoteza, zmiana, porównanie, decyzja. Bez tego staje się zbiorem przypadkowych sztuczek.\n",
+    "theory": theory13_3,
     "codeExamples": [
       "type OptimizationExperiment = {\n  hypothesis: string;\n  metric: string;\n  baseline: number;\n  result?: number;\n  decision?: 'keep' | 'revert' | 'investigate';\n};\n\nconst experiment: OptimizationExperiment = {\n  hypothesis: 'Reuse storageState reduces login overhead',\n  metric: 'suite_duration_ms',\n  baseline: 420000,\n};\n",
-      "// Przykład przeniesienia setupu z UI do API\nconst user = await usersApi.create(customer());\nawait loginByApi(user);\nawait page.goto('/dashboard');\n"
+      "// Przykład przeniesienia setupu z interfejs użytkownika do API\nconst user = await usersApi.create(customer());\nawait loginByApi(user);\nawait page.goto('/dashboard');\n"
     ],
     "exercises": [
       {
@@ -165,7 +166,7 @@ export const lesson13_3: Lesson = {
       {
         "title": "Lighthouse CI",
         "url": "https://github.com/GoogleChrome/lighthouse-ci",
-        "description": "Automatyzacja audytów Lighthouse i performance budgets w CI."
+        "description": "Automatyzacja audytów Lighthouse i budżety wydajnościowe w CI."
       },
       {
         "title": "Prometheus Documentation",

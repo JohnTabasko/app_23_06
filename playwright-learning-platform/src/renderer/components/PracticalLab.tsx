@@ -46,7 +46,7 @@ export const LAB_TASKS: LabTask[] = [
   {
     id: 'ui-login-e2e',
     area: 'ui',
-    title: 'UI E2E: logowanie i diagnostyka awarii',
+    title: 'E2E interfejsu użytkownika: logowanie i diagnostyka awarii',
     level: 'junior',
     scenario: 'Aplikacja SaaS ma krytyczny przepływ logowania. Test ma sprawdzić happy path, używać stabilnych lokatorów i zostawiać diagnostykę do analizy w CI.',
     goal: 'Napisz test Playwright z test.step, stabilnymi lokatorami, asercją sukcesu i attachmentem diagnostycznym.',
@@ -60,7 +60,7 @@ test('user can sign in', async ({ page }, testInfo) => {
       { id: 'uses-stable-locators', label: 'Używa stabilnych lokatorów', hint: 'Preferuj getByRole, getByLabel lub getByTestId.', validate: has(/getBy(Role|Label|TestId)\s*\(/) },
       { id: 'has-assertion', label: 'Ma asercję sukcesu', hint: 'Dodaj expect(...).toBeVisible(), toHaveURL albo toContainText.', validate: has(/expect\s*\(.+\)\s*\./s) },
       { id: 'has-diagnostics', label: 'Dodaje diagnostykę', hint: 'Użyj testInfo.attach albo screenshot/trace w kontekście błędu.', validate: has(/testInfo\.attach|screenshot\s*\(/) },
-      { id: 'no-hard-wait', label: 'Nie używa sztucznych timeoutów', hint: 'Zastąp waitForTimeout oczekiwaniem na stan UI.', validate: no(/waitForTimeout\s*\(/) },
+      { id: 'no-hard-wait', label: 'Nie używa sztucznych timeoutów', hint: 'Zastąp waitForTimeout oczekiwaniem na stan interfejsu użytkownika.', validate: no(/waitForTimeout\s*\(/) },
     ],
   },
   {
@@ -86,7 +86,7 @@ test('orders API follows contract', async ({ request }) => {
   {
     id: 'db-integrity-check',
     area: 'db',
-    title: 'DB: weryfikacja integralności po operacji API/UI',
+    title: 'Baza danych: weryfikacja integralności po operacji API/interfejsu użytkownika',
     level: 'mid',
     scenario: 'Po utworzeniu zamówienia tester musi potwierdzić spójność danych w tabelach orders i order_items oraz przygotować cleanup.',
     goal: 'Przygotuj fragment testu z transakcją/cleanupem, SELECT z JOIN i asercjami na dane.',
@@ -128,7 +128,7 @@ jobs:
   {
     id: 'observability-correlation',
     area: 'observability',
-    title: 'Observability: correlation ID i analiza incydentu',
+    title: 'Obserwowalność: correlation ID i analiza incydentu',
     level: 'senior',
     scenario: 'Test E2E wykrywa błąd płatności. Musisz dodać correlation ID, zebrać kontekst i opisać, jak znajdziesz request w logach oraz trace.',
     goal: 'Dodaj nagłówek correlation ID, attachment z runId oraz checklistę logów/metryk do sprawdzenia.',
@@ -148,7 +148,7 @@ test('payment flow has observability context', async ({ page, context }, testInf
   {
     id: 'security-idor-check',
     area: 'security',
-    title: 'Security: IDOR i izolacja tenantów',
+    title: 'Bezpieczeństwo: IDOR i izolacja tenantów',
     level: 'senior',
     scenario: 'Użytkownik A nie może pobrać zasobu użytkownika B. Test ma sprawdzić kontrolę dostępu i nie ujawniać sekretów w logach.',
     goal: 'Napisz test z dwoma kontekstami użytkowników, próbą dostępu cross-tenant i asercją 403/404.',
@@ -172,37 +172,37 @@ export const REQUIRED_PRACTICAL_TASK_IDS = LAB_TASKS.map((task) => task.id);
 const MINI_APPS = [
   {
     icon: '🛒',
-    name: 'E-commerce demo',
-    scope: 'UI + API + DB',
+    name: 'Demo e-commerce',
+    scope: 'interfejs użytkownika + API + baza danych',
     risks: ['koszyk i checkout', 'płatności', 'rabaty', 'stany magazynowe'],
   },
   {
     icon: '📊',
-    name: 'SaaS dashboard',
+    name: 'Panel SaaS',
     scope: 'RBAC + multi-tenant',
     risks: ['uprawnienia', 'eksport danych', 'webhooki', 'audyt operacji'],
   },
   {
     icon: '🐞',
-    name: 'Buggy app',
-    scope: 'debugging lab',
-    risks: ['flaky UI', 'race condition', 'błędy walidacji', 'złe statusy API'],
+    name: 'Aplikacja z błędami',
+    scope: 'laboratorium debugowania',
+    risks: ['niestabilny interfejs użytkownika', 'race condition', 'błędy walidacji', 'złe statusy API'],
   },
   {
     icon: '♿',
-    name: 'Accessibility shop',
+    name: 'Sklep do ćwiczeń dostępności',
     scope: 'WCAG + visual',
-    risks: ['kontrast', 'focus trap', 'keyboard navigation', 'ARIA'],
+    risks: ['kontrast', 'pułapka fokusu', 'nawigacja klawiaturą', 'ARIA'],
   },
 ];
 
 const AREA_LABELS: Record<LabArea, string> = {
-  ui: 'UI',
+  ui: 'interfejs użytkownika',
   api: 'API',
-  db: 'DB',
+  db: 'Baza danych',
   ci: 'CI/CD',
-  observability: 'Observability',
-  security: 'Security',
+  observability: 'Obserwowalność',
+  security: 'Bezpieczeństwo',
 };
 
 function loadResults(): SavedResults {
@@ -440,9 +440,9 @@ export function PracticalLab() {
         <div className="rounded-xl border border-border bg-card p-4 mb-4">
           <h3 className="text-sm font-semibold mb-3 flex items-center gap-2"><FileCheck2 size={15} /> Egzamin praktyczny — kryteria zaliczenia</h3>
           <div className="space-y-2 text-xs text-muted-foreground">
-            <div className="flex gap-2"><ShieldCheck size={14} className="text-green-500 shrink-0" /> UI: krytyczny flow z trace, screenshotem i stabilnymi lokatorami.</div>
+            <div className="flex gap-2"><ShieldCheck size={14} className="text-green-500 shrink-0" /> interfejs użytkownika: krytyczny przepływ z trace, screenshotem i stabilnymi lokatorami.</div>
             <div className="flex gap-2"><Network size={14} className="text-blue-500 shrink-0" /> API: kontrakt, negatywne statusy, autoryzacja i walidacja body.</div>
-            <div className="flex gap-2"><Database size={14} className="text-purple-500 shrink-0" /> DB: integralność danych, transakcje, cleanup i kontrola migracji.</div>
+            <div className="flex gap-2"><Database size={14} className="text-purple-500 shrink-0" /> Baza danych: integralność danych, transakcje, cleanup i kontrola migracji.</div>
             <div className="flex gap-2"><GitBranch size={14} className="text-amber-500 shrink-0" /> CI/CD: quality gate, raporty, artefakty i progi jakości.</div>
             <div className="flex gap-2"><FlaskConical size={14} className="text-primary shrink-0" /> Portfolio: README z decyzjami, instrukcją uruchomienia i interpretacją wyników.</div>
           </div>

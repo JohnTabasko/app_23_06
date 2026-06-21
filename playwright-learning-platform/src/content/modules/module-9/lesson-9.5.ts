@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory9_5 from './lesson-9.5.md?raw';
 
 export const lesson9_5: Lesson = {
   "id": "9.5",
   "moduleId": 9,
   "title": "Logowanie, monitoring i alerty",
-  "duration": "105 min",
-  "description": "Structured logging, metrics collection, Slack alerts, console log collection i integracja z CI.",
+  "duration": "6-8 godz.",
+  "description": "Logi strukturalne, zbieranie metryk, alerty Slack, zbieranie logów konsoli i integracja z CI.",
   "order": 5,
   "difficulty": "intermediate",
   "tags": [
@@ -16,7 +17,7 @@ export const lesson9_5: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz diagnozować problemy z obszaru „Logowanie, monitoring i alerty”, zbierać właściwe artefakty i projektować testy bardziej odporne na niestabilność.",
-    "theory": "# Logowanie, monitoring i alerty\n\n## 1. Testy też potrzebują obserwowalności\n\nFramework testowy jest systemem. Ma czas wykonania, błędy, flaky rate, retry, zależności i artefakty. Warto mierzyć jego zdrowie tak samo jak aplikacji.\n\n## 2. Structured logging\n\nLog testowy powinien mieć strukturę: testId, projekt, browser, runId, correlationId, status, czas. Dzięki temu można analizować historię i trendy.\n\n## 3. Metryki testów\n\nPrzydatne metryki to: czas suite, czas testu, liczba porażek, retry count, flaky rate, najczęstsze błędy, p95 czasu testów. To pomaga zarządzać kosztem pipeline’u.\n\n## 4. Alerty\n\nAlert powinien trafiać do właściciela i zawierać link do raportu, zakres wpływu oraz sugestię triage. Alert „testy padły” bez kontekstu jest mało użyteczny.\n\n## 5. Podsumowanie\n\nLogowanie i monitoring testów zamieniają suite z czarnej skrzynki w produkt możliwy do utrzymania i doskonalenia.\n",
+    "theory": theory9_5,
     "codeExamples": [
       "const testLog = {\n  testId: testInfo.testId,\n  title: testInfo.title,\n  project: testInfo.project.name,\n  retry: testInfo.retry,\n  status: testInfo.status,\n  durationMs: Date.now() - startedAt,\n};\nconsole.log(JSON.stringify(testLog));\n",
       "// Treść alertu powinna zawierać:\n// - suite i środowisko\n// - właściciela\n// - liczbę failed/flaky\n// - link do raportu\n// - correlation ID lub run ID\n"
@@ -155,7 +156,7 @@ export const lesson9_5: Lesson = {
       {
         "title": "Playwright Debugging",
         "url": "https://playwright.dev/docs/debug",
-        "description": "Oficjalny przewodnik po Inspectorze, UI Mode i debugowaniu testów Playwright."
+        "description": "Oficjalny przewodnik po Inspectorze, tryb UI i debugowaniu testów Playwright."
       },
       {
         "title": "Playwright Trace Viewer",
@@ -165,7 +166,7 @@ export const lesson9_5: Lesson = {
       {
         "title": "Playwright Test Retries",
         "url": "https://playwright.dev/docs/test-retries",
-        "description": "Retry, flaky tests i raportowanie ponowień w Playwright Test."
+        "description": "Retry, niestabilne testy i raportowanie ponowień w Playwright Test."
       },
       {
         "title": "Google SRE Book - Monitoring",

@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory21_4 from './lesson-21.4.md?raw';
 
 export const lesson21_4: Lesson = {
   "id": "21.4",
   "moduleId": 21,
-  "title": "Contract tests w CI/CD",
-  "duration": "135 min",
-  "description": "Publikacja kontraktów, provider verification, can-i-deploy, blokowanie zmian łamiących i raportowanie driftu kontraktów.",
+  "title": "Testy kontraktowe w CI/CD",
+  "duration": "6-8 godz.",
+  "description": "Publikacja kontraktów, weryfikacja dostawcy, can-i-deploy, blokowanie zmian niekompatybilnych i raportowanie dryfu kontraktów.",
   "order": 4,
   "difficulty": "advanced",
   "tags": [
@@ -17,7 +18,7 @@ export const lesson21_4: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz włączyć contract testing do pipeline’u CI/CD, zaprojektować quality gate dla kontraktów i rozumiesz, jak blokować zmiany łamiące przed wdrożeniem.",
-    "theory": "# Contract tests w CI/CD\n\n## 1. Kontrakt musi być wykonywalny\n\nKontrakt, który nie jest sprawdzany automatycznie, z czasem traci wiarygodność. CI/CD jest miejscem, w którym kontrakt staje się częścią bramki jakości. Jeżeli provider przestaje spełniać oczekiwania konsumenta, pipeline powinien zatrzymać zmianę zanim trafi ona do środowiska współdzielonego lub produkcji.\n\n## 2. Typowy przepływ\n\nW consumer-driven contract testing typowy przepływ wygląda tak:\n\n1. Consumer uruchamia testy i generuje kontrakt.\n2. Kontrakt jest publikowany do brokera.\n3. Provider w swoim pipeline pobiera kontrakty konsumentów.\n4. Provider uruchamia verification.\n5. `can-i-deploy` sprawdza, czy konkretna wersja może być bezpiecznie wdrożona.\n\n## 3. Quality gate\n\nQuality gate dla kontraktów powinien blokować:\n\n- niezgodność response ze schematem;\n- usunięcie pola wymaganego przez konsumenta;\n- nieobsługiwany provider state;\n- brak publikacji kontraktu przy zmianie API;\n- zmianę OpenAPI bez review właściciela API.\n\n## 4. Drift kontraktów\n\nDrift oznacza rozjazd między specyfikacją, implementacją i oczekiwaniami konsumentów. Może narastać powoli, szczególnie gdy zespoły omijają proces review. Raport driftu powinien pokazywać, które endpointy nie mają kontraktów, które kontrakty są stare i które odpowiedzi produkcyjne odbiegają od specyfikacji.\n\n## 5. Case study: blokada deployu providera\n\nProvider usuwa pole `estimatedDeliveryDate`, ponieważ uznaje je za nieużywane. Pipeline pobiera kontrakt aplikacji mobilnej i provider verification pada. Deploy zostaje zablokowany. Zespół odkrywa, że aplikacja mobilna nadal pokazuje tę datę na ekranie szczegółów zamówienia. Kontrakt uratował produkcję przed regresją.\n\n## 6. Podsumowanie\n\nContract tests w CI/CD zmieniają kontrakt z dokumentu w mechanizm ochrony. Największą wartością jest szybka, automatyczna informacja: ta wersja usługi może albo nie może zostać wdrożona wobec znanych konsumentów.\n",
+    "theory": theory21_4,
     "codeExamples": [
       "name: provider-contract-verification\non: [pull_request]\njobs:\n  verify-contracts:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm ci\n      - run: npm run start:test &\n      - run: npm run pact:verify\n      - run: npm run pact:can-i-deploy\n",
       "// Przykładowa polityka gate'u kontraktowego.\nconst contractGate = {\n  requireOpenApiLint: true,\n  requireProviderVerification: true,\n  blockBreakingChanges: true,\n  requireOwnerApprovalForPublicApi: true,\n};\n"
@@ -26,7 +27,7 @@ export const lesson21_4: Lesson = {
       {
         "id": "ex-21-4-1",
         "title": "Mapa konsumentów",
-        "description": "Dla API z tematu „Contract tests w CI/CD” wypisz konsumentów i pola, których naprawdę potrzebują."
+        "description": "Dla API z tematu „Testy kontraktowe w CI/CD” wypisz konsumentów i pola, których naprawdę potrzebują."
       },
       {
         "id": "ex-21-4-2",
@@ -61,7 +62,7 @@ export const lesson21_4: Lesson = {
         "options": [
           "Umową opisującą oczekiwany sposób komunikacji między systemami",
           "Logiem z produkcji",
-          "Zrzutem ekranu UI",
+          "Zrzutem ekranu interfejs użytkownika",
           "Dowolnym testem E2E"
         ],
         "correctAnswer": 0,
@@ -81,7 +82,7 @@ export const lesson21_4: Lesson = {
       },
       {
         "id": "q21-4-3",
-        "question": "Co jest przykładem breaking change?",
+        "question": "Co jest przykładem zmiana niekompatybilna?",
         "options": [
           "Usunięcie pola używanego przez konsumenta",
           "Dodanie opcjonalnego pola",
@@ -141,7 +142,7 @@ export const lesson21_4: Lesson = {
       },
       {
         "id": "q21-4-8",
-        "question": "Jaki jest najważniejszy rezultat lekcji „Contract tests w CI/CD”?",
+        "question": "Jaki jest najważniejszy rezultat lekcji „Testy kontraktowe w CI/CD”?",
         "options": [
           "Umiejętność myślenia o API jako o wersjonowanej umowie",
           "Zapamiętanie jednego narzędzia",
@@ -161,10 +162,10 @@ export const lesson21_4: Lesson = {
       {
         "title": "Pact Documentation",
         "url": "https://docs.pact.io/",
-        "description": "Dokumentacja narzędzia do consumer-driven contract testing."
+        "description": "Dokumentacja narzędzia do testy kontraktowe sterowane przez konsumenta."
       },
       {
-        "title": "OWASP API Security Top 10",
+        "title": "OWASP API Bezpieczeństwo Top 10",
         "url": "https://owasp.org/www-project-api-security/",
         "description": "Lista najważniejszych ryzyk bezpieczeństwa API."
       },

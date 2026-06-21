@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory19_3 from './lesson-19.3.md?raw';
 
 export const lesson19_3: Lesson = {
   "id": "19.3",
   "moduleId": 19,
-  "title": "React Testing Library i component testing",
-  "duration": "135 min",
-  "description": "Testowanie komponentów przez zachowanie użytkownika, accessibility queries, eventy, granice komponentów i relacja z Playwright Component Testing.",
+  "title": "React Testing Library i testowanie komponentów",
+  "duration": "6-8 godz.",
+  "description": "Testowanie komponentów przez zachowanie użytkownika, zapytania dostępnościowe, zdarzenia, granice komponentów i relacja z testowaniem komponentów w Playwright.",
   "order": 3,
   "difficulty": "intermediate",
   "tags": [
@@ -17,7 +18,7 @@ export const lesson19_3: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz testować komponenty przez ich zachowanie, używać zapytań dostępnościowych, odróżniać test komponentu od testu E2E i unikać wiązania testów z implementacją Reacta.",
-    "theory": "# React Testing Library i component testing\n\n## 1. Test komponentu jako test zachowania\n\nReact Testing Library powstała jako odpowiedź na testy zbyt mocno związane z implementacją komponentów. Zamiast sprawdzać stan wewnętrzny, nazwy klas albo prywatne metody, test powinien patrzeć na komponent tak, jak patrzy użytkownik: przez teksty, role, etykiety, formularze i interakcje.\n\nGłówna zasada brzmi: im bardziej test przypomina sposób używania aplikacji, tym większe daje zaufanie. Nie oznacza to, że każdy test komponentu ma być miniaturowym E2E. Oznacza raczej, że komponent testujemy przez jego publiczne zachowanie.\n\n## 2. Zapytania dostępnościowe\n\nNajlepszym wyborem są zapytania oparte na dostępności: `getByRole`, `getByLabelText`, `getByPlaceholderText`, `getByText`. Jeżeli komponent nie da się znaleźć takimi metodami, to często nie tylko problem testu, ale również problem dostępności.\n\nTest komponentu może więc pełnić podwójną rolę: sprawdza zachowanie i wymusza semantyczny HTML.\n\n## 3. user-event zamiast sztucznego wywołania callbacka\n\nUżytkownik nie wywołuje funkcji `onSubmit` bezpośrednio. Użytkownik wpisuje tekst, klika przycisk, używa klawiatury. Biblioteka `user-event` modeluje te interakcje dokładniej niż proste `fireEvent`, dlatego jest preferowana w testach zachowania.\n\n## 4. Granice testów komponentów\n\nTest komponentu jest tańszy niż E2E, ale mniej realistyczny. Dobrze sprawdza walidacje formularza, stany ładowania, zachowanie przy błędach, dostępność i renderowanie wariantów. Nie powinien udawać pełnej integracji z backendem, routerem, autoryzacją i bazą danych. Te aspekty wymagają testów integracyjnych, API lub E2E.\n\n## 5. Case study: formularz logowania\n\nFormularz logowania ma walidować pusty e-mail, pokazywać spinner podczas wysyłki i komunikat błędu przy niepoprawnych danych. Test komponentu może sprawdzić wszystkie te stany bez uruchamiania pełnej aplikacji. Jeden test E2E wystarczy później do potwierdzenia, że prawdziwy formularz współpracuje z backendem.\n\n## 6. Podsumowanie\n\nTesty komponentów są mostem między unit a E2E. Dają szybką informację o zachowaniu UI, szczególnie tam, gdzie liczą się warianty stanu i dostępność. Największą wartość mają wtedy, gdy są pisane językiem użytkownika, a nie językiem implementacji Reacta.\n\n## Pytania kontrolne\n\n1. Dlaczego `getByRole` jest lepsze niż selektor klasy CSS?\n2. Kiedy test komponentu jest lepszy niż E2E?\n3. Jakie ryzyko niesie testowanie stanu wewnętrznego komponentu?\n4. Po co używać user-event?\n5. Jak test komponentu może poprawiać dostępność?\n",
+    "theory": theory19_3,
     "codeExamples": [
       "import { render, screen } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport { expect, it, vi } from 'vitest';\n\nit('shows validation error for empty login form', async () => {\n  const user = userEvent.setup();\n  const onSubmit = vi.fn();\n\n  render(<LoginForm onSubmit={onSubmit} />);\n  await user.click(screen.getByRole('button', { name: /zaloguj/i }));\n\n  expect(screen.getByText(/podaj adres e-mail/i)).toBeVisible();\n  expect(onSubmit).not.toHaveBeenCalled();\n});\n",
       "// Antywzorzec: test szczegółów implementacji.\nexpect(wrapper.state('isLoading')).toBe(true);\n\n// Lepsze: test obserwowalnego zachowania.\nexpect(screen.getByRole('status', { name: /logowanie/i })).toBeVisible();\n"
@@ -77,7 +78,7 @@ export const lesson19_3: Lesson = {
           "Działa tylko w E2E"
         ],
         "correctAnswer": 0,
-        "explanation": "Role odzwierciedlają sposób, w jaki technologie wspomagające widzą UI."
+        "explanation": "Role odzwierciedlają sposób, w jaki technologie wspomagające widzą interfejs użytkownika."
       },
       {
         "id": "q19-3-3",
@@ -95,13 +96,13 @@ export const lesson19_3: Lesson = {
         "id": "q19-3-4",
         "question": "Kiedy komponent testing jest szczególnie użyteczny?",
         "options": [
-          "Przy wielu wariantach UI i walidacjach",
+          "Przy wielu wariantach interfejs użytkownika i walidacjach",
           "Do pełnej płatności produkcyjnej",
           "Do testów bazy danych",
           "Do deploymentu"
         ],
         "correctAnswer": 0,
-        "explanation": "Komponenty dobrze testują warianty stanu UI szybko i lokalnie."
+        "explanation": "Komponenty dobrze testują warianty stanu interfejs użytkownika szybko i lokalnie."
       },
       {
         "id": "q19-3-5",

@@ -7,7 +7,7 @@ import { lesson1_5 } from './lesson-1.5';
 
 export const module1: Module = {
   id: 1,
-  title: 'Wprowadzenie i Setup',
+  title: 'Wprowadzenie i konfiguracja',
   description: 'Poznaj Playwright - od podstaw architektury po pełną konfigurację środowiska i pierwszy test',
   duration: '8-10 godzin',
   level: 'beginner',

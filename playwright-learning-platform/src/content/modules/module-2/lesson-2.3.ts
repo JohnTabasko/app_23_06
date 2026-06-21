@@ -1,11 +1,12 @@
 import type { Lesson } from '../../../renderer/types';
+import theory2_3 from './lesson-2.3.md?raw';
 
 export const lesson2_3: Lesson = {
   "id": "2.3",
   "moduleId": 2,
   "title": "Selektory",
-  "duration": "90 min",
-  "description": "Strategie selektorów: role, text, label, test id, CSS, XPath i projektowanie dostępnego UI",
+  "duration": "6-8 godz.",
+  "description": "Strategie selektorów: role, text, label, test id, CSS, XPath i projektowanie dostępnego interfejs użytkownika",
   "order": 3,
   "difficulty": "beginner",
   "tags": [
@@ -15,7 +16,7 @@ export const lesson2_3: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji rozumiesz temat: Selektory, potrafisz zastosować go w stabilnych testach Playwright oraz wiesz, jak unikać typowych pułapek synchronizacji i selektorów.",
-    "theory": "# Selektory\n\n## 1. Selektor jako kontrakt między testem a interfejsem\n\nSelektor decyduje o stabilności testu. Jeżeli wybierasz element przez przypadkową klasę CSS, test zależy od implementacji layoutu. Jeżeli wybierasz przez rolę i nazwę dostępną, test zależy od znaczenia elementu dla użytkownika. To ogromna różnica.\n\n## 2. Hierarchia preferencji\n\nNajpierw używaj `getByRole`, `getByLabel`, `getByPlaceholder`, `getByText` i `getByTestId`. CSS i XPath zostaw na przypadki, w których semantyka nie wystarcza. Jeżeli nie da się znaleźć elementu semantycznie, być może UI ma problem dostępności.\n\n## 3. Test id\n\n`data-testid` jest dobrym kontraktem technicznym, gdy tekst może się zmieniać albo element nie ma naturalnej roli. Nie powinien jednak zastępować semantyki tam, gdzie rola i etykieta są oczywiste.\n\n## 4. XPath\n\nXPath bywa potężny, ale często kruchy i trudny w utrzymaniu. W nowoczesnym Playwright rzadko jest pierwszym wyborem.\n\n## 5. Podsumowanie\n\nDobry selektor opisuje intencję. Test powinien czytać się jak zachowanie użytkownika, a nie mapa DOM.\n",
+    "theory": theory2_3,
     "codeExamples": [
       "await page.getByRole('button', { name: 'Zapisz' }).click();\nawait page.getByLabel('Adres e-mail').fill('qa@example.test');\nawait page.getByTestId('order-status').waitFor();\n",
       "// Antywzorzec\nawait page.locator('div:nth-child(3) > button.btn-primary').click();\n\n// Lepsze\nawait page.getByRole('button', { name: /złóż zamówienie/i }).click();\n"
@@ -34,12 +35,12 @@ export const lesson2_3: Lesson = {
       {
         "id": "ex-2-3-3",
         "title": "Stabilizacja",
-        "description": "Usuń stały timeout i zastąp go oczekiwaniem na konkretny stan UI, API lub strony."
+        "description": "Usuń stały timeout i zastąp go oczekiwaniem na konkretny stan interfejsu użytkownika, API lub strony."
       },
       {
         "id": "ex-2-3-4",
         "title": "Diagnostyka",
-        "description": "Dodaj trace, screenshot na awarii albo test.step opisujący etapy scenariusza."
+        "description": "Dodaj trace, zrzut ekranu na awarii albo test.step opisujący etapy scenariusza."
       },
       {
         "id": "ex-2-3-5",
@@ -48,8 +49,8 @@ export const lesson2_3: Lesson = {
       },
       {
         "id": "ex-2-3-6",
-        "title": "Code review",
-        "description": "Przygotuj checklistę review dla testów wykorzystujących tę technikę."
+        "title": "Przegląd kodu",
+        "description": "Przygotuj checklistę przeglądu kodu dla testów wykorzystujących tę technikę."
       }
     ],
     "quiz": [
@@ -164,7 +165,7 @@ export const lesson2_3: Lesson = {
       {
         "title": "Playwright Auto-waiting",
         "url": "https://playwright.dev/docs/actionability",
-        "description": "Opis mechanizmu actionability checks i automatycznego oczekiwania."
+        "description": "Opis mechanizmu sprawdzanie gotowości elementu do akcji i automatycznego oczekiwania."
       },
       {
         "title": "Playwright Screenshots",

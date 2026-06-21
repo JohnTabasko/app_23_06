@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory22_2 from './lesson-22.2.md?raw';
 
 export const lesson22_2: Lesson = {
   "id": "22.2",
   "moduleId": 22,
-  "title": "Testowanie kolejek i eventów",
-  "duration": "135 min",
-  "description": "Kafka, RabbitMQ/SQS, publikacja i konsumpcja komunikatów, ordering, duplicate messages, retry i dead-letter queues.",
+  "title": "Testowanie kolejek i zdarzeń",
+  "duration": "6-8 godz.",
+  "description": "Kafka, RabbitMQ/SQS, publikacja i konsumpcja komunikatów, kolejność, duplikaty, ponowienia i dead-letter queues.",
   "order": 2,
   "difficulty": "advanced",
   "tags": [
@@ -18,7 +19,7 @@ export const lesson22_2: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz projektować testy publikacji i konsumpcji zdarzeń, rozumiesz problem duplikatów, kolejności i DLQ oraz wiesz, jak weryfikować procesy event-driven.",
-    "theory": "# Testowanie kolejek i eventów\n\n## 1. Zdarzenie jako fakt biznesowy\n\nW architekturze event-driven usługi nie zawsze pytają się nawzajem o stan. Często publikują zdarzenia: „zamówienie opłacone”, „produkt zarezerwowany”, „faktura wystawiona”. Zdarzenie powinno być faktem, który już zaszedł, a nie życzeniem wykonania operacji.\n\nTester musi sprawdzić zarówno to, czy zdarzenie zostało opublikowane, jak i to, czy konsumenci poprawnie je przetworzyli.\n\n## 2. Co testować w komunikatach?\n\nWarto sprawdzać:\n\n- nazwę i wersję zdarzenia;\n- wymagane pola;\n- identyfikator korelacyjny;\n- idempotency key;\n- timestamp;\n- zgodność schematu;\n- zachowanie przy duplikacie;\n- zachowanie przy błędnym komunikacie;\n- trafienie do DLQ.\n\n## 3. Ordering i duplikaty\n\nKolejki nie zawsze gwarantują globalną kolejność. Kafka gwarantuje kolejność w obrębie partycji, ale wymaga właściwego klucza. System musi też zakładać, że komunikat może zostać dostarczony więcej niż raz. Konsument powinien być idempotentny.\n\n## 4. Dead-letter queue\n\nDLQ jest miejscem dla komunikatów, których nie udało się przetworzyć. Testy powinny obejmować niepoprawny schemat, brak wymaganych pól, błąd zależności i przekroczenie liczby retry. Brak testów DLQ oznacza, że awarie asynchroniczne będą odkrywane dopiero po cichym zatrzymaniu procesu.\n\n## 5. Case study: order.paid\n\nPo płatności usługa orders publikuje `order.paid`. Inventory rezerwuje towar, invoices wystawia fakturę, notifications wysyła e-mail. Test powinien potwierdzić publikację zdarzenia, poprawność schematu, reakcję konsumentów i odporność na duplikat.\n\n## 6. Podsumowanie\n\nTestowanie eventów wymaga myślenia o czasie, kolejności i powtórzeniach. Status HTTP pierwszej operacji nie wystarcza. Liczy się cały łańcuch zdarzeń i końcowa spójność systemu.\n",
+    "theory": theory22_2,
     "codeExamples": [
       "// Pseudokod testu publikacji zdarzenia.\nconst correlationId = `test-${Date.now()}`;\nawait payOrder(orderId, { correlationId });\n\nconst event = await eventProbe.waitFor('order.paid', { correlationId });\nexpect(event.payload).toMatchObject({ orderId, status: 'paid' });\nexpect(event.headers['correlation-id']).toBe(correlationId);\n",
       "// Test idempotencji konsumenta.\nawait consumer.handle(orderPaidEvent);\nawait consumer.handle(orderPaidEvent);\n\nconst invoices = await db.invoice.findByOrderId(orderId);\nexpect(invoices).toHaveLength(1);\n"
@@ -27,7 +28,7 @@ export const lesson22_2: Lesson = {
       {
         "id": "ex-22-2-1",
         "title": "Mapa zależności",
-        "description": "Dla przepływu z lekcji „Testowanie kolejek i eventów” narysuj usługi, komunikaty, kontrakty i miejsca możliwej awarii."
+        "description": "Dla przepływu z lekcji „Testowanie kolejek i zdarzeń” narysuj usługi, komunikaty, kontrakty i miejsca możliwej awarii."
       },
       {
         "id": "ex-22-2-2",
@@ -66,11 +67,11 @@ export const lesson22_2: Lesson = {
           "Wyłącznie składnia TypeScript"
         ],
         "correctAnswer": 0,
-        "explanation": "Mikroserwisy wprowadzają niezależne wdrożenia, sieć, kolejki i eventual consistency."
+        "explanation": "Mikroserwisy wprowadzają niezależne wdrożenia, sieć, kolejki i spójność ostateczna."
       },
       {
         "id": "q22-2-2",
-        "question": "Czym jest eventual consistency?",
+        "question": "Czym jest spójność ostateczna?",
         "options": [
           "Stan systemu staje się spójny po pewnym czasie",
           "Natychmiastowa blokada każdego rekordu",
@@ -96,10 +97,10 @@ export const lesson22_2: Lesson = {
         "id": "q22-2-4",
         "question": "Dlaczego idempotencja jest ważna?",
         "options": [
-          "Bo retry i duplikaty nie powinny powodować podwójnego skutku",
+          "Bo ponowienia i duplikaty nie powinny powodować podwójnego skutku",
           "Bo usuwa potrzebę logów",
           "Bo przyspiesza CSS",
-          "Bo działa tylko w UI"
+          "Bo działa tylko w interfejs użytkownika"
         ],
         "correctAnswer": 0,
         "explanation": "Systemy rozproszone muszą radzić sobie z powtórzeniami komunikatów i żądań."
@@ -130,7 +131,7 @@ export const lesson22_2: Lesson = {
       },
       {
         "id": "q22-2-7",
-        "question": "Co jest celem service virtualization?",
+        "question": "Co jest celem wirtualizacja usług?",
         "options": [
           "Kontrolowane zastąpienie zależności w testach integracji",
           "Usunięcie API",
@@ -142,7 +143,7 @@ export const lesson22_2: Lesson = {
       },
       {
         "id": "q22-2-8",
-        "question": "Jaki nawyk jest kluczowy w lekcji „Testowanie kolejek i eventów”?",
+        "question": "Jaki nawyk jest kluczowy w lekcji „Testowanie kolejek i zdarzeń”?",
         "options": [
           "Myślenie o przepływie przez granice usług i awarie pośrednie",
           "Pisanie tylko E2E",
@@ -170,7 +171,7 @@ export const lesson22_2: Lesson = {
         "description": "Dokumentacja platformy zdarzeniowej Apache Kafka."
       },
       {
-        "title": "Webhook Security Guidelines",
+        "title": "Webhook Bezpieczeństwo Guidelines",
         "url": "https://owasp.org/www-project-web-security-testing-guide/",
         "description": "Praktyki bezpieczeństwa przy komunikacji HTTP i integracjach zewnętrznych."
       }
@@ -187,7 +188,7 @@ export const lesson22_2: Lesson = {
         "solution": "Oddziel testy kontraktów, integracji, zdarzeń i przepływów end-to-end."
       },
       {
-        "mistake": "Brak idempotencji przy retry",
+        "mistake": "Brak idempotencji przy ponowienia",
         "solution": "Stosuj klucze idempotencji i testuj ponowienia oraz duplikaty komunikatów."
       },
       {

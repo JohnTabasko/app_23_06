@@ -1,31 +1,32 @@
 import type { Lesson } from "../../../renderer/types";
+import theory11_2 from './lesson-11.2.md?raw';
 
 export const lesson11_2: Lesson = {
   "id": "11.2",
   "moduleId": 11,
-  "title": "GitLab CI/CD Integration",
-  "duration": "105 min",
-  "description": ".gitlab-ci.yml, stages, cache, parallel, artifacts, GitLab Pages i merge request pipelines.",
+  "title": "Integracja z GitLab CI/CD",
+  "duration": "6-8 godz.",
+  "description": ".gitlab-ci.yml, etapy, cache, równoległość, artefakty, GitLab Pages i pipeline merge requestów.",
   "order": 2,
   "difficulty": "advanced",
   "tags": [
     "ci-cd",
     "playwright",
     "pipeline",
-    "artifacts"
+    "artefakty"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz zaprojektować pipeline dla tematu „GitLab CI/CD Integration”, który daje szybki feedback, publikuje artefakty diagnostyczne i bezpiecznie obsługuje konfigurację oraz sekrety.",
-    "theory": "# GitLab CI/CD Integration\n\n## 1. Pipeline jako DAG\n\nGitLab CI używa pliku `.gitlab-ci.yml`. Klasyczne stages są sekwencyjne, ale `needs` pozwala budować DAG i skracać czas wykonania. Dla testów Playwright ważne są cache, artifacts, reports:junit, parallel i Pages.\n\n## 2. Parallel i sharding\n\nGitLab ma natywny `parallel`. Zmienne `CI_NODE_INDEX` i `CI_NODE_TOTAL` można wykorzystać do shardingu Playwright. Dzięki temu jeden job definicyjny tworzy wiele równoległych przebiegów.\n\n## 3. Artifacts i Pages\n\nJUnit report pokazuje wyniki w MR. HTML report można hostować przez GitLab Pages lub przechowywać jako artifact. Ustaw `when: always`, aby raport powstał także po failed job.\n\n## 4. Podsumowanie\n\nGitLab CI jest bardzo dobry do testów, jeśli pipeline jest świadomie podzielony na szybki feedback, pełną regresję i publikację raportów.\n",
+    "objective": "Po ukończeniu lekcji potrafisz zaprojektować pipeline dla tematu „Integracja z GitLab CI/CD”, który daje szybki feedback, publikuje artefakty diagnostyczne i bezpiecznie obsługuje konfigurację oraz sekrety.",
+    "theory": theory11_2,
     "codeExamples": [
-      "stages: [install, test, report]\n\ne2e:\n  image: mcr.microsoft.com/playwright:v1.50.0-jammy\n  stage: test\n  parallel: 4\n  script:\n    - npm ci\n    - npx playwright test --shard=$CI_NODE_INDEX/$CI_NODE_TOTAL\n  artifacts:\n    when: always\n    paths:\n      - playwright-report\n      - test-results\n    reports:\n      junit: test-results/junit.xml\n",
-      "pages:\n  stage: report\n  script:\n    - mkdir public\n    - cp -r playwright-report/* public/\n  artifacts:\n    paths: [public]\n  rules:\n    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH\n"
+      "stages: [install, test, report]\n\ne2e:\n  image: mcr.microsoft.com/playwright:v1.50.0-jammy\n  stage: test\n  parallel: 4\n  script:\n    - npm ci\n    - npx playwright test --shard=$CI_NODE_INDEX/$CI_NODE_TOTAL\n  artefakty:\n    when: always\n    paths:\n      - playwright-report\n      - test-results\n    reports:\n      junit: test-results/junit.xml\n",
+      "pages:\n  stage: report\n  script:\n    - mkdir public\n    - cp -r playwright-report/* public/\n  artefakty:\n    paths: [public]\n  rules:\n    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH\n"
     ],
     "exercises": [
       {
         "id": "ex-11-2-1",
         "title": "Pipeline podstawowy",
-        "description": "Dla tematu „GitLab CI/CD Integration” zaprojektuj pipeline: install, typecheck/lint, test, artifacts."
+        "description": "Dla tematu „Integracja z GitLab CI/CD” zaprojektuj pipeline: install, typecheck/lint, test, artefakty."
       },
       {
         "id": "ex-11-2-2",
@@ -140,7 +141,7 @@ export const lesson11_2: Lesson = {
       },
       {
         "id": "q11-2-8",
-        "question": "Najważniejsza zasada lekcji „GitLab CI/CD Integration” to:",
+        "question": "Najważniejsza zasada lekcji „Integracja z GitLab CI/CD” to:",
         "options": [
           "Pipeline ma skracać drogę od zmiany do decyzji bez utraty diagnostyki",
           "Pipeline powinien być jak najdłuższy",
@@ -160,12 +161,12 @@ export const lesson11_2: Lesson = {
       {
         "title": "GitHub Actions",
         "url": "https://docs.github.com/en/actions",
-        "description": "Dokumentacja workflow, matrix, artifacts, cache i secrets."
+        "description": "Dokumentacja workflow, matrix, artefakty, cache i sekrety."
       },
       {
         "title": "GitLab CI/CD",
         "url": "https://docs.gitlab.com/ee/ci/",
-        "description": "Dokumentacja stages, jobs, artifacts, cache, pages i parallel."
+        "description": "Dokumentacja stages, jobs, artefakty, cache, pages i parallel."
       },
       {
         "title": "Jenkins Pipeline",
@@ -190,7 +191,7 @@ export const lesson11_2: Lesson = {
       },
       {
         "mistake": "Sekrety w YAML lub logach",
-        "solution": "Używaj secrets/variables platformy i redakcji logów."
+        "solution": "Używaj sekrety/variables platformy i redakcji logów."
       },
       {
         "mistake": "Sharding bez stabilnych danych",

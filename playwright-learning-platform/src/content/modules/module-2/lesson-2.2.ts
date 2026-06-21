@@ -1,10 +1,11 @@
 import type { Lesson } from '../../../renderer/types';
+import theory2_2 from './lesson-2.2.md?raw';
 
 export const lesson2_2: Lesson = {
   "id": "2.2",
   "moduleId": 2,
   "title": "Nawigacja",
-  "duration": "90 min",
+  "duration": "6-8 godz.",
   "description": "page.goto(), waitUntil, nawigacja SPA, przekierowania i obsługa błędów ładowania",
   "order": 2,
   "difficulty": "beginner",
@@ -15,7 +16,7 @@ export const lesson2_2: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji rozumiesz temat: Nawigacja, potrafisz zastosować go w stabilnych testach Playwright oraz wiesz, jak unikać typowych pułapek synchronizacji i selektorów.",
-    "theory": "# Nawigacja\n\n## 1. Nawigacja jako zmiana stanu aplikacji\n\n`page.goto()` nie jest tylko technicznym przejściem pod adres. Nawigacja oznacza zmianę stanu przeglądarki, dokumentu, historii, sieci i często aplikacji SPA. Stabilny test musi wiedzieć, na jaki stan czeka: załadowany dokument, konkretny URL, widoczny nagłówek, odpowiedź API albo zakończenie przekierowania.\n\n## 2. waitUntil\n\nPlaywright pozwala określić moment uznania nawigacji za zakończoną. `domcontentloaded` jest szybkie, `load` czeka na zasoby, `networkidle` bywa kuszące, ale w aplikacjach z ciągłym ruchem sieciowym może być mylące. Najlepszą praktyką jest połączenie nawigacji z asercją znaczącego elementu.\n\n## 3. SPA i przekierowania\n\nW aplikacjach SPA zmiana widoku może nie oznaczać pełnej nawigacji dokumentu. Dlatego po kliknięciu linku warto oczekiwać URL albo elementu docelowego. Przy logowaniu często pojawiają się przekierowania; test powinien sprawdzić finalny URL i stan użytkownika.\n\n## 4. Błędy nawigacji\n\nNawigacja może zakończyć się timeoutem, błędem DNS, 500, przekierowaniem do loginu albo stroną błędu. Dobre testy krytycznych przepływów powinny rozróżniać te sytuacje.\n\n## 5. Podsumowanie\n\nNie czekaj na „załadowanie wszystkiego”. Czekaj na stan, który dowodzi, że użytkownik może kontynuować scenariusz.\n",
+    "theory": theory2_2,
     "codeExamples": [
       "const response = await page.goto('/dashboard', { waitUntil: 'domcontentloaded' });\nexpect(response?.status()).toBeLessThan(400);\nawait expect(page.getByRole('heading', { name: /dashboard/i })).toBeVisible();\n",
       "await page.getByRole('link', { name: /zamówienia/i }).click();\nawait expect(page).toHaveURL(/\\/orders/);\nawait expect(page.getByRole('heading', { name: /zamówienia/i })).toBeVisible();\n"
@@ -34,12 +35,12 @@ export const lesson2_2: Lesson = {
       {
         "id": "ex-2-2-3",
         "title": "Stabilizacja",
-        "description": "Usuń stały timeout i zastąp go oczekiwaniem na konkretny stan UI, API lub strony."
+        "description": "Usuń stały timeout i zastąp go oczekiwaniem na konkretny stan interfejsu użytkownika, API lub strony."
       },
       {
         "id": "ex-2-2-4",
         "title": "Diagnostyka",
-        "description": "Dodaj trace, screenshot na awarii albo test.step opisujący etapy scenariusza."
+        "description": "Dodaj trace, zrzut ekranu na awarii albo test.step opisujący etapy scenariusza."
       },
       {
         "id": "ex-2-2-5",
@@ -48,8 +49,8 @@ export const lesson2_2: Lesson = {
       },
       {
         "id": "ex-2-2-6",
-        "title": "Code review",
-        "description": "Przygotuj checklistę review dla testów wykorzystujących tę technikę."
+        "title": "Przegląd kodu",
+        "description": "Przygotuj checklistę przeglądu kodu dla testów wykorzystujących tę technikę."
       }
     ],
     "quiz": [
@@ -164,7 +165,7 @@ export const lesson2_2: Lesson = {
       {
         "title": "Playwright Auto-waiting",
         "url": "https://playwright.dev/docs/actionability",
-        "description": "Opis mechanizmu actionability checks i automatycznego oczekiwania."
+        "description": "Opis mechanizmu sprawdzanie gotowości elementu do akcji i automatycznego oczekiwania."
       },
       {
         "title": "Playwright Screenshots",

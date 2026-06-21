@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory10_3 from './lesson-10.3.md?raw';
 
 export const lesson10_3: Lesson = {
   "id": "10.3",
   "moduleId": 10,
   "title": "Analityka testów i metryki",
-  "duration": "90 min",
-  "description": "Metrics collection, pass rate, flaky rate, p95 duration, Grafana, trend analysis i health suite.",
+  "duration": "6-8 godz.",
+  "description": "Zbieranie metryk, pass rate, flaky rate, czas p95, Grafana, analiza trendów i kondycja pakietu.",
   "order": 3,
   "difficulty": "intermediate",
   "tags": [
@@ -16,7 +17,7 @@ export const lesson10_3: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz zaprojektować raportowanie dla tematu „Analityka testów i metryki” tak, aby wspierało diagnozę, decyzje zespołu i jakość procesu CI/CD.",
-    "theory": "# Analityka testów i metryki\n\n## 1. Suite testowa jako system\n\nDuża suite testowa ma swoje zdrowie: czas wykonania, stabilność, flaky rate, awarie według obszarów, koszt retry, trendy. Bez metryk zespół reaguje dopiero, gdy pipeline staje się nieznośnie wolny lub niewiarygodny.\n\n## 2. Kluczowe metryki\n\nNajważniejsze metryki to pass rate, fail rate, flaky rate, retry count, p95 czasu testów, czas całej suite, liczba testów krytycznych, najczęstsze przyczyny awarii i czas do naprawy.\n\n## 3. Trend zamiast punktu\n\nPojedynczy wynik bywa przypadkowy. Trend pokazuje, czy jakość suite się poprawia, czy degraduje. Jeśli czas wykonania rośnie o 10% tygodniowo, problem trzeba rozwiązać zanim pipeline stanie się blokadą.\n\n## 4. Dashboardy\n\nDashboard testów powinien być prosty: stabilność, czas, flaky, krytyczne awarie, top failing tests. Zbyt wiele wykresów tworzy szum.\n\n## 5. Podsumowanie\n\nAnalityka testów pozwala zarządzać frameworkiem jak produktem. Bez metryk nie wiemy, czy suite jest zdrowa.\n",
+    "theory": theory10_3,
     "codeExamples": [
       "type TestRunMetrics = {\n  runId: string;\n  passed: number;\n  failed: number;\n  flaky: number;\n  durationMs: number;\n};\n\nfunction passRate(m: TestRunMetrics) {\n  return m.passed / (m.passed + m.failed + m.flaky);\n}\n",
       "// p95 czasu testów — pseudokod\nconst sorted = durationsMs.toSorted((a, b) => a - b);\nconst p95 = sorted[Math.floor(sorted.length * 0.95)];\n"
@@ -124,7 +125,7 @@ export const lesson10_3: Lesson = {
           "Aby usunąć trace"
         ],
         "correctAnswer": 0,
-        "explanation": "Custom reporter integruje wyniki z narzędziami i procesem organizacji."
+        "explanation": "niestandardowy reporter integruje wyniki z narzędziami i procesem organizacji."
       },
       {
         "id": "q10-3-7",
@@ -177,7 +178,7 @@ export const lesson10_3: Lesson = {
       "Raport ma służyć decyzji: naprawić, zignorować, powtórzyć, eskalować albo wdrożyć.",
       "Inny raport jest potrzebny programiście, inny liderowi technicznemu, a inny biznesowi.",
       "Artefakty z awarii są cenniejsze niż raport sukcesu; dbaj o trace, screenshoty, video i logi.",
-      "Metryki testów bez trendu historycznego szybko tracą kontekst."
+      "Metryki testów bez trendu historiacznego szybko tracą kontekst."
     ],
     "commonMistakes": [
       {

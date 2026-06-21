@@ -7,7 +7,7 @@ import { lesson22_4 } from "./lesson-22.4";
 export const module22: Module = {
   id: 22,
   title: "Mikroserwisy i systemy asynchroniczne",
-  description: "Event-driven testing, kolejki, webhooki, retry, idempotency, eventual consistency i service virtualization",
+  description: "Testowanie event-driven, kolejki, webhooki, ponowienia, idempotencja, spójność ostateczna i wirtualizacja usług",
   duration: "18-24 godzin",
   level: "advanced",
   icon: "🕸️",

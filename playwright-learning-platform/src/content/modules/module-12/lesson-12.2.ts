@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory12_2 from './lesson-12.2.md?raw';
 
 export const lesson12_2: Lesson = {
   "id": "12.2",
   "moduleId": 12,
-  "title": "Zaawansowane wzorce POM",
-  "duration": "105 min",
-  "description": "Composition, Decorator, Strategy, Repository, Journey i świadomy dobór wzorca do problemu.",
+  "title": "Zaawansowane wzorce wzorzec obiektu strony",
+  "duration": "6-8 godz.",
+  "description": "Kompozycja, dekorator, strategia, repozytorium, journey i świadomy dobór wzorca do problemu.",
   "order": 2,
   "difficulty": "advanced",
   "tags": [
@@ -15,17 +16,17 @@ export const lesson12_2: Lesson = {
     "maintainability"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz zastosować temat „Zaawansowane wzorce POM” w sposób świadomy: rozpoznajesz korzyści, ograniczenia, antywzorce i wpływ na utrzymywalność testów.",
-    "theory": "# Zaawansowane wzorce POM\n\n## 1. Wzorzec ma rozwiązywać problem\n\nZaawansowane wzorce są użyteczne, gdy projekt urósł i proste Page Objecty nie wystarczają. Nie należy jednak wprowadzać wzorca tylko dlatego, że brzmi profesjonalnie. Każdy wzorzec powinien odpowiadać na konkretny ból: duplikację, złożony przepływ, wiele wariantów albo trudne zależności.\n\n## 2. Composition\n\nKompozycja jest często lepsza niż dziedziczenie. Strona może zawierać header, sidebar, tabelę i modal jako komponenty. Każdy komponent ma własną odpowiedzialność.\n\n## 3. Strategy i Journey\n\nStrategy pozwala wymieniać warianty zachowania, np. metody płatności. Journey opisuje długi proces biznesowy, np. zakup, ale powinien być używany oszczędnie, aby nie ukryć całego testu.\n\n## 4. Repository\n\nRepository w testach może ukrywać szczegóły dostępu do danych, np. DB/API. Używaj go wtedy, gdy test potrzebuje stanu, a nie chce znać technicznej ścieżki odczytu.\n\n## 5. Podsumowanie\n\nZaawansowane wzorce są narzędziami kontroli złożoności. Ich miarą sukcesu jest prostszy test i łatwiejszy refaktor.\n",
+    "objective": "Po ukończeniu lekcji potrafisz zastosować temat „Zaawansowane wzorce wzorzec obiektu strony” w sposób świadomy: rozpoznajesz korzyści, ograniczenia, antywzorce i wpływ na utrzymywalność testów.",
+    "theory": theory12_2,
     "codeExamples": [
       "class CheckoutPage {\n  constructor(\n    readonly summary: OrderSummaryComponent,\n    readonly payment: PaymentComponent,\n  ) {}\n}\n",
-      "interface PaymentStrategy { pay(): Promise<void>; }\nclass CardPayment implements PaymentStrategy { async pay() { /* ... */ } }\nclass BlikPayment implements PaymentStrategy { async pay() { /* ... */ } }\n"
+      "interface Paymentstrategia { pay(): Promise<void>; }\nclass CardPayment implements Paymentstrategia { async pay() { /* ... */ } }\nclass BlikPayment implements Paymentstrategia { async pay() { /* ... */ } }\n"
     ],
     "exercises": [
       {
         "id": "ex-12-2-1",
         "title": "Audyt praktyki",
-        "description": "Dla obszaru „Zaawansowane wzorce POM” przeanalizuj istniejący test i wskaż trzy usprawnienia."
+        "description": "Dla obszaru „Zaawansowane wzorce wzorzec obiektu strony” przeanalizuj istniejący test i wskaż trzy usprawnienia."
       },
       {
         "id": "ex-12-2-2",
@@ -80,7 +81,7 @@ export const lesson12_2: Lesson = {
       },
       {
         "id": "q12-2-3",
-        "question": "Co jest celem code review testów?",
+        "question": "Co jest celem przegląd kodu testów?",
         "options": [
           "Poprawa jakości informacji, stabilności i utrzymywalności",
           "Szukanie winnych",
@@ -140,7 +141,7 @@ export const lesson12_2: Lesson = {
       },
       {
         "id": "q12-2-8",
-        "question": "Najważniejsza zasada lekcji „Zaawansowane wzorce POM” to:",
+        "question": "Najważniejsza zasada lekcji „Zaawansowane wzorce wzorzec obiektu strony” to:",
         "options": [
           "Praktyki mają służyć jakości i utrzymaniu, nie być dekoracją procesu",
           "Najważniejsza jest liczba wzorców",

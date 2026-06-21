@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory9_3 from './lesson-9.3.md?raw';
 
 export const lesson9_3: Lesson = {
   "id": "9.3",
   "moduleId": 9,
   "title": "Obsługa błędów i odzyskiwanie",
-  "duration": "105 min",
-  "description": "Try-catch z kontekstem, retry z backoff, soft assertions, cleanup guarantee i circuit breaker.",
+  "duration": "6-8 godz.",
+  "description": "Try-catch z kontekstem, ponowienia z narastającym opóźnieniem, miękkie asercje, gwarancja sprzątania i circuit breaker.",
   "order": 3,
   "difficulty": "intermediate",
   "tags": [
@@ -16,7 +17,7 @@ export const lesson9_3: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz diagnozować problemy z obszaru „Obsługa błędów i odzyskiwanie”, zbierać właściwe artefakty i projektować testy bardziej odporne na niestabilność.",
-    "theory": "# Obsługa błędów i odzyskiwanie\n\n## 1. Obsługa błędów nie może ukrywać awarii\n\nW testach `try/catch` ma sens, jeśli dodaje kontekst, wykonuje cleanup albo klasyfikuje błąd. Nie wolno połykać wyjątku, bo wtedy test może przejść mimo realnej awarii.\n\n## 2. Retry z backoff\n\nRetry jest uzasadnione przy przejściowych błędach infrastruktury, ale powinno mieć limit, opóźnienie i logowanie. Nie ponawiaj błędów walidacji, 401/403 ani deterministycznych asercji UI.\n\n## 3. Soft assertions\n\n`expect.soft` pozwala zebrać kilka niezgodności w jednym przebiegu. Jest przydatne w audytach UI, ale nie powinno ukrywać krytycznych warunków kontynuacji scenariusza.\n\n## 4. Cleanup guarantee\n\nDane utworzone w teście powinny być sprzątane nawet przy awarii. `finally`, fixtures i cleanup tracker są podstawowymi mechanizmami.\n\n## 5. Circuit breaker\n\nW testach zależnych od zewnętrznego API warto rozpoznawać awarię zależności i przerywać serię kosztownych testów z czytelnym komunikatem, zamiast generować setki fałszywych błędów.\n\n## 6. Podsumowanie\n\nDobra obsługa błędów zwiększa wartość diagnostyczną testów. Zły catch niszczy zaufanie do wyników.\n",
+    "theory": theory9_3,
     "codeExamples": [
       "try {\n  await checkoutPage.pay();\n} catch (error) {\n  await testInfo.attach('checkout-url', { body: page.url(), contentType: 'text/plain' });\n  await testInfo.attach('screenshot', { body: await page.screenshot(), contentType: 'image/png' });\n  throw error;\n}\n",
       "async function retry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {\n  let lastError: unknown;\n  for (let i = 0; i < attempts; i++) {\n    try { return await fn(); } catch (error) {\n      lastError = error;\n      await new Promise((r) => setTimeout(r, 2 ** i * 250));\n    }\n  }\n  throw lastError;\n}\n"
@@ -155,7 +156,7 @@ export const lesson9_3: Lesson = {
       {
         "title": "Playwright Debugging",
         "url": "https://playwright.dev/docs/debug",
-        "description": "Oficjalny przewodnik po Inspectorze, UI Mode i debugowaniu testów Playwright."
+        "description": "Oficjalny przewodnik po Inspectorze, tryb UI i debugowaniu testów Playwright."
       },
       {
         "title": "Playwright Trace Viewer",
@@ -165,7 +166,7 @@ export const lesson9_3: Lesson = {
       {
         "title": "Playwright Test Retries",
         "url": "https://playwright.dev/docs/test-retries",
-        "description": "Retry, flaky tests i raportowanie ponowień w Playwright Test."
+        "description": "Retry, niestabilne testy i raportowanie ponowień w Playwright Test."
       },
       {
         "title": "Google SRE Book - Monitoring",

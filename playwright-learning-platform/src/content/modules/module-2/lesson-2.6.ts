@@ -1,10 +1,11 @@
 import type { Lesson } from '../../../renderer/types';
+import theory2_6 from './lesson-2.6.md?raw';
 
 export const lesson2_6: Lesson = {
   "id": "2.6",
   "moduleId": 2,
   "title": "Akcje podstawowe",
-  "duration": "90 min",
+  "duration": "6-8 godz.",
   "description": "Click, fill, type/press, clear, submit, klawiatura i poprawna weryfikacja skutków akcji",
   "order": 6,
   "difficulty": "beginner",
@@ -15,7 +16,7 @@ export const lesson2_6: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji rozumiesz temat: Akcje podstawowe, potrafisz zastosować go w stabilnych testach Playwright oraz wiesz, jak unikać typowych pułapek synchronizacji i selektorów.",
-    "theory": "# Akcje podstawowe\n\n## 1. Akcja ma sens tylko ze skutkiem\n\nKliknięcie, wpisanie tekstu i naciśnięcie klawisza są środkami, nie celem. Test powinien sprawdzać rezultat akcji: zmianę tekstu, URL, status API, komunikat, rekord w bazie albo stan przycisku.\n\n## 2. click\n\n`click()` korzysta z actionability checks. Jeżeli kliknięcie nie działa, nie zaczynaj od `force: true`. Najpierw sprawdź, czy element nie jest zasłonięty, czy jest enabled i czy lokator wskazuje właściwy element.\n\n## 3. fill, type i press\n\n`fill()` ustawia wartość pola, `press()` symuluje klawisz, a `type()` bywa przydatne, gdy testujesz zachowanie podczas wpisywania znak po znaku. W większości formularzy `fill()` jest szybszy i stabilniejszy.\n\n## 4. Formularze\n\nFormularz testuj przez etykiety, walidacje i komunikaty. Nie sprawdzaj tylko tego, że udało się wpisać tekst; sprawdź, co aplikacja z nim zrobiła.\n\n## 5. Podsumowanie\n\nPodstawowe akcje są fundamentem testów UI, ale ich jakość zależy od asercji skutku i stabilnych lokatorów.\n",
+    "theory": theory2_6,
     "codeExamples": [
       "await page.getByLabel('Adres e-mail').fill('qa@example.test');\nawait page.getByLabel('Hasło').fill('Correct-Horse-Battery-7!');\nawait page.getByRole('button', { name: 'Zaloguj' }).click();\nawait expect(page).toHaveURL(/dashboard/);\n",
       "await page.getByLabel('Szukaj').fill('playwright');\nawait page.getByLabel('Szukaj').press('Enter');\nawait expect(page.getByRole('heading', { name: /wyniki/i })).toBeVisible();\n"
@@ -34,12 +35,12 @@ export const lesson2_6: Lesson = {
       {
         "id": "ex-2-6-3",
         "title": "Stabilizacja",
-        "description": "Usuń stały timeout i zastąp go oczekiwaniem na konkretny stan UI, API lub strony."
+        "description": "Usuń stały timeout i zastąp go oczekiwaniem na konkretny stan interfejsu użytkownika, API lub strony."
       },
       {
         "id": "ex-2-6-4",
         "title": "Diagnostyka",
-        "description": "Dodaj trace, screenshot na awarii albo test.step opisujący etapy scenariusza."
+        "description": "Dodaj trace, zrzut ekranu na awarii albo test.step opisujący etapy scenariusza."
       },
       {
         "id": "ex-2-6-5",
@@ -48,8 +49,8 @@ export const lesson2_6: Lesson = {
       },
       {
         "id": "ex-2-6-6",
-        "title": "Code review",
-        "description": "Przygotuj checklistę review dla testów wykorzystujących tę technikę."
+        "title": "Przegląd kodu",
+        "description": "Przygotuj checklistę przeglądu kodu dla testów wykorzystujących tę technikę."
       }
     ],
     "quiz": [
@@ -164,7 +165,7 @@ export const lesson2_6: Lesson = {
       {
         "title": "Playwright Auto-waiting",
         "url": "https://playwright.dev/docs/actionability",
-        "description": "Opis mechanizmu actionability checks i automatycznego oczekiwania."
+        "description": "Opis mechanizmu sprawdzanie gotowości elementu do akcji i automatycznego oczekiwania."
       },
       {
         "title": "Playwright Screenshots",

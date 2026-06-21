@@ -1,11 +1,12 @@
 import type { Lesson } from '../../../renderer/types';
+import theory5_5 from './lesson-5.5.md?raw';
 
 export const lesson5_5: Lesson = {
   "id": "5.5",
   "moduleId": 5,
-  "title": "Test Organization i Tagging",
-  "duration": "90 min",
-  "description": "Struktura, nazewnictwo, tagi, smoke/regression/critical/slow, annotations, ownership i integracja z pipeline CI/CD.",
+  "title": "Organizacja testów i tagowanie",
+  "duration": "6-8 godz.",
+  "description": "Struktura, nazewnictwo, tagi, smoke/regresja/krytyczne/wolne, adnotacje, własność i integracja z pipeline CI/CD.",
   "order": 5,
   "difficulty": "intermediate",
   "tags": [
@@ -17,8 +18,8 @@ export const lesson5_5: Lesson = {
     "ownership"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz organizować testy według ryzyka i celu uruchomienia, projektować tagi dla CI oraz dodawać metadane ułatwiające ownership, raportowanie i utrzymanie suite.",
-    "theory": "# Test Organization i Tagging\n\n## 1. Organizacja jako narzędzie decyzji\n\nDobra organizacja testów pozwala odpowiedzieć: co uruchomić w PR, co nocą, co przed release, kto jest właścicielem testu i jakie ryzyko pokrywa. Foldery, nazwy i tagi nie są kosmetyką — są interfejsem między testami a procesem dostarczania.\n\n## 2. Tagi\n\nTagi powinny mieć zdefiniowane znaczenie. `@smoke` to krótki zestaw krytycznych kontroli. `@regression` to szersze zabezpieczenie. `@critical` oznacza wysoki wpływ biznesowy. `@slow` powinno uruchamiać się rzadziej albo w osobnym pipeline.\n\n## 3. Annotations i ownership\n\nAdnotacje mogą wskazywać ownera, wymaganie, ticket, ryzyko, komponent. To ułatwia raportowanie i odpowiedzialność. Test bez właściciela szybko staje się osierocony.\n\n## 4. Nazwy testów\n\nNazwa powinna mówić o zachowaniu, nie o implementacji. „użytkownik bez roli admin nie może eksportować danych” jest lepsze niż „test export button disabled”.\n\n## 5. Podsumowanie\n\nTagowanie i organizacja pozwalają zarządzać suite jak produktem. Bez nich pipeline staje się albo zbyt wolny, albo zbyt przypadkowy.\n",
+    "objective": "Po ukończeniu lekcji potrafisz organizować testy według ryzyka i celu uruchomienia, projektować tagi dla CI oraz dodawać metadane ułatwiające własność, raportowanie i utrzymanie pakietu.",
+    "theory": theory5_5,
     "codeExamples": [
       "test('gość może złożyć zamówienie @smoke @critical', async ({ page }, testInfo) => {\n  testInfo.annotations.push({ type: 'owner', description: 'team-checkout' });\n  testInfo.annotations.push({ type: 'requirement', description: 'CHECKOUT-001' });\n});\n",
       "# Przykładowe komendy CI\nnpx playwright test --grep @smoke\nnpx playwright test --grep @critical\nnpx playwright test --grep-invert @slow\n"
@@ -26,8 +27,8 @@ export const lesson5_5: Lesson = {
     "exercises": [
       {
         "id": "ex-5-5-1",
-        "title": "Struktura suite",
-        "description": "Dla tematu „Test Organization i Tagging” zaprojektuj strukturę test.describe/testów lub fixture odpowiadającą realnemu modułowi aplikacji."
+        "title": "Struktura pakietu",
+        "description": "Dla tematu „Organizacja testów i tagowanie” zaprojektuj strukturę test.describe/testów lub fixture odpowiadającą realnemu modułowi aplikacji."
       },
       {
         "id": "ex-5-5-2",
@@ -58,7 +59,7 @@ export const lesson5_5: Lesson = {
     "quiz": [
       {
         "id": "q5-5-1",
-        "question": "Jaka jest rola Playwright Test Runnera?",
+        "question": "Jaka jest rola Runner testów Playwrighta?",
         "options": [
           "Organizuje uruchamianie testów, izolację, fixtures, raporty i równoległość",
           "Zastępuje aplikację backendową",
@@ -142,7 +143,7 @@ export const lesson5_5: Lesson = {
       },
       {
         "id": "q5-5-8",
-        "question": "Najważniejsza zasada lekcji „Test Organization i Tagging” to:",
+        "question": "Najważniejsza zasada lekcji „Organizacja testów i tagowanie” to:",
         "options": [
           "Organizacja wykonania testów jest elementem strategii jakości",
           "Runner nie wymaga konfiguracji",
@@ -155,7 +156,7 @@ export const lesson5_5: Lesson = {
     ],
     "references": [
       {
-        "title": "Playwright Test Runner",
+        "title": "Runner testów Playwright",
         "url": "https://playwright.dev/docs/test-intro",
         "description": "Oficjalny przewodnik po runnerze Playwright Test."
       },

@@ -43,9 +43,20 @@ const api = {
   getExamResults: () => ipcRenderer.invoke('db:getExamResults'),
   getExamStatus: (requiredTaskIds: string[]) => ipcRenderer.invoke('db:getExamStatus', requiredTaskIds),
 
+  // Exercise results
+  saveExerciseResult: (data: unknown) => ipcRenderer.invoke('db:saveExerciseResult', data),
+  getExerciseResult: (moduleId: number, lessonId: string, exerciseId: string) =>
+    ipcRenderer.invoke('db:getExerciseResult', moduleId, lessonId, exerciseId),
+  getExerciseResultsForLesson: (moduleId: number, lessonId: string) =>
+    ipcRenderer.invoke('db:getExerciseResultsForLesson', moduleId, lessonId),
+  getAllExerciseResults: () => ipcRenderer.invoke('db:getAllExerciseResults'),
+
   // Export/Import
   exportData: () => ipcRenderer.invoke('app:exportData'),
   importData: () => ipcRenderer.invoke('app:importData'),
+
+  // Playground
+  runPlaygroundTest: (code: string) => ipcRenderer.invoke('app:runPlaygroundTest', code),
 
   // External
   openExternal: (url: string) => ipcRenderer.invoke('app:openExternal', url),

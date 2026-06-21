@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory22_4 from './lesson-22.4.md?raw';
 
 export const lesson22_4: Lesson = {
   "id": "22.4",
   "moduleId": 22,
-  "title": "Eventual consistency i procesy biznesowe",
-  "duration": "135 min",
-  "description": "Sagi, polling, correlation ID, distributed workflows, asercje na stan końcowy i testowanie procesów rozłożonych w czasie.",
+  "title": "Spójność ostateczna i procesy biznesowe",
+  "duration": "6-8 godz.",
+  "description": "Sagi, polling, correlation ID, rozproszone workflow, asercje na stan końcowy i testowanie procesów rozłożonych w czasie.",
   "order": 4,
   "difficulty": "advanced",
   "tags": [
@@ -17,7 +18,7 @@ export const lesson22_4: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz projektować testy procesów rozproszonych, które nie są spójne natychmiast, rozumiesz wzorzec sagi i umiesz definiować asercje na stan końcowy oraz diagnostykę przepływu.",
-    "theory": "# Eventual consistency i procesy biznesowe\n\n## 1. Spójność natychmiastowa nie zawsze jest możliwa\n\nW systemie rozproszonym nie każda usługa widzi ten sam stan w tej samej chwili. Zamówienie może być opłacone w payments, ale jeszcze niewidoczne jako opłacone w orders. Faktura może powstać kilka sekund później. To nie musi być błąd — o ile system ma jasne zasady i ostatecznie osiąga poprawny stan.\n\nEventual consistency oznacza, że system staje się spójny po pewnym czasie. Tester musi wiedzieć, kiedy czekać, na co czekać i kiedy uznać proces za nieudany.\n\n## 2. Saga\n\nSaga to wzorzec zarządzania długim procesem biznesowym przez serię lokalnych transakcji i zdarzeń. Jeżeli jeden krok się nie powiedzie, system wykonuje akcje kompensujące. Przykład: jeżeli płatność przeszła, ale rezerwacja magazynu się nie udała, trzeba zwrócić płatność albo anulować zamówienie.\n\n## 3. Polling i timeouty domenowe\n\nW testach procesów asynchronicznych polling jest lepszy niż stały sleep. Polling pyta system o stan aż do sukcesu lub sensownego timeoutu domenowego.\n\nTimeout powinien wynikać z wymagań procesu. Jeżeli faktura ma pojawić się do 30 sekund, test nie powinien czekać losowych 5 minut ani tylko 1 sekundy.\n\n## 4. Asercje na stan końcowy\n\nTest procesu rozproszonego powinien sprawdzać kilka warstw:\n\n- status w API;\n- rekordy w bazie;\n- zdarzenia opublikowane lub skonsumowane;\n- logi z correlation ID;\n- brak duplikatów;\n- ewentualną akcję kompensującą.\n\n## 5. Case study: płatność, magazyn, faktura\n\nUżytkownik składa zamówienie. Payments zatwierdza płatność, inventory rezerwuje towar, invoices wystawia fakturę. Jeżeli inventory odrzuci rezerwację, saga powinna anulować zamówienie i zainicjować zwrot. Test musi objąć zarówno ścieżkę sukcesu, jak i kompensację.\n\n## 6. Podsumowanie\n\nTestowanie eventual consistency wymaga cierpliwości, ale nie dowolnego czekania. Potrzebne są jawne stany, correlation ID, polling i kryteria zakończenia. Najważniejsze pytanie brzmi: czy proces dochodzi do właściwego, spójnego stanu końcowego?\n",
+    "theory": theory22_4,
     "codeExamples": [
       "async function waitForOrderStatus(orderId: string, expected: string, timeoutMs = 30000) {\n  const started = Date.now();\n  while (Date.now() - started < timeoutMs) {\n    const order = await ordersApi.get(orderId);\n    if (order.status === expected) return order;\n    await new Promise((resolve) => setTimeout(resolve, 500));\n  }\n  throw new Error(`Order ${orderId} did not reach status ${expected}`);\n}\n",
       "test('compensates payment when inventory reservation fails', async () => {\n  const correlationId = `saga-${Date.now()}`;\n  const orderId = await startCheckout({ sku: 'OUT-OF-STOCK', correlationId });\n\n  const order = await waitForOrderStatus(orderId, 'cancelled');\n  expect(order.cancellationReason).toBe('inventory_unavailable');\n\n  const refund = await paymentsApi.findRefundByOrder(orderId);\n  expect(refund.status).toBe('created');\n});\n"
@@ -26,7 +27,7 @@ export const lesson22_4: Lesson = {
       {
         "id": "ex-22-4-1",
         "title": "Mapa zależności",
-        "description": "Dla przepływu z lekcji „Eventual consistency i procesy biznesowe” narysuj usługi, komunikaty, kontrakty i miejsca możliwej awarii."
+        "description": "Dla przepływu z lekcji „Spójność ostateczna i procesy biznesowe” narysuj usługi, komunikaty, kontrakty i miejsca możliwej awarii."
       },
       {
         "id": "ex-22-4-2",
@@ -65,11 +66,11 @@ export const lesson22_4: Lesson = {
           "Wyłącznie składnia TypeScript"
         ],
         "correctAnswer": 0,
-        "explanation": "Mikroserwisy wprowadzają niezależne wdrożenia, sieć, kolejki i eventual consistency."
+        "explanation": "Mikroserwisy wprowadzają niezależne wdrożenia, sieć, kolejki i spójność ostateczna."
       },
       {
         "id": "q22-4-2",
-        "question": "Czym jest eventual consistency?",
+        "question": "Czym jest spójność ostateczna?",
         "options": [
           "Stan systemu staje się spójny po pewnym czasie",
           "Natychmiastowa blokada każdego rekordu",
@@ -95,10 +96,10 @@ export const lesson22_4: Lesson = {
         "id": "q22-4-4",
         "question": "Dlaczego idempotencja jest ważna?",
         "options": [
-          "Bo retry i duplikaty nie powinny powodować podwójnego skutku",
+          "Bo ponowienia i duplikaty nie powinny powodować podwójnego skutku",
           "Bo usuwa potrzebę logów",
           "Bo przyspiesza CSS",
-          "Bo działa tylko w UI"
+          "Bo działa tylko w interfejs użytkownika"
         ],
         "correctAnswer": 0,
         "explanation": "Systemy rozproszone muszą radzić sobie z powtórzeniami komunikatów i żądań."
@@ -129,7 +130,7 @@ export const lesson22_4: Lesson = {
       },
       {
         "id": "q22-4-7",
-        "question": "Co jest celem service virtualization?",
+        "question": "Co jest celem wirtualizacja usług?",
         "options": [
           "Kontrolowane zastąpienie zależności w testach integracji",
           "Usunięcie API",
@@ -141,7 +142,7 @@ export const lesson22_4: Lesson = {
       },
       {
         "id": "q22-4-8",
-        "question": "Jaki nawyk jest kluczowy w lekcji „Eventual consistency i procesy biznesowe”?",
+        "question": "Jaki nawyk jest kluczowy w lekcji „Spójność ostateczna i procesy biznesowe”?",
         "options": [
           "Myślenie o przepływie przez granice usług i awarie pośrednie",
           "Pisanie tylko E2E",
@@ -169,7 +170,7 @@ export const lesson22_4: Lesson = {
         "description": "Dokumentacja platformy zdarzeniowej Apache Kafka."
       },
       {
-        "title": "Webhook Security Guidelines",
+        "title": "Webhook Bezpieczeństwo Guidelines",
         "url": "https://owasp.org/www-project-web-security-testing-guide/",
         "description": "Praktyki bezpieczeństwa przy komunikacji HTTP i integracjach zewnętrznych."
       }
@@ -186,7 +187,7 @@ export const lesson22_4: Lesson = {
         "solution": "Oddziel testy kontraktów, integracji, zdarzeń i przepływów end-to-end."
       },
       {
-        "mistake": "Brak idempotencji przy retry",
+        "mistake": "Brak idempotencji przy ponowienia",
         "solution": "Stosuj klucze idempotencji i testuj ponowienia oraz duplikaty komunikatów."
       },
       {

@@ -1,10 +1,11 @@
 import type { Lesson } from '../../../renderer/types';
+import theory3_2 from './lesson-3.2.md?raw';
 
 export const lesson3_2: Lesson = {
   "id": "3.2",
   "moduleId": 3,
-  "title": "Generic Assertions",
-  "duration": "90 min",
+  "title": "Asercje ogólne",
+  "duration": "6-8 godz.",
   "description": "Uniwersalne matchery expect: toBe, toEqual, toStrictEqual, toMatch, toContain, toThrow i asercje na danych.",
   "order": 2,
   "difficulty": "beginner",
@@ -16,7 +17,7 @@ export const lesson3_2: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz dobierać matchery do danych, rozumiesz różnice między toBe/toEqual/toStrictEqual i wiesz, jak testować wyjątki, tablice, obiekty oraz wartości częściowe.",
-    "theory": "# Generic Assertions\n\n## 1. Asercje poza UI\n\nNie każdy test dotyczy elementu na stronie. Często sprawdzamy dane API, wynik funkcji, obiekt konfiguracji, wyjątek albo transformację. Generic assertions są językiem oceny takich wartości.\n\n## 2. toBe, toEqual, toStrictEqual\n\n`toBe` używa porównania identyczności. Dla stringów i liczb jest naturalny. Dla obiektów zwykle potrzebujesz `toEqual`, ponieważ dwa obiekty o tej samej strukturze nie są tą samą referencją. `toStrictEqual` jest bardziej rygorystyczne i uwzględnia m.in. pola `undefined` oraz typy obiektów.\n\n## 3. Matchery częściowe\n\n`toMatchObject`, `expect.objectContaining` i `expect.arrayContaining` pozwalają sprawdzać istotną część większej struktury. To bardzo przydatne w API, gdzie odpowiedź zawiera pola techniczne, których test nie powinien wiązać.\n\n## 4. toThrow\n\nTestowanie wyjątków wymaga przekazania funkcji, a nie wyniku jej wywołania. Dla kodu asynchronicznego używamy `rejects.toThrow`.\n\n## 5. Podsumowanie\n\nDobry matcher mówi dokładnie, co jest ważne. Zbyt rygorystyczna asercja utrudnia refaktor, zbyt luźna przepuszcza błędy.\n",
+    "theory": theory3_2,
     "codeExamples": [
       "expect(2 + 2).toBe(4);\nexpect({ status: 'paid' }).toEqual({ status: 'paid' });\nexpect(order).toMatchObject({ status: 'paid', currency: 'PLN' });\nexpect(items).toEqual(expect.arrayContaining([expect.objectContaining({ sku: 'SKU-1' })]));\n",
       "function parseAmount(value: string) {\n  if (!/^\\d+(\\.\\d{2})$/.test(value)) throw new Error('Invalid amount');\n  return Number(value);\n}\n\nexpect(() => parseAmount('abc')).toThrow('Invalid amount');\nawait expect(api.createOrder({})).rejects.toThrow(/validation/i);\n"
@@ -25,7 +26,7 @@ export const lesson3_2: Lesson = {
       {
         "id": "ex-3-2-1",
         "title": "Asercja rezultatu",
-        "description": "Dla tematu „Generic Assertions” napisz test z asercją sprawdzającą realny efekt użytkownika lub kontraktu."
+        "description": "Dla tematu „Asercje ogólne” napisz test z asercją sprawdzającą realny efekt użytkownika lub kontraktu."
       },
       {
         "id": "ex-3-2-2",
@@ -50,7 +51,7 @@ export const lesson3_2: Lesson = {
       {
         "id": "ex-3-2-6",
         "title": "Review asercji",
-        "description": "Przygotuj checklistę review dla asercji w testach UI/API."
+        "description": "Przygotuj checklistę review dla asercji w testach interfejsu użytkownika/API."
       }
     ],
     "quiz": [
@@ -76,7 +77,7 @@ export const lesson3_2: Lesson = {
           "Dowolny screenshot"
         ],
         "correctAnswer": 0,
-        "explanation": "Playwright czeka, aż warunek UI zostanie spełniony lub upłynie timeout."
+        "explanation": "Playwright czeka, aż warunek interfejsu użytkownika zostanie spełniony lub upłynie timeout."
       },
       {
         "id": "q3-2-3",
@@ -88,7 +89,7 @@ export const lesson3_2: Lesson = {
           "Działa tylko w API"
         ],
         "correctAnswer": 0,
-        "explanation": "Asercje locatorów są dostosowane do dynamicznego UI."
+        "explanation": "Asercje locatorów są dostosowane do dynamicznego interfejsu użytkownika."
       },
       {
         "id": "q3-2-4",
@@ -140,7 +141,7 @@ export const lesson3_2: Lesson = {
       },
       {
         "id": "q3-2-8",
-        "question": "Najważniejsza zasada lekcji „Generic Assertions” to:",
+        "question": "Najważniejsza zasada lekcji „Asercje ogólne” to:",
         "options": [
           "Asercja ma być konkretna, czytelna i powiązana z ryzykiem",
           "Asercje są opcjonalne",
@@ -158,7 +159,7 @@ export const lesson3_2: Lesson = {
         "description": "Oficjalny opis asercji Playwright i mechanizmu web-first assertions."
       },
       {
-        "title": "Playwright API Testing",
+        "title": "Playwright Testowanie API",
         "url": "https://playwright.dev/docs/api-testing",
         "description": "Dokumentacja testowania API w Playwright Test."
       },
@@ -170,12 +171,12 @@ export const lesson3_2: Lesson = {
       {
         "title": "Vitest Expect API",
         "url": "https://vitest.dev/api/expect.html",
-        "description": "Matcher API w Vitest, użyteczne przy custom assertions i testach niższych poziomów."
+        "description": "Matcher API w Vitest, użyteczne przy własne asercje i testach niższych poziomów."
       }
     ],
     "tipsAndTricks": [
       "Asercja powinna opisywać oczekiwany rezultat, a nie tylko potwierdzać, że kod się wykonał.",
-      "Web-first assertions są retry-aware — używaj ich zamiast ręcznego pollingu UI.",
+      "Web-first assertions są retry-aware — używaj ich zamiast ręcznego pollingu interfejsu użytkownika.",
       "W API sprawdzaj status, body, nagłówki i scenariusze negatywne; sam status 200 rzadko wystarcza.",
       "Helper lub custom matcher ma zwiększać czytelność intencji, a nie ukrywać istotne szczegóły testu."
     ],

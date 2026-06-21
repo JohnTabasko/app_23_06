@@ -1,11 +1,12 @@
 import type { Lesson } from '../../../renderer/types';
+import theory3_1 from './lesson-3.1.md?raw';
 
 export const lesson3_1: Lesson = {
   "id": "3.1",
   "moduleId": 3,
-  "title": "Web-First Assertions",
-  "duration": "120 min",
-  "description": "Asercje Playwright dla UI: visibility, text, value, attributes, CSS, count, URL i automatyczne oczekiwanie na stan.",
+  "title": "Asercje webowe",
+  "duration": "6-8 godz.",
+  "description": "Asercje Playwright dla interfejsu użytkownika: widoczność, tekst, wartość, atrybuty, CSS, liczność elementów i URL i automatyczne oczekiwanie na stan.",
   "order": 1,
   "difficulty": "beginner",
   "tags": [
@@ -17,8 +18,8 @@ export const lesson3_1: Lesson = {
     "ui-testing"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz używać web-first assertions Playwrighta do stabilnej weryfikacji UI, rozumiesz mechanizm retry i wiesz, jak dobierać asercje do oczekiwanego zachowania użytkownika.",
-    "theory": "# Web-First Assertions\n\n## 1. Asercja jako oczekiwanie na zachowanie\n\nW aplikacji webowej stan rzadko zmienia się natychmiast. Po kliknięciu przycisku pojawia się request, render, aktualizacja store, animacja albo przekierowanie. Web-first assertions Playwrighta zostały zaprojektowane właśnie dla takiego świata: nie sprawdzają warunku tylko raz, lecz ponawiają go do czasu spełnienia albo timeoutu.\n\nTo zasadnicza różnica między `expect(await locator.textContent()).toBe(...)` a `await expect(locator).toHaveText(...)`. Pierwsze podejście odczytuje stan w jednej chwili. Drugie czeka, aż UI osiągnie oczekiwany rezultat.\n\n## 2. Widoczność, ukrycie i obecność\n\n`toBeVisible` oznacza, że element jest widoczny dla użytkownika. `toBeHidden` potwierdza ukrycie lub brak elementu. Nie myl obecności w DOM z widocznością — element może istnieć, ale być zasłonięty, ukryty lub niedostępny.\n\n## 3. Tekst, wartość i atrybuty\n\n`toHaveText`, `toContainText`, `toHaveValue`, `toHaveAttribute` pozwalają sprawdzać istotny stan UI. Warto wybierać asercję zgodną z intencją. Jeśli dokładny tekst jest częścią kontraktu, użyj `toHaveText`. Jeśli interesuje Cię fragment komunikatu, użyj `toContainText`.\n\n## 4. Count i listy\n\n`toHaveCount` jest przydatne dla list, wyników wyszukiwania, wierszy tabeli i elementów powtarzalnych. Pamiętaj jednak, że liczba elementów musi wynikać z kontrolowanych danych testowych. W przeciwnym razie test będzie zależny od środowiska.\n\n## 5. URL i tytuł\n\n`toHaveURL` i `toHaveTitle` pomagają przy nawigacji, ale rzadko powinny być jedynymi asercjami. Użytkownika interesuje również zawartość strony.\n\n## 6. Podsumowanie\n\nWeb-first assertions są jednym z głównych powodów stabilności Playwrighta. Używaj ich jako podstawowego mechanizmu synchronizacji i weryfikacji UI.\n",
+    "objective": "Po ukończeniu lekcji potrafisz używać web-first assertions Playwrighta do stabilnej weryfikacji interfejsu użytkownika, rozumiesz mechanizm ponawiania i wiesz, jak dobierać asercje do oczekiwanego zachowania użytkownika.",
+    "theory": theory3_1,
     "codeExamples": [
       "await page.getByRole('button', { name: 'Zapisz' }).click();\n\nawait expect(page.getByText('Zapisano zmiany')).toBeVisible();\nawait expect(page.getByTestId('status')).toHaveText('Aktywny');\nawait expect(page).toHaveURL(/\\/settings/);\n",
       "// Antywzorzec: jednorazowy odczyt dynamicznego tekstu.\nexpect(await page.getByTestId('status').textContent()).toBe('Aktywny');\n\n// Lepsze: asercja retry-aware.\nawait expect(page.getByTestId('status')).toHaveText('Aktywny');\n"
@@ -27,7 +28,7 @@ export const lesson3_1: Lesson = {
       {
         "id": "ex-3-1-1",
         "title": "Asercja rezultatu",
-        "description": "Dla tematu „Web-First Assertions” napisz test z asercją sprawdzającą realny efekt użytkownika lub kontraktu."
+        "description": "Dla tematu „Asercje webowe” napisz test z asercją sprawdzającą realny efekt użytkownika lub kontraktu."
       },
       {
         "id": "ex-3-1-2",
@@ -52,7 +53,7 @@ export const lesson3_1: Lesson = {
       {
         "id": "ex-3-1-6",
         "title": "Review asercji",
-        "description": "Przygotuj checklistę review dla asercji w testach UI/API."
+        "description": "Przygotuj checklistę review dla asercji w testach interfejsu użytkownika/API."
       }
     ],
     "quiz": [
@@ -78,7 +79,7 @@ export const lesson3_1: Lesson = {
           "Dowolny screenshot"
         ],
         "correctAnswer": 0,
-        "explanation": "Playwright czeka, aż warunek UI zostanie spełniony lub upłynie timeout."
+        "explanation": "Playwright czeka, aż warunek interfejsu użytkownika zostanie spełniony lub upłynie timeout."
       },
       {
         "id": "q3-1-3",
@@ -90,7 +91,7 @@ export const lesson3_1: Lesson = {
           "Działa tylko w API"
         ],
         "correctAnswer": 0,
-        "explanation": "Asercje locatorów są dostosowane do dynamicznego UI."
+        "explanation": "Asercje locatorów są dostosowane do dynamicznego interfejsu użytkownika."
       },
       {
         "id": "q3-1-4",
@@ -142,7 +143,7 @@ export const lesson3_1: Lesson = {
       },
       {
         "id": "q3-1-8",
-        "question": "Najważniejsza zasada lekcji „Web-First Assertions” to:",
+        "question": "Najważniejsza zasada lekcji „Asercje webowe” to:",
         "options": [
           "Asercja ma być konkretna, czytelna i powiązana z ryzykiem",
           "Asercje są opcjonalne",
@@ -160,7 +161,7 @@ export const lesson3_1: Lesson = {
         "description": "Oficjalny opis asercji Playwright i mechanizmu web-first assertions."
       },
       {
-        "title": "Playwright API Testing",
+        "title": "Playwright Testowanie API",
         "url": "https://playwright.dev/docs/api-testing",
         "description": "Dokumentacja testowania API w Playwright Test."
       },
@@ -172,12 +173,12 @@ export const lesson3_1: Lesson = {
       {
         "title": "Vitest Expect API",
         "url": "https://vitest.dev/api/expect.html",
-        "description": "Matcher API w Vitest, użyteczne przy custom assertions i testach niższych poziomów."
+        "description": "Matcher API w Vitest, użyteczne przy własne asercje i testach niższych poziomów."
       }
     ],
     "tipsAndTricks": [
       "Asercja powinna opisywać oczekiwany rezultat, a nie tylko potwierdzać, że kod się wykonał.",
-      "Web-first assertions są retry-aware — używaj ich zamiast ręcznego pollingu UI.",
+      "Web-first assertions są retry-aware — używaj ich zamiast ręcznego pollingu interfejsu użytkownika.",
       "W API sprawdzaj status, body, nagłówki i scenariusze negatywne; sam status 200 rzadko wystarcza.",
       "Helper lub custom matcher ma zwiększać czytelność intencji, a nie ukrywać istotne szczegóły testu."
     ],

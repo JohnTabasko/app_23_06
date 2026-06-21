@@ -7,8 +7,8 @@ import { lesson7_5 } from './lesson-7.5';
 
 export const module7: Module = {
   id: 7,
-  title: 'Test Data Management',
-  description: 'Opanuj strategie danych testowych: builders, factories, Faker.js, database seeding, organizację',
+  title: 'Zarządzanie danymi testowymi',
+  description: 'Opanuj strategie danych testowych: budowniczowie, fabryki, Faker.js, seedowanie bazy danych i organizację danych',
   duration: '15-18 godzin',
   level: 'intermediate',
   icon: '🗄️',

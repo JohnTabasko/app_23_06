@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory8_5 from './lesson-8.5.md?raw';
 
 export const lesson8_5: Lesson = {
   "id": "8.5",
   "moduleId": 8,
-  "title": "API Test Organization i Patterns",
-  "duration": "120 min",
-  "description": "API client, resource classes, fixtures, cleanup tracker, retry, folder structure i utrzymywalna architektura testów API.",
+  "title": "Organizacja testów API i wzorce",
+  "duration": "6-8 godz.",
+  "description": "Klient API, klasy zasobów, fikstury, tracker sprzątania, ponowienia i struktura folderów i utrzymywalna architektura testów API.",
   "order": 5,
   "difficulty": "intermediate",
   "tags": [
@@ -15,17 +16,17 @@ export const lesson8_5: Lesson = {
     "http"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz projektować testy API dla tematu „API Test Organization i Patterns”, obejmujące kontrakt, dane, scenariusze negatywne, cleanup i diagnostykę.",
-    "theory": "# API Test Organization i Patterns\n\n## 1. Architektura testów API\n\nWraz ze wzrostem liczby endpointów testy API mogą stać się chaotyczne: powielone nagłówki, ręczne tokeny, brak cleanupu, różne style asercji. Potrzebna jest struktura: clients, resources, builders, fixtures, assertions.\n\n## 2. API client\n\nKlient API powinien centralizować baseURL, autoryzację, nagłówki, serializację i podstawową obsługę błędów transportu. Nie powinien jednak ukrywać wszystkich asercji. Test nadal ma mówić, co sprawdza.\n\n## 3. Resource classes\n\nResource class modeluje zasób, np. UsersResource, OrdersResource. Dzięki temu requesty są nazwane domenowo: `orders.create`, `orders.get`, `orders.cancel`.\n\n## 4. Cleanup tracker\n\nTest API często tworzy zasoby. Cleanup tracker zbiera ID i usuwa je po teście. Usuwaj w odwrotnej kolejności zależności.\n\n## 5. Retry\n\nRetry w API client może mieć sens dla błędów transportowych, ale nie powinien ponawiać błędów walidacji lub autoryzacji. Retry wymaga logowania i limitu.\n\n## 6. Podsumowanie\n\nDobra organizacja testów API zwiększa czytelność i bezpieczeństwo danych. Klient API ma upraszczać transport, a test ma zachować jasność intencji.\n",
+    "objective": "Po ukończeniu lekcji potrafisz projektować testy API dla tematu „Organizacja testów API i wzorce”, obejmujące kontrakt, dane, scenariusze negatywne, sprzątanie danych i diagnostykę.",
+    "theory": theory8_5,
     "codeExamples": [
       "class OrdersResource {\n  constructor(private readonly request: APIRequestContext) {}\n\n  create(data: CreateOrderRequest) {\n    return this.request.post('/api/orders', { data });\n  }\n\n  get(id: string) {\n    return this.request.get(`/api/orders/${id}`);\n  }\n\n  delete(id: string) {\n    return this.request.delete(`/api/orders/${id}`);\n  }\n}\n",
-      "class CleanupTracker {\n  private actions: Array<() => Promise<void>> = [];\n  add(action: () => Promise<void>) { this.actions.push(action); }\n  async cleanup() {\n    for (const action of this.actions.reverse()) await action();\n  }\n}\n"
+      "class CleanupTracker {\n  private actions: Array<() => Promise<void>> = [];\n  add(action: () => Promise<void>) { this.actions.push(action); }\n  async sprzątanie danych() {\n    for (const action of this.actions.reverse()) await action();\n  }\n}\n"
     ],
     "exercises": [
       {
         "id": "ex-8-5-1",
-        "title": "Happy path kontraktu",
-        "description": "Dla tematu „API Test Organization i Patterns” napisz test poprawnej odpowiedzi: status, body i headers."
+        "title": "Ścieżka sukcesu kontraktu",
+        "description": "Dla tematu „Organizacja testów API i wzorce” napisz test poprawnej odpowiedzi: status, body i headers."
       },
       {
         "id": "ex-8-5-2",
@@ -35,7 +36,7 @@ export const lesson8_5: Lesson = {
       {
         "id": "ex-8-5-3",
         "title": "Dane testowe",
-        "description": "Przygotuj dane przez API lub fixture i zaplanuj cleanup."
+        "description": "Przygotuj dane przez API lub fixture i zaplanuj sprzątanie danych."
       },
       {
         "id": "ex-8-5-4",
@@ -58,7 +59,7 @@ export const lesson8_5: Lesson = {
         "id": "q8-5-1",
         "question": "Co powinien sprawdzać dobry test API?",
         "options": [
-          "Status, body, headers, kontrakt i semantykę odpowiedzi",
+          "Status, ciało odpowiedzi, nagłówki, kontrakt i semantykę odpowiedzi",
           "Wyłącznie 200 OK",
           "Tylko screenshot",
           "Kolor przycisku"
@@ -109,14 +110,14 @@ export const lesson8_5: Lesson = {
           "Limit, cursor/offset, sortowanie i brak duplikatów między stronami",
           "Tylko pierwszy element",
           "Brak asercji",
-          "Wyłącznie UI"
+          "Wyłącznie interfejs użytkownika"
         ],
         "correctAnswer": 0,
         "explanation": "Paginacja często psuje się na granicach i przy sortowaniu."
       },
       {
         "id": "q8-5-6",
-        "question": "Po co cleanup tracker w API tests?",
+        "question": "Po co sprzątanie danych tracker w API tests?",
         "options": [
           "Aby usuwać zasoby utworzone w teście",
           "Aby przyspieszać CSS",
@@ -140,7 +141,7 @@ export const lesson8_5: Lesson = {
       },
       {
         "id": "q8-5-8",
-        "question": "Najważniejsza zasada lekcji „API Test Organization i Patterns” to:",
+        "question": "Najważniejsza zasada lekcji „Organizacja testów API i wzorce” to:",
         "options": [
           "API testuje kontrakt i zachowanie usługi, nie tylko techniczne połączenie",
           "Wystarczy response.ok",
@@ -153,7 +154,7 @@ export const lesson8_5: Lesson = {
     ],
     "references": [
       {
-        "title": "Playwright API Testing",
+        "title": "Playwright Testowanie API",
         "url": "https://playwright.dev/docs/api-testing",
         "description": "Oficjalna dokumentacja testowania API w Playwright."
       },
@@ -176,21 +177,21 @@ export const lesson8_5: Lesson = {
     "tipsAndTricks": [
       "Test API powinien weryfikować kontrakt, semantykę i skutki uboczne, nie tylko status HTTP.",
       "Scenariusze negatywne API są równie ważne jak happy path: auth, validation, forbidden, conflict i not found.",
-      "Dane tworzone przez API muszą mieć cleanup albo unikalny identyfikator przebiegu.",
+      "Dane tworzone przez API muszą mieć sprzątanie danych albo unikalny identyfikator przebiegu.",
       "Klient API w testach powinien upraszczać requesty, ale nie ukrywać istotnych asercji."
     ],
     "commonMistakes": [
       {
         "mistake": "Sprawdzanie wyłącznie response.ok()",
-        "solution": "Dodaj asercje statusu, body, headers, kontraktu i skutku w systemie."
+        "solution": "Dodaj asercje statusu, ciało odpowiedzi, nagłówki, kontraktu i skutku w systemie."
       },
       {
         "mistake": "Brak testów 401/403/404/409/422",
         "solution": "Projektuj negatywne scenariusze jako część kontraktu API."
       },
       {
-        "mistake": "Tworzenie danych bez cleanupu",
-        "solution": "Używaj cleanup trackera, run_id albo fixture usuwającej zasoby po teście."
+        "mistake": "Tworzenie danych bez sprzątanie danychu",
+        "solution": "Używaj sprzątanie danych trackera, run_id albo fixture usuwającej zasoby po teście."
       },
       {
         "mistake": "Wartości wklejane w string GraphQL",

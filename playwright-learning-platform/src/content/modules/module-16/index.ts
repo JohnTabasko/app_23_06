@@ -7,8 +7,8 @@ import { lesson16_5 } from "./lesson-16.5";
 
 export const module16: Module = {
   id: 16,
-  title: "Zaawansowane Tematy Testerskie",
-  description: "Docker testing, email testing, WebSocket/SSE, Playwright Component Testing, external integrations, webhooks, file uploads, Circuit Breaker",
+  title: "Środowiska i integracje specjalistyczne",
+  description: "Testowanie w Dockerze, testowanie poczty elektronicznej, WebSocket/SSE, testowanie komponentów w Playwright, integracje zewnętrzne, webhooki, upload plików i Circuit Breaker",
   duration: "18-22 godzin",
   level: "advanced",
   icon: "🚀",

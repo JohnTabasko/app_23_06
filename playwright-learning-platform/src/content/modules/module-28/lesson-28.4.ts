@@ -1,10 +1,11 @@
 import type { Lesson } from "../../../renderer/types";
+import theory28_4 from './lesson-28.4.md?raw';
 
 export const lesson28_4: Lesson = {
   "id": "28.4",
   "moduleId": 28,
   "title": "GitHub, CV i prezentacja portfolio",
-  "duration": "135 min",
+  "duration": "6-8 godz.",
   "description": "README, decyzje architektoniczne, demo, raporty, CV, LinkedIn, opis projektów i checklisty publikacji portfolio QA Automation.",
   "order": 4,
   "difficulty": "expert",
@@ -18,10 +19,10 @@ export const lesson28_4: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz przygotować repozytorium portfolio, napisać profesjonalne README, opisać projekt w CV/LinkedIn oraz zaprezentować swoje decyzje techniczne w sposób wiarygodny i zrozumiały.",
-    "theory": "# GitHub, CV i prezentacja portfolio\n\n## 1. Portfolio jako opowieść o decyzjach\n\nRekruter lub lider techniczny nie ma czasu zgadywać, co przedstawia projekt. Repozytorium powinno prowadzić czytelnika: jaki problem rozwiązujesz, jaki jest zakres, jak uruchomić testy, co sprawdzają, jakie raporty powstają i jakie decyzje architektoniczne podjąłeś.\n\nPortfolio nie musi być ogromne. Musi być spójne i wiarygodne.\n\n## 2. README\n\nDobre README zawiera:\n\n- krótki opis projektu;\n- zakres testów;\n- technologie;\n- wymagania;\n- instalację;\n- komendy;\n- strukturę katalogów;\n- raporty;\n- CI;\n- decyzje i kompromisy;\n- dalszy rozwój.\n\n## 3. ADR i dokumentowanie decyzji\n\nArchitecture Decision Record może mieć kilka akapitów: kontekst, decyzja, konsekwencje. W portfolio warto opisać np. dlaczego użyto Page Object Model, dlaczego część walidacji jest w API, jak rozwiązano dane testowe i dlaczego wybrano taki podział pipeline’u.\n\n## 4. CV i LinkedIn\n\nW CV nie pisz tylko „Playwright, TypeScript, SQL”. Lepiej: „Zbudowałem framework testów UI/API/DB z CI, raportami HTML/JUnit i diagnostyką trace; pokryłem krytyczny przepływ checkout oraz scenariusze autoryzacji API”. Opis powinien pokazywać efekt i zakres odpowiedzialności.\n\n## 5. Demo projektu\n\nPrzygotuj krótką ścieżkę prezentacji: architektura, jeden test UI, jeden test API, dane DB, CI, raport po awarii i decyzje projektowe. Demo ma pokazać sposób myślenia, nie tylko zielony wynik.\n\n## 6. Podsumowanie\n\nPortfolio jest interfejsem Twoich kompetencji. Dobre repozytorium mówi: rozumiem jakość, potrafię budować testy, umiem diagnozować i potrafię komunikować decyzje techniczne.\n",
+    "theory": theory28_4,
     "codeExamples": [
-      "# Szkielet README\n\n## Cel projektu\nFramework testów full stack dla aplikacji e-commerce demo.\n\n## Zakres\n- UI E2E: checkout i logowanie\n- API: zamówienia, autoryzacja, błędy walidacji\n- DB: spójność orders/order_items/audit_events\n- CI: lint, typecheck, testy, raporty\n\n## Uruchomienie\nnpm ci\nnpx playwright install\nnpm run test\n\n## Decyzje\nZobacz docs/adr/0001-test-architecture.md\n",
-      "# Przykład wpisu do CV\nZaprojektowałem i wdrożyłem projekt portfolio QA Automation obejmujący testy UI, API i DB w Playwright/TypeScript, z GitHub Actions, raportami HTML/JUnit, trace na awarii oraz strategią danych testowych opartą o run_id i cleanup.\n"
+      "# Szkielet README\n\n## Cel projektu\nFramework testów full stack dla aplikacji e-commerce demo.\n\n## Zakres\n- E2E interfejsu użytkownika: checkout i logowanie\n- API: zamówienia, autoryzacja, błędy walidacji\n- baza danych: spójność orders/order_items/audit_events\n- CI: lint, typecheck, testy, raporty\n\n## Uruchomienie\nnpm ci\nnpx playwright install\nnpm run test\n\n## Decyzje\nZobacz docs/adr/0001-test-architecture.md\n",
+      "# Przykład wpisu do CV\nZaprojektowałem i wdrożyłem projekt portfolio QA Automation obejmujący testy interfejs użytkownika, API i baza danych w Playwright/TypeScript, z GitHub Actions, raportami HTML/JUnit, trace na awarii oraz strategią danych testowych opartą o run_id i cleanup.\n"
     ],
     "exercises": [
       {
@@ -96,7 +97,7 @@ export const lesson28_4: Lesson = {
         "id": "q28-4-4",
         "question": "Co powinien obejmować projekt końcowy full stack testera?",
         "options": [
-          "UI, API, DB, CI, raportowanie, dane, diagnostykę i opis strategii",
+          "interfejs użytkownika, API, baza danych, CI, raportowanie, dane, diagnostykę i opis strategii",
           "Tylko jeden test loginu",
           "Wyłącznie screenshoty",
           "Brak asercji"
@@ -133,7 +134,7 @@ export const lesson28_4: Lesson = {
         "question": "Czym jest matryca kompetencji?",
         "options": [
           "Opis poziomów umiejętności i oczekiwań na różnych etapach rozwoju",
-          "Tabela kolorów UI",
+          "Tabela kolorów interfejs użytkownika",
           "Lista sekretów",
           "Raport błędów produkcyjnych"
         ],
@@ -195,7 +196,7 @@ export const lesson28_4: Lesson = {
         "solution": "Napisz, co świadomie pominięto, dlaczego i jak rozwinąć projekt dalej."
       },
       {
-        "mistake": "Przygotowanie tylko pod live coding",
+        "mistake": "Przygotowanie tylko pod programowanie na żywo",
         "solution": "Ćwicz również rozmowę o strategii, debugowaniu, CI, danych i obserwowalności."
       }
     ]

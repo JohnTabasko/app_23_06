@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory14_1 from './lesson-14.1.md?raw';
 
 export const lesson14_1: Lesson = {
   "id": "14.1",
   "moduleId": 14,
-  "title": "Security Testing Fundamentals",
-  "duration": "120 min",
-  "description": "OWASP Top 10, XSS, CSRF, SQLi, auth, security headers, cookies, CORS i dependency audit.",
+  "title": "Podstawy testowania bezpieczeństwa",
+  "duration": "6-8 godz.",
+  "description": "OWASP Top 10, XSS, CSRF, SQLi, uwierzytelnianie, nagłówki bezpieczeństwa, ciasteczka, CORS i audyt zależności.",
   "order": 1,
   "difficulty": "advanced",
   "tags": [
@@ -15,8 +16,8 @@ export const lesson14_1: Lesson = {
     "compliance"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz projektować testy dla obszaru „Security Testing Fundamentals”, łącząc automatyzację z analizą ryzyka, dowodami audytowymi i świadomą interpretacją wyników.",
-    "theory": "# Security Testing Fundamentals\n\n## 1. Bezpieczeństwo jako cecha jakości\n\nBezpieczeństwo nie jest osobną aktywnością wykonywaną po zakończeniu developmentu. Jest częścią jakości produktu. Tester full stack powinien umieć rozpoznać podstawowe ryzyka: błędy autoryzacji, XSS, CSRF, podatne zależności, złe nagłówki, niebezpieczne cookies i nadmiernie otwarty CORS.\n\n## 2. Authentication i authorization\n\nUwierzytelnienie odpowiada na pytanie „kim jesteś?”, autoryzacja „co wolno ci zrobić?”. Wiele poważnych błędów wynika z pomylenia tych dwóch warstw. Testuj brak tokena, błędny token, poprawny token bez uprawnień oraz próbę dostępu do cudzych zasobów.\n\n## 3. XSS i sanitizacja\n\nXSS polega na wykonaniu niechcianego kodu w przeglądarce. Testy powinny sprawdzać, czy dane użytkownika są kodowane i czy aplikacja nie renderuje surowego HTML w niebezpieczny sposób.\n\n## 4. Security headers i cookies\n\nNagłówki takie jak CSP, HSTS, X-Frame-Options i cookies z HttpOnly/Secure/SameSite ograniczają skutki ataków. Warto mieć testy API/HTTP, które weryfikują ich obecność.\n\n## 5. Podsumowanie\n\nSecurity testing zaczyna się od modelowania ryzyka. Narzędzia są pomocne, ale najważniejsze pytanie brzmi: jaki atak lub nadużycie próbujemy wykryć?\n",
+    "objective": "Po ukończeniu lekcji potrafisz projektować testy dla obszaru „Podstawy testowania bezpieczeństwa”, łącząc automatyzację z analizą ryzyka, dowodami audytowymi i świadomą interpretacją wyników.",
+    "theory": theory14_1,
     "codeExamples": [
       "const response = await request.get('/api/admin/users', {\n  headers: { Authorization: `Bearer ${customerToken}` },\n});\nexpect(response.status()).toBe(403);\n",
       "const response = await request.get('/');\nexpect(response.headers()['content-security-policy']).toBeTruthy();\nexpect(response.headers()['strict-transport-security']).toBeTruthy();\n"
@@ -25,7 +26,7 @@ export const lesson14_1: Lesson = {
       {
         "id": "ex-14-1-1",
         "title": "Mapa ryzyk",
-        "description": "Dla tematu „Security Testing Fundamentals” wypisz ryzyka, dane testowe i oczekiwane dowody."
+        "description": "Dla tematu „Podstawy testowania bezpieczeństwa” wypisz ryzyka, dane testowe i oczekiwane dowody."
       },
       {
         "id": "ex-14-1-2",
@@ -119,7 +120,7 @@ export const lesson14_1: Lesson = {
         "question": "Co jest istotne w GDPR/RODO testing?",
         "options": [
           "Zgody, prawo do usunięcia, minimalizacja danych, audyt i retencja",
-          "Tylko UI banneru",
+          "Tylko interfejs użytkownika banneru",
           "Wyłącznie kolor cookies",
           "Brak logów"
         ],
@@ -140,7 +141,7 @@ export const lesson14_1: Lesson = {
       },
       {
         "id": "q14-1-8",
-        "question": "Najważniejsza zasada lekcji „Security Testing Fundamentals” to:",
+        "question": "Najważniejsza zasada lekcji „Podstawy testowania bezpieczeństwa” to:",
         "options": [
           "Testuj ryzyko i dowody, nie tylko narzędzie",
           "Zaufaj jednemu skanerowi",
@@ -153,7 +154,7 @@ export const lesson14_1: Lesson = {
     ],
     "references": [
       {
-        "title": "OWASP Web Security Testing Guide",
+        "title": "OWASP Web Bezpieczeństwo Testing Guide",
         "url": "https://owasp.org/www-project-web-security-testing-guide/",
         "description": "Przewodnik po testowaniu bezpieczeństwa aplikacji webowych."
       },
@@ -181,7 +182,7 @@ export const lesson14_1: Lesson = {
     ],
     "commonMistakes": [
       {
-        "mistake": "Security testing ograniczony do npm audit",
+        "mistake": "Bezpieczeństwo testing ograniczony do npm audit",
         "solution": "Łącz dependency audit z testami auth, authorization, headers, cookies, CORS, XSS i rate limiting."
       },
       {

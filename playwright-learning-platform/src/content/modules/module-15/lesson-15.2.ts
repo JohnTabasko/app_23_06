@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory15_2 from './lesson-15.2.md?raw';
 
 export const lesson15_2: Lesson = {
   "id": "15.2",
   "moduleId": 15,
-  "title": "SaaS Dashboard Application Testing",
-  "duration": "150 min",
-  "description": "Multi-tenant, subscriptions, RBAC, dashboards, real-time, feature flags, integrations i audyt.",
+  "title": "Testowanie panelu aplikacji SaaS",
+  "duration": "6-8 godz.",
+  "description": "Multi-tenant, subskrypcje, RBAC, dashboardy, dane w czasie rzeczywistym, flagi funkcji, integracje i audyt.",
   "order": 2,
   "difficulty": "expert",
   "tags": [
@@ -15,8 +16,8 @@ export const lesson15_2: Lesson = {
     "qa-automation"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz zaprojektować i ocenić projekt „SaaS Dashboard Application Testing” jako spójny system testów full stack z danymi, CI, raportowaniem i dokumentacją.",
-    "theory": "# SaaS Dashboard Application Testing\n\n## 1. SaaS jako projekt ryzyka uprawnień i danych\n\nAplikacja SaaS rzadko kończy się na prostym CRUD. Kluczowe ryzyka to izolacja tenantów, role, subskrypcje, limity planu, eksport danych, integracje, audyt i feature flags. Dla testera full stack to świetny projekt pokazujący myślenie o bezpieczeństwie i danych.\n\n## 2. Tenant isolation\n\nNajważniejszy test SaaS: użytkownik organizacji A nie może zobaczyć danych organizacji B. To ryzyko powinno być sprawdzane przez API, UI i ewentualnie DB.\n\n## 3. RBAC i subskrypcje\n\nRole powinny kontrolować akcje, a plan subskrypcji dostępność funkcji. Testy muszą obejmować pozytywne i negatywne warianty: admin, manager, viewer, plan free, plan pro, wygasła subskrypcja.\n\n## 4. Real-time i feature flags\n\nDashboardy często używają WebSocket/SSE i flag. Testuj aktualizacje, brak duplikatów, fallback po reconnect i stan funkcji przy fladze włączonej/wyłączonej.\n\n## 5. Podsumowanie\n\nProjekt SaaS pokazuje dojrzałość w obszarach, które są krytyczne w pracy full stack testera: dane, uprawnienia, integracje i audyt.\n",
+    "objective": "Po ukończeniu lekcji potrafisz zaprojektować i ocenić projekt „Testowanie panelu aplikacji SaaS” jako spójny system testów full stack z danymi, CI, raportowaniem i dokumentacją.",
+    "theory": theory15_2,
     "codeExamples": [
       "type TenantScenario = {\n  actorTenant: string;\n  targetTenant: string;\n  expectedStatus: 200 | 403 | 404;\n};\n\nconst cases: TenantScenario[] = [\n  { actorTenant: 'A', targetTenant: 'A', expectedStatus: 200 },\n  { actorTenant: 'A', targetTenant: 'B', expectedStatus: 403 },\n];\n",
       "// Test flagi funkcjonalnej — koncepcyjnie\nawait featureFlags.set('new-dashboard', true, { tenantId });\nawait page.goto('/dashboard');\nawait expect(page.getByText('Nowy dashboard')).toBeVisible();\n"
@@ -25,7 +26,7 @@ export const lesson15_2: Lesson = {
       {
         "id": "ex-15-2-1",
         "title": "Mapa zakresu",
-        "description": "Dla projektu „SaaS Dashboard Application Testing” zapisz moduły funkcjonalne, ryzyka i poziomy testów."
+        "description": "Dla projektu „Testowanie panelu aplikacji SaaS” zapisz moduły funkcjonalne, ryzyka i poziomy testów."
       },
       {
         "id": "ex-15-2-2",
@@ -140,7 +141,7 @@ export const lesson15_2: Lesson = {
       },
       {
         "id": "q15-2-8",
-        "question": "Najważniejsza zasada lekcji „SaaS Dashboard Application Testing” to:",
+        "question": "Najważniejsza zasada lekcji „Testowanie panelu aplikacji SaaS” to:",
         "options": [
           "Projekt ma być spójny, uruchamialny i diagnostyczny",
           "Ma być jak największy",
@@ -164,7 +165,7 @@ export const lesson15_2: Lesson = {
       },
       {
         "title": "OWASP Testing Guide",
-        "url": "https://owasp.org/www-project-web-security-testing-guide/",
+        "url": "https://owasp.org/www-project-web-bezpieczeństwo-testing-guide/",
         "description": "Źródło inspiracji dla scenariuszy bezpieczeństwa w projektach końcowych."
       },
       {
@@ -177,7 +178,7 @@ export const lesson15_2: Lesson = {
       "Projekt real-world powinien pokazywać decyzje, kompromisy i ryzyka, nie tylko dużą liczbę testów.",
       "Każdy projekt portfolio potrzebuje README, komend uruchomieniowych, raportów i przykładowej awarii z diagnostyką.",
       "Zakres projektu dobieraj tak, aby dało się go utrzymać; pełny stack w małej skali jest lepszy niż ogromny chaos.",
-      "W projekcie końcowym pokaż UI, API, dane, CI i raportowanie jako jeden spójny system jakości."
+      "W projekcie końcowym pokaż interfejs użytkownika, API, dane, CI i raportowanie jako jeden spójny system jakości."
     ],
     "commonMistakes": [
       {

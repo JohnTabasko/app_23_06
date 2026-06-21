@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory15_4 from './lesson-15.4.md?raw';
 
 export const lesson15_4: Lesson = {
   "id": "15.4",
   "moduleId": 15,
-  "title": "Capstone Project i Final Assessment",
-  "duration": "150 min",
-  "description": "Capstone project, certification criteria, career paths, continuous learning, portfolio i ocena końcowa.",
+  "title": "Projekt końcowy i ocena finalna",
+  "duration": "6-8 godz.",
+  "description": "Projekt capstone, kryteria certyfikacji, ścieżki kariery, ciągła nauka, portfolio i ocena końcowa.",
   "order": 4,
   "difficulty": "expert",
   "tags": [
@@ -15,17 +16,17 @@ export const lesson15_4: Lesson = {
     "qa-automation"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz zaprojektować i ocenić projekt „Capstone Project i Final Assessment” jako spójny system testów full stack z danymi, CI, raportowaniem i dokumentacją.",
-    "theory": "# Capstone Project i Final Assessment\n\n## 1. Egzamin jako dowód praktyki\n\nFinal assessment powinien oceniać działający projekt, nie tylko odpowiedzi quizowe. Kandydat powinien pokazać, że potrafi przejść od ryzyka do testu, od testu do raportu i od awarii do diagnozy.\n\n## 2. Kryteria zaliczenia\n\nProjekt końcowy powinien mieć: UI E2E, API tests, DB verification, CI, raporty, dane testowe, cleanup, README, opis decyzji, negatywne scenariusze i praktyczną prezentację.\n\n## 3. Samoocena\n\nPo projekcie wykonaj samoocenę: co działa, co jest kompromisem, jakie ryzyka pozostały, co poprawiłbyś w kolejnym kroku. To ważniejsze niż udawanie, że projekt jest idealny.\n\n## 4. Ścieżki kariery\n\nPo kursie można rozwijać się w kierunku QA Automation, SDET, Test Architect, Performance Engineer, Security Testing, DevOps QA lub Engineering Productivity. Wybór zależy od zainteresowań i mocnych stron.\n\n## 5. Podsumowanie\n\nCapstone ma zamknąć pętlę nauki: teoria, praktyka, projekt, raport i refleksja. To najlepszy dowód gotowości do pracy jako full stack tester.\n",
+    "objective": "Po ukończeniu lekcji potrafisz zaprojektować i ocenić projekt „Projekt końcowy i ocena finalna” jako spójny system testów full stack z danymi, CI, raportowaniem i dokumentacją.",
+    "theory": theory15_4,
     "codeExamples": [
-      "type FinalAssessment = {\n  ui: boolean;\n  api: boolean;\n  db: boolean;\n  ci: boolean;\n  reports: boolean;\n  documentation: boolean;\n  practicalExamPassed: boolean;\n};\n\nfunction passed(a: FinalAssessment) {\n  return Object.values(a).every(Boolean);\n}\n",
-      "# Struktura prezentacji projektu\n1. Problem i zakres\n2. Strategia testów\n3. Architektura frameworka\n4. Demo testu UI/API/DB\n5. CI i raport\n6. Kompromisy i dalszy rozwój\n"
+      "type FinalAssessment = {\n  ui: boolean;\n  api: boolean;\n  db: boolean;\n  ci: boolean;\n  reports: boolean;\n  dokumentacja: boolean;\n  practicalExamPassed: boolean;\n};\n\nfunction passed(a: FinalAssessment) {\n  return Object.values(a).every(Boolean);\n}\n",
+      "# Struktura prezentacji projektu\n1. Problem i zakres\n2. Strategia testów\n3. Architektura frameworka\n4. Demo testu interfejsu użytkownika/API/Baza danych\n5. CI i raport\n6. Kompromisy i dalszy rozwój\n"
     ],
     "exercises": [
       {
         "id": "ex-15-4-1",
         "title": "Mapa zakresu",
-        "description": "Dla projektu „Capstone Project i Final Assessment” zapisz moduły funkcjonalne, ryzyka i poziomy testów."
+        "description": "Dla projektu „Projekt końcowy i ocena finalna” zapisz moduły funkcjonalne, ryzyka i poziomy testów."
       },
       {
         "id": "ex-15-4-2",
@@ -140,7 +141,7 @@ export const lesson15_4: Lesson = {
       },
       {
         "id": "q15-4-8",
-        "question": "Najważniejsza zasada lekcji „Capstone Project i Final Assessment” to:",
+        "question": "Najważniejsza zasada lekcji „Projekt końcowy i ocena finalna” to:",
         "options": [
           "Projekt ma być spójny, uruchamialny i diagnostyczny",
           "Ma być jak największy",
@@ -164,7 +165,7 @@ export const lesson15_4: Lesson = {
       },
       {
         "title": "OWASP Testing Guide",
-        "url": "https://owasp.org/www-project-web-security-testing-guide/",
+        "url": "https://owasp.org/www-project-web-bezpieczeństwo-testing-guide/",
         "description": "Źródło inspiracji dla scenariuszy bezpieczeństwa w projektach końcowych."
       },
       {
@@ -177,7 +178,7 @@ export const lesson15_4: Lesson = {
       "Projekt real-world powinien pokazywać decyzje, kompromisy i ryzyka, nie tylko dużą liczbę testów.",
       "Każdy projekt portfolio potrzebuje README, komend uruchomieniowych, raportów i przykładowej awarii z diagnostyką.",
       "Zakres projektu dobieraj tak, aby dało się go utrzymać; pełny stack w małej skali jest lepszy niż ogromny chaos.",
-      "W projekcie końcowym pokaż UI, API, dane, CI i raportowanie jako jeden spójny system jakości."
+      "W projekcie końcowym pokaż interfejs użytkownika, API, dane, CI i raportowanie jako jeden spójny system jakości."
     ],
     "commonMistakes": [
       {

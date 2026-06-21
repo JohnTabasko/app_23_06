@@ -1,10 +1,11 @@
 import type { Lesson } from '../../../renderer/types';
+import theory3_3 from './lesson-3.3.md?raw';
 
 export const lesson3_3: Lesson = {
   "id": "3.3",
   "moduleId": 3,
-  "title": "API Response Assertions",
-  "duration": "120 min",
+  "title": "Asercje odpowiedzi API",
+  "duration": "6-8 godz.",
   "description": "Asercje odpowiedzi API: statusy, JSON, nagłówki, schematy, paginacja, CRUD, autoryzacja i scenariusze negatywne.",
   "order": 3,
   "difficulty": "beginner",
@@ -17,8 +18,8 @@ export const lesson3_3: Lesson = {
     "crud"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz projektować asercje API obejmujące status, body, headers, kontrakt, paginację i błędy oraz rozumiesz, dlaczego samo 200 OK nie jest wystarczającym testem.",
-    "theory": "# API Response Assertions\n\n## 1. Odpowiedź API jako kontrakt\n\nAPI komunikuje się przez status, nagłówki i body. Test, który sprawdza tylko `status === 200`, widzi zaledwie fragment kontraktu. Poprawna odpowiedź powinna mieć właściwą strukturę, typy, wartości domenowe, nagłówki i zachowanie w scenariuszach negatywnych.\n\n## 2. Status codes\n\nStatus HTTP jest pierwszym sygnałem. 200, 201, 204, 400, 401, 403, 404, 409 i 422 mają różne znaczenie. Test powinien sprawdzać status zgodny z semantyką operacji.\n\n## 3. Body JSON\n\nPo `await response.json()` sprawdzamy wymagane pola, typy, wartości enum, liczby, daty i relacje między polami. Warto stosować asercje częściowe, aby nie wiązać testu z polami nieistotnymi.\n\n## 4. Headers\n\n`content-type`, cache, rate limit, location, correlation ID i nagłówki bezpieczeństwa mogą być częścią kontraktu. Nie ignoruj ich, jeśli konsument na nich polega.\n\n## 5. Paginacja i CRUD\n\nDla list sprawdzaj nie tylko tablicę, ale też limit, offset/cursor, total, sortowanie i stabilność wyników. Dla CRUD testuj create, read, update, delete oraz błędy: duplikat, brak uprawnień, brak zasobu.\n\n## 6. Podsumowanie\n\nAsercje API powinny opisywać kontrakt i semantykę odpowiedzi. Dobry test API jest szybszy niż E2E i precyzyjniej wskazuje problem backendu.\n",
+    "objective": "Po ukończeniu lekcji potrafisz projektować asercje API obejmujące status, ciało odpowiedzi, nagłówki, kontrakt, paginację i błędy oraz rozumiesz, dlaczego samo 200 OK nie jest wystarczającym testem.",
+    "theory": theory3_3,
     "codeExamples": [
       "const response = await request.get('/api/orders/ord-123');\nexpect(response.status()).toBe(200);\nexpect(response.headers()['content-type']).toContain('application/json');\n\nconst body = await response.json();\nexpect(body).toMatchObject({ id: 'ord-123', status: 'paid' });\nexpect(typeof body.totalGross).toBe('number');\n",
       "const forbidden = await request.get('/api/admin/users');\nexpect(forbidden.status()).toBe(403);\n\nconst error = await forbidden.json();\nexpect(error).toMatchObject({ code: 'FORBIDDEN' });\n"
@@ -27,7 +28,7 @@ export const lesson3_3: Lesson = {
       {
         "id": "ex-3-3-1",
         "title": "Asercja rezultatu",
-        "description": "Dla tematu „API Response Assertions” napisz test z asercją sprawdzającą realny efekt użytkownika lub kontraktu."
+        "description": "Dla tematu „Asercje odpowiedzi API” napisz test z asercją sprawdzającą realny efekt użytkownika lub kontraktu."
       },
       {
         "id": "ex-3-3-2",
@@ -52,7 +53,7 @@ export const lesson3_3: Lesson = {
       {
         "id": "ex-3-3-6",
         "title": "Review asercji",
-        "description": "Przygotuj checklistę review dla asercji w testach UI/API."
+        "description": "Przygotuj checklistę review dla asercji w testach interfejsu użytkownika/API."
       }
     ],
     "quiz": [
@@ -78,7 +79,7 @@ export const lesson3_3: Lesson = {
           "Dowolny screenshot"
         ],
         "correctAnswer": 0,
-        "explanation": "Playwright czeka, aż warunek UI zostanie spełniony lub upłynie timeout."
+        "explanation": "Playwright czeka, aż warunek interfejsu użytkownika zostanie spełniony lub upłynie timeout."
       },
       {
         "id": "q3-3-3",
@@ -90,7 +91,7 @@ export const lesson3_3: Lesson = {
           "Działa tylko w API"
         ],
         "correctAnswer": 0,
-        "explanation": "Asercje locatorów są dostosowane do dynamicznego UI."
+        "explanation": "Asercje locatorów są dostosowane do dynamicznego interfejsu użytkownika."
       },
       {
         "id": "q3-3-4",
@@ -142,7 +143,7 @@ export const lesson3_3: Lesson = {
       },
       {
         "id": "q3-3-8",
-        "question": "Najważniejsza zasada lekcji „API Response Assertions” to:",
+        "question": "Najważniejsza zasada lekcji „Asercje odpowiedzi API” to:",
         "options": [
           "Asercja ma być konkretna, czytelna i powiązana z ryzykiem",
           "Asercje są opcjonalne",
@@ -160,7 +161,7 @@ export const lesson3_3: Lesson = {
         "description": "Oficjalny opis asercji Playwright i mechanizmu web-first assertions."
       },
       {
-        "title": "Playwright API Testing",
+        "title": "Playwright Testowanie API",
         "url": "https://playwright.dev/docs/api-testing",
         "description": "Dokumentacja testowania API w Playwright Test."
       },
@@ -172,12 +173,12 @@ export const lesson3_3: Lesson = {
       {
         "title": "Vitest Expect API",
         "url": "https://vitest.dev/api/expect.html",
-        "description": "Matcher API w Vitest, użyteczne przy custom assertions i testach niższych poziomów."
+        "description": "Matcher API w Vitest, użyteczne przy własne asercje i testach niższych poziomów."
       }
     ],
     "tipsAndTricks": [
       "Asercja powinna opisywać oczekiwany rezultat, a nie tylko potwierdzać, że kod się wykonał.",
-      "Web-first assertions są retry-aware — używaj ich zamiast ręcznego pollingu UI.",
+      "Web-first assertions są retry-aware — używaj ich zamiast ręcznego pollingu interfejsu użytkownika.",
       "W API sprawdzaj status, body, nagłówki i scenariusze negatywne; sam status 200 rzadko wystarcza.",
       "Helper lub custom matcher ma zwiększać czytelność intencji, a nie ukrywać istotne szczegóły testu."
     ],

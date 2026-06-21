@@ -1,11 +1,12 @@
 import type { Lesson } from '../../../renderer/types';
+import theory4_2 from './lesson-4.2.md?raw';
 
 export const lesson4_2: Lesson = {
   "id": "4.2",
   "moduleId": 4,
-  "title": "iFrames i Nested Frames",
-  "duration": "105 min",
-  "description": "Praca z iframe, frameLocator, nested frames, cross-origin i stabilne interakcje w ramkach.",
+  "title": "Ramki iframe i ramki zagnieżdżone",
+  "duration": "6-8 godz.",
+  "description": "Praca z iframe, frameLocator, ramki zagnieżdżone, cross-origin i stabilne interakcje w ramkach.",
   "order": 2,
   "difficulty": "intermediate",
   "tags": [
@@ -14,8 +15,8 @@ export const lesson4_2: Lesson = {
     "ui-testing"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz stosować technikę: iFrames i Nested Frames, rozumiesz jej ryzyka i umiesz projektować stabilne testy z diagnostyką oraz izolacją stanu.",
-    "theory": "# iFrames i Nested Frames\n\n## 1. iframe jako osobny dokument\n\niFrame zawiera osobny dokument osadzony w stronie. Elementy wewnątrz ramki nie należą do głównego DOM, dlatego zwykły `page.locator` nie wystarcza. Playwright dostarcza `frameLocator`, który pozwala opisać element wewnątrz ramki w stabilny sposób.\n\n## 2. Cross-origin\n\nRamki z innej domeny są częste przy płatnościach, mapach, widgetach i logowaniu. Test może z nimi pracować, ale trzeba pamiętać, że aplikacja gospodarza nie kontroluje całej zawartości. Część scenariuszy lepiej testować kontraktowo lub przez sandbox dostawcy.\n\n## 3. Nested frames\n\nRamki mogą być zagnieżdżone. Każdy poziom wymaga jawnego przejścia przez kolejny `frameLocator`. Dobrze jest ograniczać takie testy do krytycznych przepływów, bo są kosztowne w utrzymaniu.\n\n## 4. Podsumowanie\n\nTest iframe wymaga świadomości granicy dokumentu. Najważniejsze jest użycie `frameLocator`, stabilnych lokatorów i asercji widocznego skutku.\n",
+    "objective": "Po ukończeniu lekcji potrafisz stosować technikę: Ramki iframe i ramki zagnieżdżone, rozumiesz jej ryzyka i umiesz projektować stabilne testy z diagnostyką oraz izolacją stanu.",
+    "theory": theory4_2,
     "codeExamples": [
       "const frame = page.frameLocator('iframe[name=\"payment\"]');\nawait frame.getByLabel('Numer karty').fill('4242424242424242');\nawait frame.getByRole('button', { name: 'Zapłać' }).click();\n",
       "const nested = page\n  .frameLocator('#outer-frame')\n  .frameLocator('#inner-frame');\n\nawait expect(nested.getByText('Gotowe')).toBeVisible();\n"
@@ -24,7 +25,7 @@ export const lesson4_2: Lesson = {
       {
         "id": "ex-4-2-1",
         "title": "Scenariusz podstawowy",
-        "description": "Napisz test wykorzystujący technikę „iFrames i Nested Frames” i sprawdzający widoczny rezultat."
+        "description": "Napisz test wykorzystujący technikę „Ramki iframe i ramki zagnieżdżone” i sprawdzający widoczny rezultat."
       },
       {
         "id": "ex-4-2-2",
@@ -55,7 +56,7 @@ export const lesson4_2: Lesson = {
     "quiz": [
       {
         "id": "q4-2-1",
-        "question": "Co jest najważniejsze przy technice „iFrames i Nested Frames”?",
+        "question": "Co jest najważniejsze przy technice „Ramki iframe i ramki zagnieżdżone”?",
         "options": [
           "Kontrolowanie zdarzenia, stanu i asercji rezultatu",
           "Dodanie stałego sleep",
@@ -81,7 +82,7 @@ export const lesson4_2: Lesson = {
         "id": "q4-2-3",
         "question": "Co jest właściwą asercją po mocku API?",
         "options": [
-          "Widoczna reakcja UI lub sprawdzony request/response",
+          "Widoczna reakcja interfejs użytkownika lub sprawdzony request/response",
           "Sam fakt wywołania route",
           "Brak expect",
           "Dowolny timeout"
@@ -105,7 +106,7 @@ export const lesson4_2: Lesson = {
         "id": "q4-2-5",
         "question": "Co jest antywzorcem w auth testach?",
         "options": [
-          "Logowanie przez UI w każdym scenariuszu niebędącym testem logowania",
+          "Logowanie przez interfejs użytkownika w każdym scenariuszu niebędącym testem logowania",
           "storageState w setupie",
           "osobny test logowania",
           "izolowane konta"
@@ -139,10 +140,10 @@ export const lesson4_2: Lesson = {
       },
       {
         "id": "q4-2-8",
-        "question": "Jak wybrać, czy testować technikę przez UI czy niżej?",
+        "question": "Jak wybrać, czy testować technikę przez interfejs użytkownika czy niżej?",
         "options": [
           "Na podstawie ryzyka i kosztu utrzymania",
-          "Zawsze przez UI",
+          "Zawsze przez interfejs użytkownika",
           "Zawsze przez mock",
           "Losowo"
         ],
@@ -154,7 +155,7 @@ export const lesson4_2: Lesson = {
       {
         "title": "Playwright Pages",
         "url": "https://playwright.dev/docs/pages",
-        "description": "Obsługa wielu stron, popupów i kontekstów."
+        "description": "Obsługa wielu stron, wyskakujących okien i kontekstów."
       },
       {
         "title": "Playwright Frames",
@@ -192,7 +193,7 @@ export const lesson4_2: Lesson = {
         "solution": "Mockuj tylko zależność istotną dla scenariusza i zostaw osobne testy integracyjne kontraktu."
       },
       {
-        "mistake": "Logowanie przez UI w każdym teście",
+        "mistake": "Logowanie przez interfejs użytkownika w każdym teście",
         "solution": "Użyj storageState przygotowanego w setupie i testuj samo logowanie osobno."
       }
     ]

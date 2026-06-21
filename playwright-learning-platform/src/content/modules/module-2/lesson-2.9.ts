@@ -1,10 +1,11 @@
 import type { Lesson } from '../../../renderer/types';
+import theory2_9 from './lesson-2.9.md?raw';
 
 export const lesson2_9: Lesson = {
   "id": "2.9",
   "moduleId": 2,
-  "title": "Screenshot i Visual Testing",
-  "duration": "90 min",
+  "title": "Zrzuty ekranu i testy wizualne",
+  "duration": "6-8 godz.",
   "description": "Screenshoty, visual regression testing, baseline, maskowanie dynamicznej treści i interpretacja różnic wizualnych",
   "order": 9,
   "difficulty": "beginner",
@@ -14,8 +15,8 @@ export const lesson2_9: Lesson = {
     "automation"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji rozumiesz temat: Screenshot i Visual Testing, potrafisz zastosować go w stabilnych testach Playwright oraz wiesz, jak unikać typowych pułapek synchronizacji i selektorów.",
-    "theory": "# Screenshot i Visual Testing\n\n## 1. Co naprawdę testuje screenshot?\n\nScreenshot porównuje obraz. To potężne narzędzie, ale wymaga dyscypliny. Test wizualny wykryje przesunięcie layoutu, brak ikony, zmianę fontu, ale może też generować fałszywe alarmy przez datę, animację, reklamę albo różnicę renderowania.\n\n## 2. Baseline\n\nBaseline to oczekiwany obraz. Jego aktualizacja powinna być świadomą decyzją review, nie automatycznym odruchem. Zmiana baseline bez zrozumienia różnicy może zaakceptować regresję.\n\n## 3. Maskowanie\n\nDynamiczne elementy należy maskować: daty, avatary, reklamy, losowe dane, kursory, animacje. Im stabilniejszy obraz, tym bardziej wartościowy test.\n\n## 4. Zakres screenshotu\n\nNie zawsze potrzebny jest full page screenshot. Często lepiej porównać konkretny komponent, kartę produktu albo modal. Mniejszy obszar daje precyzyjniejszą diagnozę.\n\n## 5. Podsumowanie\n\nVisual testing jest świetny dla regresji UI, ale wymaga stabilnego środowiska, kontrolowanych danych i świadomego review różnic.\n",
+    "objective": "Po ukończeniu lekcji rozumiesz temat: Zrzuty ekranu i testy wizualne, potrafisz zastosować go w stabilnych testach Playwright oraz wiesz, jak unikać typowych pułapek synchronizacji i selektorów.",
+    "theory": theory2_9,
     "codeExamples": [
       "await expect(page).toHaveScreenshot('home-page.png', {\n  mask: [page.getByTestId('current-date'), page.getByTestId('user-avatar')],\n});\n",
       "const card = page.getByTestId('product-card').filter({ hasText: 'Laptop Pro' });\nawait expect(card).toHaveScreenshot('product-card.png');\n"
@@ -24,7 +25,7 @@ export const lesson2_9: Lesson = {
       {
         "id": "ex-2-9-1",
         "title": "Minimalny scenariusz",
-        "description": "Przygotuj krótki test dla tematu „Screenshot i Visual Testing”, zawierający akcję i asercję rezultatu."
+        "description": "Przygotuj krótki test dla tematu „Zrzuty ekranu i testy wizualne”, zawierający akcję i asercję rezultatu."
       },
       {
         "id": "ex-2-9-2",
@@ -34,12 +35,12 @@ export const lesson2_9: Lesson = {
       {
         "id": "ex-2-9-3",
         "title": "Stabilizacja",
-        "description": "Usuń stały timeout i zastąp go oczekiwaniem na konkretny stan UI, API lub strony."
+        "description": "Usuń stały timeout i zastąp go oczekiwaniem na konkretny stan interfejsu użytkownika, API lub strony."
       },
       {
         "id": "ex-2-9-4",
         "title": "Diagnostyka",
-        "description": "Dodaj trace, screenshot na awarii albo test.step opisujący etapy scenariusza."
+        "description": "Dodaj trace, zrzut ekranu na awarii albo test.step opisujący etapy scenariusza."
       },
       {
         "id": "ex-2-9-5",
@@ -48,14 +49,14 @@ export const lesson2_9: Lesson = {
       },
       {
         "id": "ex-2-9-6",
-        "title": "Code review",
-        "description": "Przygotuj checklistę review dla testów wykorzystujących tę technikę."
+        "title": "Przegląd kodu",
+        "description": "Przygotuj checklistę przeglądu kodu dla testów wykorzystujących tę technikę."
       }
     ],
     "quiz": [
       {
         "id": "q2-9-1",
-        "question": "Jaki jest główny cel zagadnienia „Screenshot i Visual Testing”?",
+        "question": "Jaki jest główny cel zagadnienia „Zrzuty ekranu i testy wizualne”?",
         "options": [
           "Stabilne i czytelne sterowanie przeglądarką w scenariuszach użytkownika",
           "Pisanie losowych sleepów",
@@ -164,7 +165,7 @@ export const lesson2_9: Lesson = {
       {
         "title": "Playwright Auto-waiting",
         "url": "https://playwright.dev/docs/actionability",
-        "description": "Opis mechanizmu actionability checks i automatycznego oczekiwania."
+        "description": "Opis mechanizmu sprawdzanie gotowości elementu do akcji i automatycznego oczekiwania."
       },
       {
         "title": "Playwright Screenshots",

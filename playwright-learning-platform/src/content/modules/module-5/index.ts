@@ -7,8 +7,8 @@ import { lesson5_5 } from './lesson-5.5';
 
 export const module5: Module = {
   id: 5,
-  title: 'Test Runner i Fixtures',
-  description: 'Opanuj Playwright Test Runner, fixtures, konfigurację, parallelization i organizację testów',
+  title: 'Runner testów i fikstury',
+  description: 'Opanuj runner testów Playwright, fikstury, konfigurację, równoległość i organizację testów',
   duration: '20-25 godzin',
   level: 'intermediate',
   icon: '🏃',

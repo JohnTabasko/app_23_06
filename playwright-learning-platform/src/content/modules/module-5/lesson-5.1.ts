@@ -1,10 +1,11 @@
 import type { Lesson } from '../../../renderer/types';
+import theory5_1 from './lesson-5.1.md?raw';
 
 export const lesson5_1: Lesson = {
   "id": "5.1",
   "moduleId": 5,
-  "title": "Playwright Test Runner",
-  "duration": "120 min",
+  "title": "Runner testów Playwright",
+  "duration": "6-8 godz.",
   "description": "test(), describe(), hooks, steps, annotations, testInfo, retries, timeouts i tryby wykonania w Playwright Test.",
   "order": 1,
   "difficulty": "intermediate",
@@ -17,8 +18,8 @@ export const lesson5_1: Lesson = {
     "testInfo"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji rozumiesz Playwright Test Runner jako mechanizm organizujący wykonanie testów, potrafisz używać describe, hooks, test.step, annotations i testInfo w sposób zwiększający czytelność oraz diagnostykę.",
-    "theory": "# Playwright Test Runner\n\n## 1. Runner jako silnik projektu testowego\n\nPlaywright Test Runner odpowiada za więcej niż samo wywołanie funkcji testowych. Organizuje izolację testów, równoległość, retry, timeouty, raportowanie, projekty, fixtures i artefakty. To centrum wykonawcze frameworka. Jeśli konfiguracja runnera jest chaotyczna, nawet dobrze napisane testy będą trudne w utrzymaniu.\n\n## 2. test i describe\n\n`test()` definiuje pojedynczy scenariusz. `test.describe()` grupuje scenariusze o wspólnym kontekście. Grupowanie powinno pomagać czytelnikowi: moduł funkcjonalny, rola użytkownika, typ przepływu. Nie twórz zagnieżdżeń tylko po to, aby odzwierciedlić strukturę folderów.\n\n## 3. Hooks\n\n`beforeEach`, `afterEach`, `beforeAll`, `afterAll` są użyteczne, ale łatwo nadużywane. Jeżeli w hooku ukryjesz pół scenariusza biznesowego, test stanie się nieczytelny. Hooki powinny przygotowywać oczywisty kontekst lub sprzątać zasoby. Złożony setup lepiej przenieść do fixture lub helpera o nazwie domenowej.\n\n## 4. test.step\n\n`test.step` zamienia test w czytelną narrację w raporcie i trace. Pomaga szczególnie w dłuższych scenariuszach: Arrange, Act, Assert, cleanup. Kroki powinny opisywać intencję, nie techniczny detal każdego kliknięcia.\n\n## 5. annotations i testInfo\n\nAdnotacje pozwalają dodać metadane: właściciela, link do wymagania, ryzyko, ticket, typ testu. `testInfo` daje dostęp do statusu testu, ścieżek artefaktów, retry, projektu i możliwości dodania attachmentów. Dzięki temu raport staje się narzędziem diagnozy, nie tylko listą pass/fail.\n\n## 6. Retries i timeouts\n\nRetry w CI bywa przydatne, ale nie może zastępować naprawy flaky testów. Timeout powinien wynikać z wymagań scenariusza. Test oznaczony jako `slow` powinien mieć powód, a nie być work-aroundem.\n\n## 7. Podsumowanie\n\nRunner to warstwa organizacji i obserwowalności testów. Profesjonalne użycie runnera sprawia, że suite jest czytelna, szybka, diagnostyczna i możliwa do uruchamiania w CI.\n",
+    "objective": "Po ukończeniu lekcji rozumiesz runner testów Playwright jako mechanizm organizujący wykonanie testów, potrafisz używać describe, hooków, test.step, adnotacji i testInfo w sposób zwiększający czytelność oraz diagnostykę.",
+    "theory": theory5_1,
     "codeExamples": [
       "import { test, expect } from '@playwright/test';\n\ntest.describe('Checkout', () => {\n  test('gość może złożyć zamówienie @smoke', async ({ page }, testInfo) => {\n    testInfo.annotations.push({ type: 'risk', description: 'critical revenue flow' });\n\n    await test.step('Otwarcie koszyka', async () => {\n      await page.goto('/cart');\n    });\n\n    await test.step('Złożenie zamówienia', async () => {\n      await page.getByRole('button', { name: 'Złóż zamówienie' }).click();\n    });\n\n    await test.step('Potwierdzenie sukcesu', async () => {\n      await expect(page.getByText('Dziękujemy za zakup')).toBeVisible();\n    });\n  });\n});\n",
       "test.afterEach(async ({ page }, testInfo) => {\n  if (testInfo.status !== testInfo.expectedStatus) {\n    await testInfo.attach('current-url', { body: page.url(), contentType: 'text/plain' });\n    await testInfo.attach('screenshot', { body: await page.screenshot(), contentType: 'image/png' });\n  }\n});\n"
@@ -26,8 +27,8 @@ export const lesson5_1: Lesson = {
     "exercises": [
       {
         "id": "ex-5-1-1",
-        "title": "Struktura suite",
-        "description": "Dla tematu „Playwright Test Runner” zaprojektuj strukturę test.describe/testów lub fixture odpowiadającą realnemu modułowi aplikacji."
+        "title": "Struktura pakietu",
+        "description": "Dla tematu „Runner testów Playwright” zaprojektuj strukturę test.describe/testów lub fixture odpowiadającą realnemu modułowi aplikacji."
       },
       {
         "id": "ex-5-1-2",
@@ -58,7 +59,7 @@ export const lesson5_1: Lesson = {
     "quiz": [
       {
         "id": "q5-1-1",
-        "question": "Jaka jest rola Playwright Test Runnera?",
+        "question": "Jaka jest rola Runner testów Playwrighta?",
         "options": [
           "Organizuje uruchamianie testów, izolację, fixtures, raporty i równoległość",
           "Zastępuje aplikację backendową",
@@ -142,7 +143,7 @@ export const lesson5_1: Lesson = {
       },
       {
         "id": "q5-1-8",
-        "question": "Najważniejsza zasada lekcji „Playwright Test Runner” to:",
+        "question": "Najważniejsza zasada lekcji „Runner testów Playwright” to:",
         "options": [
           "Organizacja wykonania testów jest elementem strategii jakości",
           "Runner nie wymaga konfiguracji",
@@ -155,7 +156,7 @@ export const lesson5_1: Lesson = {
     ],
     "references": [
       {
-        "title": "Playwright Test Runner",
+        "title": "Runner testów Playwright",
         "url": "https://playwright.dev/docs/test-intro",
         "description": "Oficjalny przewodnik po runnerze Playwright Test."
       },

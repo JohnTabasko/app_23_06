@@ -1,22 +1,23 @@
 import type { Lesson } from "../../../renderer/types";
+import theory11_1 from './lesson-11.1.md?raw';
 
 export const lesson11_1: Lesson = {
   "id": "11.1",
   "moduleId": 11,
-  "title": "GitHub Actions Integration",
-  "duration": "105 min",
-  "description": "Workflows, matrix strategy, sharding, cache, artifacts, secrets, PR comments i scheduled runs.",
+  "title": "Integracja z GitHub Actions",
+  "duration": "6-8 godz.",
+  "description": "Workflowy, strategia matrix, dzielenie testów, cache, artefakty, sekrety, komentarze PR i uruchomienia harmonogramem.",
   "order": 1,
   "difficulty": "advanced",
   "tags": [
     "ci-cd",
     "playwright",
     "pipeline",
-    "artifacts"
+    "artefakty"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz zaprojektować pipeline dla tematu „GitHub Actions Integration”, który daje szybki feedback, publikuje artefakty diagnostyczne i bezpiecznie obsługuje konfigurację oraz sekrety.",
-    "theory": "# GitHub Actions Integration\n\n## 1. Workflow jako bramka jakości\n\nGitHub Actions pozwala przenieść testy z komputera autora do powtarzalnego procesu zespołowego. Workflow powinien odpowiadać na pytanie: czy ta zmiana może zostać bezpiecznie zmergowana? Dlatego obejmuje instalację, lint/typecheck, testy, raporty i artefakty.\n\n## 2. Matrix i sharding\n\nMatrix pozwala uruchomić testy dla różnych przeglądarek, środowisk lub shardów. Sharding dzieli suite na części. Razem skracają czas wykonania, ale wymagają izolacji danych i poprawnego łączenia raportów.\n\n## 3. Cache\n\nCache npm i przeglądarek Playwright potrafi skrócić pipeline. Klucz cache powinien zależeć od lockfile i wersji systemu, aby uniknąć starych zależności.\n\n## 4. Artifacts i secrets\n\nRaporty publikuj zawsze, również przy porażce. Sekrety przechowuj w GitHub Secrets, nigdy w YAML. Zadbaj, aby logi nie drukowały tokenów.\n\n## 5. Podsumowanie\n\nDobry workflow GitHub Actions jest szybki dla PR, dokładny dla release i bogaty diagnostycznie dla awarii.\n",
+    "objective": "Po ukończeniu lekcji potrafisz zaprojektować pipeline dla tematu „Integracja z GitHub Actions”, który daje szybki feedback, publikuje artefakty diagnostyczne i bezpiecznie obsługuje konfigurację oraz sekrety.",
+    "theory": theory11_1,
     "codeExamples": [
       "name: e2e\non: [pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    strategy:\n      fail-fast: false\n      matrix:\n        shard: [1, 2, 3, 4]\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 20, cache: 'npm' }\n      - run: npm ci\n      - run: npx playwright install --with-deps\n      - run: npx playwright test --shard=${{ matrix.shard }}/4\n      - uses: actions/upload-artifact@v4\n        if: always()\n        with:\n          name: playwright-report-${{ matrix.shard }}\n          path: playwright-report\n",
       "# Zestawy uruchomień\npull_request: smoke + affected tests\nschedule nightly: full regression\nworkflow_dispatch: manual release verification\n"
@@ -25,7 +26,7 @@ export const lesson11_1: Lesson = {
       {
         "id": "ex-11-1-1",
         "title": "Pipeline podstawowy",
-        "description": "Dla tematu „GitHub Actions Integration” zaprojektuj pipeline: install, typecheck/lint, test, artifacts."
+        "description": "Dla tematu „Integracja z GitHub Actions” zaprojektuj pipeline: install, typecheck/lint, test, artefakty."
       },
       {
         "id": "ex-11-1-2",
@@ -140,7 +141,7 @@ export const lesson11_1: Lesson = {
       },
       {
         "id": "q11-1-8",
-        "question": "Najważniejsza zasada lekcji „GitHub Actions Integration” to:",
+        "question": "Najważniejsza zasada lekcji „Integracja z GitHub Actions” to:",
         "options": [
           "Pipeline ma skracać drogę od zmiany do decyzji bez utraty diagnostyki",
           "Pipeline powinien być jak najdłuższy",
@@ -160,12 +161,12 @@ export const lesson11_1: Lesson = {
       {
         "title": "GitHub Actions",
         "url": "https://docs.github.com/en/actions",
-        "description": "Dokumentacja workflow, matrix, artifacts, cache i secrets."
+        "description": "Dokumentacja workflow, matrix, artefakty, cache i sekrety."
       },
       {
         "title": "GitLab CI/CD",
         "url": "https://docs.gitlab.com/ee/ci/",
-        "description": "Dokumentacja stages, jobs, artifacts, cache, pages i parallel."
+        "description": "Dokumentacja stages, jobs, artefakty, cache, pages i parallel."
       },
       {
         "title": "Jenkins Pipeline",
@@ -190,7 +191,7 @@ export const lesson11_1: Lesson = {
       },
       {
         "mistake": "Sekrety w YAML lub logach",
-        "solution": "Używaj secrets/variables platformy i redakcji logów."
+        "solution": "Używaj sekrety/variables platformy i redakcji logów."
       },
       {
         "mistake": "Sharding bez stabilnych danych",

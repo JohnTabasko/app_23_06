@@ -1,31 +1,32 @@
 import type { Lesson } from "../../../renderer/types";
+import theory11_3 from './lesson-11.3.md?raw';
 
 export const lesson11_3: Lesson = {
   "id": "11.3",
   "moduleId": 11,
-  "title": "Jenkins Integration",
-  "duration": "105 min",
-  "description": "Jenkinsfile, Declarative Pipeline, parallel stages, JUnit, HTML Publisher, Docker agent i post actions.",
+  "title": "Integracja z Jenkinsem",
+  "duration": "6-8 godz.",
+  "description": "Jenkinsfile, Declarative Pipeline, etapy równoległe, JUnit, HTML Publisher, agent Docker i akcje końcowe.",
   "order": 3,
   "difficulty": "advanced",
   "tags": [
     "ci-cd",
     "playwright",
     "pipeline",
-    "artifacts"
+    "artefakty"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz zaprojektować pipeline dla tematu „Jenkins Integration”, który daje szybki feedback, publikuje artefakty diagnostyczne i bezpiecznie obsługuje konfigurację oraz sekrety.",
-    "theory": "# Jenkins Integration\n\n## 1. Jenkins jako elastyczna, ale wymagająca platforma\n\nJenkins daje ogromną kontrolę nad pipeline, ale wymaga dyscypliny. Jenkinsfile powinien być wersjonowany, czytelny i możliwie deklaratywny. Testy Playwright najlepiej uruchamiać w kontrolowanym obrazie Docker, aby uniknąć różnic środowiskowych.\n\n## 2. Stages i post actions\n\nPipeline powinien mieć etapy: checkout, install, test, publish. `post { always { ... } }` jest kluczowe do publikacji raportów niezależnie od wyniku.\n\n## 3. Parallel stages\n\nJenkins pozwala uruchamiać przeglądarki lub shardy równolegle. Wymaga to świadomego zbierania artefaktów i izolacji workspace.\n\n## 4. Podsumowanie\n\nW Jenkins największą wartość daje jawna kontrola środowiska i niezawodna publikacja wyników.\n",
+    "objective": "Po ukończeniu lekcji potrafisz zaprojektować pipeline dla tematu „Integracja z Jenkinsem”, który daje szybki feedback, publikuje artefakty diagnostyczne i bezpiecznie obsługuje konfigurację oraz sekrety.",
+    "theory": theory11_3,
     "codeExamples": [
-      "pipeline {\n  agent { docker { image 'mcr.microsoft.com/playwright:v1.50.0-jammy' } }\n  stages {\n    stage('Install') { steps { sh 'npm ci' } }\n    stage('Test') { steps { sh 'npx playwright test' } }\n  }\n  post {\n    always {\n      junit 'test-results/junit.xml'\n      archiveArtifacts artifacts: 'playwright-report/**', allowEmptyArchive: true\n    }\n  }\n}\n",
+      "pipeline {\n  agent { docker { image 'mcr.microsoft.com/playwright:v1.50.0-jammy' } }\n  stages {\n    stage('Install') { steps { sh 'npm ci' } }\n    stage('Test') { steps { sh 'npx playwright test' } }\n  }\n  post {\n    always {\n      junit 'test-results/junit.xml'\n      archiveArtifacts artefakty: 'playwright-report/**', allowEmptyArchive: true\n    }\n  }\n}\n",
       "parallel(\n  chromium: { sh 'npx playwright test --project=chromium' },\n  webkit: { sh 'npx playwright test --project=webkit' }\n)\n"
     ],
     "exercises": [
       {
         "id": "ex-11-3-1",
         "title": "Pipeline podstawowy",
-        "description": "Dla tematu „Jenkins Integration” zaprojektuj pipeline: install, typecheck/lint, test, artifacts."
+        "description": "Dla tematu „Integracja z Jenkinsem” zaprojektuj pipeline: install, typecheck/lint, test, artefakty."
       },
       {
         "id": "ex-11-3-2",
@@ -140,7 +141,7 @@ export const lesson11_3: Lesson = {
       },
       {
         "id": "q11-3-8",
-        "question": "Najważniejsza zasada lekcji „Jenkins Integration” to:",
+        "question": "Najważniejsza zasada lekcji „Integracja z Jenkinsem” to:",
         "options": [
           "Pipeline ma skracać drogę od zmiany do decyzji bez utraty diagnostyki",
           "Pipeline powinien być jak najdłuższy",
@@ -160,12 +161,12 @@ export const lesson11_3: Lesson = {
       {
         "title": "GitHub Actions",
         "url": "https://docs.github.com/en/actions",
-        "description": "Dokumentacja workflow, matrix, artifacts, cache i secrets."
+        "description": "Dokumentacja workflow, matrix, artefakty, cache i sekrety."
       },
       {
         "title": "GitLab CI/CD",
         "url": "https://docs.gitlab.com/ee/ci/",
-        "description": "Dokumentacja stages, jobs, artifacts, cache, pages i parallel."
+        "description": "Dokumentacja stages, jobs, artefakty, cache, pages i parallel."
       },
       {
         "title": "Jenkins Pipeline",
@@ -190,7 +191,7 @@ export const lesson11_3: Lesson = {
       },
       {
         "mistake": "Sekrety w YAML lub logach",
-        "solution": "Używaj secrets/variables platformy i redakcji logów."
+        "solution": "Używaj sekrety/variables platformy i redakcji logów."
       },
       {
         "mistake": "Sharding bez stabilnych danych",

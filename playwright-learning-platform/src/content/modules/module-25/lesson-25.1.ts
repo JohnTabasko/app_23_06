@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory25_1 from './lesson-25.1.md?raw';
 
 export const lesson25_1: Lesson = {
   "id": "25.1",
   "moduleId": 25,
-  "title": "Linux CLI i bash dla testerów",
-  "duration": "120 min",
-  "description": "Terminal, grep, find, curl, jq, procesy, pliki, exit codes, pipe’y i skrypty diagnostyczne używane w testach i CI.",
+  "title": "Wiersz poleceń Linuksa i bash dla testerów",
+  "duration": "6-8 godz.",
+  "description": "Terminal, grep, find, curl, jq, procesy, pliki, kody wyjścia, potoki i skrypty diagnostyczne używane w testach i CI.",
   "order": 1,
   "difficulty": "intermediate",
   "tags": [
@@ -18,7 +19,7 @@ export const lesson25_1: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz używać terminala jako narzędzia diagnostycznego: analizować logi, wykonywać requesty, filtrować JSON, sprawdzać procesy i pisać proste skrypty wspierające testy oraz CI.",
-    "theory": "# Linux CLI i bash dla testerów\n\n## 1. Terminal jako lupa diagnostyczna\n\nTester full stack często pracuje w przeglądarce, ale prawdziwa diagnoza wielu problemów zaczyna się w terminalu. To tam sprawdzamy logi, uruchamiamy testy, wykonujemy requesty, analizujemy pliki JSON, badamy zmienne środowiskowe i obserwujemy procesy. Znajomość CLI nie jest dodatkiem — jest podstawowym narzędziem pracy inżynierskiej.\n\nTerminal uczy precyzji. Komenda powinna odpowiadać na konkretne pytanie: czy endpoint odpowiada? Czy log zawiera correlation ID? Czy proces nasłuchuje na porcie? Czy plik raportu powstał? Taki sposób pracy skraca diagnozę i zmniejsza zależność od „magii” narzędzi graficznych.\n\n## 2. Pipe’y i kompozycja narzędzi\n\nSiła Uniksa polega na łączeniu małych programów. `cat`, `grep`, `awk`, `sed`, `jq`, `sort`, `uniq`, `head`, `tail` można zestawiać w potoki. Dzięki temu z dużego pliku logów można szybko wydobyć interesujące zdarzenia.\n\nPrzykład: znajdź błędy dla jednego correlation ID:\n\n```bash\ngrep 'checkout-123' app.log | grep ERROR | tail -20\n```\n\n## 3. curl i jq\n\n`curl` pozwala wykonywać requesty HTTP bez UI. `jq` pozwala czytać i filtrować JSON. Razem są niezastąpione przy diagnozie API.\n\n```bash\ncurl -s -H \"Authorization: Bearer $TOKEN\" https://api.example.test/orders/123 | jq '.status'\n```\n\nTakie polecenie jest często szybsze niż uruchomienie całej aplikacji.\n\n## 4. Exit codes\n\nW CI liczy się kod wyjścia. `0` oznacza sukces, wartość różna od zera — błąd. Skrypty testowe powinny poprawnie kończyć się kodem błędu, jeżeli warunek jakości nie został spełniony.\n\n## 5. Skrypty diagnostyczne\n\nProsty skrypt bash może sprawdzić gotowość środowiska: wersję Node.js, dostępność API, połączenie z bazą, wymagane zmienne i obecność przeglądarek Playwright. Taki skrypt oszczędza czas całemu zespołowi.\n\n## 6. Podsumowanie\n\nLinux CLI i bash nie zastępują frameworków testowych, ale są narzędziem szybkiego rozumienia środowiska. Tester, który umie diagnozować z terminala, szybciej odróżnia błąd aplikacji od błędu konfiguracji.\n",
+    "theory": theory25_1,
     "codeExamples": [
       "#!/usr/bin/env bash\nset -euo pipefail\n\n: \"${BASE_URL:?BASE_URL is required}\"\n\ncurl -fsS \"$BASE_URL/health\" | jq '.status'\nnode --version\nnpx playwright --version\n",
       "# Analiza logów testowego przebiegu\ngrep \"$CORRELATION_ID\" logs/app.log   | jq -R 'select(length > 0)'   | tail -50\n"
@@ -27,7 +28,7 @@ export const lesson25_1: Lesson = {
       {
         "id": "ex-25-1-1",
         "title": "Procedura diagnostyczna",
-        "description": "Dla tematu „Linux CLI i bash dla testerów” zapisz procedurę: komendy, oczekiwane wyniki i możliwe wnioski."
+        "description": "Dla tematu „Wiersz poleceń Linuksa i bash dla testerów” zapisz procedurę: komendy, oczekiwane wyniki i możliwe wnioski."
       },
       {
         "id": "ex-25-1-2",
@@ -97,7 +98,7 @@ export const lesson25_1: Lesson = {
         "question": "Po co używać Docker Compose w testach?",
         "options": [
           "Aby odtwarzać zestaw zależności w kontrolowany sposób",
-          "Aby ręcznie klikać UI",
+          "Aby ręcznie klikać interfejs użytkownika",
           "Aby zastąpić asercje",
           "Aby wyłączyć bazę danych"
         ],
@@ -111,7 +112,7 @@ export const lesson25_1: Lesson = {
           "dig lub nslookup",
           "toHaveText",
           "git revert",
-          "screenshot UI"
+          "screenshot interfejs użytkownika"
         ],
         "correctAnswer": 0,
         "explanation": "Narzędzia DNS pozwalają sprawdzić rozwiązywanie nazw."
@@ -142,7 +143,7 @@ export const lesson25_1: Lesson = {
       },
       {
         "id": "q25-1-8",
-        "question": "Najważniejsza idea lekcji „Linux CLI i bash dla testerów” to:",
+        "question": "Najważniejsza idea lekcji „Wiersz poleceń Linuksa i bash dla testerów” to:",
         "options": [
           "Środowisko testowe musi być powtarzalne, obserwowalne i bezpiecznie konfigurowane",
           "Testy powinny zależeć od ręcznej konfiguracji",
@@ -172,7 +173,7 @@ export const lesson25_1: Lesson = {
       {
         "title": "Mozilla MDN - HTTP",
         "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
-        "description": "Rzetelne źródło wiedzy o HTTP, nagłówkach, cookies, CORS i TLS."
+        "description": "Rzetelne źródło wiedzy o HTTP, nagłówkach, ciasteczka, CORS i TLS."
       }
     ],
     "tipsAndTricks": [

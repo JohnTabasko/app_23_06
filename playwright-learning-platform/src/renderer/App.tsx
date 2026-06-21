@@ -13,7 +13,7 @@ function OnboardingOverlay({ onClose }: { onClose: () => void }) {
     {
       icon: '🧭',
       title: 'Ucz się ścieżką, nie listą plików',
-      text: 'Dashboard pokazuje moduły, postęp i najlepszy kolejny krok. Możesz wejść do modułu albo kontynuować ostatnio rozpoczętą lekcję.',
+      text: 'Panel pokazuje moduły, postęp i najlepszy kolejny krok. Możesz wejść do modułu albo kontynuować ostatnio rozpoczętą lekcję.',
     },
     {
       icon: '📖',
@@ -80,7 +80,7 @@ export default function App() {
   const [showAchievement, setShowAchievement] = useState<{ title: string; icon: string } | null>(null);
   const [showOnboarding, setShowOnboarding] = useState(false);
 
-  // Initialize from DB
+  // Initialize from Baza danych
   useEffect(() => {
     async function init() {
       try {

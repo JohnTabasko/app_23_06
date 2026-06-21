@@ -1,22 +1,23 @@
 import type { Lesson } from "../../../renderer/types";
+import theory11_4 from './lesson-11.4.md?raw';
 
 export const lesson11_4: Lesson = {
   "id": "11.4",
   "moduleId": 11,
   "title": "Azure DevOps i inne platformy CI/CD",
-  "duration": "105 min",
-  "description": "Azure Pipelines, CircleCI, Bitbucket, cloud testing, BrowserStack/SauceLabs, matrix i cross-browser cloud.",
+  "duration": "6-8 godz.",
+  "description": "Azure Pipelines, CircleCI, Bitbucket, testowanie w chmurze, BrowserStack/Sauce Labs, matrix i wieloprzeglądarkowe testy w chmurze.",
   "order": 4,
   "difficulty": "advanced",
   "tags": [
     "ci-cd",
     "playwright",
     "pipeline",
-    "artifacts"
+    "artefakty"
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz zaprojektować pipeline dla tematu „Azure DevOps i inne platformy CI/CD”, który daje szybki feedback, publikuje artefakty diagnostyczne i bezpiecznie obsługuje konfigurację oraz sekrety.",
-    "theory": "# Azure DevOps i inne platformy CI/CD\n\n## 1. Wspólne zasady ponad narzędziami\n\nGitHub Actions, GitLab, Jenkins, Azure DevOps i CircleCI różnią się składnią, ale zasady są podobne: deterministyczna instalacja, kontrolowane środowisko, sekrety, sharding, artefakty i quality gate.\n\n## 2. Azure Pipelines\n\nAzure używa YAML z jobs, stages i strategy matrix. Dobrze integruje się z test results i artifacts.\n\n## 3. CircleCI i parallelism\n\nCircleCI oferuje parallelism i mechanizmy dzielenia testów. W Playwright często wykorzystujemy sharding albo podział po plikach.\n\n## 4. Cloud testing\n\nBrowserStack i SauceLabs pozwalają uruchamiać testy na realnych przeglądarkach i urządzeniach. Powinny być używane tam, gdzie ryzyko uzasadnia koszt: release, krytyczne mobile, cross-browser.\n\n## 5. Podsumowanie\n\nNarzędzie CI jest mniej ważne niż zasady pipeline. Dobry tester potrafi przenieść architekturę jakości między platformami.\n",
+    "theory": theory11_4,
     "codeExamples": [
       "trigger:\n  - main\n\njobs:\n  - job: e2e\n    pool: { vmImage: 'ubuntu-latest' }\n    strategy:\n      matrix:\n        chromium: { PROJECT: 'chromium' }\n        webkit: { PROJECT: 'webkit' }\n    steps:\n      - task: NodeTool@0\n        inputs: { versionSpec: '20.x' }\n      - script: npm ci\n      - script: npx playwright install --with-deps\n      - script: npx playwright test --project=$(PROJECT)\n      - publish: playwright-report\n        artifact: playwright-report\n",
       "# Strategia użycia cloud device farm\nPR: lokalne browsery + smoke\nNightly: cross-browser cloud\nRelease: real devices + krytyczne przepływy\n"
@@ -25,7 +26,7 @@ export const lesson11_4: Lesson = {
       {
         "id": "ex-11-4-1",
         "title": "Pipeline podstawowy",
-        "description": "Dla tematu „Azure DevOps i inne platformy CI/CD” zaprojektuj pipeline: install, typecheck/lint, test, artifacts."
+        "description": "Dla tematu „Azure DevOps i inne platformy CI/CD” zaprojektuj pipeline: install, typecheck/lint, test, artefakty."
       },
       {
         "id": "ex-11-4-2",
@@ -160,12 +161,12 @@ export const lesson11_4: Lesson = {
       {
         "title": "GitHub Actions",
         "url": "https://docs.github.com/en/actions",
-        "description": "Dokumentacja workflow, matrix, artifacts, cache i secrets."
+        "description": "Dokumentacja workflow, matrix, artefakty, cache i sekrety."
       },
       {
         "title": "GitLab CI/CD",
         "url": "https://docs.gitlab.com/ee/ci/",
-        "description": "Dokumentacja stages, jobs, artifacts, cache, pages i parallel."
+        "description": "Dokumentacja stages, jobs, artefakty, cache, pages i parallel."
       },
       {
         "title": "Jenkins Pipeline",
@@ -190,7 +191,7 @@ export const lesson11_4: Lesson = {
       },
       {
         "mistake": "Sekrety w YAML lub logach",
-        "solution": "Używaj secrets/variables platformy i redakcji logów."
+        "solution": "Używaj sekrety/variables platformy i redakcji logów."
       },
       {
         "mistake": "Sharding bez stabilnych danych",

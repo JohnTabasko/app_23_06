@@ -1,10 +1,11 @@
 import type { Lesson } from "../../../renderer/types";
+import theory21_1 from './lesson-21.1.md?raw';
 
 export const lesson21_1: Lesson = {
   "id": "21.1",
   "moduleId": 21,
   "title": "OpenAPI jako kontrakt",
-  "duration": "135 min",
+  "duration": "6-8 godz.",
   "description": "Specyfikacja OpenAPI jako wykonywalna umowa API: schematy, przykłady, walidacja, lintowanie i dokumentowanie scenariuszy błędów.",
   "order": 1,
   "difficulty": "advanced",
@@ -17,7 +18,7 @@ export const lesson21_1: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz traktować OpenAPI jako źródło prawdy o kontrakcie usługi, projektować schematy request/response, opisywać błędy i walidować zgodność implementacji w pipeline.",
-    "theory": "# OpenAPI jako kontrakt\n\n## 1. Kontrakt zamiast opisu po fakcie\n\nOpenAPI bywa używane jako ładna dokumentacja endpointów. To za mało. W dojrzałym projekcie specyfikacja jest kontraktem: opisuje, czego mogą oczekiwać konsumenci i do czego zobowiązuje się dostawca. Jeżeli implementacja odbiega od specyfikacji, mamy błąd — albo w kodzie, albo w kontrakcie.\n\nKontrakt powinien powstawać przed implementacją albo równolegle z nią. Dzięki temu frontend, backend, QA i integratorzy zewnętrzni mogą rozmawiać o konkretach: polach, typach, statusach, przykładach i semantyce błędów.\n\n## 2. Co powinien opisywać dobry kontrakt?\n\nDobry dokument OpenAPI zawiera nie tylko ścieżki i status 200. Powinien opisywać:\n\n- parametry ścieżki, query i nagłówki;\n- body requestu;\n- body odpowiedzi sukcesu;\n- odpowiedzi błędów;\n- autoryzację;\n- przykłady;\n- ograniczenia wartości;\n- wersjonowanie;\n- znaczenie pól, nie tylko ich typ.\n\nSzczególnie ważne są błędy. Konsument API musi wiedzieć, czy brak uprawnień oznacza 401, 403 czy 404; czy walidacja zwraca listę pól; czy kod błędu jest stabilny i możliwy do obsłużenia.\n\n## 3. Schematy i przykłady\n\nSchemat określa strukturę, ale przykład ułatwia zrozumienie. Warto dodawać przykłady realistyczne, nie minimalne do granic bezużyteczności. Jeżeli API obsługuje waluty, statusy i role, przykłady powinny pokazywać prawdziwe warianty.\n\n## 4. Walidacja kontraktu\n\nOpenAPI staje się naprawdę wartościowe dopiero wtedy, gdy jest walidowane automatycznie. Można sprawdzać, czy odpowiedzi z testów API pasują do schematu, czy specyfikacja przechodzi linting oraz czy PR zmieniający API aktualizuje kontrakt.\n\n## 5. Case study: endpoint zamówień\n\nEndpoint `GET /orders/{id}` zwraca zamówienie. Bez kontraktu frontend zakłada, że `status` jest stringiem, aplikacja mobilna oczekuje `total`, a backend zmienia nazwę pola na `totalGross`. Wszystko kompiluje się osobno, integracja pada późno. OpenAPI pozwala wykryć tę zmianę jako niezgodność kontraktu.\n\n## 6. Podsumowanie\n\nOpenAPI jest narzędziem porozumienia. Jego celem nie jest stworzenie pięknej strony dokumentacji, lecz utrzymanie spójnej, testowalnej i wersjonowanej umowy między systemami.\n",
+    "theory": theory21_1,
     "codeExamples": [
       "openapi: 3.1.0\ninfo:\n  title: Orders API\n  version: 1.0.0\npaths:\n  /orders/{id}:\n    get:\n      parameters:\n        - name: id\n          in: path\n          required: true\n          schema: { type: string }\n      responses:\n        '200':\n          description: Order found\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/Order'\n        '403':\n          description: User has no access to this order\ncomponents:\n  schemas:\n    Order:\n      type: object\n      required: [id, status, totalGross]\n      properties:\n        id: { type: string }\n        status: { type: string, enum: [new, paid, cancelled] }\n        totalGross: { type: number, minimum: 0 }\n",
       "// Pseudokod walidacji response względem OpenAPI w teście API.\nconst response = await request.get('/orders/ord-123');\nexpect(response.status()).toBe(200);\n\nconst body = await response.json();\nvalidateAgainstOpenApi('/orders/{id}', 'get', 200, body);\n"
@@ -61,7 +62,7 @@ export const lesson21_1: Lesson = {
         "options": [
           "Umową opisującą oczekiwany sposób komunikacji między systemami",
           "Logiem z produkcji",
-          "Zrzutem ekranu UI",
+          "Zrzutem ekranu interfejs użytkownika",
           "Dowolnym testem E2E"
         ],
         "correctAnswer": 0,
@@ -81,7 +82,7 @@ export const lesson21_1: Lesson = {
       },
       {
         "id": "q21-1-3",
-        "question": "Co jest przykładem breaking change?",
+        "question": "Co jest przykładem zmiana niekompatybilna?",
         "options": [
           "Usunięcie pola używanego przez konsumenta",
           "Dodanie opcjonalnego pola",
@@ -161,10 +162,10 @@ export const lesson21_1: Lesson = {
       {
         "title": "Pact Documentation",
         "url": "https://docs.pact.io/",
-        "description": "Dokumentacja narzędzia do consumer-driven contract testing."
+        "description": "Dokumentacja narzędzia do testy kontraktowe sterowane przez konsumenta."
       },
       {
-        "title": "OWASP API Security Top 10",
+        "title": "OWASP API Bezpieczeństwo Top 10",
         "url": "https://owasp.org/www-project-api-security/",
         "description": "Lista najważniejszych ryzyk bezpieczeństwa API."
       },

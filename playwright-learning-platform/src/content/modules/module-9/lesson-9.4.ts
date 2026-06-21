@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory9_4 from './lesson-9.4.md?raw';
 
 export const lesson9_4: Lesson = {
   "id": "9.4",
   "moduleId": 9,
   "title": "Stabilność i niezawodność testów",
-  "duration": "105 min",
-  "description": "Deterministic tests, independence, race conditions, retry strategy, flakiness detection, mocking i worker isolation.",
+  "duration": "6-8 godz.",
+  "description": "Testy deterministyczne, niezależność, warunki wyścigu, strategia ponowień, wykrywanie niestabilności, mockowanie i izolacja workerów.",
   "order": 4,
   "difficulty": "intermediate",
   "tags": [
@@ -16,7 +17,7 @@ export const lesson9_4: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz diagnozować problemy z obszaru „Stabilność i niezawodność testów”, zbierać właściwe artefakty i projektować testy bardziej odporne na niestabilność.",
-    "theory": "# Stabilność i niezawodność testów\n\n## 1. Flaky test to defekt\n\nFlaky test podważa zaufanie do całego pipeline’u. Jeśli zespół przyzwyczai się do czerwonych testów, prawdziwe regresje przestaną być traktowane poważnie. Stabilność testów jest więc wymaganiem jakościowym frameworka.\n\n## 2. Determinizm\n\nTest powinien mieć kontrolowane dane, środowisko, użytkownika, czas i zależności. Im więcej ukrytego stanu, tym większa szansa na losowe porażki.\n\n## 3. Niezależność\n\nTest nie powinien zależeć od poprzedniego testu. Jeżeli kolejność ma znaczenie, tracimy równoległość i powtarzalność. Długie przepływy można modelować jako jeden test albo przygotowywać stan przez API.\n\n## 4. Flakiness management\n\nMierz flaky rate, oznaczaj źródło problemu, grupuj przyczyny i ustal SLA naprawy. Retry bez pomiaru prowadzi do zamiatania problemu pod dywan.\n\n## 5. Podsumowanie\n\nStabilność testów wymaga architektury: izolacji danych, dobrych lokatorów, znaczących oczekiwań, kontrolowanych zależności i kultury usuwania flaky testów.\n",
+    "theory": theory9_4,
     "codeExamples": [
       "// Unikalne dane per test.\nconst runId = `test-${testInfo.workerIndex}-${Date.now()}`;\nconst email = `qa+${runId}@example.test`;\n",
       "// Zamiast zależności od testu tworzącego produkt wcześniej:\nconst product = await productsApi.create({ name: `Product ${runId}` });\nawait page.goto(`/products/${product.id}`);\n"
@@ -155,7 +156,7 @@ export const lesson9_4: Lesson = {
       {
         "title": "Playwright Debugging",
         "url": "https://playwright.dev/docs/debug",
-        "description": "Oficjalny przewodnik po Inspectorze, UI Mode i debugowaniu testów Playwright."
+        "description": "Oficjalny przewodnik po Inspectorze, tryb UI i debugowaniu testów Playwright."
       },
       {
         "title": "Playwright Trace Viewer",
@@ -165,7 +166,7 @@ export const lesson9_4: Lesson = {
       {
         "title": "Playwright Test Retries",
         "url": "https://playwright.dev/docs/test-retries",
-        "description": "Retry, flaky tests i raportowanie ponowień w Playwright Test."
+        "description": "Retry, niestabilne testy i raportowanie ponowień w Playwright Test."
       },
       {
         "title": "Google SRE Book - Monitoring",

@@ -1,11 +1,12 @@
 import type { Lesson } from '../../../renderer/types';
+import theory5_2 from './lesson-5.2.md?raw';
 
 export const lesson5_2: Lesson = {
   "id": "5.2",
   "moduleId": 5,
-  "title": "Fixtures - Deep Dive",
-  "duration": "150 min",
-  "description": "Dependency injection w Playwright: custom fixtures, worker-scoped fixtures, Page Objects, API clients, auto-fixtures i cykl życia zasobów.",
+  "title": "Fikstury — omówienie szczegółowe",
+  "duration": "6-8 godz.",
+  "description": "Wstrzykiwanie zależności w Playwright: własne fikstury, fikstury workerowe, obiekty stron, klienci API i automatyczne fikstury i cykl życia zasobów.",
   "order": 2,
   "difficulty": "intermediate",
   "tags": [
@@ -16,8 +17,8 @@ export const lesson5_2: Lesson = {
     "api-clients"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz projektować fixtures jako mechanizm dependency injection, rozumiesz różnicę między test-scoped i worker-scoped oraz umiesz tworzyć fixtures dla Page Objectów, klientów API i danych testowych.",
-    "theory": "# Fixtures — Deep Dive\n\n## 1. Fixture jako kontrolowany kontekst\n\nFixture dostarcza testowi gotowy zasób: stronę, klienta API, użytkownika, Page Object, bazę danych, dane testowe. Playwright używa fixtures do wstrzykiwania zależności. Dzięki temu test nie musi wiedzieć, jak powstaje kontekst — używa go przez czytelną nazwę.\n\n## 2. Test-scoped i worker-scoped\n\nFixture test-scoped powstaje dla każdego testu. Jest bezpieczny dla danych i izolacji. Fixture worker-scoped powstaje raz na worker i jest szybszy, ale wymaga ostrożności, bo współdzieli stan między testami w tym workerze. Worker fixtures nadają się do drogich, niezmiennych zasobów, np. serwera testowego lub kontenera.\n\n## 3. Fixtures domenowe\n\nZamiast tworzyć w teście `new LoginPage(page)` w wielu miejscach, można dostarczyć `loginPage` jako fixture. Podobnie `ordersClient`, `testUser`, `tenant` albo `dbCleaner`. Nazwa fixture powinna mówić językiem domeny.\n\n## 4. Auto-fixtures\n\nAuto-fixture uruchamia się automatycznie, nawet jeśli test go nie deklaruje. To przydatne dla logowania diagnostyki, globalnych attachmentów czy cleanupu, ale łatwo ukryć zbyt wiele. Używaj oszczędnie.\n\n## 5. Cykl życia i cleanup\n\nKażdy fixture powinien mieć jasny moment utworzenia i sprzątania. Jeśli tworzy użytkownika, powinien wiedzieć, kto go usunie. Jeśli uruchamia serwer, musi go zamknąć. Brak cleanupu prowadzi do niestabilnych testów.\n\n## 6. Podsumowanie\n\nFixtures są jednym z najważniejszych narzędzi architektury testów Playwright. Dobrze zaprojektowane upraszczają testy i zwiększają izolację. Źle zaprojektowane tworzą ukrytą magię.\n",
+    "objective": "Po ukończeniu lekcji potrafisz projektować fikstury jako mechanizm wstrzykiwania zależności, rozumiesz różnicę między zakresem testowym i workerowym oraz umiesz tworzyć fikstury dla obiektów stron, klientów API i danych testowych.",
+    "theory": theory5_2,
     "codeExamples": [
       "import { test as base } from '@playwright/test';\nimport { LoginPage } from '../pages/LoginPage';\nimport { OrdersClient } from '../clients/OrdersClient';\n\ntype Fixtures = {\n  loginPage: LoginPage;\n  ordersClient: OrdersClient;\n};\n\nexport const test = base.extend<Fixtures>({\n  loginPage: async ({ page }, use) => {\n    await use(new LoginPage(page));\n  },\n  ordersClient: async ({ request }, use) => {\n    await use(new OrdersClient(request));\n  },\n});\n",
       "export const test = base.extend<{ testUser: User }>({\n  testUser: async ({}, use) => {\n    const user = await createUser({ role: 'customer' });\n    await use(user);\n    await deleteUser(user.id);\n  },\n});\n"
@@ -25,8 +26,8 @@ export const lesson5_2: Lesson = {
     "exercises": [
       {
         "id": "ex-5-2-1",
-        "title": "Struktura suite",
-        "description": "Dla tematu „Fixtures - Deep Dive” zaprojektuj strukturę test.describe/testów lub fixture odpowiadającą realnemu modułowi aplikacji."
+        "title": "Struktura pakietu",
+        "description": "Dla tematu „Fikstury — omówienie szczegółowe” zaprojektuj strukturę test.describe/testów lub fixture odpowiadającą realnemu modułowi aplikacji."
       },
       {
         "id": "ex-5-2-2",
@@ -57,7 +58,7 @@ export const lesson5_2: Lesson = {
     "quiz": [
       {
         "id": "q5-2-1",
-        "question": "Jaka jest rola Playwright Test Runnera?",
+        "question": "Jaka jest rola Runner testów Playwrighta?",
         "options": [
           "Organizuje uruchamianie testów, izolację, fixtures, raporty i równoległość",
           "Zastępuje aplikację backendową",
@@ -141,7 +142,7 @@ export const lesson5_2: Lesson = {
       },
       {
         "id": "q5-2-8",
-        "question": "Najważniejsza zasada lekcji „Fixtures - Deep Dive” to:",
+        "question": "Najważniejsza zasada lekcji „Fikstury — omówienie szczegółowe” to:",
         "options": [
           "Organizacja wykonania testów jest elementem strategii jakości",
           "Runner nie wymaga konfiguracji",
@@ -154,7 +155,7 @@ export const lesson5_2: Lesson = {
     ],
     "references": [
       {
-        "title": "Playwright Test Runner",
+        "title": "Runner testów Playwright",
         "url": "https://playwright.dev/docs/test-intro",
         "description": "Oficjalny przewodnik po runnerze Playwright Test."
       },

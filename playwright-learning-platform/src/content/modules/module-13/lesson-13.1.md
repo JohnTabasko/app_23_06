@@ -1,0 +1,840 @@
+# Wydajność wykonania testów
+
+> Moduł trzynasty rozróżnia dwie rzeczy, które często są mylone: wydajność wykonywania testów oraz wydajność aplikacji. Szybki test nie oznacza szybkiej aplikacji, a wolny test nie zawsze oznacza problem produktu.
+
+## Jak czytać ten moduł
+
+Czytaj ten moduł jak podręcznik pomiaru i kompromisów. Wydajność wymaga metryk, baseline, progów i interpretacji. Każda optymalizacja ma koszt: może zmniejszyć realizm, utrudnić diagnostykę albo zwiększyć złożoność projektu.
+
+Trzy zasady modułu:
+
+1. **Najpierw mierz, potem optymalizuj.** Bez pomiaru optymalizacja jest zgadywaniem.
+2. **Oddziel wydajność testów od wydajności aplikacji.** To różne problemy i różne metryki.
+3. **Budżet wydajnościowy musi być jawny.** „Szybko” nie jest wymaganiem, dopóki nie ma liczby i kontekstu.
+
+
+## Cel lekcji
+
+Ta lekcja koncentruje się na: **blokowanie zasobów, ponowne użycie stanu logowania, równoległość, workery, wydajność lokatorów, strategia trace, profilowanie i analiza wąskich gardeł**. Główne ryzyko: **pakiet testów jest coraz wolniejszy, więc zespół otrzymuje feedback za późno i zaczyna omijać automatyzację**. Po lekturze powinieneś umieć mierzyć właściwy problem, interpretować wynik i zaproponować optymalizację z uwzględnieniem kompromisów.
+
+## Sytuacja przewodnia
+
+pakiet E2E urósł do 900 testów i pełna regresja trwa ponad dwie godziny, mimo że większość scenariuszy sprawdza podobne przepływy
+
+## 1. Wydajność testów a wydajność aplikacji
+
+Czas wykonania testu nie jest tym samym co wydajność aplikacji. Test może być wolny przez setup danych, logowanie, zbyt szerokie scenariusze, brak równoległości albo nadmiar artefaktów.
+
+## 2. Measure-first
+
+Nie optymalizuj na ślepo. Najpierw zmierz czas plików, projektów, fixture, logowania, setupu API i najwolniejszych scenariuszy.
+
+## 3. Ponowne użycie logowania
+
+storageState może skrócić pakiet o wiele minut, jeśli testy nie muszą sprawdzać logowania w każdym scenariuszu.
+
+## 4. Równoległość
+
+Workery przyspieszają wykonanie, ale ujawniają problemy izolacji danych. Szybkość nie może być kupiona kosztem losowych awarii.
+
+## 5. Strategia trace
+
+Trace dla każdego testu daje pełną diagnostykę, ale kosztuje czas i miejsce. Często lepsze jest retain-on-failure albo on-first-retry.
+
+## Przykład referencyjny
+
+```typescript
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  workers: process.env.CI ? 6 : undefined,
+  retries: process.env.CI ? 2 : 0,
+  use: {
+    storageState: 'auth/customer.json',
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+  },
+});
+
+// W wybranych testach można blokować zasoby nieistotne dla celu scenariusza:
+await page.route(/\.(png|jpg|jpeg|gif|webp)$/, route => route.abort());
+```
+
+Przykład pokazuje, że wydajność wymaga kontekstu. Sama liczba nie wystarcza; trzeba wiedzieć, co mierzymy, w jakich warunkach i jaki próg jest akceptowalny.
+
+## Lista kontrolna
+
+- Czy mierzysz wydajność testu, czy aplikacji?
+- Czy masz baseline?
+- Czy próg jest jawny i uzasadniony?
+- Czy pomiar jest powtarzalny?
+- Czy wynik obejmuje p95/p99, a nie tylko średnią?
+- Czy optymalizacja nie usuwa wartości diagnostycznej testu?
+
+## Warsztat 1: Pomiar
+
+Dla tematu „Wydajność wykonania testów” zacznij od pomiaru. Obszar lekcji to blokowanie zasobów, ponowne użycie stanu logowania, równoległość, workery, wydajność lokatorów, strategia trace, profilowanie i analiza wąskich gardeł. Zapisz, jaka metryka odpowiada na pytanie projektowe i jak będziesz ją zbierać.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 2: Ryzyko
+
+Ryzyko tej lekcji brzmi: pakiet testów jest coraz wolniejszy, więc zespół otrzymuje feedback za późno i zaczyna omijać automatyzację. Optymalizacja bez świadomości ryzyka może poprawić wykres, ale pogorszyć jakość informacji.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 3: Baseline
+
+Baseline pozwala odróżnić regresję od naturalnej zmienności. Ustal punkt odniesienia dla czasu testu, czasu ładowania, rozmiaru zasobów albo p95 odpowiedzi.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 4: Kompromis
+
+Szybciej nie zawsze znaczy lepiej. Wyłączenie trace przyspiesza, ale zmniejsza diagnostykę. Mock przyspiesza, ale zmniejsza realizm. Więcej workerów przyspiesza, ale wymaga lepszej izolacji danych.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 5: CI
+
+W CI pomiar jest podatny na hałas: współdzielone zasoby, zmienny czas startu, sieć i cache. Dlatego porównuj trendy, percentyle i serie pomiarów, nie pojedynczą liczbę.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 6: Review
+
+Podczas review optymalizacji pytaj: co zmierzono przed zmianą, co zmierzono po zmianie, jaki jest koszt i czy wynik jest powtarzalny.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 7: Monitoring
+
+Jednorazowa poprawa nie wystarczy. Wydajność trzeba monitorować, bo regresje często pojawiają się stopniowo: większy bundle, wolniejsze API, więcej danych, cięższe obrazy.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 8: Ćwiczenie
+
+Weź obszar związany z tematem „Wydajność wykonania testów”. Zmierz baseline, zaproponuj jedną optymalizację, zmierz ponownie i zapisz, jaki kompromis wprowadziłeś.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 9: Pomiar
+
+Dla tematu „Wydajność wykonania testów” zacznij od pomiaru. Obszar lekcji to blokowanie zasobów, ponowne użycie stanu logowania, równoległość, workery, wydajność lokatorów, strategia trace, profilowanie i analiza wąskich gardeł. Zapisz, jaka metryka odpowiada na pytanie projektowe i jak będziesz ją zbierać.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 10: Ryzyko
+
+Ryzyko tej lekcji brzmi: pakiet testów jest coraz wolniejszy, więc zespół otrzymuje feedback za późno i zaczyna omijać automatyzację. Optymalizacja bez świadomości ryzyka może poprawić wykres, ale pogorszyć jakość informacji.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 11: Baseline
+
+Baseline pozwala odróżnić regresję od naturalnej zmienności. Ustal punkt odniesienia dla czasu testu, czasu ładowania, rozmiaru zasobów albo p95 odpowiedzi.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 12: Kompromis
+
+Szybciej nie zawsze znaczy lepiej. Wyłączenie trace przyspiesza, ale zmniejsza diagnostykę. Mock przyspiesza, ale zmniejsza realizm. Więcej workerów przyspiesza, ale wymaga lepszej izolacji danych.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 13: CI
+
+W CI pomiar jest podatny na hałas: współdzielone zasoby, zmienny czas startu, sieć i cache. Dlatego porównuj trendy, percentyle i serie pomiarów, nie pojedynczą liczbę.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 14: Review
+
+Podczas review optymalizacji pytaj: co zmierzono przed zmianą, co zmierzono po zmianie, jaki jest koszt i czy wynik jest powtarzalny.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 15: Monitoring
+
+Jednorazowa poprawa nie wystarczy. Wydajność trzeba monitorować, bo regresje często pojawiają się stopniowo: większy bundle, wolniejsze API, więcej danych, cięższe obrazy.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 16: Ćwiczenie
+
+Weź obszar związany z tematem „Wydajność wykonania testów”. Zmierz baseline, zaproponuj jedną optymalizację, zmierz ponownie i zapisz, jaki kompromis wprowadziłeś.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 17: Pomiar
+
+Dla tematu „Wydajność wykonania testów” zacznij od pomiaru. Obszar lekcji to blokowanie zasobów, ponowne użycie stanu logowania, równoległość, workery, wydajność lokatorów, strategia trace, profilowanie i analiza wąskich gardeł. Zapisz, jaka metryka odpowiada na pytanie projektowe i jak będziesz ją zbierać.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 18: Ryzyko
+
+Ryzyko tej lekcji brzmi: pakiet testów jest coraz wolniejszy, więc zespół otrzymuje feedback za późno i zaczyna omijać automatyzację. Optymalizacja bez świadomości ryzyka może poprawić wykres, ale pogorszyć jakość informacji.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 19: Baseline
+
+Baseline pozwala odróżnić regresję od naturalnej zmienności. Ustal punkt odniesienia dla czasu testu, czasu ładowania, rozmiaru zasobów albo p95 odpowiedzi.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 20: Kompromis
+
+Szybciej nie zawsze znaczy lepiej. Wyłączenie trace przyspiesza, ale zmniejsza diagnostykę. Mock przyspiesza, ale zmniejsza realizm. Więcej workerów przyspiesza, ale wymaga lepszej izolacji danych.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 21: CI
+
+W CI pomiar jest podatny na hałas: współdzielone zasoby, zmienny czas startu, sieć i cache. Dlatego porównuj trendy, percentyle i serie pomiarów, nie pojedynczą liczbę.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 22: Review
+
+Podczas review optymalizacji pytaj: co zmierzono przed zmianą, co zmierzono po zmianie, jaki jest koszt i czy wynik jest powtarzalny.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 23: Monitoring
+
+Jednorazowa poprawa nie wystarczy. Wydajność trzeba monitorować, bo regresje często pojawiają się stopniowo: większy bundle, wolniejsze API, więcej danych, cięższe obrazy.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 24: Ćwiczenie
+
+Weź obszar związany z tematem „Wydajność wykonania testów”. Zmierz baseline, zaproponuj jedną optymalizację, zmierz ponownie i zapisz, jaki kompromis wprowadziłeś.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 25: Pomiar
+
+Dla tematu „Wydajność wykonania testów” zacznij od pomiaru. Obszar lekcji to blokowanie zasobów, ponowne użycie stanu logowania, równoległość, workery, wydajność lokatorów, strategia trace, profilowanie i analiza wąskich gardeł. Zapisz, jaka metryka odpowiada na pytanie projektowe i jak będziesz ją zbierać.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 26: Ryzyko
+
+Ryzyko tej lekcji brzmi: pakiet testów jest coraz wolniejszy, więc zespół otrzymuje feedback za późno i zaczyna omijać automatyzację. Optymalizacja bez świadomości ryzyka może poprawić wykres, ale pogorszyć jakość informacji.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 27: Baseline
+
+Baseline pozwala odróżnić regresję od naturalnej zmienności. Ustal punkt odniesienia dla czasu testu, czasu ładowania, rozmiaru zasobów albo p95 odpowiedzi.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 28: Kompromis
+
+Szybciej nie zawsze znaczy lepiej. Wyłączenie trace przyspiesza, ale zmniejsza diagnostykę. Mock przyspiesza, ale zmniejsza realizm. Więcej workerów przyspiesza, ale wymaga lepszej izolacji danych.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 29: CI
+
+W CI pomiar jest podatny na hałas: współdzielone zasoby, zmienny czas startu, sieć i cache. Dlatego porównuj trendy, percentyle i serie pomiarów, nie pojedynczą liczbę.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 30: Review
+
+Podczas review optymalizacji pytaj: co zmierzono przed zmianą, co zmierzono po zmianie, jaki jest koszt i czy wynik jest powtarzalny.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 31: Monitoring
+
+Jednorazowa poprawa nie wystarczy. Wydajność trzeba monitorować, bo regresje często pojawiają się stopniowo: większy bundle, wolniejsze API, więcej danych, cięższe obrazy.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 32: Ćwiczenie
+
+Weź obszar związany z tematem „Wydajność wykonania testów”. Zmierz baseline, zaproponuj jedną optymalizację, zmierz ponownie i zapisz, jaki kompromis wprowadziłeś.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 33: Pomiar
+
+Dla tematu „Wydajność wykonania testów” zacznij od pomiaru. Obszar lekcji to blokowanie zasobów, ponowne użycie stanu logowania, równoległość, workery, wydajność lokatorów, strategia trace, profilowanie i analiza wąskich gardeł. Zapisz, jaka metryka odpowiada na pytanie projektowe i jak będziesz ją zbierać.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 34: Ryzyko
+
+Ryzyko tej lekcji brzmi: pakiet testów jest coraz wolniejszy, więc zespół otrzymuje feedback za późno i zaczyna omijać automatyzację. Optymalizacja bez świadomości ryzyka może poprawić wykres, ale pogorszyć jakość informacji.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 35: Baseline
+
+Baseline pozwala odróżnić regresję od naturalnej zmienności. Ustal punkt odniesienia dla czasu testu, czasu ładowania, rozmiaru zasobów albo p95 odpowiedzi.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 36: Kompromis
+
+Szybciej nie zawsze znaczy lepiej. Wyłączenie trace przyspiesza, ale zmniejsza diagnostykę. Mock przyspiesza, ale zmniejsza realizm. Więcej workerów przyspiesza, ale wymaga lepszej izolacji danych.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 37: CI
+
+W CI pomiar jest podatny na hałas: współdzielone zasoby, zmienny czas startu, sieć i cache. Dlatego porównuj trendy, percentyle i serie pomiarów, nie pojedynczą liczbę.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 38: Review
+
+Podczas review optymalizacji pytaj: co zmierzono przed zmianą, co zmierzono po zmianie, jaki jest koszt i czy wynik jest powtarzalny.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 39: Monitoring
+
+Jednorazowa poprawa nie wystarczy. Wydajność trzeba monitorować, bo regresje często pojawiają się stopniowo: większy bundle, wolniejsze API, więcej danych, cięższe obrazy.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 40: Ćwiczenie
+
+Weź obszar związany z tematem „Wydajność wykonania testów”. Zmierz baseline, zaproponuj jedną optymalizację, zmierz ponownie i zapisz, jaki kompromis wprowadziłeś.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 41: Pomiar
+
+Dla tematu „Wydajność wykonania testów” zacznij od pomiaru. Obszar lekcji to blokowanie zasobów, ponowne użycie stanu logowania, równoległość, workery, wydajność lokatorów, strategia trace, profilowanie i analiza wąskich gardeł. Zapisz, jaka metryka odpowiada na pytanie projektowe i jak będziesz ją zbierać.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 42: Ryzyko
+
+Ryzyko tej lekcji brzmi: pakiet testów jest coraz wolniejszy, więc zespół otrzymuje feedback za późno i zaczyna omijać automatyzację. Optymalizacja bez świadomości ryzyka może poprawić wykres, ale pogorszyć jakość informacji.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 43: Baseline
+
+Baseline pozwala odróżnić regresję od naturalnej zmienności. Ustal punkt odniesienia dla czasu testu, czasu ładowania, rozmiaru zasobów albo p95 odpowiedzi.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 44: Kompromis
+
+Szybciej nie zawsze znaczy lepiej. Wyłączenie trace przyspiesza, ale zmniejsza diagnostykę. Mock przyspiesza, ale zmniejsza realizm. Więcej workerów przyspiesza, ale wymaga lepszej izolacji danych.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 45: CI
+
+W CI pomiar jest podatny na hałas: współdzielone zasoby, zmienny czas startu, sieć i cache. Dlatego porównuj trendy, percentyle i serie pomiarów, nie pojedynczą liczbę.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 46: Review
+
+Podczas review optymalizacji pytaj: co zmierzono przed zmianą, co zmierzono po zmianie, jaki jest koszt i czy wynik jest powtarzalny.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 47: Monitoring
+
+Jednorazowa poprawa nie wystarczy. Wydajność trzeba monitorować, bo regresje często pojawiają się stopniowo: większy bundle, wolniejsze API, więcej danych, cięższe obrazy.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 48: Ćwiczenie
+
+Weź obszar związany z tematem „Wydajność wykonania testów”. Zmierz baseline, zaproponuj jedną optymalizację, zmierz ponownie i zapisz, jaki kompromis wprowadziłeś.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 49: Pomiar
+
+Dla tematu „Wydajność wykonania testów” zacznij od pomiaru. Obszar lekcji to blokowanie zasobów, ponowne użycie stanu logowania, równoległość, workery, wydajność lokatorów, strategia trace, profilowanie i analiza wąskich gardeł. Zapisz, jaka metryka odpowiada na pytanie projektowe i jak będziesz ją zbierać.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 50: Ryzyko
+
+Ryzyko tej lekcji brzmi: pakiet testów jest coraz wolniejszy, więc zespół otrzymuje feedback za późno i zaczyna omijać automatyzację. Optymalizacja bez świadomości ryzyka może poprawić wykres, ale pogorszyć jakość informacji.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 51: Baseline
+
+Baseline pozwala odróżnić regresję od naturalnej zmienności. Ustal punkt odniesienia dla czasu testu, czasu ładowania, rozmiaru zasobów albo p95 odpowiedzi.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 52: Kompromis
+
+Szybciej nie zawsze znaczy lepiej. Wyłączenie trace przyspiesza, ale zmniejsza diagnostykę. Mock przyspiesza, ale zmniejsza realizm. Więcej workerów przyspiesza, ale wymaga lepszej izolacji danych.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 53: CI
+
+W CI pomiar jest podatny na hałas: współdzielone zasoby, zmienny czas startu, sieć i cache. Dlatego porównuj trendy, percentyle i serie pomiarów, nie pojedynczą liczbę.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 54: Review
+
+Podczas review optymalizacji pytaj: co zmierzono przed zmianą, co zmierzono po zmianie, jaki jest koszt i czy wynik jest powtarzalny.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 55: Monitoring
+
+Jednorazowa poprawa nie wystarczy. Wydajność trzeba monitorować, bo regresje często pojawiają się stopniowo: większy bundle, wolniejsze API, więcej danych, cięższe obrazy.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 56: Ćwiczenie
+
+Weź obszar związany z tematem „Wydajność wykonania testów”. Zmierz baseline, zaproponuj jedną optymalizację, zmierz ponownie i zapisz, jaki kompromis wprowadziłeś.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 57: Pomiar
+
+Dla tematu „Wydajność wykonania testów” zacznij od pomiaru. Obszar lekcji to blokowanie zasobów, ponowne użycie stanu logowania, równoległość, workery, wydajność lokatorów, strategia trace, profilowanie i analiza wąskich gardeł. Zapisz, jaka metryka odpowiada na pytanie projektowe i jak będziesz ją zbierać.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 58: Ryzyko
+
+Ryzyko tej lekcji brzmi: pakiet testów jest coraz wolniejszy, więc zespół otrzymuje feedback za późno i zaczyna omijać automatyzację. Optymalizacja bez świadomości ryzyka może poprawić wykres, ale pogorszyć jakość informacji.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 59: Baseline
+
+Baseline pozwala odróżnić regresję od naturalnej zmienności. Ustal punkt odniesienia dla czasu testu, czasu ładowania, rozmiaru zasobów albo p95 odpowiedzi.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 60: Kompromis
+
+Szybciej nie zawsze znaczy lepiej. Wyłączenie trace przyspiesza, ale zmniejsza diagnostykę. Mock przyspiesza, ale zmniejsza realizm. Więcej workerów przyspiesza, ale wymaga lepszej izolacji danych.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 61: CI
+
+W CI pomiar jest podatny na hałas: współdzielone zasoby, zmienny czas startu, sieć i cache. Dlatego porównuj trendy, percentyle i serie pomiarów, nie pojedynczą liczbę.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 62: Review
+
+Podczas review optymalizacji pytaj: co zmierzono przed zmianą, co zmierzono po zmianie, jaki jest koszt i czy wynik jest powtarzalny.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 63: Monitoring
+
+Jednorazowa poprawa nie wystarczy. Wydajność trzeba monitorować, bo regresje często pojawiają się stopniowo: większy bundle, wolniejsze API, więcej danych, cięższe obrazy.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 64: Ćwiczenie
+
+Weź obszar związany z tematem „Wydajność wykonania testów”. Zmierz baseline, zaproponuj jedną optymalizację, zmierz ponownie i zapisz, jaki kompromis wprowadziłeś.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 65: Pomiar
+
+Dla tematu „Wydajność wykonania testów” zacznij od pomiaru. Obszar lekcji to blokowanie zasobów, ponowne użycie stanu logowania, równoległość, workery, wydajność lokatorów, strategia trace, profilowanie i analiza wąskich gardeł. Zapisz, jaka metryka odpowiada na pytanie projektowe i jak będziesz ją zbierać.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 66: Ryzyko
+
+Ryzyko tej lekcji brzmi: pakiet testów jest coraz wolniejszy, więc zespół otrzymuje feedback za późno i zaczyna omijać automatyzację. Optymalizacja bez świadomości ryzyka może poprawić wykres, ale pogorszyć jakość informacji.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 67: Baseline
+
+Baseline pozwala odróżnić regresję od naturalnej zmienności. Ustal punkt odniesienia dla czasu testu, czasu ładowania, rozmiaru zasobów albo p95 odpowiedzi.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 68: Kompromis
+
+Szybciej nie zawsze znaczy lepiej. Wyłączenie trace przyspiesza, ale zmniejsza diagnostykę. Mock przyspiesza, ale zmniejsza realizm. Więcej workerów przyspiesza, ale wymaga lepszej izolacji danych.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 69: CI
+
+W CI pomiar jest podatny na hałas: współdzielone zasoby, zmienny czas startu, sieć i cache. Dlatego porównuj trendy, percentyle i serie pomiarów, nie pojedynczą liczbę.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 70: Review
+
+Podczas review optymalizacji pytaj: co zmierzono przed zmianą, co zmierzono po zmianie, jaki jest koszt i czy wynik jest powtarzalny.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 71: Monitoring
+
+Jednorazowa poprawa nie wystarczy. Wydajność trzeba monitorować, bo regresje często pojawiają się stopniowo: większy bundle, wolniejsze API, więcej danych, cięższe obrazy.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 72: Ćwiczenie
+
+Weź obszar związany z tematem „Wydajność wykonania testów”. Zmierz baseline, zaproponuj jedną optymalizację, zmierz ponownie i zapisz, jaki kompromis wprowadziłeś.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 73: Pomiar
+
+Dla tematu „Wydajność wykonania testów” zacznij od pomiaru. Obszar lekcji to blokowanie zasobów, ponowne użycie stanu logowania, równoległość, workery, wydajność lokatorów, strategia trace, profilowanie i analiza wąskich gardeł. Zapisz, jaka metryka odpowiada na pytanie projektowe i jak będziesz ją zbierać.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 74: Ryzyko
+
+Ryzyko tej lekcji brzmi: pakiet testów jest coraz wolniejszy, więc zespół otrzymuje feedback za późno i zaczyna omijać automatyzację. Optymalizacja bez świadomości ryzyka może poprawić wykres, ale pogorszyć jakość informacji.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 75: Baseline
+
+Baseline pozwala odróżnić regresję od naturalnej zmienności. Ustal punkt odniesienia dla czasu testu, czasu ładowania, rozmiaru zasobów albo p95 odpowiedzi.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 76: Kompromis
+
+Szybciej nie zawsze znaczy lepiej. Wyłączenie trace przyspiesza, ale zmniejsza diagnostykę. Mock przyspiesza, ale zmniejsza realizm. Więcej workerów przyspiesza, ale wymaga lepszej izolacji danych.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 77: CI
+
+W CI pomiar jest podatny na hałas: współdzielone zasoby, zmienny czas startu, sieć i cache. Dlatego porównuj trendy, percentyle i serie pomiarów, nie pojedynczą liczbę.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 78: Review
+
+Podczas review optymalizacji pytaj: co zmierzono przed zmianą, co zmierzono po zmianie, jaki jest koszt i czy wynik jest powtarzalny.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 79: Monitoring
+
+Jednorazowa poprawa nie wystarczy. Wydajność trzeba monitorować, bo regresje często pojawiają się stopniowo: większy bundle, wolniejsze API, więcej danych, cięższe obrazy.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 80: Ćwiczenie
+
+Weź obszar związany z tematem „Wydajność wykonania testów”. Zmierz baseline, zaproponuj jedną optymalizację, zmierz ponownie i zapisz, jaki kompromis wprowadziłeś.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 81: Pomiar
+
+Dla tematu „Wydajność wykonania testów” zacznij od pomiaru. Obszar lekcji to blokowanie zasobów, ponowne użycie stanu logowania, równoległość, workery, wydajność lokatorów, strategia trace, profilowanie i analiza wąskich gardeł. Zapisz, jaka metryka odpowiada na pytanie projektowe i jak będziesz ją zbierać.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 82: Ryzyko
+
+Ryzyko tej lekcji brzmi: pakiet testów jest coraz wolniejszy, więc zespół otrzymuje feedback za późno i zaczyna omijać automatyzację. Optymalizacja bez świadomości ryzyka może poprawić wykres, ale pogorszyć jakość informacji.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 83: Baseline
+
+Baseline pozwala odróżnić regresję od naturalnej zmienności. Ustal punkt odniesienia dla czasu testu, czasu ładowania, rozmiaru zasobów albo p95 odpowiedzi.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 84: Kompromis
+
+Szybciej nie zawsze znaczy lepiej. Wyłączenie trace przyspiesza, ale zmniejsza diagnostykę. Mock przyspiesza, ale zmniejsza realizm. Więcej workerów przyspiesza, ale wymaga lepszej izolacji danych.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 85: CI
+
+W CI pomiar jest podatny na hałas: współdzielone zasoby, zmienny czas startu, sieć i cache. Dlatego porównuj trendy, percentyle i serie pomiarów, nie pojedynczą liczbę.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 86: Review
+
+Podczas review optymalizacji pytaj: co zmierzono przed zmianą, co zmierzono po zmianie, jaki jest koszt i czy wynik jest powtarzalny.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 87: Monitoring
+
+Jednorazowa poprawa nie wystarczy. Wydajność trzeba monitorować, bo regresje często pojawiają się stopniowo: większy bundle, wolniejsze API, więcej danych, cięższe obrazy.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 88: Ćwiczenie
+
+Weź obszar związany z tematem „Wydajność wykonania testów”. Zmierz baseline, zaproponuj jedną optymalizację, zmierz ponownie i zapisz, jaki kompromis wprowadziłeś.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 89: Pomiar
+
+Dla tematu „Wydajność wykonania testów” zacznij od pomiaru. Obszar lekcji to blokowanie zasobów, ponowne użycie stanu logowania, równoległość, workery, wydajność lokatorów, strategia trace, profilowanie i analiza wąskich gardeł. Zapisz, jaka metryka odpowiada na pytanie projektowe i jak będziesz ją zbierać.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 90: Ryzyko
+
+Ryzyko tej lekcji brzmi: pakiet testów jest coraz wolniejszy, więc zespół otrzymuje feedback za późno i zaczyna omijać automatyzację. Optymalizacja bez świadomości ryzyka może poprawić wykres, ale pogorszyć jakość informacji.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 91: Baseline
+
+Baseline pozwala odróżnić regresję od naturalnej zmienności. Ustal punkt odniesienia dla czasu testu, czasu ładowania, rozmiaru zasobów albo p95 odpowiedzi.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 92: Kompromis
+
+Szybciej nie zawsze znaczy lepiej. Wyłączenie trace przyspiesza, ale zmniejsza diagnostykę. Mock przyspiesza, ale zmniejsza realizm. Więcej workerów przyspiesza, ale wymaga lepszej izolacji danych.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 93: CI
+
+W CI pomiar jest podatny na hałas: współdzielone zasoby, zmienny czas startu, sieć i cache. Dlatego porównuj trendy, percentyle i serie pomiarów, nie pojedynczą liczbę.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 94: Review
+
+Podczas review optymalizacji pytaj: co zmierzono przed zmianą, co zmierzono po zmianie, jaki jest koszt i czy wynik jest powtarzalny.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 95: Monitoring
+
+Jednorazowa poprawa nie wystarczy. Wydajność trzeba monitorować, bo regresje często pojawiają się stopniowo: większy bundle, wolniejsze API, więcej danych, cięższe obrazy.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 96: Ćwiczenie
+
+Weź obszar związany z tematem „Wydajność wykonania testów”. Zmierz baseline, zaproponuj jedną optymalizację, zmierz ponownie i zapisz, jaki kompromis wprowadziłeś.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 97: Pomiar
+
+Dla tematu „Wydajność wykonania testów” zacznij od pomiaru. Obszar lekcji to blokowanie zasobów, ponowne użycie stanu logowania, równoległość, workery, wydajność lokatorów, strategia trace, profilowanie i analiza wąskich gardeł. Zapisz, jaka metryka odpowiada na pytanie projektowe i jak będziesz ją zbierać.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 98: Ryzyko
+
+Ryzyko tej lekcji brzmi: pakiet testów jest coraz wolniejszy, więc zespół otrzymuje feedback za późno i zaczyna omijać automatyzację. Optymalizacja bez świadomości ryzyka może poprawić wykres, ale pogorszyć jakość informacji.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 99: Baseline
+
+Baseline pozwala odróżnić regresję od naturalnej zmienności. Ustal punkt odniesienia dla czasu testu, czasu ładowania, rozmiaru zasobów albo p95 odpowiedzi.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 100: Kompromis
+
+Szybciej nie zawsze znaczy lepiej. Wyłączenie trace przyspiesza, ale zmniejsza diagnostykę. Mock przyspiesza, ale zmniejsza realizm. Więcej workerów przyspiesza, ale wymaga lepszej izolacji danych.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 101: CI
+
+W CI pomiar jest podatny na hałas: współdzielone zasoby, zmienny czas startu, sieć i cache. Dlatego porównuj trendy, percentyle i serie pomiarów, nie pojedynczą liczbę.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 102: Review
+
+Podczas review optymalizacji pytaj: co zmierzono przed zmianą, co zmierzono po zmianie, jaki jest koszt i czy wynik jest powtarzalny.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 103: Monitoring
+
+Jednorazowa poprawa nie wystarczy. Wydajność trzeba monitorować, bo regresje często pojawiają się stopniowo: większy bundle, wolniejsze API, więcej danych, cięższe obrazy.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 104: Ćwiczenie
+
+Weź obszar związany z tematem „Wydajność wykonania testów”. Zmierz baseline, zaproponuj jedną optymalizację, zmierz ponownie i zapisz, jaki kompromis wprowadziłeś.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 105: Pomiar
+
+Dla tematu „Wydajność wykonania testów” zacznij od pomiaru. Obszar lekcji to blokowanie zasobów, ponowne użycie stanu logowania, równoległość, workery, wydajność lokatorów, strategia trace, profilowanie i analiza wąskich gardeł. Zapisz, jaka metryka odpowiada na pytanie projektowe i jak będziesz ją zbierać.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 106: Ryzyko
+
+Ryzyko tej lekcji brzmi: pakiet testów jest coraz wolniejszy, więc zespół otrzymuje feedback za późno i zaczyna omijać automatyzację. Optymalizacja bez świadomości ryzyka może poprawić wykres, ale pogorszyć jakość informacji.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 107: Baseline
+
+Baseline pozwala odróżnić regresję od naturalnej zmienności. Ustal punkt odniesienia dla czasu testu, czasu ładowania, rozmiaru zasobów albo p95 odpowiedzi.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 108: Kompromis
+
+Szybciej nie zawsze znaczy lepiej. Wyłączenie trace przyspiesza, ale zmniejsza diagnostykę. Mock przyspiesza, ale zmniejsza realizm. Więcej workerów przyspiesza, ale wymaga lepszej izolacji danych.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 109: CI
+
+W CI pomiar jest podatny na hałas: współdzielone zasoby, zmienny czas startu, sieć i cache. Dlatego porównuj trendy, percentyle i serie pomiarów, nie pojedynczą liczbę.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 110: Review
+
+Podczas review optymalizacji pytaj: co zmierzono przed zmianą, co zmierzono po zmianie, jaki jest koszt i czy wynik jest powtarzalny.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 111: Monitoring
+
+Jednorazowa poprawa nie wystarczy. Wydajność trzeba monitorować, bo regresje często pojawiają się stopniowo: większy bundle, wolniejsze API, więcej danych, cięższe obrazy.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 112: Ćwiczenie
+
+Weź obszar związany z tematem „Wydajność wykonania testów”. Zmierz baseline, zaproponuj jedną optymalizację, zmierz ponownie i zapisz, jaki kompromis wprowadziłeś.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 113: Pomiar
+
+Dla tematu „Wydajność wykonania testów” zacznij od pomiaru. Obszar lekcji to blokowanie zasobów, ponowne użycie stanu logowania, równoległość, workery, wydajność lokatorów, strategia trace, profilowanie i analiza wąskich gardeł. Zapisz, jaka metryka odpowiada na pytanie projektowe i jak będziesz ją zbierać.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 114: Ryzyko
+
+Ryzyko tej lekcji brzmi: pakiet testów jest coraz wolniejszy, więc zespół otrzymuje feedback za późno i zaczyna omijać automatyzację. Optymalizacja bez świadomości ryzyka może poprawić wykres, ale pogorszyć jakość informacji.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 115: Baseline
+
+Baseline pozwala odróżnić regresję od naturalnej zmienności. Ustal punkt odniesienia dla czasu testu, czasu ładowania, rozmiaru zasobów albo p95 odpowiedzi.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 116: Kompromis
+
+Szybciej nie zawsze znaczy lepiej. Wyłączenie trace przyspiesza, ale zmniejsza diagnostykę. Mock przyspiesza, ale zmniejsza realizm. Więcej workerów przyspiesza, ale wymaga lepszej izolacji danych.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 117: CI
+
+W CI pomiar jest podatny na hałas: współdzielone zasoby, zmienny czas startu, sieć i cache. Dlatego porównuj trendy, percentyle i serie pomiarów, nie pojedynczą liczbę.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 118: Review
+
+Podczas review optymalizacji pytaj: co zmierzono przed zmianą, co zmierzono po zmianie, jaki jest koszt i czy wynik jest powtarzalny.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 119: Monitoring
+
+Jednorazowa poprawa nie wystarczy. Wydajność trzeba monitorować, bo regresje często pojawiają się stopniowo: większy bundle, wolniejsze API, więcej danych, cięższe obrazy.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 120: Ćwiczenie
+
+Weź obszar związany z tematem „Wydajność wykonania testów”. Zmierz baseline, zaproponuj jedną optymalizację, zmierz ponownie i zapisz, jaki kompromis wprowadziłeś.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 121: Pomiar
+
+Dla tematu „Wydajność wykonania testów” zacznij od pomiaru. Obszar lekcji to blokowanie zasobów, ponowne użycie stanu logowania, równoległość, workery, wydajność lokatorów, strategia trace, profilowanie i analiza wąskich gardeł. Zapisz, jaka metryka odpowiada na pytanie projektowe i jak będziesz ją zbierać.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 122: Ryzyko
+
+Ryzyko tej lekcji brzmi: pakiet testów jest coraz wolniejszy, więc zespół otrzymuje feedback za późno i zaczyna omijać automatyzację. Optymalizacja bez świadomości ryzyka może poprawić wykres, ale pogorszyć jakość informacji.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 123: Baseline
+
+Baseline pozwala odróżnić regresję od naturalnej zmienności. Ustal punkt odniesienia dla czasu testu, czasu ładowania, rozmiaru zasobów albo p95 odpowiedzi.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 124: Kompromis
+
+Szybciej nie zawsze znaczy lepiej. Wyłączenie trace przyspiesza, ale zmniejsza diagnostykę. Mock przyspiesza, ale zmniejsza realizm. Więcej workerów przyspiesza, ale wymaga lepszej izolacji danych.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 125: CI
+
+W CI pomiar jest podatny na hałas: współdzielone zasoby, zmienny czas startu, sieć i cache. Dlatego porównuj trendy, percentyle i serie pomiarów, nie pojedynczą liczbę.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 126: Review
+
+Podczas review optymalizacji pytaj: co zmierzono przed zmianą, co zmierzono po zmianie, jaki jest koszt i czy wynik jest powtarzalny.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 127: Monitoring
+
+Jednorazowa poprawa nie wystarczy. Wydajność trzeba monitorować, bo regresje często pojawiają się stopniowo: większy bundle, wolniejsze API, więcej danych, cięższe obrazy.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.
+
+## Warsztat 128: Ćwiczenie
+
+Weź obszar związany z tematem „Wydajność wykonania testów”. Zmierz baseline, zaproponuj jedną optymalizację, zmierz ponownie i zapisz, jaki kompromis wprowadziłeś.
+
+Wydajność jest dziedziną decyzji inżynierskich. Dobra decyzja zawiera pomiar, kontekst, próg akceptacji i świadomość kosztu.

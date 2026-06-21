@@ -3,7 +3,7 @@ import type { Lesson, Module } from '../../renderer/types';
 export const allModules: Module[] = [
   {
     "id": 1,
-    "title": "Wprowadzenie i Setup",
+    "title": "Wprowadzenie i konfiguracja",
     "description": "Poznaj Playwright - od podstaw architektury po pełną konfigurację środowiska i pierwszy test",
     "duration": "8-10 godzin",
     "level": "beginner",
@@ -14,7 +14,7 @@ export const allModules: Module[] = [
         "id": "1.1",
         "moduleId": 1,
         "title": "Czym jest Playwright?",
-        "duration": "45 min",
+        "duration": "6-8 godz.",
         "description": "Poznaj historię, architekturę i ekosystem Playwright oraz porównaj go z konkurencją",
         "content": {
           "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Wyjaśnić genezę i historię Playwright\n- Porównać Playwright z Selenium, Cypress i Puppeteer\n- Opisać architekturę client-server Playwrighta\n- Zidentyfikować kluczowe cechy i możliwości narzędzia\n- Rozróżnić browser engines i ich zastosowania\n- Nawigować po ekosystemie narzędzi Playwright",
@@ -41,7 +41,7 @@ export const allModules: Module[] = [
         "id": "1.2",
         "moduleId": 1,
         "title": "Instalacja i konfiguracja środowiska",
-        "duration": "60 min",
+        "duration": "6-8 godz.",
         "description": "Zainstaluj Playwright, skonfiguruj TypeScript i przygotuj środowisko do pisania testów",
         "content": {
           "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Zainstalować Playwright na różnych systemach operacyjnych\n- Skonfigurować TypeScript do pracy z Playwright\n- Skonfigurować VS Code do efektywnego pisania testów\n- Zarządzać zmiennymi środowiskowymi\n- Rozwiązywać typowe problemy z instalacją\n- Aktualizować Playwright bezpiecznie",
@@ -69,7 +69,7 @@ export const allModules: Module[] = [
         "id": "1.3",
         "moduleId": 1,
         "title": "Struktura projektu Playwright",
-        "duration": "90 min",
+        "duration": "6-8 godz.",
         "description": "Poznaj profesjonalną organizację projektu testowego, konwencje nazewnictwa i najlepsze praktyki",
         "content": {
           "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Zorganizować projekt testowy zgodnie z najlepszymi praktykami\n- Stosować konwencje nazewnictwa\n- Wybrać strategię organizacji testów\n- Zarządzać danymi testowymi i konfiguracjami\n- Przygotować projekt do współpracy zespołowej",
@@ -96,8 +96,8 @@ export const allModules: Module[] = [
       {
         "id": "1.4",
         "moduleId": 1,
-        "title": "Konfiguracja playwright.config.ts - Deep Dive",
-        "duration": "120 min",
+        "title": "Konfiguracja playwright.config.ts — omówienie szczegółowe",
+        "duration": "6-8 godz.",
         "description": "Opanuj każdą opcję konfiguracji Playwright - od timeoutów po zaawansowane projekty i reportery",
         "content": {
           "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Skonfigurować globalne opcje testów\n- Zarządzać timeoutami dla różnych scenariuszy\n- Tworzyć multi-project configuration (desktop + mobile)\n- Konfigurować reportery (HTML, JSON, JUnit)\n- Optymalizować wydajność (workers, sharding)\n- Tworzyć environment-specific configs",
@@ -117,15 +117,15 @@ export const allModules: Module[] = [
           "projects",
           "reporter",
           "performance",
-          "security"
+          "bezpieczeństwo"
         ],
         "difficulty": "beginner"
       },
       {
         "id": "1.5",
         "moduleId": 1,
-        "title": "Pierwszy test - Anatomia testu Playwright",
-        "duration": "60 min",
+        "title": "Pierwszy test — anatomia testu Playwright",
+        "duration": "6-8 godz.",
         "description": "Napisz i zrozum swój pierwszy test Playwright - od importu po asercje i debugowanie",
         "content": {
           "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Napisać kompletny test Playwright od podstaw\n- Używać \\`test.describe\\` do grupowania testów\n- Stosować hooki (\\`beforeEach\\`, \\`afterEach\\`)\n- Pisać asercje web-first\n- Debugować testy używając Inspector i --debug\n- Unikać najczęstszych błędów początkujących",
@@ -144,7 +144,7 @@ export const allModules: Module[] = [
           "syntax",
           "asercje",
           "debugging",
-          "fixtures",
+          "fiksturas",
           "hooks"
         ],
         "difficulty": "beginner"
@@ -154,7 +154,7 @@ export const allModules: Module[] = [
   {
     "id": 2,
     "title": "Podstawy Playwright",
-    "description": "Opanuj hierarchię Browser/Context/Page, selektory, nawigację, akcje i visual testing",
+    "description": "Opanuj hierarchię przeglądarka/kontekst/strona, selektory, lokatory, nawigację, akcje i testy wizualne",
     "duration": "20-25 godzin",
     "level": "beginner",
     "icon": "⚙️",
@@ -163,11 +163,11 @@ export const allModules: Module[] = [
       {
         "id": "2.1",
         "moduleId": 2,
-        "title": "Browser, Context i Page - Complete Understanding",
-        "duration": "90 min",
-        "description": "Zrozum hierarchię Browser → Context → Page oraz zarządzanie instancjami przeglądarki",
+        "title": "Przeglądarka, kontekst i strona",
+        "duration": "6-8 godz.",
+        "description": "Zrozum hierarchię przeglądarka → kontekst → strona oraz zarządzanie instancjami przeglądarki",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Wyjaśnić hierarchię Browser → Context → Page\n- Launchować przeglądarkę z różnymi opcjami\n- Tworzyć i zarządzać Browser Contexts\n- Pracować z wieloma stronami w jednym kontekście\n- Używać persistent context i storage state\n- Implementować browser pool dla wydajności",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Wyjaśnić hierarchię przeglądarka → kontekst → strona\n- Uruchamiać przeglądarkę z różnymi opcjami\n- Tworzyć konteksty przeglądarki i zarządzać nimi\n- Pracować z wieloma stronami w jednym kontekście\n- Używać trwałego kontekstu i zapisanego stanu sesji\n- Projektować pulę przeglądarek z myślą o wydajności",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -191,11 +191,11 @@ export const allModules: Module[] = [
       {
         "id": "2.2",
         "moduleId": 2,
-        "title": "Nawigacja - Complete Guide",
-        "duration": "75 min",
-        "description": "Opanuj page.goto(), waitUntil strategie, nawigację SPA i obsługę błędów",
+        "title": "Nawigacja",
+        "duration": "6-8 godz.",
+        "description": "Opanuj page.goto(), strategie waitUntil, nawigację w aplikacjach SPA i obsługę błędów",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Używać page.goto() z wszystkimi opcjami waitUntil\n- Obsługiwać różne metody nawigacji (reload, goBack, goForward)\n- Nawigować w SPA (client-side routing)\n- Obsługiwać błędy nawigacji (timeout, SSL, 404)\n- Optymalizować nawigację przez blokowanie zasobów",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Używać page.goto() z wszystkimi opcjami waitUntil\n- Obsługiwać różne metody nawigacji (reload, goBack, goForward)\n- Nawigować w aplikacjach SPA z routingiem po stronie klienta\n- Obsługiwać błędy nawigacji: timeout, SSL i 404\n- Optymalizować nawigację przez blokowanie zasobów",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -219,11 +219,11 @@ export const allModules: Module[] = [
       {
         "id": "2.3",
         "moduleId": 2,
-        "title": "Selektory - Comprehensive Deep Dive",
-        "duration": "180 min",
-        "description": "Opanuj wszystkie strategie selektorów: CSS, Text, Role, Test ID, XPath, Layout i więcej",
+        "title": "Selektory — szczegółowe omówienie",
+        "duration": "6-8 godz.",
+        "description": "Opanuj strategie selektorów: role, tekst, etykiety, identyfikatory testowe, CSS, XPath i selektory layoutu",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Wybrać odpowiednią strategię selektora dla każdej sytuacji\n- Budować odporne selektory (resilient selectors)\n- Używać reguły priorytetu: test-id > role > label > placeholder > text > CSS > XPath\n- Pracować z iframe i Shadow DOM\n- Debugować problemy z selektorami",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Wybrać odpowiednią strategię selektora dla każdej sytuacji\n- Budować odporne selektory\n- Używać reguły priorytetu: identyfikator testowy > rola > etykieta > placeholder > tekst > CSS > XPath\n- Pracować z iframe i Shadow DOM\n- Debugować problemy z selektorami",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -249,11 +249,11 @@ export const allModules: Module[] = [
       {
         "id": "2.4",
         "moduleId": 2,
-        "title": "Auto-waiting i Timeouts",
-        "duration": "90 min",
-        "description": "Zrozum mechanizm auto-waitingu, actionability checks i konfigurację timeoutów",
+        "title": "Automatyczne oczekiwanie i limity czasu",
+        "duration": "6-8 godz.",
+        "description": "Zrozum automatyczne oczekiwanie, sprawdzanie gotowości elementu do akcji i konfigurację limitów czasu",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Wyjaśnić jak działa auto-waiting Playwrighta\n- Rozumieć actionability checks dla każdej akcji\n- Konfigurować timeouty na różnych poziomach\n- Unikać antypatternów (waitForTimeout)\n- Radzić sobie z race conditions",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Wyjaśnić jak działa automatyczne oczekiwanie Playwrighta\n- Rozumieć sprawdzanie gotowości elementu do akcji dla każdej akcji\n- Konfigurować timeouty na różnych poziomach\n- Unikać antywzorców (waitForTimeout)\n- Radzić sobie z warunkami wyścigu",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -276,9 +276,9 @@ export const allModules: Module[] = [
       {
         "id": "2.5",
         "moduleId": 2,
-        "title": "Locators API - Complete Reference",
-        "duration": "120 min",
-        "description": "Pełna dokumentacja Locators API: tworzenie, akcje, query, filtrowanie, kolekcje i asercje",
+        "title": "API lokatorów",
+        "duration": "6-8 godz.",
+        "description": "API lokatorów: tworzenie, akcje, zapytania, filtrowanie, kolekcje i asercje",
         "content": {
           "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Tworzyć lokatory wszystkimi metodami (getByRole, getByText, locator)\n- Wykonywać wszystkie typy akcji na lokatorach\n- Filtrować i łączyć lokatory\n- Pracować z kolekcjami elementów (all, nth, count)\n- Używać wszystkich asercji dla lokatorów",
           "theory": "",
@@ -292,11 +292,11 @@ export const allModules: Module[] = [
         "order": 5,
         "prerequisites": [],
         "tags": [
-          "locators",
+          "lokatory",
           "API",
           "actions",
           "filtering",
-          "assertions",
+          "asercje",
           "collections"
         ],
         "difficulty": "beginner"
@@ -304,8 +304,8 @@ export const allModules: Module[] = [
       {
         "id": "2.6",
         "moduleId": 2,
-        "title": "Akcje podstawowe - Click, Fill, Type",
-        "duration": "90 min",
+        "title": "Akcje podstawowe",
+        "duration": "6-8 godz.",
         "description": "Opanuj wszystkie aspekty klikania, wypełniania formularzy i pisania na klawiaturze",
         "content": {
           "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Używać click z wszystkimi opcjami (button, clickCount, modifiers, position, force, trial)\n- Wypełniać formularze za pomocą fill(), type() i clear()\n- Symulować klawiaturę z press() i skrótami klawiszowymi\n- Obsługiwać różne typy pól formularzy\n- Debugować problemy z akcjami",
@@ -332,11 +332,11 @@ export const allModules: Module[] = [
       {
         "id": "2.7",
         "moduleId": 2,
-        "title": "Akcje zaawansowane - Checkboxes, Dropdowns, File Upload",
-        "duration": "90 min",
-        "description": "Opanuj zaawansowane kontrolki: checkboxy, radio, selecty, file upload/download i więcej",
+        "title": "Akcje zaawansowane",
+        "duration": "6-8 godz.",
+        "description": "Opanuj zaawansowane kontrolki: checkboxy, przyciski radio, listy wyboru, wysyłanie i pobieranie plików",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Obsługiwać checkboxy, radio buttons i toggle switches\n- Pracować z native i custom select/dropdown\n- Uploadować i pobierać pliki\n- Testować date pickers, color pickers i slidery",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Obsługiwać checkboxy, przyciski radio i przełączniki\n- Pracować z natywnymi i niestandardowymi listami wyboru\n- Wysyłać i pobierać pliki\n- Testować wybór daty, wybór koloru i suwaki",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -360,11 +360,11 @@ export const allModules: Module[] = [
       {
         "id": "2.8",
         "moduleId": 2,
-        "title": "Hover, Focus, Drag & Drop",
-        "duration": "75 min",
-        "description": "Opanuj interakcje myszy i klawiatury: hover, focus, drag & drop, touch events",
+        "title": "Najechanie, fokus oraz przeciąganie i upuszczanie",
+        "duration": "6-8 godz.",
+        "description": "Opanuj interakcje myszy i klawiatury: najechanie, fokus, przeciąganie i upuszczanie oraz zdarzenia dotykowe",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Testować efekty hover (tooltipy, menu, podglądy)\n- Zarządzać focusem i testować nawigację klawiaturą\n- Implementować drag & drop operacje\n- Testować touch gestures na mobile",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Testować efekty najechania kursorem: tooltipy, menu i podglądy\n- Zarządzać focusem i testować nawigację klawiaturą\n- Implementować operacje przeciągania i upuszczania\n- Testować gesty dotykowe na urządzeniach mobilnych",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -388,11 +388,11 @@ export const allModules: Module[] = [
       {
         "id": "2.9",
         "moduleId": 2,
-        "title": "Screenshot i Visual Testing",
-        "duration": "75 min",
-        "description": "Opanuj screenshoty, visual regression testing, maskowanie dynamicznej treści",
+        "title": "Zrzuty ekranu i testy wizualne",
+        "duration": "6-8 godz.",
+        "description": "Opanuj zrzuty ekranu, testy regresji wizualnej i maskowanie dynamicznej treści",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Robić screenshoty stron i elementów\n- Konfigurować visual regression testing z toHaveScreenshot()\n- Maskować dynamiczną treść (daty, reklamy)\n- Zarządzać baseline i diff screenshotami",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Robić screenshoty stron i elementów\n- Konfigurować testy regresji wizualnej z toHaveScreenshot()\n- Maskować dynamiczną treść (daty, reklamy)\n- Zarządzać obrazami bazowymi i zrzutami różnic",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -405,7 +405,7 @@ export const allModules: Module[] = [
         "prerequisites": [],
         "tags": [
           "screenshot",
-          "visual-testing",
+          "testy wizualne-testing",
           "regression",
           "mask",
           "baseline"
@@ -416,8 +416,8 @@ export const allModules: Module[] = [
   },
   {
     "id": 3,
-    "title": "Assertions i Weryfikacje",
-    "description": "Opanuj web-first assertions, API testing, custom matchers i helper functions",
+    "title": "Asercje i weryfikacje",
+    "description": "Opanuj web-first asercje, API testing, custom matchers i helper functions",
     "duration": "15-18 godzin",
     "level": "beginner",
     "icon": "✅",
@@ -426,11 +426,11 @@ export const allModules: Module[] = [
       {
         "id": "3.1",
         "moduleId": 3,
-        "title": "Web-First Assertions - Complete Guide",
-        "duration": "120 min",
-        "description": "Opanuj wszystkie web-first assertions Playwrighta: visibility, text, value, attributes, CSS, count i więcej",
+        "title": "Asercje webowe — kompletny przewodnik",
+        "duration": "6-8 godz.",
+        "description": "Opanuj wszystkie web-first asercje Playwrighta: visibility, text, value, attributes, CSS, count i więcej",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Używać wszystkich web-first assertions Playwrighta\n- Rozumieć mechanizm auto-retry i pollingu\n- Stosować soft assertions (expect.soft)\n- Konfigurować timeouty i custom messages dla asercji\n- Wybierać odpowiednią asercję dla każdego scenariusza",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Używać wszystkich web-first asercje Playwrighta\n- Rozumieć mechanizm auto-ponowienia i pollingu\n- Stosować miękkie asercje (expect.soft)\n- Konfigurować timeouty i custom messages dla asercji\n- Wybierać odpowiednią asercję dla każdego scenariusza",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -442,11 +442,11 @@ export const allModules: Module[] = [
         "order": 1,
         "prerequisites": [],
         "tags": [
-          "assertions",
+          "asercje",
           "expect",
           "web-first",
-          "auto-retry",
-          "soft-assertions",
+          "auto-ponowienia",
+          "soft-asercje",
           "visibility",
           "text",
           "URL"
@@ -456,8 +456,8 @@ export const allModules: Module[] = [
       {
         "id": "3.2",
         "moduleId": 3,
-        "title": "Generic Assertions",
-        "duration": "60 min",
+        "title": "Asercje ogólne",
+        "duration": "6-8 godz.",
         "description": "Opanuj uniwersalne matchery: toBe, toEqual, toMatch, toContain, toThrow i wiele więcej",
         "content": {
           "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Używać generic matchers do weryfikacji danych poza DOM\n- Rozróżniać toBe(), toEqual() i toStrictEqual()\n- Testować stringi, tablice i obiekty\n- Obsługiwać błędy z toThrow()\n- Tworzyć własne custom matchers",
@@ -485,11 +485,11 @@ export const allModules: Module[] = [
       {
         "id": "3.3",
         "moduleId": 3,
-        "title": "API Response Assertions",
-        "duration": "90 min",
-        "description": "Testuj API z Playwright: status codes, JSON validation, headers, schema, paginacja i CRUD",
+        "title": "Asercje odpowiedzi API",
+        "duration": "6-8 godz.",
+        "description": "Testuj API z Playwright: status codes, JSON validation, nagłóweks, schema, paginacja i CRUD",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Wykonywać requesty API używając request fixture\n- Walidować status codes, headers i body odpowiedzi\n- Sprawdzać strukturę JSON (schema validation)\n- Testować paginację, sortowanie i filtrowanie\n- Obsługiwać błędy API (4xx, 5xx)\n- Testować pełny przepływ CRUD",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Wykonywać requesty API używając request fikstura\n- Walidować status codes, nagłóweks i body odpowiedzi\n- Sprawdzać strukturę JSON (schema validation)\n- Testować paginację, sortowanie i filtrowanie\n- Obsługiwać błędy API (4xx, 5xx)\n- Testować pełny przepływ CRUD",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -506,7 +506,7 @@ export const allModules: Module[] = [
           "response",
           "JSON",
           "status",
-          "headers",
+          "nagłóweks",
           "schema",
           "pagination",
           "CRUD"
@@ -516,8 +516,8 @@ export const allModules: Module[] = [
       {
         "id": "3.4",
         "moduleId": 3,
-        "title": "Custom Assertions i Helper Functions",
-        "duration": "75 min",
+        "title": "Własne asercje i funkcje pomocnicze",
+        "duration": "6-8 godz.",
         "description": "Twórz własne matchery, helpery, generatory danych i organizuj kod testowy profesjonalnie",
         "content": {
           "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Tworzyć custom matchers z expect.extend()\n- Budować helper functions dla akcji, waitów i danych\n- Organizować utils/ folder profesjonalnie\n- Pisać type-safe helpery w TypeScript",
@@ -546,7 +546,7 @@ export const allModules: Module[] = [
   {
     "id": 4,
     "title": "Interakcje Zaawansowane",
-    "description": "Multiple pages, iFrames, Shadow DOM, Network Interception, Authentication i Device Emulation",
+    "description": "Wiele stron i okien, ramki iframe, Shadow DOM, przechwytywanie sieci, uwierzytelnianie i emulacja urządzeń",
     "duration": "18-22 godzin",
     "level": "intermediate",
     "icon": "🔮",
@@ -555,11 +555,11 @@ export const allModules: Module[] = [
       {
         "id": "4.1",
         "moduleId": 4,
-        "title": "Multiple Pages i Windows",
-        "duration": "90 min",
-        "description": "Opanuj obsługę wielu kart, okien i popupów w Playwright",
+        "title": "Wiele stron i okien",
+        "duration": "6-8 godz.",
+        "description": "Opanuj obsługę wielu kart, okien i wyskakujących okien w Playwright",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Otwierać i wykrywać nowe strony/popupy\n- Przełączać się między wieloma stronami\n- Obsługiwać OAuth i popup authentication\n- Zarządzać cyklem życia stron (otwieranie, używanie, zamykanie)\n- Komunikować się między stronami (postMessage, localStorage)",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Otwierać i wykrywać nowe strony/popupy\n- Przełączać się między wieloma stronami\n- Obsługiwać OAuth i popup uwierzytelnianieentication\n- Zarządzać cyklem życia stron (otwieranie, używanie, zamykanie)\n- Komunikować się między stronami (postMessage, localStorage)",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -583,9 +583,9 @@ export const allModules: Module[] = [
       {
         "id": "4.2",
         "moduleId": 4,
-        "title": "iFrames i Nested Frames",
-        "duration": "90 min",
-        "description": "Opanuj pracę z iframe: lokalizowanie, interakcje, nested frames i cross-origin",
+        "title": "Ramki iframe i ramki zagnieżdżone",
+        "duration": "6-8 godz.",
+        "description": "Opanuj pracę z iframe: lokalizowanie, interakcje, ramki zagnieżdżone i cross-origin",
         "content": {
           "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Lokalizować iframe używając frameLocator()\n- Interaktywnie pracować z elementami wewnątrz iframe\n- Obsługiwać zagnieżdżone (nested) iframes\n- Radzić sobie z cross-origin iframes\n- Testować sandboxed iframes i dynamiczne iframe",
           "theory": "",
@@ -612,7 +612,7 @@ export const allModules: Module[] = [
         "id": "4.3",
         "moduleId": 4,
         "title": "Shadow DOM",
-        "duration": "75 min",
+        "duration": "6-8 godz.",
         "description": "Opanuj piercing Shadow DOM, Web Components, open/closed shadows i slot mechanism",
         "content": {
           "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Pierce'ować Shadow DOM (open i closed)\n- Pracować z Web Components (Lit, Stencil, Material)\n- Obsługiwać slot mechanism i slotted content\n- Testować event propagation w Shadow DOM",
@@ -638,8 +638,8 @@ export const allModules: Module[] = [
       {
         "id": "4.4",
         "moduleId": 4,
-        "title": "Network Interception i Mocking",
-        "duration": "120 min",
+        "title": "Przechwytywanie sieci i mockowanie",
+        "duration": "6-8 godz.",
         "description": "Mockuj API, blokuj zasoby, modyfikuj requesty i odpowiedzi z page.route()",
         "content": {
           "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Mockować odpowiedzi API z page.route() i route.fulfill()\n- Blokować niepotrzebne zasoby (obrazy, fonty, analytics)\n- Modyfikować requesty i odpowiedzi w locie\n- Nagrywać i odtwarzać HAR (HTTP Archive)\n- Symulować błędy sieciowe (4xx, 5xx, timeout)",
@@ -667,8 +667,8 @@ export const allModules: Module[] = [
       {
         "id": "4.5",
         "moduleId": 4,
-        "title": "Authentication Strategies",
-        "duration": "120 min",
+        "title": "Strategie uwierzytelniania",
+        "duration": "6-8 godz.",
         "description": "Opanuj logowanie: storageState, JWT, OAuth, MFA, SSO i globalSetup",
         "content": {
           "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Implementować globalSetup z logowaniem raz na wszystkie testy\n- Używać storageState do pomijania logowania\n- Testować JWT, OAuth 2.0, MFA i SSO\n- Zarządzać wieloma rolami użytkowników\n- Bezpiecznie przechowywać credentials",
@@ -683,7 +683,7 @@ export const allModules: Module[] = [
         "order": 5,
         "prerequisites": [],
         "tags": [
-          "auth",
+          "uwierzytelnianie",
           "login",
           "JWT",
           "OAuth",
@@ -697,8 +697,8 @@ export const allModules: Module[] = [
       {
         "id": "4.6",
         "moduleId": 4,
-        "title": "Geolocation, Permissions i Device Emulation",
-        "duration": "90 min",
+        "title": "Geolokalizacja, uprawnienia i emulacja urządzeń",
+        "duration": "6-8 godz.",
         "description": "Testuj geolokalizację, uprawnienia, emulację urządzeń, dark mode i offline",
         "content": {
           "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Ustawiać geolokalizację i testować permission dialogs\n- Emulować urządzenia mobilne (iPhone, Pixel, tablety)\n- Testować dark/light mode, offline i slow network\n- Konfigurować timezone, locale i reduced motion",
@@ -727,8 +727,8 @@ export const allModules: Module[] = [
   },
   {
     "id": 5,
-    "title": "Test Runner i Fixtures",
-    "description": "Opanuj Playwright Test Runner, fixtures, konfigurację, parallelization i organizację testów",
+    "title": "Runner testów i fikstury",
+    "description": "Opanuj Runner testów Playwright, fiksturas, konfigurację, parallelization i organizację testów",
     "duration": "20-25 godzin",
     "level": "intermediate",
     "icon": "🏃",
@@ -737,11 +737,11 @@ export const allModules: Module[] = [
       {
         "id": "5.1",
         "moduleId": 5,
-        "title": "Playwright Test Runner - Complete Guide",
-        "duration": "120 min",
-        "description": "Opanuj test(), describe(), hooks, steps, annotations, retries, timeouts i tryby wykonania",
+        "title": "Runner testów Playwright — kompletny przewodnik",
+        "duration": "6-8 godz.",
+        "description": "Opanuj test(), describe(), hooks, kroki, adnotacje, retries, timeouts i tryby wykonania",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Strukturyzować testy z test() i test.describe()\n- Używać hooków (beforeEach, afterAll, beforeAll, afterEach)\n- Stosować test.step() dla czytelnych raportów\n- Konfigurować retry, timeouty i adnotacje (skip, only, fixme, fail)\n- Uruchamiać testy w trybie serial, parallel, UI i debug",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Strukturyzować testy z test() i test.describe()\n- Używać hooków (beforeEach, afterAll, beforeAll, afterEach)\n- Stosować test.step() dla czytelnych raportów\n- Konfigurować ponowienia, timeouty i adnotacje (skip, only, fixme, fail)\n- Uruchamiać testy w trybie serial, parallel, interfejsu użytkownika i debug",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -757,7 +757,7 @@ export const allModules: Module[] = [
           "describe",
           "hooks",
           "test-step",
-          "retry",
+          "ponowienia",
           "tags",
           "timeout",
           "parallel"
@@ -767,11 +767,11 @@ export const allModules: Module[] = [
       {
         "id": "5.2",
         "moduleId": 5,
-        "title": "Fixtures - Deep Dive",
-        "duration": "150 min",
-        "description": "Opanuj dependency injection z fixtures: custom, worker-scoped, Page Object, API i auto-fixtures",
+        "title": "Fikstury — omówienie szczegółowe",
+        "duration": "6-8 godz.",
+        "description": "Opanuj dependency injection z fiksturas: custom, worker-scoped, Page Object, API i auto-fiksturas",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Rozumieć wbudowane fixtures (page, context, browser, request)\n- Tworzyć custom fixtures z test.extend()\n- Wybierać odpowiedni scope (test vs worker)\n- Tworzyć Page Object fixtures i API fixtures\n- Używać auto-fixtures do automatycznego setupu",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Rozumieć wbudowane fiksturas (page, context, browser, request)\n- Tworzyć custom fiksturas z test.extend()\n- Wybierać odpowiedni scope (test vs worker)\n- Tworzyć Page Object fiksturas i API fiksturas\n- Używać auto-fiksturas do automatycznego setupu",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -783,11 +783,11 @@ export const allModules: Module[] = [
         "order": 2,
         "prerequisites": [],
         "tags": [
-          "fixtures",
+          "fiksturas",
           "test-extend",
           "worker-scope",
-          "auto-fixture",
-          "POM",
+          "auto-fikstura",
+          "wzorzec obiektu strony",
           "dependency-injection"
         ],
         "difficulty": "intermediate"
@@ -795,8 +795,8 @@ export const allModules: Module[] = [
       {
         "id": "5.3",
         "moduleId": 5,
-        "title": "Test Configuration Advanced",
-        "duration": "90 min",
+        "title": "Zaawansowana konfiguracja testów",
+        "duration": "6-8 godz.",
         "description": "Opanuj zaawansowaną konfigurację: multi-environment, projekty, globalSetup, sharding, CI/CD",
         "content": {
           "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Tworzyć konfiguracje dla wielu środowisk (dev, staging, prod, CI)\n- Rozszerzać bazową konfigurację (config composition)\n- Używać globalSetup/globalTeardown\n- Konfigurować reportery, sharding i web server",
@@ -824,11 +824,11 @@ export const allModules: Module[] = [
       {
         "id": "5.4",
         "moduleId": 5,
-        "title": "Parallelization i Sharding",
-        "duration": "90 min",
-        "description": "Skaluj testy: workers, fullyParallel, sharding, serial vs parallel, race conditions",
+        "title": "Równoległość i dzielenie testów",
+        "duration": "6-8 godz.",
+        "description": "Skaluj testy: workers, fullyParallel, sharding, serial vs parallel, warunkami wyścigu",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Konfigurować workers dla optymalnej parallelizacji\n- Używać describe.parallel() i describe.serial()\n- Implementować sharding dla CI/CD (GitHub Actions, GitLab)\n- Wykrywać i naprawiać race conditions\n- Optymalizować wydajność dużych suit testowych",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Konfigurować workers dla optymalnej parallelizacji\n- Używać describe.parallel() i describe.serial()\n- Implementować sharding dla CI/CD (GitHub Actions, GitLab)\n- Wykrywać i naprawiać warunkami wyścigu\n- Optymalizować wydajność dużych suit testowych",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -853,8 +853,8 @@ export const allModules: Module[] = [
       {
         "id": "5.5",
         "moduleId": 5,
-        "title": "Test Organization i Tagging",
-        "duration": "75 min",
+        "title": "Organizacja testów i tagowanie",
+        "duration": "6-8 godz.",
         "description": "Organizuj testy profesjonalnie: struktura, nazewnictwo, tagi, smoke/regression, CI/CD pipeline",
         "content": {
           "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Organizować testy według feature, typu i priorytetu\n- Stosować konwencje nazewnictwa (Given-When-Then)\n- Implementować system tagów (@smoke, @regression, @critical)\n- Tworzyć smoke i regression suity dla CI/CD\n- Zarządzać dużymi suitami testowymi",
@@ -883,8 +883,8 @@ export const allModules: Module[] = [
   },
   {
     "id": 6,
-    "title": "Page Object Model",
-    "description": "Opanuj POM: od podstaw przez BasePage, Component Pattern, zaawansowane wzorce po integrację z Fixtures",
+    "title": "Wzorzec obiektu strony",
+    "description": "Opanuj wzorzec obiektu strony: od podstaw przez BasePage, Component Pattern, zaawansowane wzorce po integrację z fiksturami",
     "duration": "18-22 godzin",
     "level": "intermediate",
     "icon": "📄",
@@ -893,11 +893,11 @@ export const allModules: Module[] = [
       {
         "id": "6.1",
         "moduleId": 6,
-        "title": "Page Object Model - Fundamentals",
-        "duration": "120 min",
-        "description": "Poznaj wzorzec POM: enkapsulacja, organizacja lokatorów, metody akcji i asercji",
+        "title": "Wzorzec obiektu strony — fundamenty",
+        "duration": "6-8 godz.",
+        "description": "Poznaj wzorzec wzorzec obiektu strony: enkapsulacja, organizacja lokatorów, metody akcji i asercji",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Tworzyć klasy Page Object z enkapsulacją selektorów\n- Organizować lokatory jako readonly properties\n- Implementować metody akcji (click, fill, navigate)\n- Oddzielać logikę testu od logiki strony\n- Stosować fluent interface (method chaining)",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Tworzyć klasy Page Object z enkapsulacją selektorów\n- Organizować lokatory jako readonly properties\n- Implementować metody akcji (click, fill, navigate)\n- Oddzielać logikę testu od logiki strony\n- Stosować płynny interfejs (method chaining)",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -909,10 +909,10 @@ export const allModules: Module[] = [
         "order": 1,
         "prerequisites": [],
         "tags": [
-          "POM",
+          "wzorzec obiektu strony",
           "page-object",
           "enkapsulacja",
-          "locators",
+          "lokatory",
           "actions",
           "type-safety"
         ],
@@ -921,8 +921,8 @@ export const allModules: Module[] = [
       {
         "id": "6.2",
         "moduleId": 6,
-        "title": "Wzorzec BasePage",
-        "duration": "90 min",
+        "title": "Wzorzec strony bazowej",
+        "duration": "6-8 godz.",
         "description": "Wspolna klasa bazowa: nawigacja, wait, screenshot, scroll, logging - dziedziczenie w akcji",
         "content": {
           "objective": "Po ukonczeniu tej lekcji bedziesz umial: tworzyc klase BasePage z wspolna funkcjonalnoscia, dziedziczyc we wszystkich stronach, implementowac utility methods.",
@@ -949,10 +949,10 @@ export const allModules: Module[] = [
         "id": "6.3",
         "moduleId": 6,
         "title": "Wzorzec komponentu",
-        "duration": "90 min",
-        "description": "Reusable komponenty UI: Modal, Table, Header, Pagination — kompozycja ponad dziedziczenie",
+        "duration": "6-8 godz.",
+        "description": "Reusable komponenty interfejsu użytkownika: Modal, Table, Header, Pagination — kompozycja ponad dziedziczenie",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał: identyfikować powtarzalne fragmenty UI i wyodrębniać je jako komponenty, tworzyć komponenty z root locator dla pełnej izolacji, komponować strony z komponentów zamiast dziedziczenia.",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał: identyfikować powtarzalne fragmenty interfejsu użytkownika i wyodrębniać je jako komponenty, tworzyć komponenty z root locator dla pełnej izolacji, komponować strony z komponentów zamiast dziedziczenia.",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -975,11 +975,11 @@ export const allModules: Module[] = [
       {
         "id": "6.4",
         "moduleId": 6,
-        "title": "Zaawansowane wzorce POM",
-        "duration": "120 min",
-        "description": "Page Factory, Fluent API, Journey Pattern, Facade, Strategy, Builder, Dependency Injection",
+        "title": "Zaawansowane wzorce obiektu strony",
+        "duration": "6-8 godz.",
+        "description": "Page Factory, Fluent API, journey Pattern, Facade, strategia, Builder, wstrzykiwanie zależności",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Implementować Page Factory z lazy initialization i cachingiem\n- Tworzyć Fluent Page Objects z method chaining\n- Budować Journey Pattern dla wieloetapowych przepływów biznesowych\n- Stosować Facade, Strategy i Builder pattern w POM\n- Wybierać odpowiedni wzorzec dla danego problemu",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Implementować Page Factory z leniwa inicjalizacja i cachingiem\n- Tworzyć Fluent Page Objects z method chaining\n- Budować journey Pattern dla wieloetapowych przepływów biznesowych\n- Stosować Facade, strategia i Builder pattern w wzorzec obiektu strony\n- Wybierać odpowiedni wzorzec dla danego problemu",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1004,11 +1004,11 @@ export const allModules: Module[] = [
       {
         "id": "6.5",
         "moduleId": 6,
-        "title": "Dobre praktyki i antywzorce POM",
-        "duration": "90 min",
-        "description": "SOLID w POM, God Object, Tight Coupling, fragile selectors, refaktoryzacja, organizacja plików",
+        "title": "Dobre praktyki i antywzorce obiektu strony",
+        "duration": "6-8 godz.",
+        "description": "SOLID w wzorzec obiektu strony, obiekt-bóg, Tight Coupling, kruche selektory, refaktoryzacja, organizacja plików",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Stosować zasady SOLID w Page Object Model\n- Rozpoznawać i naprawiać 5 najczęstszych antywzorców (God Object, Tight Coupling, Fragile Selectors, Test Logic in POM, Over-Abstraction)\n- Organizować pliki POM profesjonalnie\n- Wiedzieć kiedy i jak refaktorować kod testowy",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Stosować zasady SOLID w Wzorzec obiektu strony\n- Rozpoznawać i naprawiać 5 najczęstszych antywzorców (obiekt-bóg, Tight Coupling, Fragile Selectors, Test Logic in wzorzec obiektu strony, Over-Abstraction)\n- Organizować pliki wzorzec obiektu strony profesjonalnie\n- Wiedzieć kiedy i jak refaktorować kod testowy",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1021,7 +1021,7 @@ export const allModules: Module[] = [
         "prerequisites": [],
         "tags": [
           "best-practices",
-          "anti-patterns",
+          "antywzorce",
           "refactoring",
           "SOLID",
           "clean-code"
@@ -1031,11 +1031,11 @@ export const allModules: Module[] = [
       {
         "id": "6.6",
         "moduleId": 6,
-        "title": "POM z Fixtures",
-        "duration": "75 min",
-        "description": "PageObject jako fixture, Application fixture, auto-fixtures, worker-scoped, migracja z new PageObject()",
+        "title": "Wzorzec obiektu strony z fiksturami",
+        "duration": "6-8 godz.",
+        "description": "PageObject jako fikstura, Application fikstura, auto-fiksturas, worker-scoped, migracja z new PageObject()",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Zamieniać PageObjects na fixtures z test.extend() — czystszy kod, automatyczny lifecycle\n- Tworzyć Application fixture z centralnym dostępem do wszystkich stron\n- Używać auto-fixtures (auto: true) do automatycznego setupu\n- Stosować worker-scoped fixtures dla wydajności\n- Migrować istniejące testy z new PageObject() na fixtures",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Zamieniać PageObjects na fiksturas z test.extend() — czystszy kod, automatyczny lifecycle\n- Tworzyć Application fikstura z centralnym dostępem do wszystkich stron\n- Używać auto-fiksturas (auto: true) do automatycznego setupu\n- Stosować worker-scoped fiksturas dla wydajności\n- Migrować istniejące testy z new PageObject() na fiksturas",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1047,11 +1047,11 @@ export const allModules: Module[] = [
         "order": 6,
         "prerequisites": [],
         "tags": [
-          "fixtures",
-          "POM",
+          "fiksturas",
+          "wzorzec obiektu strony",
           "test-extend",
-          "auto-fixture",
-          "application-fixture"
+          "auto-fikstura",
+          "application-fikstura"
         ],
         "difficulty": "intermediate"
       }
@@ -1059,7 +1059,7 @@ export const allModules: Module[] = [
   },
   {
     "id": 7,
-    "title": "Test Data Management",
+    "title": "Zarządzanie danymi testowymi",
     "description": "Opanuj strategie danych testowych: builders, factories, Faker.js, database seeding, organizację",
     "duration": "15-18 godzin",
     "level": "intermediate",
@@ -1070,10 +1070,10 @@ export const allModules: Module[] = [
         "id": "7.1",
         "moduleId": 7,
         "title": "Strategie danych testowych",
-        "duration": "90 min",
+        "duration": "6-8 godz.",
         "description": "Poznaj i wybierz najlepszą strategię danych: hard-coded, JSON, Factory, Builder, Faker.js",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Wybrać odpowiednią strategię danych testowych dla każdego scenariusza\n- Odróżnić zalety i wady hard-coded data, plików JSON, Factory, Buildera i Faker.js\n- Zaimplementować Factory Pattern z domyślnymi wartościami i wariantami (admin, user)\n- Zbudować Builder Pattern z płynnym interfejsem (fluent interface)\n- Zapewnić izolację danych testowych przez cleanup tracker w afterEach\n- Używać faker.seed() dla deterministycznych, powtarzalnych danych",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Wybrać odpowiednią strategię danych testowych dla każdego scenariusza\n- Odróżnić zalety i wady hard-coded data, plików JSON, Factory, Buildera i Faker.js\n- Zaimplementować wzorzec fabryki z domyślnymi wartościami i wariantami (admin, user)\n- Zbudować wzorzec budowniczego z płynnym interfejsem (płynny interfejs)\n- Zapewnić izolację danych testowych przez sprzątanie danych tracker w afterEach\n- Używać faker.seed() dla deterministycznych, powtarzalnych danych",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1090,7 +1090,7 @@ export const allModules: Module[] = [
           "builder",
           "faker",
           "JSON",
-          "cleanup",
+          "sprzątanie danych",
           "izolacja"
         ],
         "difficulty": "intermediate"
@@ -1098,11 +1098,11 @@ export const allModules: Module[] = [
       {
         "id": "7.2",
         "moduleId": 7,
-        "title": "Data Builders i Factories",
-        "duration": "90 min",
-        "description": "Factory Pattern, Builder Pattern z fluent interface, nested builders, Object Mother",
+        "title": "Budowniczowie danych i fabryki",
+        "duration": "6-8 godz.",
+        "description": "wzorzec fabryki, wzorzec budowniczego z płynny interfejs, budowniczowie zagnieżdżeni, Object Mother",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Zaimplementować Factory Pattern z wariantami (admin, user, guest)\n- Zbudować Builder Pattern z płynnym interfejsem i walidacją\n- Tworzyć zagnieżdżone buildery dla złożonych obiektów\n- Stosować Object Mother Pattern dla typowych scenariuszy\n- Łączyć Buildera z Faker.js dla realistycznych danych\n- Wybrać odpowiedni wzorzec (Factory vs Builder) dla scenariusza",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Zaimplementować wzorzec fabryki z wariantami (admin, user, guest)\n- Zbudować wzorzec budowniczego z płynnym interfejsem i walidacją\n- Tworzyć zagnieżdżone buildery dla złożonych obiektów\n- Stosować Object Mother Pattern dla typowych scenariuszy\n- Łączyć Buildera z Faker.js dla realistycznych danych\n- Wybrać odpowiedni wzorzec (Factory vs Builder) dla scenariusza",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1126,8 +1126,8 @@ export const allModules: Module[] = [
         "id": "7.3",
         "moduleId": 7,
         "title": "Dynamiczne generowanie danych testowych",
-        "duration": "90 min",
-        "description": "Faker.js: person, address, commerce, finance, date, seed, localization, custom generators, bulk",
+        "duration": "6-8 godz.",
+        "description": "Faker.js: person, address, commerce, finance, date, seed, localization, własne generatory, bulk",
         "content": {
           "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Generować realistyczne dane testowe z Faker.js (person, address, commerce, finance, date)\n- Używać faker.seed() dla powtarzalnych, deterministycznych testów\n- Stosować lokalizację (fakerPL) dla polskich danych\n- Tworzyć własne generatory (NIP, PESEL, ISBN)\n- Generować dane hurtowo (bulk generation)",
           "theory": "",
@@ -1153,11 +1153,11 @@ export const allModules: Module[] = [
       {
         "id": "7.4",
         "moduleId": 7,
-        "title": "Database i API Test Data",
-        "duration": "90 min",
-        "description": "Database seeding, transaction rollback, API-based setup, cleanup tracker, in-memory DB",
+        "title": "Dane testowe z bazy danych i API",
+        "duration": "6-8 godz.",
+        "description": "Seedowanie bazy danych, rollback transakcji, setup przez API, tracker sprzątania, baza in-memory",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Seedować bazę danych przed testami (SQL INSERT)\n- Używać transakcji (BEGIN/ROLLBACK) dla automatycznej izolacji\n- Tworzyć dane testowe przez API (POST) i sprzątać przez DELETE\n- Implementować cleanup tracker dla automatycznego usuwania danych\n- Wybrać między bazą w pamięci a rzeczywistą bazą",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Seedować bazę danych przed testami (SQL INSERT)\n- Używać transakcji (BEGIN/ROLLBACK) dla automatycznej izolacji\n- Tworzyć dane testowe przez API (POST) i sprzątać przez DELETE\n- Implementować sprzątanie danych tracker dla automatycznego usuwania danych\n- Wybrać między bazą w pamięci a rzeczywistą bazą",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1173,7 +1173,7 @@ export const allModules: Module[] = [
           "API",
           "seed",
           "transaction",
-          "cleanup"
+          "sprzątanie danych"
         ],
         "difficulty": "intermediate"
       },
@@ -1181,10 +1181,10 @@ export const allModules: Module[] = [
         "id": "7.5",
         "moduleId": 7,
         "title": "Organizacja i utrzymanie danych testowych",
-        "duration": "75 min",
-        "description": "Struktura folderów, nazewnictwo, dane wrażliwe, JSON Schema validation, refaktoryzacja",
+        "duration": "6-8 godz.",
+        "description": "Struktura folderów, nazewnictwo, dane wrażliwe, schematów JSON validation, refaktoryzacja",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Zorganizować dane testowe w profesjonalnej strukturze folderów\n- Stosować konwencje nazewnictwa dla plików, klas i skryptów\n- Bezpiecznie zarządzać danymi wrażliwymi (.env, .gitignore)\n- Walidować strukturę danych przez JSON Schema\n- Identyfikować momenty kiedy dane wymagają refaktoryzacji",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Zorganizować dane testowe w profesjonalnej strukturze folderów\n- Stosować konwencje nazewnictwa dla plików, klas i skryptów\n- Bezpiecznie zarządzać danymi wrażliwymi (.env, .gitignore)\n- Walidować strukturę danych przez schematów JSON\n- Identyfikować momenty kiedy dane wymagają refaktoryzacji",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1199,7 +1199,7 @@ export const allModules: Module[] = [
           "organization",
           "maintenance",
           "versioning",
-          "security",
+          "bezpieczeństwo",
           "validation"
         ],
         "difficulty": "intermediate"
@@ -1208,8 +1208,8 @@ export const allModules: Module[] = [
   },
   {
     "id": 8,
-    "title": "API Testing Advanced",
-    "description": "REST API, GraphQL, contract testing, performance testing, organizacja API testow",
+    "title": "Zaawansowane testowanie API",
+    "description": "REST API, GraphQL, testy kontraktowe, testy wydajnościowe i organizacja testów API",
     "duration": "18-22 godzin",
     "level": "intermediate",
     "icon": "🔌",
@@ -1218,11 +1218,11 @@ export const allModules: Module[] = [
       {
         "id": "8.1",
         "moduleId": 8,
-        "title": "REST API Testing Complete",
-        "duration": "120 min",
-        "description": "HTTP methods, CRUD, status codes, auth, pagination, JSON Schema, rate limiting, error handling",
+        "title": "Kompletne testowanie REST API",
+        "duration": "6-8 godz.",
+        "description": "HTTP methods, CRUD, status codes, uwierzytelnianie, pagination, schematów JSON, rate limiting, error handling",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Używać wszystkich metod HTTP (GET, POST, PUT, PATCH, DELETE) z poprawną semantyką\n- Implementować pełny przepływ CRUD z walidacją statusów\n- Testować paginację API (pobieranie wszystkich stron)\n- Walidować odpowiedzi JSON Schema (struktura i typy danych)\n- Obsługiwać błędy API (4xx, 5xx) i rate limiting (429)",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Używać wszystkich metod HTTP (GET, POST, PUT, PATCH, DELETE) z poprawną semantyką\n- Implementować pełny przepływ CRUD z walidacją statusów\n- Testować paginację API (pobieranie wszystkich stron)\n- Walidować odpowiedzi schematów JSON (struktura i typy danych)\n- Obsługiwać błędy API (4xx, 5xx) i rate limiting (429)",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1247,8 +1247,8 @@ export const allModules: Module[] = [
       {
         "id": "8.2",
         "moduleId": 8,
-        "title": "GraphQL Testing",
-        "duration": "120 min",
+        "title": "Testowanie GraphQL",
+        "duration": "6-8 godz.",
         "description": "GraphQL queries, mutations, variables, fragments, errors, pagination, introspection",
         "content": {
           "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Pisać GraphQL queries i mutations z variables\n- Rozumieć różnice między GraphQL a REST (status codes, errors, over-fetching)\n- Używać fragments do współdzielenia zestawów pól\n- Testować paginację cursor-based (Relay-style)\n- Obsługiwać GraphQL errors (inne niż HTTP errors!)",
@@ -1276,11 +1276,11 @@ export const allModules: Module[] = [
       {
         "id": "8.3",
         "moduleId": 8,
-        "title": "API Contracts i Schema Validation",
-        "duration": "90 min",
-        "description": "OpenAPI, JSON Schema, Ajv, Pact consumer/provider testing, Pact Broker, breaking changes detection, API versioning, contract-first development",
+        "title": "Kontrakty API i walidacja schematów",
+        "duration": "6-8 godz.",
+        "description": "OpenAPI, schematów JSON, Ajv, Pact consumer/provider testing, Pact Broker, zmiany niekompatybilne detection, API versioning, contract-first development",
         "content": {
-          "objective": "Po ukonczeniu tej lekcji:\n- Tworzysz specyfikacje OpenAPI dla REST API\n- Walidujesz odpowiedzi API z JSON Schema przez Ajv\n- Implementujesz contract testing consumer-driven z Pact\n- Publikujesz kontrakty do Pact Broker i weryfikujesz provider\n- Automatycznie wykrywasz breaking changes przez openapi-diff\n- Wybierasz strategie wersjonowania API dopasowana do projektu",
+          "objective": "Po ukonczeniu tej lekcji:\n- Tworzysz specyfikacje OpenAPI dla REST API\n- Walidujesz odpowiedzi API z schematów JSON przez Ajv\n- Implementujesz contract testing consumer-driven z Pact\n- Publikujesz kontrakty do Pact Broker i weryfikujesz provider\n- Automatycznie wykrywasz zmiany niekompatybilne przez openapi-diff\n- Wybierasz strategie wersjonowania API dopasowana do projektu",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1307,11 +1307,11 @@ export const allModules: Module[] = [
       {
         "id": "8.4",
         "moduleId": 8,
-        "title": "Performance i Load Testing API",
-        "duration": "90 min",
-        "description": "k6, load/stress/spike/soak testing, VUs, percentyle, thresholds, Artillery",
+        "title": "Wydajność i testy obciążeniowe API",
+        "duration": "6-8 godz.",
+        "description": "k6, testy load/stress/spike/soak, wirtualni użytkownicy, percentyle i progi jakości, Artillery",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Rozróżniać typy testów wydajnościowych (load, stress, spike, soak)\n- Pisać testy k6 z VUs, stages i thresholds\n- Rozumieć różnicę między checks a thresholds\n- Używać percentyli (p95, p99) zamiast średniej\n- Mierzyć czasy odpowiedzi API w Playwright",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Rozróżniać typy testów wydajnościowych (load, stress, spike, soak)\n- Pisać testy k6 z wirtualni użytkownicy, stages i progi jakości\n- Rozumieć różnicę między checks a progi jakości\n- Używać percentyli (p95, p99) zamiast średniej\n- Mierzyć czasy odpowiedzi API w Playwright",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1327,7 +1327,7 @@ export const allModules: Module[] = [
           "load-testing",
           "k6",
           "metrics",
-          "thresholds",
+          "progi jakości",
           "percentiles"
         ],
         "difficulty": "intermediate"
@@ -1335,11 +1335,11 @@ export const allModules: Module[] = [
       {
         "id": "8.5",
         "moduleId": 8,
-        "title": "API Test Organization i Patterns",
-        "duration": "90 min",
-        "description": "API client, Resource classes, fixtures, cleanup tracker, retry, folder structure",
+        "title": "Organizacja testów API i wzorce",
+        "duration": "6-8 godz.",
+        "description": "API client, Resource classes, fiksturas, sprzątanie danych tracker, ponowienia, folder structure",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Zorganizować testy API w profesjonalnej strukturze folderów\n- Stworzyć klasę ApiClient enkapsulującą konfigurację requestów\n- Implementować Resource Classes (UsersResource, ProductsResource)\n- Zastosować CleanupTracker do automatycznego sprzątania danych",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał:\n- Zorganizować testy API w profesjonalnej strukturze folderów\n- Stworzyć klasę ApiClient enkapsulującą konfigurację żądań\n- Implementować Resource Classes (UsersResource, ProductsResource)\n- Zastosować CleanupTracker do automatycznego sprzątania danych",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1354,9 +1354,9 @@ export const allModules: Module[] = [
           "organization",
           "api-client",
           "patterns",
-          "fixtures",
-          "cleanup",
-          "retry"
+          "fiksturas",
+          "sprzątanie danych",
+          "ponowienia"
         ],
         "difficulty": "intermediate"
       }
@@ -1364,8 +1364,8 @@ export const allModules: Module[] = [
   },
   {
     "id": 9,
-    "title": "Debugging i Troubleshooting",
-    "description": "Debugging tools, common issues, error handling, test stability, logging i monitoring",
+    "title": "Debugowanie i rozwiązywanie problemów",
+    "description": "Narzędzia debugowania, typowe problemy, obsługa błędów, stabilność testów, logowanie i monitoring",
     "duration": "15-18 godzin",
     "level": "intermediate",
     "icon": "🐛",
@@ -1375,10 +1375,10 @@ export const allModules: Module[] = [
         "id": "9.1",
         "moduleId": 9,
         "title": "Narzędzia debugowania w Playwright",
-        "duration": "120 min",
-        "description": "Playwright Inspector, Trace Viewer, UI Mode, page.pause(), VS Code, console/network debugging, CI artifacts",
+        "duration": "6-8 godz.",
+        "description": "Playwright Inspector, Trace Viewer, tryb UI, page.pause(), VS Code, debugowanie konsoli i sieci, CI artefakty",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał: uruchomić Inspector (--debug) i przechodzić test krok po kroku, analizować Trace Viewer (time-travel debugging), używać UI Mode, debugować w VS Code, zbierać artifacty w CI.",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał: uruchomić Inspector (--debug) i przechodzić test krok po kroku, analizować Trace Viewer (time-travel debugging), używać tryb UI, debugować w VS Code, zbierać artifacty w CI.",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1392,8 +1392,8 @@ export const allModules: Module[] = [
         "tags": [
           "debugging",
           "inspector",
-          "trace",
-          "UI-mode",
+          "ślady wykonania",
+          "tryb-ui",
           "VS-Code",
           "console",
           "CI"
@@ -1404,10 +1404,10 @@ export const allModules: Module[] = [
         "id": "9.2",
         "moduleId": 9,
         "title": "Typowe problemy i rozwiązania",
-        "duration": "120 min",
-        "description": "Timeouty, element not found, flaky tests, strict mode, auth, CI vs local",
+        "duration": "6-8 godz.",
+        "description": "Timeouty, element not found, niestabilne testy, strict mode, uwierzytelnianie, CI kontra lokalnie",
         "content": {
-          "objective": "Po lekcji: diagnozujesz timeouty, element not found, flaky tests, strict mode, auth issues, CI differences.",
+          "objective": "Po lekcji: diagnozujesz timeouty, element not found, niestabilne testy, strict mode, uwierzytelnianie issues, CI differences.",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1423,7 +1423,7 @@ export const allModules: Module[] = [
           "flaky",
           "timeout",
           "strict-mode",
-          "auth",
+          "uwierzytelnianie",
           "CI"
         ],
         "difficulty": "intermediate"
@@ -1432,10 +1432,10 @@ export const allModules: Module[] = [
         "id": "9.3",
         "moduleId": 9,
         "title": "Obsługa błędów i odzyskiwanie",
-        "duration": "90 min",
-        "description": "Try-catch z kontekstem, retry z exponential backoff, soft assertions, cleanup guarantee, Circuit Breaker",
+        "duration": "6-8 godz.",
+        "description": "Try-catch z kontekstem, ponowienia z exponential backoff, miękkie asercje, sprzątanie danych guarantee, Circuit Breaker",
         "content": {
-          "objective": "Po ukończeniu tej lekcji będziesz umiał: zbierać kontekst błędów (screenshot, URL, logi), implementować retry z exponential backoff, używać expect.soft() do wielu asercji, gwarantować cleanup przez finally.",
+          "objective": "Po ukończeniu tej lekcji będziesz umiał: zbierać kontekst błędów (screenshot, URL, logi), implementować ponowienia z exponential backoff, używać expect.soft() do wielu asercji, gwarantować sprzątanie danych przez finally.",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1448,9 +1448,9 @@ export const allModules: Module[] = [
         "prerequisites": [],
         "tags": [
           "error-handling",
-          "retry",
-          "soft-assertions",
-          "cleanup",
+          "ponowienia",
+          "soft-asercje",
+          "sprzątanie danych",
           "circuit-breaker"
         ],
         "difficulty": "intermediate"
@@ -1459,10 +1459,10 @@ export const allModules: Module[] = [
         "id": "9.4",
         "moduleId": 9,
         "title": "Stabilnosc i niezawodnosc testow",
-        "duration": "90 min",
-        "description": "Deterministic tests, test independence, race conditions, retry strategy, flakiness detection, mocking external APIs, worker isolation, systematic flaky management",
+        "duration": "6-8 godz.",
+        "description": "Deterministic tests, test independence, warunkami wyścigu, strategia ponowień, wykrywanie niestabilności, mocking external APIs, izolacja workerów, systematic flaky management",
         "content": {
-          "objective": "Po ukonczeniu tej lekcji:\n- Rozumiesz 3 glowne przyczyny flaky testow i potrafisz je eliminowac\n- Tworzysz deterministyczne, niezalezne testy z wlasnymi danymi\n- Zapobiegasz race conditions przez Promise.all i waitForURL\n- Konfigurujesz strategie retry: CI vs lokalnie\n- Wykrywasz flaky testy przez --repeat-each\n- Mockujesz zewnetrzne zaleznosci dla pelnej kontroli\n- Stosujesz systematyczny proces: detect -> quarantine -> fix -> verify",
+          "objective": "Po ukonczeniu tej lekcji:\n- Rozumiesz 3 glowne przyczyny flaky testow i potrafisz je eliminowac\n- Tworzysz deterministyczne, niezalezne testy z wlasnymi danymi\n- Zapobiegasz warunkami wyścigu przez Promise.all i waitForURL\n- Konfigurujesz strategie ponowienia: CI vs lokalnie\n- Wykrywasz flaky testy przez --repeat-each\n- Mockujesz zewnetrzne zaleznosci dla pelnej kontroli\n- Stosujesz systematyczny proces: detect -> quarantine -> fix -> verify",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1477,7 +1477,7 @@ export const allModules: Module[] = [
           "stability",
           "flaky",
           "isolation",
-          "retry",
+          "ponowienia",
           "race-condition",
           "mocking",
           "deterministic"
@@ -1488,8 +1488,8 @@ export const allModules: Module[] = [
         "id": "9.5",
         "moduleId": 9,
         "title": "Logowanie, monitoring i alerty",
-        "duration": "75 min",
-        "description": "Winston structured logging, metrics collection, Slack alerts, console log collection, CI integration",
+        "duration": "6-8 godz.",
+        "description": "Winston structured logging, zbieranie metryk, Slack alerts, zbieranie logów konsoli, CI integration",
         "content": {
           "objective": "Po ukończeniu: implementujesz structured logging, zbierasz metryki (success rate, p95), konfigurujesz Slack alerts.",
           "theory": "",
@@ -1505,7 +1505,7 @@ export const allModules: Module[] = [
         "tags": [
           "logging",
           "monitoring",
-          "alerting",
+          "alertowanie",
           "metrics",
           "Winston",
           "Slack"
@@ -1517,7 +1517,7 @@ export const allModules: Module[] = [
   {
     "id": 10,
     "title": "Reporting i Analytics",
-    "description": "Built-in i custom reporters, test analytics, Allure, advanced reporting strategies",
+    "description": "Wbudowane i niestandardowe reportery, analityka testów, Allure i zaawansowane strategie raportowania",
     "duration": "12-15 godzin",
     "level": "intermediate",
     "icon": "📊",
@@ -1527,10 +1527,10 @@ export const allModules: Module[] = [
         "id": "10.1",
         "moduleId": 10,
         "title": "Raportowanie wbudowane",
-        "duration": "90 min",
-        "description": "HTML, JSON, JUnit, GitHub, List, Dot, Line, Blob reporters + attachments",
+        "duration": "6-8 godz.",
+        "description": "HTML, JSON, JUnit, GitHub, List, Dot, Line, Blob reporters + załączniki",
         "content": {
-          "objective": "Po ukonczeniu tej lekcji bedziesz umial: konfigurowac wszystkie wbudowane reporters, dodawac attachments, dobierac strategie raportowania per srodowisko.",
+          "objective": "Po ukonczeniu tej lekcji bedziesz umial: konfigurowac wszystkie wbudowane reporters, dodawac załączniki, dobierac strategie raportowania per srodowisko.",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1554,9 +1554,9 @@ export const allModules: Module[] = [
       {
         "id": "10.2",
         "moduleId": 10,
-        "title": "Niestandardowe reporters",
-        "duration": "90 min",
-        "description": "Custom reporter interface, Slack/Teams webhook, CSV/JSON/Markdown output",
+        "title": "Niestandardowe reportery",
+        "duration": "6-8 godz.",
+        "description": "niestandardowy reporter interface, Slack/Teams webhook, CSV/JSON/Markdown wyjście",
         "content": {
           "objective": "Po ukonczeniu tej lekcji bedziesz umial: tworzyc wlasne reporters implementujace interface Reporter, integrowac Slack/Teams przez webhook, generowac wyniki w CSV/JSON/Markdown.",
           "theory": "",
@@ -1582,8 +1582,8 @@ export const allModules: Module[] = [
         "id": "10.3",
         "moduleId": 10,
         "title": "Analityka testów i metryki",
-        "duration": "90 min",
-        "description": "Metrics collection, success rate, p95, Grafana, flakiness detection",
+        "duration": "6-8 godz.",
+        "description": "zbieranie metryk, success rate, p95, Grafana, wykrywanie niestabilności",
         "content": {
           "objective": "Po lekcji: zbierasz metryki z każdego CI runu, obliczasz success rate, p95, tworzysz dashboardy w Grafanie, wykrywasz flaky testy.",
           "theory": "",
@@ -1601,7 +1601,7 @@ export const allModules: Module[] = [
           "metrics",
           "Grafana",
           "flakiness",
-          "dashboards"
+          "dashboardy"
         ],
         "difficulty": "intermediate"
       },
@@ -1609,10 +1609,10 @@ export const allModules: Module[] = [
         "id": "10.4",
         "moduleId": 10,
         "title": "Integracja z Allure",
-        "duration": "75 min",
-        "description": "Allure setup, annotations (severity, epic, feature), steps, categories, CI/CD hosting",
+        "duration": "6-8 godz.",
+        "description": "konfiguracja Allure, adnotacje (waga błędu, epic, feature), kroki, kategorie, CI/CD hosting",
         "content": {
-          "objective": "Po lekcji: instalujesz Allure, dodajesz severity/epic/feature/owner annotations, używasz steps i categories, hostujesz raport na GitHub Pages.",
+          "objective": "Po lekcji: instalujesz Allure, dodajesz waga błędu/epic/feature/owner adnotacje, używasz kroki i kategorie, hostujesz raport na GitHub Pages.",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1625,11 +1625,11 @@ export const allModules: Module[] = [
         "prerequisites": [],
         "tags": [
           "Allure",
-          "annotations",
-          "severity",
+          "adnotacje",
+          "waga błędu",
           "epic",
-          "steps",
-          "categories",
+          "kroki",
+          "kategorie",
           "CI"
         ],
         "difficulty": "intermediate"
@@ -1638,10 +1638,10 @@ export const allModules: Module[] = [
         "id": "10.5",
         "moduleId": 10,
         "title": "Zaawansowane strategie raportowania",
-        "duration": "75 min",
-        "description": "Multi-level reporting, executive summaries, quality gates, dashboards, automation, Slack alerts, email reports, metrics trends, Grafana integration",
+        "duration": "6-8 godz.",
+        "description": "raportowanie wielopoziomowe, streszczenia zarządcze, bramki jakości, dashboardy, automation, Slack alerts, raporty e-mail, metrics trends, Grafana integration",
         "content": {
-          "objective": "Po ukonczeniu tej lekcji:\n- Tworzysz raporty wielopoziomowe: executive summary, management, technical\n- Implementujesz quality gates: success rate, critical failures, flaky rate, performance\n- Budujesz dashboard z trendami (Grafana, ReportPortal)\n- Automatyzujesz raportowanie: CI, cron, Slack/Teams alerty\n- Generujesz email reports z formatowaniem HTML\n- Rozumiesz KTO potrzebuje JAKICH informacji i DLACZEGO",
+          "objective": "Po ukonczeniu tej lekcji:\n- Tworzysz raporty wielopoziomowe: executive summary, management, technical\n- Implementujesz bramki jakości: success rate, critical failures, flaky rate, performance\n- Budujesz dashboard z trendami (Grafana, ReportPortal)\n- Automatyzujesz raportowanie: CI, cron, Slack/Teams alerty\n- Generujesz raporty e-mail z formatowaniem HTML\n- Rozumiesz KTO potrzebuje JAKICH informacji i DLACZEGO",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1656,7 +1656,7 @@ export const allModules: Module[] = [
           "reporting",
           "executive",
           "quality-gates",
-          "dashboards",
+          "dashboardy",
           "automation",
           "slack",
           "grafana",
@@ -1668,8 +1668,8 @@ export const allModules: Module[] = [
   },
   {
     "id": 11,
-    "title": "CI/CD Integration Complete",
-    "description": "GitHub Actions, GitLab CI, Jenkins, Azure DevOps, CircleCI, best practices i optymalizacja",
+    "title": "Pełna integracja z CI/CD",
+    "description": "GitHub Actions, GitLab CI, Jenkins, Azure DevOps, CircleCI, dobre praktyki i optymalizacja",
     "duration": "18-22 godzin",
     "level": "advanced",
     "icon": "🔄",
@@ -1678,11 +1678,11 @@ export const allModules: Module[] = [
       {
         "id": "11.1",
         "moduleId": 11,
-        "title": "GitHub Actions Integration",
-        "duration": "120 min",
-        "description": "Workflows, matrix strategy, sharding, cache, artifacts, secrets, PR comments, scheduled runs",
+        "title": "Integracja z GitHub Actions",
+        "duration": "6-8 godz.",
+        "description": "Workflows, matrix strategy, sharding, cache, artefakty, sekrety, PR comments, uruchomienia harmonogramem",
         "content": {
-          "objective": "Po lekcji: tworzysz kompletny workflow z matrix, sharding, cache, artifacts, secrets, PR comments.",
+          "objective": "Po lekcji: tworzysz kompletny workflow z matrix, sharding, cache, artefakty, sekrety, PR comments.",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1700,18 +1700,18 @@ export const allModules: Module[] = [
           "matrix",
           "sharding",
           "cache",
-          "secrets"
+          "sekrety"
         ],
         "difficulty": "advanced"
       },
       {
         "id": "11.2",
         "moduleId": 11,
-        "title": "GitLab CI/CD Integration",
-        "duration": "90 min",
-        "description": ".gitlab-ci.yml, stages, cache, parallel, artifacts, GitLab Pages, MR pipelines",
+        "title": "Integracja z GitLab CI/CD",
+        "duration": "6-8 godz.",
+        "description": ".gitlab-ci.yml, stages, cache, parallel, artefakty, GitLab Pages, MR pipelines",
         "content": {
-          "objective": "Po lekcji: tworzysz .gitlab-ci.yml z stages, cache, parallel execution, artifacts, JUnit reports, GitLab Pages hosting.",
+          "objective": "Po lekcji: tworzysz .gitlab-ci.yml z stages, cache, parallel execution, artefakty, JUnit reports, GitLab Pages hosting.",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1727,7 +1727,7 @@ export const allModules: Module[] = [
           "CI/CD",
           "stages",
           "parallel",
-          "artifacts",
+          "artefakty",
           "pages",
           "cache"
         ],
@@ -1736,11 +1736,11 @@ export const allModules: Module[] = [
       {
         "id": "11.3",
         "moduleId": 11,
-        "title": "Jenkins Integration",
-        "duration": "90 min",
-        "description": "Jenkinsfile, Declarative Pipeline, parallel stages, JUnit, HTML Publisher, Docker agent, post actions",
+        "title": "Integracja z Jenkinsem",
+        "duration": "6-8 godz.",
+        "description": "Jenkinsfile, Declarative Pipeline, etapy równoległe, JUnit, HTML Publisher, Docker agent, akcje końcowe",
         "content": {
-          "objective": "Po ukonczeniu tej lekcji bedziesz umial: tworzyc Jenkinsfile, konfigurowac parallel stages z Docker agent, publikowac JUnit/HTML reports, dodawac post actions z powiadomieniami.",
+          "objective": "Po ukonczeniu tej lekcji bedziesz umial: tworzyc Jenkinsfile, konfigurowac etapy równoległe z Docker agent, publikowac JUnit/HTML reports, dodawac akcje końcowe z powiadomieniami.",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1765,10 +1765,10 @@ export const allModules: Module[] = [
         "id": "11.4",
         "moduleId": 11,
         "title": "Azure DevOps i inne platformy CI/CD",
-        "duration": "90 min",
-        "description": "Azure Pipelines, CircleCI, Bitbucket, GitLab CI, Jenkins, cloud testing BrowserStack, SauceLabs, matrix strategy, parallelism, cross-browser cloud",
+        "duration": "6-8 godz.",
+        "description": "Azure Pipelines, CircleCI, Bitbucket, GitLab CI, Jenkins, testowanie w chmurze BrowserStack, SauceLabs, matrix strategy, parallelism, wieloprzeglądarkowe cloud",
         "content": {
-          "objective": "Po ukonczeniu tej lekcji:\n- Tworzysz pelna konfiguracje Azure Pipelines z stages, jobs i matrix strategy\n- Konfigurujesz CircleCI z parallelism i shardingiem\n- Tworzysz Bitbucket Pipelines z parallel steps\n- Integrujesz cloud testing: BrowserStack i SauceLabs\n- Rozumiesz roznice miedzy platformami i wybierasz odpowiednia dla projektu\n- Znasz GitLab CI i Jenkins jako alternatywy",
+          "objective": "Po ukonczeniu tej lekcji:\n- Tworzysz pelna konfiguracje Azure Pipelines z stages, jobs i matrix strategy\n- Konfigurujesz CircleCI z parallelism i shardingiem\n- Tworzysz Bitbucket Pipelines z parallel kroki\n- Integrujesz testowanie w chmurze: BrowserStack i SauceLabs\n- Rozumiesz roznice miedzy platformami i wybierasz odpowiednia dla projektu\n- Znasz GitLab CI i Jenkins jako alternatywy",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1794,11 +1794,11 @@ export const allModules: Module[] = [
       {
         "id": "11.5",
         "moduleId": 11,
-        "title": "CI/CD Best Practices i optymalizacja",
-        "duration": "90 min",
-        "description": "Fast feedback, caching, sharding, quality gates, flaky handling process, security, cost optimization, smoke tests, test tagging strategy",
+        "title": "Dobre praktyki i optymalizacja CI/CD",
+        "duration": "6-8 godz.",
+        "description": "Fast feedback, caching, sharding, bramki jakości, obsługa niestabilnych testów process, bezpieczeństwo, optymalizacja kosztów, smoke tests, strategia tagowania testów",
         "content": {
-          "objective": "Po ukonczeniu tej lekcji:\n- Projektujesz pipeline z fast feedback: smoke <5min na PR, full nightly\n- Konfigurujesz caching npm + Playwright browsers - 10x szybciej\n- Implementujesz sharding dla rownoleglego wykonania 300+ testow\n- Tworzysz automatyczne quality gates blokujace zle releasy\n- Stosujesz systematyczny proces obslugi flaky testow\n- Zabezpieczasz pipeline: secrets, npm audit, least privilege\n- Optymalizujesz koszty: spot instances, right-size runners, clean artifacts",
+          "objective": "Po ukonczeniu tej lekcji:\n- Projektujesz pipeline z fast feedback: smoke <5min na PR, full nightly\n- Konfigurujesz caching npm + Playwright browsers - 10x szybciej\n- Implementujesz sharding dla rownoleglego wykonania 300+ testow\n- Tworzysz automatyczne bramki jakości blokujace zle releasy\n- Stosujesz systematyczny proces obslugi flaky testow\n- Zabezpieczasz pipeline: sekrety, npm audit, least privilege\n- Optymalizujesz koszty: spot instances, right-size runners, clean artefakty",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1815,7 +1815,7 @@ export const allModules: Module[] = [
           "caching",
           "quality-gates",
           "flaky",
-          "security",
+          "bezpieczeństwo",
           "cost",
           "sharding",
           "smoke"
@@ -1826,8 +1826,8 @@ export const allModules: Module[] = [
   },
   {
     "id": 12,
-    "title": "Best Practices i Patterns",
-    "description": "Test design principles, advanced POM patterns, code quality, team collaboration, anti-patterns",
+    "title": "Dobre praktyki i wzorce",
+    "description": "Test design principles, advanced wzorzec obiektu strony patterns, jakość kodu, współpraca zespołowa, antywzorce",
     "duration": "15-18 godzin",
     "level": "intermediate",
     "icon": "🌟",
@@ -1837,8 +1837,8 @@ export const allModules: Module[] = [
         "id": "12.1",
         "moduleId": 12,
         "title": "Zasady projektowania testów",
-        "duration": "90 min",
-        "description": "Testing pyramid, AAA pattern, Given-When-Then, test independence, deterministic tests, risk-based testing",
+        "duration": "6-8 godz.",
+        "description": "Piramida testów, wzorzec AAA, Given-When-Then, niezależność testów, testy deterministyczne i testowanie oparte na ryzyku",
         "content": {
           "objective": "Po lekcji: stosujesz testing pyramid, AAA, Given-When-Then, test independence, deterministic tests, smoke vs regression.",
           "theory": "",
@@ -1865,9 +1865,9 @@ export const allModules: Module[] = [
       {
         "id": "12.2",
         "moduleId": 12,
-        "title": "Zaawansowane wzorce POM",
-        "duration": "90 min",
-        "description": "Composition, Decorator, Strategy, Repository, Journey — pattern selection guide",
+        "title": "Zaawansowane wzorce obiektu strony",
+        "duration": "6-8 godz.",
+        "description": "kompozycja, dekorator, strategia, repozytorium, journey — pattern selection guide",
         "content": {
           "objective": "Po lekcji: wybierasz i stosujesz composition, decorator, strategy, repository, journey patterns.",
           "theory": "",
@@ -1881,7 +1881,7 @@ export const allModules: Module[] = [
         "order": 2,
         "prerequisites": [],
         "tags": [
-          "POM",
+          "wzorzec obiektu strony",
           "composition",
           "decorator",
           "strategy",
@@ -1894,7 +1894,7 @@ export const allModules: Module[] = [
         "id": "12.3",
         "moduleId": 12,
         "title": "Jakosc kodu i utrzymywalnosc",
-        "duration": "90 min",
+        "duration": "6-8 godz.",
         "description": "SOLID, ESLint, Prettier, Husky, lint-staged, refactoring techniques, TypeScript strict mode, code metrics, cyclomatic complexity, extract method",
         "content": {
           "objective": "Po ukonczeniu tej lekcji:\n- Stosujesz SOLID w kodzie testowym: Single Responsibility, Open/Closed, Dependency Inversion\n- Konfigurujesz ESLint z pluginem Playwright i Prettier dla spojnego formatowania\n- Uzywasz Husky + lint-staged do blokowania zlego kodu przed commitem\n- Stosujesz techniki refaktoryzacji: Extract Method, Replace Magic Number\n- Konfigurujesz TypeScript strict mode dla bezpieczenstwa typow\n- Sledzisz metryki kodu: zlozonosc, dlugosc funkcji, duplikacja",
@@ -1924,10 +1924,10 @@ export const allModules: Module[] = [
         "id": "12.4",
         "moduleId": 12,
         "title": "Wspolpraca zespolowa i standardy",
-        "duration": "75 min",
-        "description": "Conventional commits, PR templates, CODEOWNERS, ADR, knowledge sharing, branching strategy, code review, pair programming, DoD",
+        "duration": "6-8 godz.",
+        "description": "Conventional Commits, szablony PR, CODEOWNERS, ADR, dzielenie wiedzy, branching strategy, przegląd kodu, pair programming, DoD",
         "content": {
-          "objective": "Po ukonczeniu tej lekcji:\n- Znasz format Conventional Commits i stosujesz go w codziennej pracy\n- Tworzysz pull request template przyspieszajacy code review\n- Konfigurujesz plik CODEOWNERS do automatycznego przypisywania reviewerow\n- Dokumentujesz decyzje architektoniczne za pomoca ADR\n- Rozumiesz rozne strategie branchingowe i wybierasz odpowiednia dla zespolu\n- Stosujesz techniki knowledge sharing\n- Definiujesz Definition of Done dla testow automatycznych",
+          "objective": "Po ukonczeniu tej lekcji:\n- Znasz format Conventional Commits i stosujesz go w codziennej pracy\n- Tworzysz pull request template przyspieszajacy przegląd kodu\n- Konfigurujesz plik CODEOWNERS do automatycznego przypisywania reviewerow\n- Dokumentujesz decyzje architektoniczne za pomoca ADR\n- Rozumiesz rozne strategie branchingowe i wybierasz odpowiednia dla zespolu\n- Stosujesz techniki dzielenie wiedzy\n- Definiujesz Definition of Done dla testow automatycznych",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1955,10 +1955,10 @@ export const allModules: Module[] = [
         "id": "12.5",
         "moduleId": 12,
         "title": "Antywzorce i typowe błędy",
-        "duration": "75 min",
-        "description": "Hardcoded waits, fragile selectors, test interdependence, God objects, test logic in POM",
+        "duration": "6-8 godz.",
+        "description": "oczekiwania wpisane na stałe, kruche selektory, zależności między testami, obiekty-bogi, test logic in wzorzec obiektu strony",
         "content": {
-          "objective": "Po ukonczeniu tej lekcji bedziesz umial: identyfikowac i naprawiac 5 najczestszych antywzorcow: hardcoded waits, fragile selectors, test interdependence, God objects, test logic in POM.",
+          "objective": "Po ukonczeniu tej lekcji bedziesz umial: identyfikowac i naprawiac 5 najczestszych antywzorcow: hardcoded oczekiwania, kruche selektory, zależności między testami, obiekty-bogi, test logic in wzorzec obiektu strony.",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -1970,8 +1970,8 @@ export const allModules: Module[] = [
         "order": 5,
         "prerequisites": [],
         "tags": [
-          "anti-patterns",
-          "hardcoded-waits",
+          "antywzorce",
+          "hardcoded-oczekiwania",
           "fragile-selectors",
           "god-object"
         ],
@@ -1981,8 +1981,8 @@ export const allModules: Module[] = [
   },
   {
     "id": 13,
-    "title": "Performance i Optimization",
-    "description": "Test execution performance, application performance testing, optimization strategies, real-device testing, continuous performance monitoring",
+    "title": "Wydajność i optymalizacja",
+    "description": "Wydajność wykonywania testów, testowanie wydajności aplikacji, strategie optymalizacji, testy na prawdziwych urządzeniach i ciągłe monitorowanie wydajności",
     "duration": "15-18 godzin",
     "level": "advanced",
     "icon": "⚡",
@@ -1992,10 +1992,10 @@ export const allModules: Module[] = [
         "id": "13.1",
         "moduleId": 13,
         "title": "Wydajnosc wykonania testow",
-        "duration": "90 min",
-        "description": "Resource blocking, auth reuse, parallel execution, workers optimization, selector performance, trace strategy, profiling, bottleneck analysis",
+        "duration": "6-8 godz.",
+        "description": "Resource blocking, uwierzytelnianie reuse, parallel execution, workers optimization, selector performance, ślady wykonania strategy, profiling, analiza wąskich gardeł",
         "content": {
-          "objective": "Po ukonczeniu tej lekcji:\n- Eliminujesz zbedne requesty przez resource blocking - 2-3x szybciej\n- Implementujesz auth reuse - logowanie raz, uzywasz w calej suicie\n- Optymalizujesz workers: CI vs lokalnie, fullyParallel\n- Wybierasz najszybsze selektory: CSS/data-testid > XPath (3x roznica)\n- Konfigurujesz trace: retain-on-failure zamiast on\n- Profilujesz testy: identyfikujesz bottle necki i najwolniejsze testy",
+          "objective": "Po ukonczeniu tej lekcji:\n- Eliminujesz zbedne requesty przez resource blocking - 2-3x szybciej\n- Implementujesz uwierzytelnianie reuse - logowanie raz, uzywasz w calej suicie\n- Optymalizujesz workers: CI vs lokalnie, fullyParallel\n- Wybierasz najszybsze selektory: CSS/data-testid > XPath (3x roznica)\n- Konfigurujesz ślady wykonania: retain-on-failure zamiast on\n- Profilujesz testy: identyfikujesz bottle necki i najwolniejsze testy",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -2010,7 +2010,7 @@ export const allModules: Module[] = [
           "performance",
           "parallel",
           "resource-blocking",
-          "auth-reuse",
+          "uwierzytelnianie-reuse",
           "workers",
           "selector-performance",
           "profiling"
@@ -2021,10 +2021,10 @@ export const allModules: Module[] = [
         "id": "13.2",
         "moduleId": 13,
         "title": "Testowanie wydajnosci aplikacji",
-        "duration": "75 min",
-        "description": "Core Web Vitals (LCP, CLS, INP), Lighthouse CI, page load metrics, network/CPU throttling, performance budgets, Navigation Timing API, Slow 3G testing",
+        "duration": "6-8 godz.",
+        "description": "Core Web Vitals (LCP, CLS, INP), Lighthouse CI, metryki ładowania strony, network/CPU throttling, budżety wydajnościowe, Navigation Timing API, Slow 3G testing",
         "content": {
-          "objective": "Po ukonczeniu tej lekcji:\n- Mierzysz Core Web Vitals: LCP < 2.5s, CLS < 0.1, INP < 200ms\n- Integrujesz Lighthouse CI z progami performance/accessibility/seo\n- Mierzysz page load time przez Performance API i navigation timing\n- Testujesz z network throttlingiem: Slow 3G, Fast 3G, 4G\n- Ustawiasz performance budgets: rozmiar strony, liczba requestow, JS size\n- Rozumiesz wplyw wydajnosci na SEO i konwersje",
+          "objective": "Po ukonczeniu tej lekcji:\n- Mierzysz Core Web Vitals: LCP < 2.5s, CLS < 0.1, INP < 200ms\n- Integrujesz Lighthouse CI z progami performance/accessibility/seo\n- Mierzysz page load time przez Performance API i navigation timing\n- Testujesz z network throttlingiem: Slow 3G, Fast 3G, 4G\n- Ustawiasz budżety wydajnościowe: rozmiar strony, liczba requestow, JS size\n- Rozumiesz wplyw wydajnosci na SEO i konwersje",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -2051,10 +2051,10 @@ export const allModules: Module[] = [
         "id": "13.3",
         "moduleId": 13,
         "title": "Strategie optymalizacji",
-        "duration": "75 min",
-        "description": "Measure-first principle, HTTP caching, browser pool, batching, lazy initialization, trade-off analysis, profiling tools, continuous optimization, ROI-driven approach",
+        "duration": "6-8 godz.",
+        "description": "Najpierw pomiar principle, HTTP caching, pula przeglądarek, batching, leniwa inicjalizacja, analiza kompromisów, narzędzia profilowania, continuous optimization, ROI-driven approach",
         "content": {
-          "objective": "Po ukonczeniu tej lekcji:\n- Stosujesz zasade measure-first: profiluj zanim optymalizujesz\n- Implementujesz HTTP response caching dla powtarzalnych API calls\n- Tworzysz Browser Pool by uniknac restartow przegladarki\n- Uzywasz Promise.all batching zamiast sekwencyjnych requestow\n- Stosujesz lazy initialization dla ciezkich zasobow\n- Analizujesz trade-offy: kazda optymalizacja ma zysk I koszt\n- Masz proces continuous optimization w CI",
+          "objective": "Po ukonczeniu tej lekcji:\n- Stosujesz zasade measure-first: profiluj zanim optymalizujesz\n- Implementujesz HTTP response caching dla powtarzalnych API calls\n- Tworzysz Browser Pool by uniknac restartow przegladarki\n- Uzywasz Promise.all batching zamiast sekwencyjnych requestow\n- Stosujesz leniwa inicjalizacja dla ciezkich zasobow\n- Analizujesz trade-offy: kazda optymalizacja ma zysk I koszt\n- Masz proces continuous optimization w CI",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -2081,8 +2081,8 @@ export const allModules: Module[] = [
         "id": "13.4",
         "moduleId": 13,
         "title": "Testy na rzeczywistych urzadzeniach i testy mobilne",
-        "duration": "90 min",
-        "description": "BrowserStack, SauceLabs, real device testing, device emulation, viewport testing, network throttling, offline mode, locale/timezone/geolocation testing, mobile strategy",
+        "duration": "6-8 godz.",
+        "description": "BrowserStack, SauceLabs, testy na prawdziwych urządzeniach, emulacja urządzeń, viewport testing, network throttling, tryb offline, locale/timezone/geolocation testing, mobile strategy",
         "content": {
           "objective": "Po ukonczeniu tej lekcji:\n- Rozumiesz roznice miedzy emulacja a testami na realnych urzadzeniach\n- Konfigurujesz BrowserStack i SauceLabs dla testow Playwright\n- Uzywasz wbudowanej emulacji urzadzen (devices, viewport, locale, timezone)\n- Testujesz tryb offline i wolne polaczenia sieciowe\n- Testujesz wiele jezykow/lokalizacji jednoczesnie\n- Masz strategie: emulacja jako baza, real device dla krytycznych sciezek",
           "theory": "",
@@ -2111,11 +2111,11 @@ export const allModules: Module[] = [
       {
         "id": "13.5",
         "moduleId": 13,
-        "title": "Monitorowanie wydajnosci i Continuous Performance",
-        "duration": "90 min",
-        "description": "Prometheus, Grafana, performance regression detection, CI performance budgets, alerting, long-term tracking, Pushgateway, baseline comparison, PostgreSQL metrics",
+        "title": "Monitorowanie wydajności i ciągła kontrola wydajności",
+        "duration": "6-8 godz.",
+        "description": "Prometheus, Grafana, performance wykrywanie regresji, CI budżety wydajnościowe, alertowanie, długoterminowe śledzenie, Pushgateway, porównanie z baseline, PostgreSQL metrics",
         "content": {
-          "objective": "Po ukonczeniu tej lekcji:\n- Implementujesz monitoring wydajnosci: Prometheus + Grafana\n- Wykrywasz performance regression automatycznie przez porownanie z baseline\n- Konfigurujesz CI performance budgets z alertami Slack\n- Zapisujesz metryki do bazy czasu dla dlugoterminowych trendow\n- Masz strategie alertowania: info/warning/critical/emergency\n- Rozumiesz architekture Continuous Performance: mierz -> zapisz -> wizualizuj -> alertuj",
+          "objective": "Po ukonczeniu tej lekcji:\n- Implementujesz monitoring wydajnosci: Prometheus + Grafana\n- Wykrywasz performance regression automatycznie przez porownanie z baseline\n- Konfigurujesz CI budżety wydajnościowe z alertami Slack\n- Zapisujesz metryki do bazy czasu dla dlugoterminowych trendow\n- Masz strategie alertowania: info/warning/critical/emergency\n- Rozumiesz architekture Continuous Performance: mierz -> zapisz -> wizualizuj -> alertuj",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -2131,7 +2131,7 @@ export const allModules: Module[] = [
           "Prometheus",
           "Grafana",
           "regression",
-          "alerting",
+          "alertowanie",
           "baseline",
           "continuous-performance",
           "metrics"
@@ -2142,8 +2142,8 @@ export const allModules: Module[] = [
   },
   {
     "id": 14,
-    "title": "Security i Accessibility Testing",
-    "description": "OWASP Top 10 security testing, WCAG accessibility testing, penetration testing basics, compliance testing (GDPR, PCI DSS)",
+    "title": "Testowanie bezpieczeństwa i dostępności",
+    "description": "OWASP Top 10, testowanie dostępności WCAG, podstawy testów penetracyjnych i testowanie zgodności (RODO/GDPR, PCI DSS)",
     "duration": "18-22 godzin",
     "level": "advanced",
     "icon": "🛡️",
@@ -2152,11 +2152,11 @@ export const allModules: Module[] = [
       {
         "id": "14.1",
         "moduleId": 14,
-        "title": "Security Testing Fundamentals",
-        "duration": "120 min",
-        "description": "OWASP Top 10, XSS, CSRF, SQLi, auth, security headers, cookies, CORS, dependency audit",
+        "title": "Podstawy testowania bezpieczeństwa",
+        "duration": "6-8 godz.",
+        "description": "OWASP Top 10, XSS, CSRF, SQLi, uwierzytelnianie, bezpieczeństwo nagłóweks, ciasteczka, CORS, dependency audit",
         "content": {
-          "objective": "Po lekcji: testujesz authentication, authorization, security headers, cookies, CSRF, XSS, SQL injection, CORS, dependency audit.",
+          "objective": "Po lekcji: testujesz uwierzytelnianieentication, uwierzytelnianieorization, bezpieczeństwo nagłóweks, ciasteczka, CSRF, XSS, SQL injection, CORS, dependency audit.",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -2168,13 +2168,13 @@ export const allModules: Module[] = [
         "order": 1,
         "prerequisites": [],
         "tags": [
-          "security",
+          "bezpieczeństwo",
           "OWASP",
           "XSS",
           "CSRF",
           "SQL-injection",
-          "auth",
-          "headers",
+          "uwierzytelnianie",
+          "nagłóweks",
           "CORS"
         ],
         "difficulty": "advanced"
@@ -2182,11 +2182,11 @@ export const allModules: Module[] = [
       {
         "id": "14.2",
         "moduleId": 14,
-        "title": "Accessibility Testing Complete",
-        "duration": "120 min",
-        "description": "WCAG 2.2, axe-core, keyboard nav, ARIA, color contrast, semantic HTML, screen readers",
+        "title": "Kompletne testowanie dostępności",
+        "duration": "6-8 godz.",
+        "description": "WCAG 2.2, axe-core, keyboard nav, ARIA, kontrast kolorów, semantyczny HTML, czytniki ekranu",
         "content": {
-          "objective": "Po lekcji: setup axe-core, WCAG compliance, keyboard navigation, ARIA, color contrast, screen reader testing.",
+          "objective": "Po lekcji: setup axe-core, WCAG compliance, nawigacja klawiaturą, ARIA, kontrast kolorów, screen reader testing.",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -2210,11 +2210,11 @@ export const allModules: Module[] = [
       {
         "id": "14.3",
         "moduleId": 14,
-        "title": "Visual Regression Testing",
-        "duration": "90 min",
-        "description": "toHaveScreenshot, baseline, masking, cross-browser, Percy, Storybook, responsive",
+        "title": "Testy regresji wizualnej",
+        "duration": "6-8 godz.",
+        "description": "toHaveScreenshot, baseline, maskowanie, wieloprzeglądarkowe, Percy, Storybook, responsive",
         "content": {
-          "objective": "Po lekcji: toHaveScreenshot, baseline management, masking, cross-browser, Percy, responsive visual, CI.",
+          "objective": "Po lekcji: toHaveScreenshot, baseline management, maskowanie, wieloprzeglądarkowe, Percy, responsive testy wizualne, CI.",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -2226,12 +2226,12 @@ export const allModules: Module[] = [
         "order": 3,
         "prerequisites": [],
         "tags": [
-          "visual-testing",
+          "testy wizualne-testing",
           "screenshot",
           "baseline",
           "mask",
           "Percy",
-          "cross-browser",
+          "wieloprzeglądarkowe",
           "responsive"
         ],
         "difficulty": "advanced"
@@ -2240,10 +2240,10 @@ export const allModules: Module[] = [
         "id": "14.4",
         "moduleId": 14,
         "title": "Podstawy testow penetracyjnych",
-        "duration": "90 min",
-        "description": "OWASP ZAP integration, SQL injection testing, XSS detection, security headers, authentication bypass, rate limiting, JWT storage security",
+        "duration": "6-8 godz.",
+        "description": "OWASP ZAP integration, testowanie SQL injection, wykrywanie XSS, bezpieczeństwo nagłóweks, uwierzytelnianieentication bypass, rate limiting, przechowywanie JWT bezpieczeństwo",
         "content": {
-          "objective": "Po ukonczeniu tej lekcji:\n- Integrujesz OWASP ZAP z Playwright do automatycznego skanowania\n- Testujesz podstawowe wektory SQL Injection na formularzach\n- Wykrywasz XSS (reflected i stored) przez page.on(\\\"dialog\\\")\n- Sprawdzasz security headers: CSP, HSTS, X-Frame-Options\n- Testujesz rate limiting i brute force protection\n- Weryfikujesz bezpieczne przechowywanie tokenow (httpOnly cookie)",
+          "objective": "Po ukonczeniu tej lekcji:\n- Integrujesz OWASP ZAP z Playwright do automatycznego skanowania\n- Testujesz podstawowe wektory SQL Injection na formularzach\n- Wykrywasz XSS (reflected i stored) przez page.on(\\\"dialog\\\")\n- Sprawdzasz bezpieczeństwo nagłóweks: CSP, HSTS, X-Frame-Options\n- Testujesz rate limiting i brute force protection\n- Weryfikujesz bezpieczne przechowywanie tokenow (httpOnly cookie)",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -2259,8 +2259,8 @@ export const allModules: Module[] = [
           "OWASP-ZAP",
           "SQLi",
           "XSS",
-          "security-headers",
-          "authentication",
+          "bezpieczeństwo-nagłóweks",
+          "uwierzytelnianieentication",
           "rate-limiting",
           "JWT"
         ],
@@ -2270,10 +2270,10 @@ export const allModules: Module[] = [
         "id": "14.5",
         "moduleId": 14,
         "title": "Testowanie zgodnosci i compliance",
-        "duration": "90 min",
-        "description": "RODO/GDPR, cookie consent, right to erasure, WCAG 2.1/2.2 accessibility, axe-core, audit trail, data privacy (PII), PCI DSS, HTTPS enforcement",
+        "duration": "6-8 godz.",
+        "description": "RODO/GDPR, zgoda ciasteczka, prawo do usunięcia danych, WCAG 2.1/2.2 accessibility, axe-core, ślad audytowy, data privacy (PII), PCI DSS, wymuszanie HTTPS",
         "content": {
-          "objective": "Po ukonczeniu tej lekcji:\n- Testujesz RODO/GDPR: cookie consent, right to erasure, data access\n- Automatyzujesz testy dostepnosci WCAG 2.1 AA przez axe-core\n- Weryfikujesz audit trail: kazda istotna akcja jest logowana\n- Testujesz data privacy: PII nie wycieka, API nie zwraca nadmiarowych danych\n- Sprawdzasz PCI DSS: dane kart nie trafiaja do logow, platnosci tylko HTTPS\n- Rozumiesz ze compliance to feature - testujesz go jak kazdy inny",
+          "objective": "Po ukonczeniu tej lekcji:\n- Testujesz RODO/GDPR: zgoda ciasteczka, prawo do usunięcia danych, data access\n- Automatyzujesz testy dostepnosci WCAG 2.1 AA przez axe-core\n- Weryfikujesz ślad audytowy: kazda istotna akcja jest logowana\n- Testujesz data privacy: PII nie wycieka, API nie zwraca nadmiarowych danych\n- Sprawdzasz PCI DSS: dane kart nie trafiaja do logow, platnosci tylko HTTPS\n- Rozumiesz ze compliance to feature - testujesz go jak kazdy inny",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -2302,7 +2302,7 @@ export const allModules: Module[] = [
   {
     "id": 15,
     "title": "Real-World Projects",
-    "description": "E-commerce project, SaaS dashboard, complete CI/CD setup, capstone project i certification",
+    "description": "Projekt e-commerce, panel SaaS, pełna konfiguracja CI/CD, projekt końcowy i certyfikacja",
     "duration": "30-40 godzin",
     "level": "expert",
     "icon": "🏆",
@@ -2311,11 +2311,11 @@ export const allModules: Module[] = [
       {
         "id": "15.1",
         "moduleId": 15,
-        "title": "E-commerce Application Testing Project",
-        "duration": "180 min",
-        "description": "Kompletny projekt e-commerce: auth, products, cart, checkout, API, visual, security",
+        "title": "Projekt testowania aplikacji e-commerce",
+        "duration": "6-8 godz.",
+        "description": "Kompletny projekt e-commerce: uwierzytelnianie, produkty, koszyk, checkout, API, testy wizualne, bezpieczeństwo",
         "content": {
-          "objective": "Po lekcji: budujesz kompletny test suite e-commerce: auth, products, cart, checkout, API, visual, security.",
+          "objective": "Po lekcji: budujesz kompletny test suite e-commerce: uwierzytelnianie, produkty, koszyk, checkout, API, testy wizualne, bezpieczeństwo.",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -2330,20 +2330,20 @@ export const allModules: Module[] = [
           "e-commerce",
           "project",
           "checkout",
-          "cart",
-          "products",
-          "auth"
+          "koszyk",
+          "produkty",
+          "uwierzytelnianie"
         ],
         "difficulty": "expert"
       },
       {
         "id": "15.2",
         "moduleId": 15,
-        "title": "SaaS Dashboard Application Testing",
-        "duration": "150 min",
-        "description": "Multi-tenant, subscriptions, RBAC, dashboards, real-time, feature flags, integrations",
+        "title": "Testowanie panelu aplikacji SaaS",
+        "duration": "6-8 godz.",
+        "description": "Multi-tenant, subscriptions, RBAC, dashboardy, w czasie rzeczywistym, flagi funkcji, integracje",
         "content": {
-          "objective": "Po lekcji: testujesz SaaS: multi-tenancy, subscriptions, RBAC, dashboards, real-time, feature flags, integrations.",
+          "objective": "Po lekcji: testujesz SaaS: multi-tenancy, subscriptions, RBAC, dashboardy, w czasie rzeczywistym, flagi funkcji, integracje.",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -2361,18 +2361,18 @@ export const allModules: Module[] = [
           "RBAC",
           "dashboard",
           "feature-flags",
-          "real-time"
+          "w czasie rzeczywistym"
         ],
         "difficulty": "expert"
       },
       {
         "id": "15.3",
         "moduleId": 15,
-        "title": "Complete Project Setup z CI/CD",
-        "duration": "180 min",
-        "description": "Repo setup, CI/CD, quality gates, conventional commits, conventions, documentation",
+        "title": "Pełna konfiguracja projektu z CI/CD",
+        "duration": "6-8 godz.",
+        "description": "konfiguracja repozytorium, CI/CD, bramki jakości, Conventional Commits, conventions, dokumentacja",
         "content": {
-          "objective": "Po lekcji: zakladasz repo, konfigurujesz CI/CD, quality gates, conventional commits, dokumentacje, monitoring.",
+          "objective": "Po lekcji: zakladasz repo, konfigurujesz CI/CD, bramki jakości, Conventional Commits, dokumentacje, monitoring.",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -2388,16 +2388,16 @@ export const allModules: Module[] = [
           "CI/CD",
           "quality-gates",
           "conventional-commits",
-          "documentation"
+          "dokumentacja"
         ],
         "difficulty": "expert"
       },
       {
         "id": "15.4",
         "moduleId": 15,
-        "title": "Capstone Project i Final Assessment",
-        "duration": "240 min",
-        "description": "Capstone project, certification criteria, career paths, continuous learning",
+        "title": "Projekt końcowy i ocena finalna",
+        "duration": "6-8 godz.",
+        "description": "Capstone project, kryteria certyfikacji, ścieżki kariery, ciągła nauka",
         "content": {
           "objective": "Po lekcji: planujesz capstone project, znasz wymagania certyfikacji, rozumiesz sciezki kariery.",
           "theory": "",
@@ -2412,7 +2412,7 @@ export const allModules: Module[] = [
         "prerequisites": [],
         "tags": [
           "capstone",
-          "certification",
+          "certyfikacja",
           "career",
           "assessment"
         ],
@@ -2423,7 +2423,7 @@ export const allModules: Module[] = [
   {
     "id": 16,
     "title": "Zaawansowane Tematy Testerskie",
-    "description": "Docker testing, email testing, WebSocket/SSE, Playwright Component Testing, external integrations, webhooks, file uploads, Circuit Breaker",
+    "description": "testowanie w Dockerze, testowanie poczty elektronicznej, WebSocket/SSE, testowaniem komponentów w Playwright, external integracje, webhooks, upload plików, Circuit Breaker",
     "duration": "18-22 godzin",
     "level": "advanced",
     "icon": "🚀",
@@ -2433,7 +2433,7 @@ export const allModules: Module[] = [
         "id": "16.1",
         "moduleId": 16,
         "title": "Testowanie w Dockerze",
-        "duration": "90 min",
+        "duration": "6-8 godz.",
         "description": "Docker Compose for tests, Playwright Docker image, Testcontainers (PostgreSQL, Redis), tmpfs databases, healthchecks, CI parity, reproducible environments",
         "content": {
           "objective": "Po ukonczeniu tej lekcji:\n- Tworzysz docker-compose.test.yml z pelnym srodowiskiem testowym\n- Uruchamiasz testy Playwright w kontenerze Docker\n- Uzywasz Testcontainers do programatycznego zarzadzania kontenerami\n- Konfigurujesz tmpfs dla baz danych - 10x szybsze testy\n- Eliminujesz \"u mnie dziala\" przez identyczne srodowiska\n- Rozumiesz kiedy docker-compose a kiedy Testcontainers",
@@ -2461,9 +2461,9 @@ export const allModules: Module[] = [
       {
         "id": "16.2",
         "moduleId": 16,
-        "title": "Testowanie emaili",
-        "duration": "75 min",
-        "description": "MailHog, Mailpit, SMTP testing, activation links, password reset flow, HTML template validation, email content assertions, REST API for emails",
+        "title": "Testowanie poczty elektronicznej",
+        "duration": "6-8 godz.",
+        "description": "MailHog, Mailpit, testowanie SMTP, linki aktywacyjne, reset hasła flow, HTML template validation, email content asercje, REST API for emails",
         "content": {
           "objective": "Po ukonczeniu tej lekcji:\n- Konfigurujesz MailHog/Mailpit jako lokalny serwer SMTP\n- Testujesz czy email zostal wyslany po akcji uzytkownika\n- Sprawdzasz tresc emaila: temat, body, linki, dane osobowe\n- Testujesz pelny flow: rejestracja → email → link aktywacyjny\n- Testujesz reset hasla: zadanie → link → nowe haslo → logowanie\n- Walidujesz szablony HTML: brak placeholderow, poprawna struktura",
           "theory": "",
@@ -2492,10 +2492,10 @@ export const allModules: Module[] = [
         "id": "16.3",
         "moduleId": 16,
         "title": "Testowanie WebSocket i SSE",
-        "duration": "75 min",
-        "description": "WebSocket testing, SSE (Server-Sent Events), CDP monitoring, reconnection testing, multi-user scenarios, real-time communication, page.evaluate WebSocket",
+        "duration": "6-8 godz.",
+        "description": "WebSocket testing, SSE (Server-Sent Events), monitoring CDP, ponowne połączenie testing, scenariusze wielu użytkowników, w czasie rzeczywistym communication, page.evaluate WebSocket",
         "content": {
-          "objective": "Po ukonczeniu tej lekcji:\n- Testujesz WebSocket: polaczenie, wysylanie/odbieranie wiadomosci\n- Monitorujesz WebSocket ramki przez Chrome DevTools Protocol (CDP)\n- Testujesz SSE (Server-Sent Events): notyfikacje, event stream\n- Testujesz reconnection: rozlaczenie → automatyczne ponowne polaczenie\n- Testujesz scenariusze multi-user z wieloma page\n- Rozumiesz ograniczenia Playwright dla WebSocket i jak je omijac",
+          "objective": "Po ukonczeniu tej lekcji:\n- Testujesz WebSocket: polaczenie, wysylanie/odbieranie wiadomosci\n- Monitorujesz WebSocket ramki przez Chrome DevTools Protocol (CDP)\n- Testujesz SSE (Server-Sent Events): notyfikacje, event stream\n- Testujesz ponowne połączenie: rozlaczenie → automatyczne ponowne polaczenie\n- Testujesz scenariusze multi-user z wieloma page\n- Rozumiesz ograniczenia Playwright dla WebSocket i jak je omijac",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -2509,9 +2509,9 @@ export const allModules: Module[] = [
         "tags": [
           "WebSocket",
           "SSE",
-          "real-time",
+          "w czasie rzeczywistym",
           "CDP",
-          "reconnection",
+          "ponowne połączenie",
           "multi-user",
           "chat",
           "notifications"
@@ -2521,11 +2521,11 @@ export const allModules: Module[] = [
       {
         "id": "16.4",
         "moduleId": 16,
-        "title": "Playwright Component Testing",
-        "duration": "75 min",
-        "description": "Component Testing (CT), React/Vue/Svelte components, mount(), visual regression per component, props/state testing, mockowanie API w CT, CT vs E2E vs unit",
+        "title": "testowaniem komponentów w Playwright",
+        "duration": "6-8 godz.",
+        "description": "Testowanie komponentów (CT), React/Vue/Svelte components, mount(), testy wizualne regression per component, props/state testing, mockowanie API w CT, CT vs E2E vs unit",
         "content": {
-          "objective": "Po ukonczeniu tej lekcji:\n- Konfigurujesz Playwright Component Testing dla React/Vue/Svelte\n- Testujesz komponenty w izolacji przez mount()\n- Testujesz rozne propsy, stany i warianty komponentu\n- Robisz screenshoty pojedynczych komponentow (visual regression)\n- Mockujesz API w CT przez page.route()\n- Rozumiesz kiedy CT, kiedy E2E, kiedy unit test",
+          "objective": "Po ukonczeniu tej lekcji:\n- Konfigurujesz testowaniem komponentów w Playwright dla React/Vue/Svelte\n- Testujesz komponenty w izolacji przez mount()\n- Testujesz rozne propsy, stany i warianty komponentu\n- Robisz screenshoty pojedynczych komponentow (testy wizualne regression)\n- Mockujesz API w CT przez page.route()\n- Rozumiesz kiedy CT, kiedy E2E, kiedy unit test",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -2543,7 +2543,7 @@ export const allModules: Module[] = [
           "Vue",
           "Svelte",
           "mount",
-          "visual-regression",
+          "testy wizualne-regression",
           "component-isolation"
         ],
         "difficulty": "advanced"
@@ -2552,10 +2552,10 @@ export const allModules: Module[] = [
         "id": "16.5",
         "moduleId": 16,
         "title": "Testowanie integracji zewnetrznych",
-        "duration": "90 min",
-        "description": "Webhooks testing, file upload (single/multiple/drag-drop), payment integration (Stripe), maps, SMS (Twilio), Circuit Breaker, fallback UI, chaos testing",
+        "duration": "6-8 godz.",
+        "description": "Webhooks testing, file upload (single/multiple/drag-drop), integracje płatności (Stripe), maps, SMS (Twilio), Circuit Breaker, zapasowy interfejsu użytkownika, chaos testing",
         "content": {
-          "objective": "Po ukonczeniu tej lekcji:\n- Testujesz webhooki: symulacja payloadu, weryfikacja sygnatur, sprawdzanie efektu\n- Testujesz upload plikow: pojedynczy, wielokrotny, drag & drop, walidacja typow\n- Mockujesz integracje platnosci (Stripe), mapy, SMS (Twilio)\n- Testujesz Circuit Breaker: awaria zewnetrznego API → fallback UI\n- Masz strategie: mock (szybko), sandbox (realistycznie), chaos (odpornosc)",
+          "objective": "Po ukonczeniu tej lekcji:\n- Testujesz webhooki: symulacja payloadu, weryfikacja sygnatur, sprawdzanie efektu\n- Testujesz upload plikow: pojedynczy, wielokrotny, drag & drop, walidacja typow\n- Mockujesz integracje platnosci (Stripe), mapy, SMS (Twilio)\n- Testujesz Circuit Breaker: awaria zewnetrznego API → zapasowy interfejsu użytkownika\n- Masz strategie: mock (szybko), sandbox (realistycznie), chaos (odpornosc)",
           "theory": "",
           "codeExamples": [],
           "exercises": [],
@@ -2584,7 +2584,7 @@ export const allModules: Module[] = [
   {
     "id": 17,
     "title": "Fundamenty QA i strategia testowania",
-    "description": "Teoria jakości, piramida testów, techniki projektowania przypadków, risk-based testing, exploratory testing i bug reporting",
+    "description": "Teoria jakości, piramida testów, techniki projektowania przypadków, testowanie oparte na ryzyku, testowanie eksploracyjne i raportowanie błędów",
     "duration": "14-18 godzin",
     "level": "beginner",
     "icon": "🧭",
@@ -2594,7 +2594,7 @@ export const allModules: Module[] = [
         "id": "17.1",
         "moduleId": 17,
         "title": "Rola testera i strategia jakości",
-        "duration": "60 min",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -2615,7 +2615,7 @@ export const allModules: Module[] = [
         "id": "17.2",
         "moduleId": 17,
         "title": "Rodzaje testów i piramida testów",
-        "duration": "60 min",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -2636,7 +2636,7 @@ export const allModules: Module[] = [
         "id": "17.3",
         "moduleId": 17,
         "title": "Techniki projektowania testów",
-        "duration": "60 min",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -2656,8 +2656,8 @@ export const allModules: Module[] = [
       {
         "id": "17.4",
         "moduleId": 17,
-        "title": "Exploratory testing i bug reporting",
-        "duration": "60 min",
+        "title": "Testowanie eksploracyjne i raportowanie błędów",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -2679,7 +2679,7 @@ export const allModules: Module[] = [
   {
     "id": 18,
     "title": "TypeScript, Node.js i Git dla testerów",
-    "description": "Praktyczne podstawy języka, runtime, npm, debugowania oraz pracy w repozytorium",
+    "description": "Praktyczne podstawy języka, środowisko uruchomieniowe, npm, debugowania oraz pracy w repozytorium",
     "duration": "18-24 godzin",
     "level": "beginner",
     "icon": "🧑‍💻",
@@ -2688,8 +2688,8 @@ export const allModules: Module[] = [
       {
         "id": "18.1",
         "moduleId": 18,
-        "title": "TypeScript essentials dla automatyzacji",
-        "duration": "60 min",
+        "title": "Podstawy TypeScript dla automatyzacji",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -2709,8 +2709,8 @@ export const allModules: Module[] = [
       {
         "id": "18.2",
         "moduleId": 18,
-        "title": "Async/await, Promise i obsługa błędów",
-        "duration": "60 min",
+        "title": "Async/await, obietnice i obsługa błędów",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -2731,7 +2731,7 @@ export const allModules: Module[] = [
         "id": "18.3",
         "moduleId": 18,
         "title": "Node.js, npm i struktura projektu testowego",
-        "duration": "60 min",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -2751,8 +2751,8 @@ export const allModules: Module[] = [
       {
         "id": "18.4",
         "moduleId": 18,
-        "title": "Git workflow testera",
-        "duration": "60 min",
+        "title": "Przepływ pracy testera w Git",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -2773,8 +2773,8 @@ export const allModules: Module[] = [
   },
   {
     "id": 19,
-    "title": "Unit, integration i component testing",
-    "description": "Testy niższych poziomów: Vitest/Jest, mocki, React Testing Library, backend integration i dobór poziomu testu",
+    "title": "Testy jednostkowe, integracyjne i komponentowe",
+    "description": "Testy niższych poziomów: Vitest/Jest, mocki, React Testing Library, integracje backendowe i dobór poziomu testu",
     "duration": "16-22 godzin",
     "level": "intermediate",
     "icon": "🧪",
@@ -2783,8 +2783,8 @@ export const allModules: Module[] = [
       {
         "id": "19.1",
         "moduleId": 19,
-        "title": "Vitest/Jest fundamentals",
-        "duration": "60 min",
+        "title": "Podstawy Vitest i Jest",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -2804,8 +2804,8 @@ export const allModules: Module[] = [
       {
         "id": "19.2",
         "moduleId": 19,
-        "title": "Mocki, stuby, fakes i spies",
-        "duration": "60 min",
+        "title": "Mocki, stuby, obiekty pozorne i szpiedzy",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -2825,8 +2825,8 @@ export const allModules: Module[] = [
       {
         "id": "19.3",
         "moduleId": 19,
-        "title": "React Testing Library i component testing",
-        "duration": "60 min",
+        "title": "React Testing Library i testowanie komponentów",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -2846,8 +2846,8 @@ export const allModules: Module[] = [
       {
         "id": "19.4",
         "moduleId": 19,
-        "title": "Backend integration testing",
-        "duration": "60 min",
+        "title": "Testy integracyjne backendu",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -2869,7 +2869,7 @@ export const allModules: Module[] = [
   {
     "id": 20,
     "title": "SQL i bazy danych dla testerów",
-    "description": "SQL, schematy, transakcje, migracje, seedowanie, cleanup i weryfikacja danych po UI/API",
+    "description": "SQL, schematy, transakcje, migracje, seedowanie, sprzątanie danych i weryfikacja danych po interfejsu użytkownika/API",
     "duration": "16-20 godzin",
     "level": "intermediate",
     "icon": "🗄️",
@@ -2878,8 +2878,8 @@ export const allModules: Module[] = [
       {
         "id": "20.1",
         "moduleId": 20,
-        "title": "SQL essentials",
-        "duration": "60 min",
+        "title": "Podstawy SQL",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -2899,8 +2899,8 @@ export const allModules: Module[] = [
       {
         "id": "20.2",
         "moduleId": 20,
-        "title": "Relacje, constraints i indeksy",
-        "duration": "60 min",
+        "title": "Relacje, ograniczenia i indeksy",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -2920,8 +2920,8 @@ export const allModules: Module[] = [
       {
         "id": "20.3",
         "moduleId": 20,
-        "title": "Transakcje, izolacja i race conditions",
-        "duration": "60 min",
+        "title": "Transakcje, izolacja i warunki wyścigu",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -2941,8 +2941,8 @@ export const allModules: Module[] = [
       {
         "id": "20.4",
         "moduleId": 20,
-        "title": "Migracje, seedowanie i cleanup",
-        "duration": "60 min",
+        "title": "Migracje, seedowanie i sprzątanie danych",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -2963,8 +2963,8 @@ export const allModules: Module[] = [
   },
   {
     "id": 21,
-    "title": "Contract testing i governance API",
-    "description": "OpenAPI, Pact, consumer-driven contracts, wersjonowanie, breaking changes i kontrakty w CI/CD",
+    "title": "Testy kontraktowe i zarządzanie API",
+    "description": "OpenAPI, Pact, kontrakty sterowane przez konsumenta, wersjonowanie, zmiany niekompatybilne i kontrakty w CI/CD",
     "duration": "14-18 godzin",
     "level": "advanced",
     "icon": "📜",
@@ -2974,7 +2974,7 @@ export const allModules: Module[] = [
         "id": "21.1",
         "moduleId": 21,
         "title": "OpenAPI jako kontrakt",
-        "duration": "60 min",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -2994,8 +2994,8 @@ export const allModules: Module[] = [
       {
         "id": "21.2",
         "moduleId": 21,
-        "title": "Consumer-driven contract testing z Pact",
-        "duration": "60 min",
+        "title": "Testy kontraktowe sterowane przez konsumenta z Pact",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3015,8 +3015,8 @@ export const allModules: Module[] = [
       {
         "id": "21.3",
         "moduleId": 21,
-        "title": "Wersjonowanie API i backward compatibility",
-        "duration": "60 min",
+        "title": "Wersjonowanie API i kompatybilność wsteczna",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3036,8 +3036,8 @@ export const allModules: Module[] = [
       {
         "id": "21.4",
         "moduleId": 21,
-        "title": "Contract tests w CI/CD",
-        "duration": "60 min",
+        "title": "Testy kontraktowe w CI/CD",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3059,7 +3059,7 @@ export const allModules: Module[] = [
   {
     "id": 22,
     "title": "Mikroserwisy i systemy asynchroniczne",
-    "description": "Event-driven testing, kolejki, webhooki, retry, idempotency, eventual consistency i service virtualization",
+    "description": "testowanie event-driven, kolejki, webhooki, ponowienia, idempotencja, spójność ostateczna i wirtualizacja usług",
     "duration": "18-24 godzin",
     "level": "advanced",
     "icon": "🕸️",
@@ -3069,7 +3069,7 @@ export const allModules: Module[] = [
         "id": "22.1",
         "moduleId": 22,
         "title": "Architektura mikroserwisowa dla testerów",
-        "duration": "60 min",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3089,8 +3089,8 @@ export const allModules: Module[] = [
       {
         "id": "22.2",
         "moduleId": 22,
-        "title": "Testowanie kolejek i eventów",
-        "duration": "60 min",
+        "title": "Testowanie kolejek i zdarzeń",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3110,8 +3110,8 @@ export const allModules: Module[] = [
       {
         "id": "22.3",
         "moduleId": 22,
-        "title": "Webhooki, retry i idempotency",
-        "duration": "60 min",
+        "title": "Webhooki, ponowienia i idempotencja",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3131,8 +3131,8 @@ export const allModules: Module[] = [
       {
         "id": "22.4",
         "moduleId": 22,
-        "title": "Eventual consistency i procesy biznesowe",
-        "duration": "60 min",
+        "title": "Spójność ostateczna i procesy biznesowe",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3153,8 +3153,8 @@ export const allModules: Module[] = [
   },
   {
     "id": 23,
-    "title": "Observability i diagnostyka systemów",
-    "description": "Logi, metryki, trace, OpenTelemetry, correlation ID, Grafana, Prometheus, SLO i diagnoza incydentów",
+    "title": "Obserwowalność i diagnostyka systemów",
+    "description": "Logi, metryki, ślady wykonania, OpenTelemetry, identyfikator korelacji, Grafana, Prometheus, SLO i diagnoza incydentów",
     "duration": "14-20 godzin",
     "level": "advanced",
     "icon": "🔭",
@@ -3163,8 +3163,8 @@ export const allModules: Module[] = [
       {
         "id": "23.1",
         "moduleId": 23,
-        "title": "Logi, metryki i trace",
-        "duration": "60 min",
+        "title": "Logi, metryki i ślady wykonania",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3184,8 +3184,8 @@ export const allModules: Module[] = [
       {
         "id": "23.2",
         "moduleId": 23,
-        "title": "Correlation ID w testach",
-        "duration": "60 min",
+        "title": "Identyfikator korelacji w testach",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3206,7 +3206,7 @@ export const allModules: Module[] = [
         "id": "23.3",
         "moduleId": 23,
         "title": "Grafana, Prometheus, Loki i Kibana",
-        "duration": "60 min",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3227,7 +3227,7 @@ export const allModules: Module[] = [
         "id": "23.4",
         "moduleId": 23,
         "title": "SLO, SLA, SLI i testowanie odporności",
-        "duration": "60 min",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3248,8 +3248,8 @@ export const allModules: Module[] = [
   },
   {
     "id": 24,
-    "title": "Performance testing z k6 i JMeter",
-    "description": "Load, stress, spike, soak, k6, JMeter, percentyle, thresholds, bottleneck analysis i performance budgets",
+    "title": "Testowanie wydajności z k6 i JMeter",
+    "description": "Load, stress, spike, soak, k6, JMeter, percentyle, progi jakości, analiza wąskich gardeł i budżety wydajnościowe",
     "duration": "18-24 godzin",
     "level": "advanced",
     "icon": "⚡",
@@ -3258,8 +3258,8 @@ export const allModules: Module[] = [
       {
         "id": "24.1",
         "moduleId": 24,
-        "title": "Load, stress, spike i soak testing",
-        "duration": "60 min",
+        "title": "Testy obciążenia, przeciążenia, skoków ruchu i długotrwałej pracy",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3279,8 +3279,8 @@ export const allModules: Module[] = [
       {
         "id": "24.2",
         "moduleId": 24,
-        "title": "k6 fundamentals",
-        "duration": "60 min",
+        "title": "Podstawy k6",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3301,7 +3301,7 @@ export const allModules: Module[] = [
         "id": "24.3",
         "moduleId": 24,
         "title": "JMeter i testy protokołów",
-        "duration": "60 min",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3321,8 +3321,8 @@ export const allModules: Module[] = [
       {
         "id": "24.4",
         "moduleId": 24,
-        "title": "Analiza bottlenecków i performance budget",
-        "duration": "60 min",
+        "title": "Analiza wąskich gardeł i budżet wydajności",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3343,8 +3343,8 @@ export const allModules: Module[] = [
   },
   {
     "id": 25,
-    "title": "DevOps essentials i środowiska testowe",
-    "description": "Linux, bash, networking, Docker Compose, Kubernetes basics, secrets, feature flags i ephemeral environments",
+    "title": "Podstawy DevOps i środowiska testowe",
+    "description": "Linux, bash, networking, Docker Compose, podstawy Kubernetes, sekrety, flagi funkcji i środowiska efemeryczne",
     "duration": "16-22 godzin",
     "level": "intermediate",
     "icon": "🛠️",
@@ -3353,8 +3353,8 @@ export const allModules: Module[] = [
       {
         "id": "25.1",
         "moduleId": 25,
-        "title": "Linux CLI i bash dla testerów",
-        "duration": "60 min",
+        "title": "Wiersz poleceń Linuksa i bash dla testerów",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3374,8 +3374,8 @@ export const allModules: Module[] = [
       {
         "id": "25.2",
         "moduleId": 25,
-        "title": "Networking basics",
-        "duration": "60 min",
+        "title": "Podstawy sieci",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3396,7 +3396,7 @@ export const allModules: Module[] = [
         "id": "25.3",
         "moduleId": 25,
         "title": "Docker Compose dla środowisk testowych",
-        "duration": "60 min",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3416,8 +3416,8 @@ export const allModules: Module[] = [
       {
         "id": "25.4",
         "moduleId": 25,
-        "title": "Kubernetes, secrets i feature flags",
-        "duration": "60 min",
+        "title": "Kubernetes, sekrety i flagi funkcji",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3438,8 +3438,8 @@ export const allModules: Module[] = [
   },
   {
     "id": 26,
-    "title": "Mobile testing",
-    "description": "Mobile web, PWA, native/hybrid, Appium, device farms, permissions, gestures, deep links i offline mode",
+    "title": "Testowanie mobilne",
+    "description": "Mobile web, PWA, aplikacje natywne i hybrydowe, Appium, farmy urządzeń, uprawnienia, gesty, deep linki i tryb offline",
     "duration": "14-20 godzin",
     "level": "advanced",
     "icon": "📱",
@@ -3448,8 +3448,8 @@ export const allModules: Module[] = [
       {
         "id": "26.1",
         "moduleId": 26,
-        "title": "Mobile web vs native vs hybrid",
-        "duration": "60 min",
+        "title": "Aplikacje mobilne webowe, natywne i hybrydowe",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3469,8 +3469,8 @@ export const allModules: Module[] = [
       {
         "id": "26.2",
         "moduleId": 26,
-        "title": "Appium fundamentals",
-        "duration": "60 min",
+        "title": "Podstawy Appium",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3490,8 +3490,8 @@ export const allModules: Module[] = [
       {
         "id": "26.3",
         "moduleId": 26,
-        "title": "Emulatory, real devices i device farms",
-        "duration": "60 min",
+        "title": "Emulatory, prawdziwe urządzenia i farmy urządzeń",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3511,8 +3511,8 @@ export const allModules: Module[] = [
       {
         "id": "26.4",
         "moduleId": 26,
-        "title": "Permissions, deep links i offline mode",
-        "duration": "60 min",
+        "title": "Uprawnienia, linki głębokie i tryb offline",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3533,8 +3533,8 @@ export const allModules: Module[] = [
   },
   {
     "id": 27,
-    "title": "AI-assisted testing",
-    "description": "AI do analizy wymagań, generowania test cases, danych, debugowania, review kodu i zarządzania ryzykami prywatności",
+    "title": "Testowanie wspierane przez sztuczną inteligencję",
+    "description": "AI do analizy wymagań, generowania przypadków testowych, danych, debugowania, przeglądu kodu i zarządzania ryzykami prywatności",
     "duration": "10-14 godzin",
     "level": "intermediate",
     "icon": "🤖",
@@ -3543,8 +3543,8 @@ export const allModules: Module[] = [
       {
         "id": "27.1",
         "moduleId": 27,
-        "title": "AI do analizy wymagań i ryzyk",
-        "duration": "60 min",
+        "title": "Sztuczna inteligencja w analizie wymagań i ryzyk",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3564,8 +3564,8 @@ export const allModules: Module[] = [
       {
         "id": "27.2",
         "moduleId": 27,
-        "title": "Generowanie test cases i danych testowych",
-        "duration": "60 min",
+        "title": "Generowanie przypadków testowych i danych testowych",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3585,8 +3585,8 @@ export const allModules: Module[] = [
       {
         "id": "27.3",
         "moduleId": 27,
-        "title": "AI-assisted debugging i analiza logów",
-        "duration": "60 min",
+        "title": "Debugowanie wspierane przez sztuczną inteligencję i analiza logów",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3606,8 +3606,8 @@ export const allModules: Module[] = [
       {
         "id": "27.4",
         "moduleId": 27,
-        "title": "Ryzyka AI: prywatność, halucynacje i governance",
-        "duration": "60 min",
+        "title": "Ryzyka sztucznej inteligencji: prywatność, halucynacje i zarządzanie",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3628,8 +3628,8 @@ export const allModules: Module[] = [
   },
   {
     "id": 28,
-    "title": "Portfolio i egzamin Full Stack Testera",
-    "description": "Projekt końcowy UI+API+DB+CI+observability, matryca kompetencji, zadania rekrutacyjne i portfolio",
+    "title": "Portfolio i egzamin testera full stack",
+    "description": "Projekt końcowy interfejsu użytkownika + API+baza danych+CI+obserwowalności, matryca kompetencji, zadania rekrutacyjne i portfolio",
     "duration": "25-35 godzin",
     "level": "expert",
     "icon": "🎓",
@@ -3638,8 +3638,8 @@ export const allModules: Module[] = [
       {
         "id": "28.1",
         "moduleId": 28,
-        "title": "Matryca kompetencji Full Stack Testera",
-        "duration": "60 min",
+        "title": "Matryca kompetencji testera full stack",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3659,8 +3659,8 @@ export const allModules: Module[] = [
       {
         "id": "28.2",
         "moduleId": 28,
-        "title": "Projekt końcowy: UI + API + DB + CI",
-        "duration": "60 min",
+        "title": "Projekt końcowy: interfejsu użytkownika, API, baza danych i CI",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3680,8 +3680,8 @@ export const allModules: Module[] = [
       {
         "id": "28.3",
         "moduleId": 28,
-        "title": "Zadania rekrutacyjne i live coding",
-        "duration": "60 min",
+        "title": "Zadania rekrutacyjne i programowanie na żywo",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",
@@ -3702,7 +3702,7 @@ export const allModules: Module[] = [
         "id": "28.4",
         "moduleId": 28,
         "title": "GitHub, CV i prezentacja portfolio",
-        "duration": "60 min",
+        "duration": "6-8 godz.",
         "description": "",
         "content": {
           "objective": "",

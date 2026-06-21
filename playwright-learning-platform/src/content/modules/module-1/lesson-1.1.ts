@@ -1,10 +1,11 @@
 import type { Lesson } from '../../../renderer/types';
+import theory1_1 from './lesson-1.1.md?raw';
 
 export const lesson1_1: Lesson = {
   "id": "1.1",
   "moduleId": 1,
   "title": "Czym jest Playwright?",
-  "duration": "90 min",
+  "duration": "6-8 godz.",
   "description": "Historia, architektura, filozofia i ekosystem Playwright oraz jego miejsce w nowoczesnej automatyzacji testów.",
   "order": 1,
   "difficulty": "beginner",
@@ -17,7 +18,7 @@ export const lesson1_1: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji rozumiesz, czym jest Playwright, jakie problemy rozwiązuje, jak różni się od starszych narzędzi automatyzacji i dlaczego jego architektura sprzyja stabilnym testom full stack.",
-    "theory": "# Czym jest Playwright?\n\n## 1. Wprowadzenie\n\nPlaywright jest nowoczesnym narzędziem do automatyzacji przeglądarek i testów end-to-end. Pozwala sterować Chromium, Firefoxem i WebKitem przez spójne API, a jednocześnie dostarcza własny test runner, asercje, raporty, trace viewer, obsługę wielu projektów, urządzeń mobilnych i kontekstów przeglądarki.\n\nNie jest jedynie biblioteką do „klikania po stronie”. Dobrze używany Playwright staje się częścią strategii jakości: sprawdza krytyczne przepływy użytkownika, integruje się z API, pomaga diagnozować awarie i działa w CI jako bramka jakości.\n\n## 2. Problem, który rozwiązuje Playwright\n\nStarsze narzędzia automatyzacji często wymagały ręcznego czekania, kruchej synchronizacji i pracy z niestabilnymi selektorami. Playwright powstał z myślą o tym, aby testy webowe były bardziej deterministyczne. Jego najważniejsze cechy to:\n\n- automatyczne oczekiwanie na elementy i warunki akcji;\n- izolowane konteksty przeglądarki;\n- obsługa wielu silników przeglądarek;\n- wbudowane trace, screenshoty i video;\n- asercje zaprojektowane z myślą o retry;\n- test runner gotowy do pracy równoległej i CI.\n\n## 3. Architektura mentalna\n\nNajważniejsze pojęcia Playwrighta to:\n\n- **browser** — proces przeglądarki;\n- **browser context** — izolowana sesja, przypominająca osobny profil użytkownika;\n- **page** — pojedyncza karta;\n- **locator** — opis elementu, który Playwright rozwiązuje dopiero w momencie akcji;\n- **test** — scenariusz uruchamiany przez runner;\n- **expect** — asercja z inteligentnym oczekiwaniem.\n\nZrozumienie tych pojęć chroni przed wieloma błędami. Na przykład izolacja przez context pozwala testować dwóch użytkowników bez konfliktu cookies, a locator jest stabilniejszy niż jednorazowo znaleziony element.\n\n## 4. Playwright a Selenium i Cypress\n\nNie ma narzędzia najlepszego zawsze. Selenium jest standardem wieloletnim i działa w wielu językach. Cypress oferuje świetne doświadczenie developerskie w aplikacjach frontendowych. Playwright wyróżnia się połączeniem szybkości, izolacji, wieloprzeglądarkowości i narzędzi diagnostycznych. Dla testera full stack szczególnie ważne jest to, że Playwright wygodnie łączy UI, API requesty i pracę w CI.\n\n## 5. Case study: migracja testów logowania\n\nZespół ma test Selenium, który często pada na logowaniu. Przyczyną jest ręczne czekanie na element i współdzielona sesja użytkownika. Po migracji do Playwright test używa `getByRole`, izolowanego contextu i `expect(...).toBeVisible()`. Znika większość losowych timeoutów, a trace pozwala szybko diagnozować realne błędy.\n\n## 6. Kiedy Playwright nie wystarczy?\n\nPlaywright nie zastępuje testów jednostkowych, kontraktowych, wydajnościowych ani bezpieczeństwa. Nie powinien być używany do sprawdzania każdej reguły biznesowej przez UI. Jego naturalne miejsce to krytyczne przepływy użytkownika, testy integrujące wiele warstw oraz scenariusze, w których realizm przeglądarki ma znaczenie.\n\n## 7. Podsumowanie\n\nPlaywright jest narzędziem bardzo silnym, ale jego wartość zależy od sposobu użycia. Stabilne testy wymagają zrozumienia architektury, lokatorów, izolacji, danych i diagnostyki. Ta lekcja jest fundamentem dalszej pracy: nie uczymy się tylko API narzędzia, lecz sposobu myślenia o automatyzacji webowej.\n",
+    "theory": theory1_1,
     "codeExamples": [
       "import { test, expect } from '@playwright/test';\n\ntest('użytkownik widzi stronę główną aplikacji', async ({ page }) => {\n  await page.goto('/');\n  await expect(page.getByRole('main')).toBeVisible();\n});\n",
       "// Izolowane konteksty pozwalają testować dwóch użytkowników.\nconst adminContext = await browser.newContext({ storageState: 'admin.json' });\nconst userContext = await browser.newContext({ storageState: 'user.json' });\n\nconst adminPage = await adminContext.newPage();\nconst userPage = await userContext.newPage();\n"
@@ -137,7 +138,7 @@ export const lesson1_1: Lesson = {
           "Każdy sleep jest bezpieczny"
         ],
         "correctAnswer": 0,
-        "explanation": "Auto-waiting pomaga przy UI, ale nie zastępuje oczekiwania na procesy domenowe."
+        "explanation": "Auto-waiting pomaga przy interfejs użytkownika, ale nie zastępuje oczekiwania na procesy domenowe."
       },
       {
         "id": "q1-1-8",

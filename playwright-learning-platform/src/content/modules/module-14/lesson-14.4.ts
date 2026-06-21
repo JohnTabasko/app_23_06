@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory14_4 from './lesson-14.4.md?raw';
 
 export const lesson14_4: Lesson = {
   "id": "14.4",
   "moduleId": 14,
   "title": "Podstawy testów penetracyjnych",
-  "duration": "120 min",
-  "description": "OWASP ZAP, SQL injection testing, XSS detection, security headers, auth bypass, rate limiting i JWT storage.",
+  "duration": "6-8 godz.",
+  "description": "OWASP ZAP, testowanie SQL injection, wykrywanie XSS, nagłówki bezpieczeństwa, obejście uwierzytelniania, rate limiting i przechowywanie JWT.",
   "order": 4,
   "difficulty": "advanced",
   "tags": [
@@ -16,7 +17,7 @@ export const lesson14_4: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz projektować testy dla obszaru „Podstawy testów penetracyjnych”, łącząc automatyzację z analizą ryzyka, dowodami audytowymi i świadomą interpretacją wyników.",
-    "theory": "# Podstawy testów penetracyjnych\n\n## 1. Pentest mindset\n\nPodstawy testów penetracyjnych polegają na myśleniu jak osoba próbująca nadużyć systemu. Tester automatyzujący nie musi zastępować specjalisty AppSec, ale powinien umieć wykryć oczywiste klasy ryzyka i przygotować aplikację do głębszego audytu.\n\n## 2. OWASP ZAP\n\nZAP może działać jako proxy i aktywny skaner. W CI warto zaczynać od bezpiecznych baseline scanów. Aktywne skanowanie wykonuj na środowiskach przeznaczonych do testów, bo może generować agresywny ruch.\n\n## 3. Injection i XSS\n\nTestuj dane wejściowe, ale rób to odpowiedzialnie. Payloady powinny być bezpieczne dla środowiska testowego. Celem jest wykrycie braku walidacji, kodowania i parametrówzacji zapytań.\n\n## 4. Auth bypass i rate limiting\n\nPróbuj dostępu bez tokena, z tokenem innego użytkownika, do zasobu innego tenant-a. Sprawdzaj limity logowania i resetu hasła, aby ograniczyć brute force.\n\n## 5. Podsumowanie\n\nPodstawy pentestu w pracy QA to nie „hakowanie dla efektu”, lecz systematyczne sprawdzanie klas ryzyka i dostarczanie dowodów do naprawy.\n",
+    "theory": theory14_4,
     "codeExamples": [
       "# OWASP ZAP baseline scan — koncepcyjnie\n docker run -t owasp/zap2docker-stable zap-baseline.py    -t https://staging.example.test    -r zap-report.html\n",
       "const response = await request.get(`/api/orders/${otherTenantOrderId}`, {\n  headers: { Authorization: `Bearer ${userToken}` },\n});\nexpect([403, 404]).toContain(response.status());\n"
@@ -119,7 +120,7 @@ export const lesson14_4: Lesson = {
         "question": "Co jest istotne w GDPR/RODO testing?",
         "options": [
           "Zgody, prawo do usunięcia, minimalizacja danych, audyt i retencja",
-          "Tylko UI banneru",
+          "Tylko interfejs użytkownika banneru",
           "Wyłącznie kolor cookies",
           "Brak logów"
         ],
@@ -153,7 +154,7 @@ export const lesson14_4: Lesson = {
     ],
     "references": [
       {
-        "title": "OWASP Web Security Testing Guide",
+        "title": "OWASP Web Bezpieczeństwo Testing Guide",
         "url": "https://owasp.org/www-project-web-security-testing-guide/",
         "description": "Przewodnik po testowaniu bezpieczeństwa aplikacji webowych."
       },
@@ -181,7 +182,7 @@ export const lesson14_4: Lesson = {
     ],
     "commonMistakes": [
       {
-        "mistake": "Security testing ograniczony do npm audit",
+        "mistake": "Bezpieczeństwo testing ograniczony do npm audit",
         "solution": "Łącz dependency audit z testami auth, authorization, headers, cookies, CORS, XSS i rate limiting."
       },
       {

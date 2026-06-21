@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory10_4 from './lesson-10.4.md?raw';
 
 export const lesson10_4: Lesson = {
   "id": "10.4",
   "moduleId": 10,
   "title": "Integracja z Allure",
-  "duration": "90 min",
-  "description": "Allure setup, annotations, severity, epic, feature, steps, categories, history i hosting raportów.",
+  "duration": "6-8 godz.",
+  "description": "Konfiguracja Allure, adnotacje, severity, epic, feature, kroki, kategorie, historia i hosting raportów.",
   "order": 4,
   "difficulty": "intermediate",
   "tags": [
@@ -16,10 +17,10 @@ export const lesson10_4: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz zaprojektować raportowanie dla tematu „Integracja z Allure” tak, aby wspierało diagnozę, decyzje zespołu i jakość procesu CI/CD.",
-    "theory": "# Integracja z Allure\n\n## 1. Allure jako bogatszy model raportu\n\nAllure pozwala organizować wyniki według epików, feature, stories, severity, ownerów i kroków. Jest szczególnie przydatny, gdy raport ma być czytelny dla wielu ról: testerów, developerów, liderów i product ownerów.\n\n## 2. Annotations\n\nSeverity, owner, epic i feature pomagają filtrować wyniki. Trzeba jednak zachować spójność. Jeśli każdy zespół używa innych nazw feature, raport przestaje być użyteczny.\n\n## 3. Categories\n\nKategorie pozwalają klasyfikować błędy według wzorców: timeout, locator, assertion, API 500, auth. To wspiera analizę trendów i priorytety napraw.\n\n## 4. History\n\nHistoria w Allure pokazuje trendy. Bez zachowania historii raport jest tylko migawką jednego uruchomienia.\n\n## 5. Podsumowanie\n\nAllure ma wartość wtedy, gdy metadane są konsekwentne. Samo zainstalowanie raportu nie poprawia jakości, jeśli testy nie mają dobrej struktury.\n",
+    "theory": theory10_4,
     "codeExamples": [
       "import { test } from '@playwright/test';\nimport * as allure from 'allure-js-commons';\n\ntest('checkout guest purchase', async ({ page }) => {\n  await allure.epic('E-commerce');\n  await allure.feature('Checkout');\n  await allure.severity('critical');\n  await allure.owner('team-checkout');\n});\n",
-      "// categories.json — koncepcyjnie\n[\n  { \"name\": \"Locator issue\", \"matchedStatuses\": [\"failed\"], \"messageRegex\": \".*strict mode.*\" },\n  { \"name\": \"Timeout\", \"matchedStatuses\": [\"failed\"], \"messageRegex\": \".*Timeout.*\" }\n]\n"
+      "// kategorie.json — koncepcyjnie\n[\n  { \"name\": \"Locator issue\", \"matchedStatuses\": [\"failed\"], \"messageRegex\": \".*strict mode.*\" },\n  { \"name\": \"Timeout\", \"matchedStatuses\": [\"failed\"], \"messageRegex\": \".*Timeout.*\" }\n]\n"
     ],
     "exercises": [
       {
@@ -124,7 +125,7 @@ export const lesson10_4: Lesson = {
           "Aby usunąć trace"
         ],
         "correctAnswer": 0,
-        "explanation": "Custom reporter integruje wyniki z narzędziami i procesem organizacji."
+        "explanation": "niestandardowy reporter integruje wyniki z narzędziami i procesem organizacji."
       },
       {
         "id": "q10-4-7",
@@ -177,7 +178,7 @@ export const lesson10_4: Lesson = {
       "Raport ma służyć decyzji: naprawić, zignorować, powtórzyć, eskalować albo wdrożyć.",
       "Inny raport jest potrzebny programiście, inny liderowi technicznemu, a inny biznesowi.",
       "Artefakty z awarii są cenniejsze niż raport sukcesu; dbaj o trace, screenshoty, video i logi.",
-      "Metryki testów bez trendu historycznego szybko tracą kontekst."
+      "Metryki testów bez trendu historiacznego szybko tracą kontekst."
     ],
     "commonMistakes": [
       {

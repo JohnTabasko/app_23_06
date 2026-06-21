@@ -1,10 +1,11 @@
 import type { Lesson } from "../../../renderer/types";
+import theory26_1 from './lesson-26.1.md?raw';
 
 export const lesson26_1: Lesson = {
   "id": "26.1",
   "moduleId": 26,
-  "title": "Mobile web vs native vs hybrid",
-  "duration": "120 min",
+  "title": "Aplikacje mobilne webowe, natywne i hybrydowe",
+  "duration": "6-8 godz.",
   "description": "Różnice między responsive web, PWA, aplikacją natywną i hybrydową oraz ich konsekwencje dla strategii testów.",
   "order": 1,
   "difficulty": "advanced",
@@ -12,22 +13,22 @@ export const lesson26_1: Lesson = {
     "mobile",
     "responsive",
     "pwa",
-    "native",
-    "hybrid",
+    "natywne",
+    "hybrydowe",
     "strategy"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz odróżnić mobile web, PWA, aplikacje native i hybrid, dobrać narzędzia testowe do typu produktu oraz zaprojektować strategię testów mobilnych opartą na ryzyku.",
-    "theory": "# Mobile web vs native vs hybrid\n\n## 1. Mobilność to nie tylko mniejszy ekran\n\nTestowanie mobilne bywa błędnie sprowadzane do sprawdzenia responsywności. Tymczasem urządzenie mobilne jest osobnym środowiskiem: ma ograniczoną baterię, niestabilną sieć, system uprawnień, gesty, sensory, powiadomienia, deep linki i różne wersje systemu operacyjnego. Tester full stack musi rozumieć, jaki typ aplikacji testuje, ponieważ od tego zależy wybór narzędzi i ryzyk.\n\n## 2. Mobile web i responsive web\n\nMobile web to strona działająca w przeglądarce mobilnej. Testujemy layout, viewporty, dotyk, klawiaturę ekranową, wydajność, Core Web Vitals, cookies, CORS i zachowanie w Safari/Chrome. Playwright jest tu bardzo przydatny, szczególnie dla emulacji viewportów i przeglądarek, ale realne urządzenia nadal są ważne.\n\n## 3. PWA\n\nProgressive Web App łączy web z wybranymi możliwościami aplikacji instalowanej: service worker, cache, offline mode, manifest, ikona na ekranie, czasem push notifications. PWA wymaga testów cache, aktualizacji service workera i zachowania offline.\n\n## 4. Native i hybrid\n\nAplikacja native jest budowana dla Androida lub iOS i korzysta z API systemu. Aplikacja hybrid łączy webview z warstwą natywną. Tu Playwright nie wystarczy; często używamy Appium, XCUITest, Espresso, device farm i logów systemowych.\n\n## 5. Strategia testów\n\nNie testujemy wszystkich urządzeń. Projektujemy macierz opartą na danych użytkowników, ryzyku, wersjach OS, rozdzielczościach i krytycznych funkcjach. Inaczej testujemy bankowość mobilną, inaczej katalog treści, a inaczej aplikację kurierską używającą GPS i aparatu.\n\n## 6. Podsumowanie\n\nPierwsze pytanie w mobile testingu brzmi: jaki typ aplikacji testujemy i jakie funkcje urządzenia są częścią ryzyka? Dopiero potem wybieramy Playwright, Appium, testy manualne, device farm albo monitoring produkcyjny.\n",
+    "objective": "Po ukończeniu lekcji potrafisz odróżnić mobile web, PWA, aplikacje natywne i hybrydowe, dobrać narzędzia testowe do typu produktu oraz zaprojektować strategię testów mobilnych opartą na ryzyku.",
+    "theory": theory26_1,
     "codeExamples": [
-      "type MobileAppKind = 'mobile-web' | 'pwa' | 'native' | 'hybrid';\n\ntype MobileRisk = {\n  kind: MobileAppKind;\n  risks: string[];\n  suggestedTools: string[];\n};\n\nconst pwaStrategy: MobileRisk = {\n  kind: 'pwa',\n  risks: ['offline cache', 'service worker update', 'push notifications'],\n  suggestedTools: ['Playwright', 'real device smoke', 'Lighthouse'],\n};\n",
+      "type MobileAppKind = 'mobile-web' | 'pwa' | 'natywne' | 'hybrydowe';\n\ntype MobileRisk = {\n  kind: MobileAppKind;\n  risks: string[];\n  suggestedTools: string[];\n};\n\nconst pwaStrategy: MobileRisk = {\n  kind: 'pwa',\n  risks: ['offline cache', 'service worker update', 'powiadomienia push'],\n  suggestedTools: ['Playwright', 'real device smoke', 'Lighthouse'],\n};\n",
       "# Przykład macierzy minimalnej\n- iPhone, aktualny iOS, Safari\n- Android średniej klasy, aktualny Chrome\n- Android starszy, poprzednia wersja systemu\n- Tablet, orientacja pozioma\n"
     ],
     "exercises": [
       {
         "id": "ex-26-1-1",
         "title": "Macierz urządzeń",
-        "description": "Dla tematu „Mobile web vs native vs hybrid” zaprojektuj minimalną macierz urządzeń, systemów i rozdzielczości opartą na ryzyku."
+        "description": "Dla tematu „Aplikacje mobilne webowe, natywne i hybrydowe” zaprojektuj minimalną macierz urządzeń, systemów i rozdzielczości opartą na ryzyku."
       },
       {
         "id": "ex-26-1-2",
@@ -58,9 +59,9 @@ export const lesson26_1: Lesson = {
     "quiz": [
       {
         "id": "q26-1-1",
-        "question": "Czym różni się mobile web od aplikacji native?",
+        "question": "Czym różni się mobile web od aplikacji natywne?",
         "options": [
-          "Mobile web działa w przeglądarce, native korzysta z API systemu i jest instalowana jako aplikacja",
+          "Mobile web działa w przeglądarce, natywne korzysta z API systemu i jest instalowana jako aplikacja",
           "Niczym",
           "Native zawsze jest stroną HTML",
           "Mobile web nie wymaga sieci"
@@ -130,7 +131,7 @@ export const lesson26_1: Lesson = {
       },
       {
         "id": "q26-1-7",
-        "question": "Co odróżnia dobry test offline mode?",
+        "question": "Co odróżnia dobry test tryb offline?",
         "options": [
           "Jawnie przełącza sieć, sprawdza komunikat i synchronizację po powrocie online",
           "Dodaje sleep",
@@ -142,7 +143,7 @@ export const lesson26_1: Lesson = {
       },
       {
         "id": "q26-1-8",
-        "question": "Najważniejsza zasada lekcji „Mobile web vs native vs hybrid” to:",
+        "question": "Najważniejsza zasada lekcji „Aplikacje mobilne webowe, natywne i hybrydowe” to:",
         "options": [
           "Testy mobilne muszą kontrolować urządzenie, system i stan aplikacji",
           "Wystarczy jeden emulator",
@@ -179,7 +180,7 @@ export const lesson26_1: Lesson = {
       "Macierz urządzeń powinna wynikać z danych użytkowników i ryzyka, nie z listy wszystkich możliwych modeli.",
       "Emulator jest świetny do szybkiej informacji zwrotnej, ale realne urządzenie ujawnia problemy sprzętowe, sieciowe i systemowe.",
       "W testach mobilnych szczególnie dbaj o stan aplikacji: uprawnienia, pamięć, sieć, sesję i dane lokalne.",
-      "Każdy test deep linku, offline mode lub push notification powinien mieć jawny setup i cleanup stanu urządzenia."
+      "Każdy test deep linku, tryb offline lub push notification powinien mieć jawny setup i cleanup stanu urządzenia."
     ],
     "commonMistakes": [
       {
@@ -195,8 +196,8 @@ export const lesson26_1: Lesson = {
         "solution": "Czyść dane aplikacji, resetuj sesję i jawnie ustawiaj warunki początkowe."
       },
       {
-        "mistake": "Mylenie mobile web z native",
-        "solution": "Dobierz narzędzia i strategię do typu aplikacji: RWD/PWA, hybrid albo native."
+        "mistake": "Mylenie mobile web z natywne",
+        "solution": "Dobierz narzędzia i strategię do typu aplikacji: RWD/PWA, hybrydowe albo natywne."
       }
     ]
   }

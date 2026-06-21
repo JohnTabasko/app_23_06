@@ -98,7 +98,7 @@ export const ACHIEVEMENTS = [
   {
     id: 'module-1-complete',
     title: 'Fundamenty zaliczone',
-    description: 'Ukończ Moduł 1: Wprowadzenie i Setup',
+    description: 'Ukończ Moduł 1: Wprowadzenie i konfiguracja',
     icon: '🏗️',
   },
   {
@@ -146,7 +146,7 @@ export const ACHIEVEMENTS = [
   {
     id: 'playground-explorer',
     title: 'Odkrywca',
-    description: 'Uruchom kod w Playground 20 razy',
+    description: 'Uruchom kod na placu zabaw 20 razy',
     icon: '🚀',
   },
 ];

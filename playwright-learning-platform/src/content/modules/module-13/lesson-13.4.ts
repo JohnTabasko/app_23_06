@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory13_4 from './lesson-13.4.md?raw';
 
 export const lesson13_4: Lesson = {
   "id": "13.4",
   "moduleId": 13,
   "title": "Testy na rzeczywistych urządzeniach i testy mobilne",
-  "duration": "105 min",
-  "description": "BrowserStack, SauceLabs, real device testing, device emulation, viewport, throttling, locale/timezone/geolocation.",
+  "duration": "6-8 godz.",
+  "description": "BrowserStack, Sauce Labs, testy na prawdziwych urządzeniach, emulacja urządzeń, viewport, throttling, locale/timezone/geolocation.",
   "order": 4,
   "difficulty": "advanced",
   "tags": [
@@ -16,7 +17,7 @@ export const lesson13_4: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz mierzyć i optymalizować obszar „Testy na rzeczywistych urządzeniach i testy mobilne” z użyciem baseline, metryk, budżetów wydajnościowych i świadomej analizy kompromisów.",
-    "theory": "# Testy na rzeczywistych urządzeniach i testy mobilne\n\n## 1. Wydajność mobilna jest inna\n\nDesktopowy Chrome na laptopie developera nie reprezentuje telefonu użytkownika. Urządzenia mobilne mają słabszy CPU, mniej pamięci, inne przeglądarki, niestabilną sieć i ograniczenia baterii. Testy wydajnościowe muszą uwzględniać te warunki.\n\n## 2. Emulacja i real devices\n\nEmulacja viewportu jest szybka i przydatna, ale nie zastępuje realnego urządzenia. BrowserStack, SauceLabs i podobne platformy pozwalają sprawdzać krytyczne przepływy na rzeczywistych urządzeniach.\n\n## 3. Network throttling\n\nWiele problemów pojawia się dopiero na wolnej sieci. Testuj loading state, skeletony, retry, komunikaty offline i timeouty domenowe.\n\n## 4. Locale, timezone, geolocation\n\nAplikacja może zachowywać się inaczej dla różnych regionów, dat i lokalizacji. To dotyczy cen, walut, podatków, dostępności usług i formatów dat.\n\n## 5. Podsumowanie\n\nMobile performance wymaga realistycznych warunków. Strategia powinna łączyć szybkie emulacje w PR z real devices przed wydaniem.\n",
+    "theory": theory13_4,
     "codeExamples": [
       "import { devices } from '@playwright/test';\n\nexport default defineConfig({\n  projects: [\n    { name: 'mobile-chrome', use: { ...devices['Pixel 7'] } },\n    { name: 'mobile-safari', use: { ...devices['iPhone 14'] } },\n  ],\n});\n",
       "await context.setOffline(true);\nawait page.goto('/catalog');\nawait expect(page.getByText(/brak połączenia/i)).toBeVisible();\n"
@@ -165,7 +166,7 @@ export const lesson13_4: Lesson = {
       {
         "title": "Lighthouse CI",
         "url": "https://github.com/GoogleChrome/lighthouse-ci",
-        "description": "Automatyzacja audytów Lighthouse i performance budgets w CI."
+        "description": "Automatyzacja audytów Lighthouse i budżety wydajnościowe w CI."
       },
       {
         "title": "Prometheus Documentation",

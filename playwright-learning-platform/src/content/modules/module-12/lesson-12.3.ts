@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory12_3 from './lesson-12.3.md?raw';
 
 export const lesson12_3: Lesson = {
   "id": "12.3",
   "moduleId": 12,
   "title": "Jakość kodu i utrzymywalność",
-  "duration": "105 min",
-  "description": "SOLID, ESLint, Prettier, strict mode, refaktoryzacja, metryki kodu i techniki upraszczania testów.",
+  "duration": "6-8 godz.",
+  "description": "SOLID, ESLint, Prettier, tryb strict, refaktoryzacja, metryki kodu i techniki upraszczania testów.",
   "order": 3,
   "difficulty": "advanced",
   "tags": [
@@ -16,7 +17,7 @@ export const lesson12_3: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz zastosować temat „Jakość kodu i utrzymywalność” w sposób świadomy: rozpoznajesz korzyści, ograniczenia, antywzorce i wpływ na utrzymywalność testów.",
-    "theory": "# Jakość kodu i utrzymywalność\n\n## 1. Testy też są kodem\n\nKod testowy starzeje się tak samo jak produkcyjny. Jeśli nie ma lintingu, typów, formatowania i review, framework szybko staje się trudny w utrzymaniu. Zielony test nie wystarczy, jeśli jego zmiana wymaga odwagi i zgadywania.\n\n## 2. Narzędzia jakości\n\nESLint wykrywa błędy stylu i potencjalne problemy. Prettier usuwa spory formatowania. TypeScript strict mode ogranicza niejawne `any`. Husky i lint-staged mogą zatrzymać najprostsze błędy przed commitem.\n\n## 3. Refaktoryzacja\n\nNajczęstsze techniki to extract method, extract class, rename, reduce duplication, introduce builder, split fixture. Refaktor testów powinien zachować sens asercji i poprawić czytelność.\n\n## 4. Metryki\n\nLiczba linii, złożoność cyklomatyczna czy długość pliku nie są celem samym w sobie, ale mogą wskazać miejsca wymagające uwagi. Szczególnie podejrzane są testy z wieloma niezależnymi powodami porażki.\n\n## 5. Podsumowanie\n\nUtrzymywalność jest warunkiem długiego życia suite testowej. Bez niej automatyzacja staje się kosztem, nie wsparciem.\n",
+    "theory": theory12_3,
     "codeExamples": [
       "// Przed refaktorem: test robi setup, akcje, API i cleanup w jednym bloku.\n// Po refaktorze: jawne kroki i helpery o jednej odpowiedzialności.\nawait test.step('Create test user', async () => { user = await usersApi.create(customer()); });\nawait test.step('Perform checkout', async () => { await checkout.buy(product); });\nawait test.step('Assert order', async () => { await expectOrderPaid(orderId); });\n",
       "{\n  \"scripts\": {\n    \"lint\": \"eslint src tests\",\n    \"format\": \"prettier --write .\",\n    \"typecheck\": \"tsc --noEmit\"\n  }\n}\n"
@@ -80,7 +81,7 @@ export const lesson12_3: Lesson = {
       },
       {
         "id": "q12-3-3",
-        "question": "Co jest celem code review testów?",
+        "question": "Co jest celem przegląd kodu testów?",
         "options": [
           "Poprawa jakości informacji, stabilności i utrzymywalności",
           "Szukanie winnych",

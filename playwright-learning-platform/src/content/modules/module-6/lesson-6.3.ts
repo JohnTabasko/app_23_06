@@ -1,11 +1,12 @@
 import type { Lesson } from '../../../renderer/types';
+import theory6_3 from './lesson-6.3.md?raw';
 
 export const lesson6_3: Lesson = {
   "id": "6.3",
   "moduleId": 6,
   "title": "Wzorzec komponentu",
-  "duration": "105 min",
-  "description": "Reusable komponenty UI: modal, tabela, header, paginacja i kompozycja ponad dziedziczenie.",
+  "duration": "6-8 godz.",
+  "description": "Komponenty interfejsu użytkownika wielokrotnego użycia: modal, tabela, nagłówek, paginacja i kompozycja ponad dziedziczenie.",
   "order": 3,
   "difficulty": "intermediate",
   "tags": [
@@ -16,7 +17,7 @@ export const lesson6_3: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz zastosować temat „Wzorzec komponentu” w architekturze testów Playwright, rozumiesz jego zalety, ograniczenia i typowe antywzorce.",
-    "theory": "# Wzorzec komponentu\n\n## 1. Powtarzalne fragmenty UI\n\nWiele aplikacji ma komponenty występujące na wielu stronach: modal, tabela, menu, paginacja, header, toast. Umieszczanie ich metod w każdej stronie prowadzi do duplikacji. Komponent testowy opisuje fragment UI w konkretnym zakresie.\n\n## 2. Kompozycja\n\nStrona może składać się z komponentów. `OrdersPage` może mieć `table`, `filters`, `pagination`. Dzięki temu Page Object strony nie rośnie bez końca.\n\n## 3. Granice komponentu\n\nKomponent powinien znać swój root locator. Wszystkie lokatory wewnętrzne powinny być wyszukiwane względem root. To pozwala użyć kilku instancji tego samego komponentu na stronie.\n\n## 4. Podsumowanie\n\nKomponenty są naturalnym sposobem modelowania nowoczesnych interfejsów. Kompozycja zmniejsza rozmiar klas i poprawia ponowne użycie.\n",
+    "theory": theory6_3,
     "codeExamples": [
       "export class ModalComponent {\n  constructor(private readonly root: Locator) {}\n\n  async confirm() { await this.root.getByRole('button', { name: 'Potwierdź' }).click(); }\n  async cancel() { await this.root.getByRole('button', { name: 'Anuluj' }).click(); }\n  async expectVisible() { await expect(this.root).toBeVisible(); }\n}\n",
       "export class OrdersPage {\n  readonly deleteModal: ModalComponent;\n  constructor(private readonly page: Page) {\n    this.deleteModal = new ModalComponent(page.getByRole('dialog', { name: 'Usuń zamówienie' }));\n  }\n}\n"
@@ -30,7 +31,7 @@ export const lesson6_3: Lesson = {
       {
         "id": "ex-6-3-2",
         "title": "Refaktor testu",
-        "description": "Przepisz test używający surowych lokatorów na test korzystający z POM/komponentów."
+        "description": "Przepisz test używający surowych lokatorów na test korzystający z wzorzec obiektu strony/komponentów."
       },
       {
         "id": "ex-6-3-3",
@@ -40,23 +41,23 @@ export const lesson6_3: Lesson = {
       {
         "id": "ex-6-3-4",
         "title": "Kompozycja",
-        "description": "Wydziel powtarzalny fragment UI do komponentu i użyj go w dwóch stronach."
+        "description": "Wydziel powtarzalny fragment interfejs użytkownika do komponentu i użyj go w dwóch stronach."
       },
       {
         "id": "ex-6-3-5",
         "title": "Fixture",
-        "description": "Dostarcz Page Object przez fixture Playwright i usuń ręczne `new` z testu."
+        "description": "Dostarcz Page Object przez fikstura Playwright i usuń ręczne `new` z testu."
       },
       {
         "id": "ex-6-3-6",
         "title": "Audyt antywzorców",
-        "description": "Wskaż trzy symptomy God Object, tight coupling albo fragile selectors i zaproponuj poprawki."
+        "description": "Wskaż trzy symptomy obiekt-bóg, silne sprzężenie albo kruche selektory i zaproponuj poprawki."
       }
     ],
     "quiz": [
       {
         "id": "q6-3-1",
-        "question": "Po co stosować Page Object Model?",
+        "question": "Po co stosować Wzorzec obiektu strony?",
         "options": [
           "Aby oddzielić intencję testu od szczegółów interfejsu",
           "Aby ukryć wszystkie asercje",
@@ -64,7 +65,7 @@ export const lesson6_3: Lesson = {
           "Aby zastąpić test runner"
         ],
         "correctAnswer": 0,
-        "explanation": "POM zwiększa utrzymywalność, gdy izoluje selektory i akcje strony."
+        "explanation": "wzorzec obiektu strony zwiększa utrzymywalność, gdy izoluje selektory i akcje strony."
       },
       {
         "id": "q6-3-2",
@@ -82,7 +83,7 @@ export const lesson6_3: Lesson = {
         "id": "q6-3-3",
         "question": "Kiedy komponent jest lepszy niż dziedziczenie?",
         "options": [
-          "Gdy ten sam fragment UI występuje na wielu stronach",
+          "Gdy ten sam fragment interfejs użytkownika występuje na wielu stronach",
           "Gdy chcemy ukryć błąd",
           "Nigdy",
           "Tylko w API"
@@ -104,11 +105,11 @@ export const lesson6_3: Lesson = {
       },
       {
         "id": "q6-3-5",
-        "question": "Dlaczego fixtures pasują do POM?",
+        "question": "Dlaczego fiksturas pasują do wzorzec obiektu strony?",
         "options": [
           "Dostarczają gotowe zależności i upraszczają setup testów",
           "Zastępują lokatory",
-          "Usuwają potrzebę Page Objectów",
+          "Usuwają potrzebę obiektów stron",
           "Działają tylko w unit testach"
         ],
         "correctAnswer": 0,
@@ -128,7 +129,7 @@ export const lesson6_3: Lesson = {
       },
       {
         "id": "q6-3-7",
-        "question": "Jak ograniczyć fragile selectors w POM?",
+        "question": "Jak ograniczyć kruche selektory w wzorzec obiektu strony?",
         "options": [
           "Używać getByRole/getByLabel/getByTestId i centralizować lokatory",
           "Używać nth-child wszędzie",
@@ -136,7 +137,7 @@ export const lesson6_3: Lesson = {
           "Nie robić review"
         ],
         "correctAnswer": 0,
-        "explanation": "Stabilne lokatory i enkapsulacja zmniejszają koszt zmian UI."
+        "explanation": "Stabilne lokatory i enkapsulacja zmniejszają koszt zmian interfejs użytkownika."
       },
       {
         "id": "q6-3-8",
@@ -144,18 +145,18 @@ export const lesson6_3: Lesson = {
         "options": [
           "Abstrakcja ma zwiększać czytelność i utrzymywalność, nie ukrywać sens testu",
           "Im więcej klas, tym lepiej",
-          "POM zastępuje strategię testów",
+          "wzorzec obiektu strony zastępuje strategię testów",
           "Każdy test musi być fluent"
         ],
         "correctAnswer": 0,
-        "explanation": "POM jest narzędziem, nie celem samym w sobie."
+        "explanation": "wzorzec obiektu strony jest narzędziem, nie celem samym w sobie."
       }
     ],
     "references": [
       {
-        "title": "Playwright Page Object Models",
+        "title": "Playwright Wzorzec obiektu stronys",
         "url": "https://playwright.dev/docs/pom",
-        "description": "Oficjalny przewodnik po Page Object Model w Playwright."
+        "description": "Oficjalny przewodnik po Wzorzec obiektu strony w Playwright."
       },
       {
         "title": "Martin Fowler - Page Object",
@@ -163,9 +164,9 @@ export const lesson6_3: Lesson = {
         "description": "Klasyczny tekst opisujący sens i granice wzorca Page Object."
       },
       {
-        "title": "Playwright Fixtures",
-        "url": "https://playwright.dev/docs/test-fixtures",
-        "description": "Dokumentacja fixtures i dependency injection w Playwright Test."
+        "title": "Playwright fiksturami",
+        "url": "https://playwright.dev/docs/test-fiksturas",
+        "description": "Dokumentacja fiksturas i dependency injection w Playwright Test."
       },
       {
         "title": "Clean Code TypeScript",
@@ -175,9 +176,9 @@ export const lesson6_3: Lesson = {
     ],
     "tipsAndTricks": [
       "Page Object ma ukrywać szczegóły interfejsu, ale nie sens scenariusza biznesowego.",
-      "Nie wkładaj do POM każdej asercji — akcje, odczyty i oczekiwania domenowe rozdzielaj świadomie.",
+      "Nie wkładaj do wzorzec obiektu strony każdej asercji — akcje, odczyty i oczekiwania domenowe rozdzielaj świadomie.",
       "Kompozycja komponentów często jest lepsza niż głęboka hierarchia dziedziczenia.",
-      "Page Object i fixtures powinny współpracować: fixture dostarcza gotowy kontekst, POM opisuje zachowanie strony."
+      "Page Object i fiksturas powinny współpracować: fikstura dostarcza gotowy kontekst, wzorzec obiektu strony opisuje zachowanie strony."
     ],
     "commonMistakes": [
       {

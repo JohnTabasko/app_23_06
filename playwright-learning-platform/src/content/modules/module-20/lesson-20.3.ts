@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory20_3 from './lesson-20.3.md?raw';
 
 export const lesson20_3: Lesson = {
   "id": "20.3",
   "moduleId": 20,
-  "title": "Transakcje, izolacja i race conditions",
-  "duration": "135 min",
-  "description": "ACID, poziomy izolacji, rollback, deadlocki, concurrent updates, lost update i testowanie spójności procesów równoległych.",
+  "title": "Transakcje, izolacja i warunki wyścigu",
+  "duration": "6-8 godz.",
+  "description": "ACID, poziomy izolacji, rollback, deadlocki, równoległe aktualizacje, utracona aktualizacja i testowanie spójności procesów równoległych.",
   "order": 3,
   "difficulty": "advanced",
   "tags": [
@@ -17,11 +18,11 @@ export const lesson20_3: Lesson = {
     "concurrency"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji rozumiesz podstawy transakcji i izolacji, potrafisz rozpoznać typowe problemy współbieżności oraz zaprojektować testy wykrywające lost update, duplikaty i niespójny stan procesu.",
-    "theory": "# Transakcje, izolacja i race conditions\n\n## 1. Dlaczego współbieżność jest trudna?\n\nAplikacja działa poprawnie dla jednego użytkownika, ale produkcja rzadko jest jednoosobowa. Dwa żądania mogą równocześnie zarezerwować ostatnią sztukę produktu, dwie płatności mogą zostać ponowione, a dwa procesy mogą próbować zmienić ten sam rekord. Współbieżność ujawnia błędy, których nie widać w prostym happy path.\n\n## 2. ACID\n\nTransakcja jest jednostką pracy w bazie. Klasyczne właściwości ACID oznaczają:\n\n- **Atomicity** — całość albo nic;\n- **Consistency** — transakcja prowadzi bazę z jednego poprawnego stanu do drugiego;\n- **Isolation** — równoległe transakcje nie powinny niekontrolowanie sobie przeszkadzać;\n- **Durability** — zatwierdzone dane pozostają zapisane.\n\nTester nie musi być administratorem bazy, ale powinien rozumieć, jakie ryzyka wynikają z naruszenia tych właściwości.\n\n## 3. Poziomy izolacji\n\nBazy oferują różne poziomy izolacji. Niższa izolacja może być szybsza, ale pozwala na zjawiska takie jak dirty read, non-repeatable read czy phantom read. Wyższa izolacja zwiększa bezpieczeństwo, ale może zmniejszać przepustowość i powodować konflikty.\n\nW testach najważniejsze jest zrozumienie, czy wymaganie biznesowe dopuszcza chwilową niespójność. System raportowy może tolerować opóźnienie, ale płatności i stany magazynowe zwykle wymagają silniejszej kontroli.\n\n## 4. Lost update i idempotencja\n\nLost update występuje, gdy dwa procesy odczytują ten sam stan, oba obliczają nową wartość i jeden zapis nadpisuje drugi. Przykład: dwa równoległe żądania zmniejszają stan magazynu z 1 do 0, ale oba kończą się sukcesem.\n\nIdempotencja oznacza, że ponowienie tej samej operacji nie powoduje podwójnego skutku. Jest krytyczna w płatnościach, webhookach i integracjach zewnętrznych.\n\n## 5. Deadlocki\n\nDeadlock pojawia się, gdy dwie transakcje czekają na zasoby zablokowane przez siebie nawzajem. Bazy zwykle wykrywają deadlock i przerywają jedną transakcję, ale aplikacja musi umieć zareagować: ponowić operację, zwrócić czytelny błąd albo zapisać zdarzenie diagnostyczne.\n\n## 6. Jak testować współbieżność?\n\nTesty współbieżności są trudne, bo błędy mogą być probabilistyczne. Pomagają:\n\n- równoległe żądania przez `Promise.all`;\n- powtarzanie scenariusza wiele razy;\n- kontrolowane bariery synchronizacji w testowym środowisku;\n- asercje na końcowy stan bazy;\n- metryki i logi konfliktów.\n\n## 7. Case study: ostatnia sztuka produktu\n\nSklep ma jeden egzemplarz produktu. Dwóch użytkowników próbuje kupić go jednocześnie. Poprawny system powinien dopuścić tylko jedno zamówienie albo jedno potwierdzenie rezerwacji. Test nie powinien sprawdzać wyłącznie statusów HTTP; musi sprawdzić końcowy stan magazynu, liczbę zamówień i ewentualne wpisy odrzuconych rezerwacji.\n\n## 8. Podsumowanie\n\nTransakcje są mechanizmem ochrony spójności, ale nie zwalniają zespołu z projektowania scenariuszy współbieżnych. Full stack tester powinien umieć zapytać: co się stanie, jeśli ta operacja zostanie wykonana dwa razy, równolegle albo po częściowej awarii?\n\n## Pytania kontrolne\n\n1. Co oznacza atomicity?\n2. Czym jest lost update?\n3. Dlaczego idempotencja jest ważna w płatnościach?\n4. Jak testować zakup ostatniej sztuki produktu?\n5. Jakie sygnały diagnostyczne pomagają przy deadlockach?\n",
+    "objective": "Po ukończeniu lekcji rozumiesz podstawy transakcji i izolacji, potrafisz rozpoznać typowe problemy współbieżności oraz zaprojektować testy wykrywające utracona aktualizacja, duplikaty i niespójny stan procesu.",
+    "theory": theory20_3,
     "codeExamples": [
       "import { expect, test } from '@playwright/test';\n\ntest('only one user can reserve the last item', async ({ request }) => {\n  const productId = await createProduct({ stock: 1 });\n\n  const [first, second] = await Promise.all([\n    request.post('/api/reservations', { data: { productId, idempotencyKey: 'r-1' } }),\n    request.post('/api/reservations', { data: { productId, idempotencyKey: 'r-2' } }),\n  ]);\n\n  const statuses = [first.status(), second.status()].sort();\n  expect(statuses).toEqual([201, 409]);\n\n  const stock = await readStockFromDb(productId);\n  expect(stock).toBe(0);\n});\n",
-      "-- Ochrona przed lost update przez warunkowy UPDATE.\nUPDATE products\nSET stock = stock - 1\nWHERE id = :product_id\n  AND stock > 0;\n\n-- Test powinien sprawdzić liczbę zmienionych wierszy.\n"
+      "-- Ochrona przed utracona aktualizacja przez warunkowy UPDATE.\nUPDATE products\nSET stock = stock - 1\nWHERE id = :product_id\n  AND stock > 0;\n\n-- Test powinien sprawdzić liczbę zmienionych wierszy.\n"
     ],
     "exercises": [
       {
@@ -70,7 +71,7 @@ export const lesson20_3: Lesson = {
       },
       {
         "id": "q20-3-2",
-        "question": "Czym jest lost update?",
+        "question": "Czym jest utracona aktualizacja?",
         "options": [
           "Nadpisaniem zmiany przez równoległy zapis",
           "Brakiem CSS",
@@ -145,7 +146,7 @@ export const lesson20_3: Lesson = {
         "question": "Dlaczego poziom izolacji jest kompromisem?",
         "options": [
           "Wpływa na spójność i wydajność",
-          "Dotyczy tylko UI",
+          "Dotyczy tylko interfejs użytkownika",
           "Zastępuje indeksy",
           "Nie wpływa na system"
         ],

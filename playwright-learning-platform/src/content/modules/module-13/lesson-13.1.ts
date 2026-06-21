@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory13_1 from './lesson-13.1.md?raw';
 
 export const lesson13_1: Lesson = {
   "id": "13.1",
   "moduleId": 13,
   "title": "Wydajność wykonania testów",
-  "duration": "105 min",
-  "description": "Resource blocking, reuse auth, parallel execution, workers, selector performance, trace strategy, profiling i bottleneck analysis.",
+  "duration": "6-8 godz.",
+  "description": "Blokowanie zasobów, ponowne użycie uwierzytelnienia, wykonanie równoległe, workery, wydajność selektorów, strategia trace, profilowanie i analiza wąskich gardeł.",
   "order": 1,
   "difficulty": "advanced",
   "tags": [
@@ -16,7 +17,7 @@ export const lesson13_1: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz mierzyć i optymalizować obszar „Wydajność wykonania testów” z użyciem baseline, metryk, budżetów wydajnościowych i świadomej analizy kompromisów.",
-    "theory": "# Wydajność wykonania testów\n\n## 1. Szybkość suite jako cecha jakości\n\nWolne testy opóźniają decyzje. Jeżeli feedback z PR przychodzi po godzinie, zespół traci rytm, a developerzy zaczynają omijać pipeline. Wydajność testów nie oznacza jednak usuwania asercji ani diagnostyki. Chodzi o znalezienie zbędnego kosztu: powtarzanego logowania, niepotrzebnych zasobów, zbyt szerokich testów E2E, braku równoległości albo powolnych selektorów.\n\n## 2. Pomiar przed optymalizacją\n\nNajpierw ustal baseline: czas całej suite, p95 testów, najwolniejsze pliki, czas setupu, czas logowania, koszt trace/video. Dopiero potem wybieraj optymalizacje.\n\n## 3. Najczęstsze źródła kosztu\n\n- logowanie przez UI w każdym teście;\n- brak reuse `storageState`;\n- testy E2E sprawdzające reguły możliwe do pokrycia API/unit;\n- niepotrzebne ładowanie obrazów, fontów, analytics;\n- zbyt mała lub zbyt duża liczba workerów;\n- brak shardingu;\n- artefakty nagrywane zawsze zamiast przy awarii.\n\n## 4. Resource blocking\n\nBlokowanie zasobów może przyspieszyć testy, ale musi być świadome. Jeśli test dotyczy layoutu lub obrazu produktu, nie wolno blokować obrazów. Jeśli test dotyczy formularza, analytics zwykle można wyłączyć.\n\n## 5. Podsumowanie\n\nOptymalizacja suite jest pracą inżynierską: mierz, zmień jedną rzecz, porównaj, zapisz wniosek. Nie poświęcaj wiarygodności dla pozornej szybkości.\n",
+    "theory": theory13_1,
     "codeExamples": [
       "test.beforeEach(async ({ page }) => {\n  await page.route('**/*', (route) => {\n    const type = route.request().resourceType();\n    if (['image', 'font'].includes(type)) return route.abort();\n    return route.continue();\n  });\n});\n",
       "# Profilowanie najwolniejszych testów z JSON reportu — koncepcyjnie\ncat test-results/results.json   | jq '.suites[].specs[].tests[] | {title, duration: .results[0].duration}'   | jq -s 'sort_by(.duration) | reverse | .[0:10]'\n"
@@ -165,7 +166,7 @@ export const lesson13_1: Lesson = {
       {
         "title": "Lighthouse CI",
         "url": "https://github.com/GoogleChrome/lighthouse-ci",
-        "description": "Automatyzacja audytów Lighthouse i performance budgets w CI."
+        "description": "Automatyzacja audytów Lighthouse i budżety wydajnościowe w CI."
       },
       {
         "title": "Prometheus Documentation",

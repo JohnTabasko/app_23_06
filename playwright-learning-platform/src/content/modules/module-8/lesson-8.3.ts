@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory8_3 from './lesson-8.3.md?raw';
 
 export const lesson8_3: Lesson = {
   "id": "8.3",
   "moduleId": 8,
-  "title": "API Contracts i Schema Validation",
-  "duration": "120 min",
-  "description": "OpenAPI, JSON Schema, Ajv, Pact, breaking changes detection, versioning i contract-first development.",
+  "title": "Kontrakty API i walidacja schematów",
+  "duration": "6-8 godz.",
+  "description": "OpenAPI, schemat JSON, Ajv, Pact, wykrywanie zmian niekompatybilnych, wersjonowanie i podejście contract-first.",
   "order": 3,
   "difficulty": "intermediate",
   "tags": [
@@ -15,8 +16,8 @@ export const lesson8_3: Lesson = {
     "http"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz projektować testy API dla tematu „API Contracts i Schema Validation”, obejmujące kontrakt, dane, scenariusze negatywne, cleanup i diagnostykę.",
-    "theory": "# API Contracts i Schema Validation\n\n## 1. Kontrakt jako ochrona integracji\n\nAPI może działać lokalnie, a mimo to złamać konsumenta. Wystarczy zmienić nazwę pola, typ, enum albo format błędu. Schema validation i contract testing wykrywają takie zmiany wcześniej.\n\n## 2. JSON Schema i OpenAPI\n\nJSON Schema opisuje strukturę danych. OpenAPI opisuje całe API: ścieżki, metody, parametry, statusy i schematy. Walidacja odpowiedzi względem schematu jest dobrym quality gate w CI.\n\n## 3. Ajv\n\nAjv jest popularnym walidatorem JSON Schema. W testach można nim sprawdzić, czy response spełnia kontrakt. Pamiętaj jednak, że schema nie zastępuje asercji semantycznych: status `paid` może być poprawnym stringiem, ale niekoniecznie poprawnym stanem biznesowym w danym scenariuszu.\n\n## 4. Pact\n\nPact pozwala konsumentom opisać oczekiwania wobec providera. To szczególnie ważne w mikroserwisach i zespołach rozwijających się niezależnie.\n\n## 5. Podsumowanie\n\nSchema validation chroni strukturę, a testy semantyczne chronią znaczenie. Profesjonalne testy API potrzebują obu warstw.\n",
+    "objective": "Po ukończeniu lekcji potrafisz projektować testy API dla tematu „Kontrakty API i walidacja schematów”, obejmujące kontrakt, dane, scenariusze negatywne, sprzątanie danych i diagnostykę.",
+    "theory": theory8_3,
     "codeExamples": [
       "import Ajv from 'ajv';\nconst ajv = new Ajv();\n\nconst schema = {\n  type: 'object',\n  required: ['id', 'status', 'totalGross'],\n  properties: {\n    id: { type: 'string' },\n    status: { enum: ['new', 'paid', 'cancelled'] },\n    totalGross: { type: 'number', minimum: 0 },\n  },\n};\n\nconst validate = ajv.compile(schema);\nexpect(validate(await response.json())).toBe(true);\n",
       "// Schema + semantyka\nexpect(order.status).toBe('paid');\nexpect(order.totalGross).toBeGreaterThan(0);\nexpect(order.currency).toBe('PLN');\n"
@@ -24,8 +25,8 @@ export const lesson8_3: Lesson = {
     "exercises": [
       {
         "id": "ex-8-3-1",
-        "title": "Happy path kontraktu",
-        "description": "Dla tematu „API Contracts i Schema Validation” napisz test poprawnej odpowiedzi: status, body i headers."
+        "title": "Ścieżka sukcesu kontraktu",
+        "description": "Dla tematu „Kontrakty API i walidacja schematów” napisz test poprawnej odpowiedzi: status, body i headers."
       },
       {
         "id": "ex-8-3-2",
@@ -35,7 +36,7 @@ export const lesson8_3: Lesson = {
       {
         "id": "ex-8-3-3",
         "title": "Dane testowe",
-        "description": "Przygotuj dane przez API lub fixture i zaplanuj cleanup."
+        "description": "Przygotuj dane przez API lub fixture i zaplanuj sprzątanie danych."
       },
       {
         "id": "ex-8-3-4",
@@ -58,7 +59,7 @@ export const lesson8_3: Lesson = {
         "id": "q8-3-1",
         "question": "Co powinien sprawdzać dobry test API?",
         "options": [
-          "Status, body, headers, kontrakt i semantykę odpowiedzi",
+          "Status, ciało odpowiedzi, nagłówki, kontrakt i semantykę odpowiedzi",
           "Wyłącznie 200 OK",
           "Tylko screenshot",
           "Kolor przycisku"
@@ -109,14 +110,14 @@ export const lesson8_3: Lesson = {
           "Limit, cursor/offset, sortowanie i brak duplikatów między stronami",
           "Tylko pierwszy element",
           "Brak asercji",
-          "Wyłącznie UI"
+          "Wyłącznie interfejs użytkownika"
         ],
         "correctAnswer": 0,
         "explanation": "Paginacja często psuje się na granicach i przy sortowaniu."
       },
       {
         "id": "q8-3-6",
-        "question": "Po co cleanup tracker w API tests?",
+        "question": "Po co sprzątanie danych tracker w API tests?",
         "options": [
           "Aby usuwać zasoby utworzone w teście",
           "Aby przyspieszać CSS",
@@ -140,7 +141,7 @@ export const lesson8_3: Lesson = {
       },
       {
         "id": "q8-3-8",
-        "question": "Najważniejsza zasada lekcji „API Contracts i Schema Validation” to:",
+        "question": "Najważniejsza zasada lekcji „Kontrakty API i walidacja schematów” to:",
         "options": [
           "API testuje kontrakt i zachowanie usługi, nie tylko techniczne połączenie",
           "Wystarczy response.ok",
@@ -153,7 +154,7 @@ export const lesson8_3: Lesson = {
     ],
     "references": [
       {
-        "title": "Playwright API Testing",
+        "title": "Playwright Testowanie API",
         "url": "https://playwright.dev/docs/api-testing",
         "description": "Oficjalna dokumentacja testowania API w Playwright."
       },
@@ -176,21 +177,21 @@ export const lesson8_3: Lesson = {
     "tipsAndTricks": [
       "Test API powinien weryfikować kontrakt, semantykę i skutki uboczne, nie tylko status HTTP.",
       "Scenariusze negatywne API są równie ważne jak happy path: auth, validation, forbidden, conflict i not found.",
-      "Dane tworzone przez API muszą mieć cleanup albo unikalny identyfikator przebiegu.",
+      "Dane tworzone przez API muszą mieć sprzątanie danych albo unikalny identyfikator przebiegu.",
       "Klient API w testach powinien upraszczać requesty, ale nie ukrywać istotnych asercji."
     ],
     "commonMistakes": [
       {
         "mistake": "Sprawdzanie wyłącznie response.ok()",
-        "solution": "Dodaj asercje statusu, body, headers, kontraktu i skutku w systemie."
+        "solution": "Dodaj asercje statusu, ciało odpowiedzi, nagłówki, kontraktu i skutku w systemie."
       },
       {
         "mistake": "Brak testów 401/403/404/409/422",
         "solution": "Projektuj negatywne scenariusze jako część kontraktu API."
       },
       {
-        "mistake": "Tworzenie danych bez cleanupu",
-        "solution": "Używaj cleanup trackera, run_id albo fixture usuwającej zasoby po teście."
+        "mistake": "Tworzenie danych bez sprzątanie danychu",
+        "solution": "Używaj sprzątanie danych trackera, run_id albo fixture usuwającej zasoby po teście."
       },
       {
         "mistake": "Wartości wklejane w string GraphQL",

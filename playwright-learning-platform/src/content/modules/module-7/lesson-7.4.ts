@@ -1,11 +1,12 @@
 import type { Lesson } from '../../../renderer/types';
+import theory7_4 from './lesson-7.4.md?raw';
 
 export const lesson7_4: Lesson = {
   "id": "7.4",
   "moduleId": 7,
-  "title": "Database i API Test Data",
-  "duration": "105 min",
-  "description": "Database seeding, transaction rollback, API-based setup, cleanup tracker, in-memory DB i dane bliskie produkcyjnym.",
+  "title": "Dane testowe z bazy danych i API",
+  "duration": "6-8 godz.",
+  "description": "Seedowanie bazy danych, rollback transakcji, setup przez API, tracker sprzątania, baza in-memory i dane bliskie produkcyjnym.",
   "order": 4,
   "difficulty": "intermediate",
   "tags": [
@@ -15,17 +16,17 @@ export const lesson7_4: Lesson = {
     "builders"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz zaprojektować i utrzymywać dane testowe dla tematu „Database i API Test Data”, z uwzględnieniem izolacji, powtarzalności, prywatności i cleanupu.",
-    "theory": "# Database i API Test Data\n\n## 1. Dwie drogi przygotowania danych\n\nDane można tworzyć przez API albo bezpośrednio w bazie. API setup jest bliższy realnemu zachowaniu systemu i respektuje walidacje. DB seed jest szybszy i przydatny dla dużych zestawów danych, ale może ominąć logikę aplikacji.\n\n## 2. API setup\n\nTworzenie danych przez API jest dobrym wyborem dla testów E2E i integracyjnych. Jeżeli test potrzebuje użytkownika i produktu, można przygotować je requestami przed wejściem w UI.\n\n## 3. DB seed\n\nSeed bazy sprawdza się w testach raportów, migracji i wydajności. Wymaga jednak znajomości constraints i cleanupu.\n\n## 4. Transaction rollback\n\nRollback po teście jest elegancki, jeśli testy działają w tej samej transakcji. W aplikacjach webowych bywa trudny, bo backend ma własne połączenia. Alternatywą jest cleanup po identyfikatorach.\n\n## 5. Cleanup tracker\n\nTracker zbiera ID utworzonych zasobów i usuwa je po teście w odwrotnej kolejności zależności.\n\n## 6. Podsumowanie\n\nAPI i DB setup są narzędziami o różnych kosztach i ryzykach. Wybór powinien zależeć od poziomu testu, potrzeby realizmu i wymagań cleanupu.\n",
+    "objective": "Po ukończeniu lekcji potrafisz zaprojektować i utrzymywać dane testowe dla tematu „Dane testowe z bazy danych i API”, z uwzględnieniem izolacji, powtarzalności, prywatności i sprzątania danych.",
+    "theory": theory7_4,
     "codeExamples": [
-      "const createdResources: Array<{ type: 'user' | 'order'; id: string }> = [];\n\nasync function cleanup() {\n  for (const resource of createdResources.reverse()) {\n    await api.delete(resource.type, resource.id);\n  }\n}\n",
+      "const createdResources: Array<{ type: 'user' | 'order'; id: string }> = [];\n\nasync function sprzątanie danych() {\n  for (const resource of createdResources.reverse()) {\n    await api.delete(resource.type, resource.id);\n  }\n}\n",
       "const user = await request.post('/api/test/users', { data: new UserBuilder().build() });\nexpect(user.status()).toBe(201);\n"
     ],
     "exercises": [
       {
         "id": "ex-7-4-1",
         "title": "Strategia danych",
-        "description": "Dla tematu „Database i API Test Data” wybierz strategię danych i uzasadnij ją przez ryzyko, koszt i powtarzalność."
+        "description": "Dla tematu „Dane testowe z bazy danych i API” wybierz strategię danych i uzasadnij ją przez ryzyko, koszt i powtarzalność."
       },
       {
         "id": "ex-7-4-2",
@@ -61,7 +62,7 @@ export const lesson7_4: Lesson = {
           "Powtarzalność i izolacja",
           "Losowość bez kontroli",
           "Wspólne konto dla wszystkich",
-          "Brak cleanupu"
+          "Brak sprzątania danych"
         ],
         "correctAnswer": 0,
         "explanation": "CI uruchamia testy równolegle i często; dane muszą być deterministyczne oraz niezależne."
@@ -76,7 +77,7 @@ export const lesson7_4: Lesson = {
           "Aby zwiększyć flakiness"
         ],
         "correctAnswer": 0,
-        "explanation": "run_id ułatwia filtrowanie, diagnostykę i cleanup danych."
+        "explanation": "run_id ułatwia filtrowanie, diagnostykę i sprzątanie danych danych."
       },
       {
         "id": "q7-4-3",
@@ -116,7 +117,7 @@ export const lesson7_4: Lesson = {
       },
       {
         "id": "q7-4-6",
-        "question": "Co jest dobrą strategią cleanupu?",
+        "question": "Co jest dobrą strategią sprzątania danych?",
         "options": [
           "Usuwanie zasobów po ID zebranych w teście lub rollback transakcji",
           "DELETE bez WHERE",
@@ -140,7 +141,7 @@ export const lesson7_4: Lesson = {
       },
       {
         "id": "q7-4-8",
-        "question": "Najważniejsza zasada lekcji „Database i API Test Data” to:",
+        "question": "Najważniejsza zasada lekcji „Dane testowe z bazy danych i API” to:",
         "options": [
           "Dane są częścią architektury testu i muszą być projektowane świadomie",
           "Dane można traktować przypadkowo",
@@ -177,7 +178,7 @@ export const lesson7_4: Lesson = {
       "Dane testowe powinny być jawne, izolowane i możliwe do posprzątania po przebiegu.",
       "Nie używaj danych produkcyjnych, jeśli nie są zanonimizowane i zgodne z polityką organizacji.",
       "Buildery i factory mają zwiększać czytelność scenariusza, a nie ukrywać ryzyko testowe.",
-      "Każdy test tworzący dane powinien mieć strategię cleanupu albo działać w izolowanym środowisku."
+      "Każdy test tworzący dane powinien mieć strategię sprzątania danych albo działać w izolowanym środowisku."
     ],
     "commonMistakes": [
       {
@@ -189,7 +190,7 @@ export const lesson7_4: Lesson = {
         "solution": "Ustawiaj seed lub zapisuj wygenerowane dane w raporcie testu."
       },
       {
-        "mistake": "Brak cleanupu danych tworzonych przez API",
+        "mistake": "Brak sprzątania danych danych tworzonych przez API",
         "solution": "Zbieraj identyfikatory utworzonych zasobów i usuwaj je w afterEach albo fixture."
       },
       {

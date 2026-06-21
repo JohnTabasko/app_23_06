@@ -7,7 +7,7 @@ import { lesson18_4 } from "./lesson-18.4";
 export const module18: Module = {
   id: 18,
   title: "TypeScript, Node.js i Git dla testerów",
-  description: "Praktyczne podstawy języka, runtime, npm, debugowania oraz pracy w repozytorium",
+  description: "Praktyczne podstawy języka, środowisko uruchomieniowe, npm, debugowania oraz pracy w repozytorium",
   duration: "18-24 godzin",
   level: "beginner",
   icon: "🧑‍💻",

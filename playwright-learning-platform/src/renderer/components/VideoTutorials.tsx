@@ -31,20 +31,20 @@ const TUTORIALS: Tutorial[] = [
     description: 'Jak działa auto-waiting, actionability checks, dlaczego waitForTimeout to antypattern.'
   },
   {
-    id: 'v4', title: 'Page Object Model — od podstaw do zaawansowanych',
+    id: 'v4', title: 'Wzorzec obiektu strony — od podstaw do zaawansowanych',
     duration: '25:00', level: 'intermediate', topic: 'POM',
     youtubeId: '6FJzQSk3LRE',
     description: 'BasePage, komponenty, Page Factory, Fluent API, Journey Pattern.'
   },
   {
-    id: 'v5', title: 'API Testing z Playwright — REST i GraphQL',
-    duration: '20:00', level: 'intermediate', topic: 'API Testing',
+    id: 'v5', title: 'Testowanie API z Playwright — REST i GraphQL',
+    duration: '20:00', level: 'intermediate', topic: 'Testowanie API',
     youtubeId: 'd8B2D3sFpX0',
     description: 'request fixture, CRUD, JSON Schema validation, GraphQL queries i mutations.'
   },
   {
     id: 'v6', title: 'Network Interception — mockowanie, blokowanie, modyfikacja',
-    duration: '18:00', level: 'intermediate', topic: 'Network',
+    duration: '18:00', level: 'intermediate', topic: 'Sieć',
     youtubeId: 'Fh9g3X9mOqU',
     description: 'page.route(), route.fulfill(), route.abort(), HAR recording i replay.'
   },
@@ -56,55 +56,55 @@ const TUTORIALS: Tutorial[] = [
   },
   {
     id: 'v8', title: 'Fixtures — dependency injection w Playwright',
-    duration: '20:00', level: 'intermediate', topic: 'Fixtures',
+    duration: '20:00', level: 'intermediate', topic: 'Fikstury',
     youtubeId: 'Kp8q7RtUvWx',
     description: 'test.extend(), custom fixtures, worker-scoped, auto-fixtures, Application fixture.'
   },
   {
-    id: 'v9', title: 'Debugowanie — Inspector, Trace Viewer, UI Mode',
-    duration: '18:00', level: 'intermediate', topic: 'Debugging',
+    id: 'v9', title: 'Debugowanie — Inspector, Trace Viewer, tryb UI',
+    duration: '18:00', level: 'intermediate', topic: 'Debugowanie',
     youtubeId: 'Lm3n4OpQrSt',
-    description: '--debug, page.pause(), Trace Viewer time-travel, UI Mode, VS Code debugging.'
+    description: '--debug, page.pause(), Trace Viewer time-travel, tryb UI, VS Code debugging.'
   },
   {
-    id: 'v10', title: 'Visual Regression Testing — toHaveScreenshot i Percy',
-    duration: '15:00', level: 'intermediate', topic: 'Visual Testing',
+    id: 'v10', title: 'Testy regresji wizualnej — toHaveScreenshot i Percy',
+    duration: '15:00', level: 'intermediate', topic: 'Testy wizualne',
     youtubeId: 'Nq9r8TsUvWx',
     description: 'toHaveScreenshot(), baseline, masking, cross-browser, Percy integration.'
   },
   {
-    id: 'v11', title: 'Test Data Management — Factory, Builder, Faker.js',
-    duration: '20:00', level: 'intermediate', topic: 'Test Data',
+    id: 'v11', title: 'Zarządzanie danymi testowymi — Factory, Builder, Faker.js',
+    duration: '20:00', level: 'intermediate', topic: 'Dane testowe',
     youtubeId: 'Pw5x6YzAbCd',
     description: 'Factory pattern, Builder z fluent API, Faker.js z seed, cleanup tracker.'
   },
   {
     id: 'v12', title: 'Bezpieczeństwo i dostępność — OWASP + WCAG',
-    duration: '25:00', level: 'advanced', topic: 'Security/A11y',
+    duration: '25:00', level: 'advanced', topic: 'Bezpieczeństwo/A11y',
     youtubeId: 'Qr3s4TuVwXy',
-    description: 'XSS, CSRF, security headers, axe-core, keyboard navigation, color contrast.'
+    description: 'XSS, CSRF, security headers, axe-core, nawigacja klawiaturą, color contrast.'
   },
   {
     id: 'v13', title: 'Performance — test execution i aplikacji',
-    duration: '22:00', level: 'advanced', topic: 'Performance',
+    duration: '22:00', level: 'advanced', topic: 'Wydajność',
     youtubeId: 'Rs7t8UvWxYz',
     description: 'Resource blocking, auth reuse, workers, sharding, Lighthouse CI, Core Web Vitals.'
   },
   {
     id: 'v14', title: 'Authentication — storageState, JWT, OAuth, MFA',
-    duration: '20:00', level: 'intermediate', topic: 'Authentication',
+    duration: '20:00', level: 'intermediate', topic: 'Uwierzytelnianie',
     youtubeId: 'St9u0VwXyZa',
     description: 'globalSetup, storageState, JWT token injection, OAuth popup, TOTP MFA.'
   },
   {
     id: 'v15', title: 'Capstone — budowa kompletnego frameworku testów',
-    duration: '30:00', level: 'advanced', topic: 'Project',
+    duration: '30:00', level: 'advanced', topic: 'Projekt',
     youtubeId: 'Tu1v2WxYzAb',
     description: 'Architektura, POM, fixtures, CI/CD, reporting — wszystko od zera do production-ready.'
   },
 ];
 
-const TOPICS = ['Wprowadzenie', 'Selektory', 'Auto-waiting', 'POM', 'API Testing', 'Network', 'CI/CD', 'Fixtures', 'Debugging', 'Visual Testing', 'Test Data', 'Security/A11y', 'Performance', 'Authentication', 'Project'];
+const TOPICS = ['Wprowadzenie', 'Selektory', 'Auto-waiting', 'POM', 'Testowanie API', 'Sieć', 'CI/CD', 'Fikstury', 'Debugowanie', 'Testy wizualne', 'Dane testowe', 'Bezpieczeństwo/A11y', 'Wydajność', 'Uwierzytelnianie', 'Projekt'];
 const LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
 
 export function VideoTutorials() {

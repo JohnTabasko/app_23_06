@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory10_2 from './lesson-10.2.md?raw';
 
 export const lesson10_2: Lesson = {
   "id": "10.2",
   "moduleId": 10,
-  "title": "Niestandardowe reporters",
-  "duration": "90 min",
-  "description": "Custom reporter interface, Slack/Teams webhook, CSV/JSON/Markdown output i integracje wewnętrzne.",
+  "title": "Niestandardowe reportery",
+  "duration": "6-8 godz.",
+  "description": "Interfejs niestandardowego reportera, webhook Slack/Teams, wyjście CSV/JSON/Markdown i integracje wewnętrzne.",
   "order": 2,
   "difficulty": "intermediate",
   "tags": [
@@ -15,8 +16,8 @@ export const lesson10_2: Lesson = {
     "ci"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz zaprojektować raportowanie dla tematu „Niestandardowe reporters” tak, aby wspierało diagnozę, decyzje zespołu i jakość procesu CI/CD.",
-    "theory": "# Niestandardowe reporters\n\n## 1. Kiedy wbudowany reporter nie wystarcza?\n\nWbudowane reportery pokrywają większość potrzeb, ale organizacje często mają własne procesy: Slack alerty, Teams, wewnętrzne dashboardy, CSV dla analityków, Markdown do komentarza w PR. Custom reporter pozwala przekształcić wynik testów w format oczekiwany przez zespół.\n\n## 2. Reporter jako adapter procesu\n\nCustom reporter nie powinien zawierać logiki testowej. Jest adapterem: odbiera zdarzenia runnera i wysyła podsumowanie dalej. Powinien być odporny na błędy sieci, nie powinien blokować całego pipeline’u bez powodu i nie powinien logować sekretów.\n\n## 3. Zakres informacji\n\nDobry custom reporter wysyła: środowisko, branch, commit, pass/fail, failed tests, flaky tests, link do raportu, właściciela i czas trwania. Nie wysyła pełnych trace ani wrażliwych danych w treści alertu.\n\n## 4. Podsumowanie\n\nNiestandardowy reporter ma sens, gdy łączy wyniki testów z realnym procesem decyzyjnym zespołu.\n",
+    "objective": "Po ukończeniu lekcji potrafisz zaprojektować raportowanie dla tematu „Niestandardowe reportery” tak, aby wspierało diagnozę, decyzje zespołu i jakość procesu CI/CD.",
+    "theory": theory10_2,
     "codeExamples": [
       "import type { Reporter, FullResult, TestCase, TestResult } from '@playwright/test/reporter';\n\nclass SummaryReporter implements Reporter {\n  private failed: string[] = [];\n\n  onTestEnd(test: TestCase, result: TestResult) {\n    if (result.status !== 'passed') this.failed.push(test.titlePath().join(' › '));\n  }\n\n  async onEnd(result: FullResult) {\n    console.log(JSON.stringify({ status: result.status, failed: this.failed }, null, 2));\n  }\n}\n\nexport default SummaryReporter;\n",
       "// Alert powinien zawierać link, nie cały raport.\nconst message = {\n  text: `Smoke failed on staging. Failed: ${failedCount}. Report: ${reportUrl}`,\n};\n"
@@ -25,7 +26,7 @@ export const lesson10_2: Lesson = {
       {
         "id": "ex-10-2-1",
         "title": "Raport dla odbiorcy",
-        "description": "Dla tematu „Niestandardowe reporters” zaprojektuj raport dla developera, QA leada i managera."
+        "description": "Dla tematu „Niestandardowe reportery” zaprojektuj raport dla developera, QA leada i managera."
       },
       {
         "id": "ex-10-2-2",
@@ -124,7 +125,7 @@ export const lesson10_2: Lesson = {
           "Aby usunąć trace"
         ],
         "correctAnswer": 0,
-        "explanation": "Custom reporter integruje wyniki z narzędziami i procesem organizacji."
+        "explanation": "niestandardowy reporter integruje wyniki z narzędziami i procesem organizacji."
       },
       {
         "id": "q10-2-7",
@@ -140,7 +141,7 @@ export const lesson10_2: Lesson = {
       },
       {
         "id": "q10-2-8",
-        "question": "Najważniejsza zasada lekcji „Niestandardowe reporters” to:",
+        "question": "Najważniejsza zasada lekcji „Niestandardowe reportery” to:",
         "options": [
           "Raportowanie jest elementem diagnostyki i zarządzania jakością",
           "Raport jest dekoracją",
@@ -177,7 +178,7 @@ export const lesson10_2: Lesson = {
       "Raport ma służyć decyzji: naprawić, zignorować, powtórzyć, eskalować albo wdrożyć.",
       "Inny raport jest potrzebny programiście, inny liderowi technicznemu, a inny biznesowi.",
       "Artefakty z awarii są cenniejsze niż raport sukcesu; dbaj o trace, screenshoty, video i logi.",
-      "Metryki testów bez trendu historycznego szybko tracą kontekst."
+      "Metryki testów bez trendu historiacznego szybko tracą kontekst."
     ],
     "commonMistakes": [
       {

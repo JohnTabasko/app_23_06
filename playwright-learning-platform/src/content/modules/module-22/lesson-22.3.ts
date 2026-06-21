@@ -1,23 +1,24 @@
 import type { Lesson } from "../../../renderer/types";
+import theory22_3 from './lesson-22.3.md?raw';
 
 export const lesson22_3: Lesson = {
   "id": "22.3",
   "moduleId": 22,
-  "title": "Webhooki, retry i idempotency",
-  "duration": "135 min",
-  "description": "Testowanie callbacków HTTP, podpisów, ponowień, timeoutów, idempotency keys i odporności integracji zewnętrznych.",
+  "title": "Webhooki, ponowienia i idempotencja",
+  "duration": "6-8 godz.",
+  "description": "Testowanie callbacków HTTP, podpisów, ponowień, timeoutów, klucze idempotencji i odporności integracji zewnętrznych.",
   "order": 3,
   "difficulty": "advanced",
   "tags": [
     "webhooks",
-    "retry",
-    "idempotency",
+    "ponowienia",
+    "idempotencja",
     "signatures",
     "external-integrations"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz testować webhooki i integracje zewnętrzne, weryfikować podpisy, obsługę retry, idempotencję oraz bezpieczne zachowanie przy duplikatach i opóźnieniach.",
-    "theory": "# Webhooki, retry i idempotency\n\n## 1. Webhook jako odwrócone API\n\nWebhook to żądanie HTTP wysyłane przez zewnętrzny system do naszej aplikacji. Zamiast pytać bramkę płatniczą o status, otrzymujemy callback: „płatność zakończona”. To wygodne, ale ryzykowne. Webhook może przyjść dwa razy, za późno, w złej kolejności, z błędnym podpisem albo po czasie, gdy użytkownik już ponowił operację.\n\n## 2. Podpisy i bezpieczeństwo\n\nWebhook powinien być weryfikowany. Najczęściej dostawca podpisuje body sekretami HMAC. Testy muszą obejmować poprawny podpis, błędny podpis, brak podpisu, zmienione body i przestarzały timestamp.\n\n## 3. Retry i odpowiedzi HTTP\n\nDostawcy ponawiają webhooki, gdy otrzymają błąd lub timeout. Nasz endpoint powinien odpowiadać świadomie: 2xx po przyjęciu, 4xx dla błędów nieponawialnych, 5xx dla problemów przejściowych. Retry musi być bezpieczne dzięki idempotencji.\n\n## 4. Idempotency key\n\nIdempotency key pozwala rozpoznać, że operacja była już przetwarzana. W webhookach kluczem może być ID zdarzenia dostawcy. System powinien zapisać, że zdarzenie zostało obsłużone, i przy duplikacie nie wykonywać skutku drugi raz.\n\n## 5. Case study: payment.succeeded\n\nBramka płatnicza wysyła `payment.succeeded`. Aplikacja oznacza zamówienie jako opłacone i wysyła e-mail. Ten sam webhook przychodzi ponownie. Poprawny system nie tworzy drugiej faktury, nie wysyła drugiego e-maila i zwraca bezpieczny sukces.\n\n## 6. Podsumowanie\n\nWebhooki są granicą z niekontrolowanym światem. Testy muszą obejmować bezpieczeństwo, powtórzenia, opóźnienia i niepoprawne dane. Bez tego integracja może działać idealnie na happy path i zawieść w pierwszym realnym incydencie.\n",
+    "objective": "Po ukończeniu lekcji potrafisz testować webhooki i integracje zewnętrzne, weryfikować podpisy, obsługę ponowienia, idempotencję oraz bezpieczne zachowanie przy duplikatach i opóźnieniach.",
+    "theory": theory22_3,
     "codeExamples": [
       "test('rejects webhook with invalid signature', async ({ request }) => {\n  const response = await request.post('/webhooks/payments', {\n    headers: { 'x-signature': 'invalid' },\n    data: { id: 'evt-1', type: 'payment.succeeded' },\n  });\n\n  expect(response.status()).toBe(401);\n});\n",
       "test('processes duplicated webhook only once', async ({ request }) => {\n  const event = signedPaymentSucceededEvent('evt-duplicate-1');\n\n  await request.post('/webhooks/payments', event);\n  await request.post('/webhooks/payments', event);\n\n  const invoices = await db.invoice.findByPaymentEvent('evt-duplicate-1');\n  expect(invoices).toHaveLength(1);\n});\n"
@@ -26,7 +27,7 @@ export const lesson22_3: Lesson = {
       {
         "id": "ex-22-3-1",
         "title": "Mapa zależności",
-        "description": "Dla przepływu z lekcji „Webhooki, retry i idempotency” narysuj usługi, komunikaty, kontrakty i miejsca możliwej awarii."
+        "description": "Dla przepływu z lekcji „Webhooki, ponowienia i idempotencja” narysuj usługi, komunikaty, kontrakty i miejsca możliwej awarii."
       },
       {
         "id": "ex-22-3-2",
@@ -65,11 +66,11 @@ export const lesson22_3: Lesson = {
           "Wyłącznie składnia TypeScript"
         ],
         "correctAnswer": 0,
-        "explanation": "Mikroserwisy wprowadzają niezależne wdrożenia, sieć, kolejki i eventual consistency."
+        "explanation": "Mikroserwisy wprowadzają niezależne wdrożenia, sieć, kolejki i spójność ostateczna."
       },
       {
         "id": "q22-3-2",
-        "question": "Czym jest eventual consistency?",
+        "question": "Czym jest spójność ostateczna?",
         "options": [
           "Stan systemu staje się spójny po pewnym czasie",
           "Natychmiastowa blokada każdego rekordu",
@@ -95,10 +96,10 @@ export const lesson22_3: Lesson = {
         "id": "q22-3-4",
         "question": "Dlaczego idempotencja jest ważna?",
         "options": [
-          "Bo retry i duplikaty nie powinny powodować podwójnego skutku",
+          "Bo ponowienia i duplikaty nie powinny powodować podwójnego skutku",
           "Bo usuwa potrzebę logów",
           "Bo przyspiesza CSS",
-          "Bo działa tylko w UI"
+          "Bo działa tylko w interfejs użytkownika"
         ],
         "correctAnswer": 0,
         "explanation": "Systemy rozproszone muszą radzić sobie z powtórzeniami komunikatów i żądań."
@@ -129,7 +130,7 @@ export const lesson22_3: Lesson = {
       },
       {
         "id": "q22-3-7",
-        "question": "Co jest celem service virtualization?",
+        "question": "Co jest celem wirtualizacja usług?",
         "options": [
           "Kontrolowane zastąpienie zależności w testach integracji",
           "Usunięcie API",
@@ -141,7 +142,7 @@ export const lesson22_3: Lesson = {
       },
       {
         "id": "q22-3-8",
-        "question": "Jaki nawyk jest kluczowy w lekcji „Webhooki, retry i idempotency”?",
+        "question": "Jaki nawyk jest kluczowy w lekcji „Webhooki, ponowienia i idempotencja”?",
         "options": [
           "Myślenie o przepływie przez granice usług i awarie pośrednie",
           "Pisanie tylko E2E",
@@ -169,7 +170,7 @@ export const lesson22_3: Lesson = {
         "description": "Dokumentacja platformy zdarzeniowej Apache Kafka."
       },
       {
-        "title": "Webhook Security Guidelines",
+        "title": "Webhook Bezpieczeństwo Guidelines",
         "url": "https://owasp.org/www-project-web-security-testing-guide/",
         "description": "Praktyki bezpieczeństwa przy komunikacji HTTP i integracjach zewnętrznych."
       }
@@ -186,7 +187,7 @@ export const lesson22_3: Lesson = {
         "solution": "Oddziel testy kontraktów, integracji, zdarzeń i przepływów end-to-end."
       },
       {
-        "mistake": "Brak idempotencji przy retry",
+        "mistake": "Brak idempotencji przy ponowienia",
         "solution": "Stosuj klucze idempotencji i testuj ponowienia oraz duplikaty komunikatów."
       },
       {

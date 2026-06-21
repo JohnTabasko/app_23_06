@@ -1,11 +1,12 @@
 import type { Lesson } from '../../../renderer/types';
+import theory2_1 from './lesson-2.1.md?raw';
 
 export const lesson2_1: Lesson = {
   "id": "2.1",
   "moduleId": 2,
-  "title": "Browser, Context i Page",
-  "duration": "90 min",
-  "description": "Zrozum hierarchię Browser → Context → Page oraz zarządzanie instancjami przeglądarki",
+  "title": "Przeglądarka, kontekst i strona",
+  "duration": "6-8 godz.",
+  "description": "Zrozum hierarchię przeglądarka → kontekst → strona oraz zarządzanie instancjami przeglądarki",
   "order": 1,
   "difficulty": "beginner",
   "tags": [
@@ -14,8 +15,8 @@ export const lesson2_1: Lesson = {
     "automation"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji rozumiesz temat: Browser, Context i Page, potrafisz zastosować go w stabilnych testach Playwright oraz wiesz, jak unikać typowych pułapek synchronizacji i selektorów.",
-    "theory": "# Browser, Context i Page\n\n## 1. Trzy poziomy sterowania przeglądarką\n\nPlaywright opisuje przeglądarkę przez trzy kluczowe obiekty: `Browser`, `BrowserContext` i `Page`. `Browser` reprezentuje uruchomiony silnik przeglądarki. `BrowserContext` jest izolowanym profilem użytkownika: ma własne cookies, localStorage, sessionStorage, uprawnienia i konfigurację. `Page` to konkretna karta, na której wykonujemy działania.\n\nTo rozróżnienie jest fundamentem stabilnych testów. Jeżeli testujesz dwóch użytkowników w jednym procesie, nie twórz dwóch kart w tym samym kontekście, jeśli mają mieć odrębne sesje. Użyj dwóch contextów. Jeśli test ma być niezależny, nie powinien dziedziczyć cookies po poprzednim scenariuszu.\n\n## 2. Browser\n\nBrowser jest kosztowny w uruchomieniu, dlatego test runner zarządza nim za nas. W większości testów korzystasz z fixture `page`, a nie ręcznie tworzysz browser. Ręczne użycie `chromium.launch()` jest przydatne w skryptach narzędziowych, ale w testach Playwright Test zwykle niepotrzebne.\n\n## 3. BrowserContext\n\nContext jest najważniejszym narzędziem izolacji. Pozwala testować wielu użytkowników, różne uprawnienia, geolokalizację, viewport, locale, storageState i tryb offline. Dzięki contextom testy są równoległe i mniej zależne od stanu globalnego.\n\n## 4. Page\n\nPage reprezentuje kartę i jest podstawowym obiektem interakcji: `goto`, lokatory, akcje, eventy, requesty. Page jest miejscem scenariusza, ale nie powinien przechowywać stanu między testami.\n\n## 5. Case study: administrator i klient\n\nTest uprawnień wymaga dwóch użytkowników. Administrator zmienia status zamówienia, klient widzi zmianę. Dwa osobne BrowserContext pozwalają utrzymać dwie sesje równolegle bez mieszania cookies.\n\n## 6. Podsumowanie\n\nBrowser uruchamia silnik, Context izoluje użytkownika, Page wykonuje scenariusz. Zrozumienie tej hierarchii zapobiega wielu problemom z sesją, równoległością i danymi.\n",
+    "objective": "Po ukończeniu lekcji rozumiesz temat: Przeglądarka, kontekst i strona, potrafisz zastosować go w stabilnych testach Playwright oraz wiesz, jak unikać typowych pułapek synchronizacji i selektorów.",
+    "theory": theory2_1,
     "codeExamples": [
       "import { test, expect } from '@playwright/test';\n\ntest('administrator i klient działają w izolowanych kontekstach', async ({ browser }) => {\n  const adminContext = await browser.newContext({ storageState: 'auth/admin.json' });\n  const customerContext = await browser.newContext({ storageState: 'auth/customer.json' });\n\n  const adminPage = await adminContext.newPage();\n  const customerPage = await customerContext.newPage();\n\n  await adminPage.goto('/admin/orders');\n  await customerPage.goto('/orders');\n\n  await expect(adminPage.getByRole('heading', { name: /admin/i })).toBeVisible();\n  await expect(customerPage.getByRole('heading', { name: /moje zamówienia/i })).toBeVisible();\n\n  await adminContext.close();\n  await customerContext.close();\n});"
     ],
@@ -23,7 +24,7 @@ export const lesson2_1: Lesson = {
       {
         "id": "ex-2-1-1",
         "title": "Minimalny scenariusz",
-        "description": "Przygotuj krótki test dla tematu „Browser, Context i Page”, zawierający akcję i asercję rezultatu."
+        "description": "Przygotuj krótki test dla tematu „Przeglądarka, kontekst i strona”, zawierający akcję i asercję rezultatu."
       },
       {
         "id": "ex-2-1-2",
@@ -33,12 +34,12 @@ export const lesson2_1: Lesson = {
       {
         "id": "ex-2-1-3",
         "title": "Stabilizacja",
-        "description": "Usuń stały timeout i zastąp go oczekiwaniem na konkretny stan UI, API lub strony."
+        "description": "Usuń stały timeout i zastąp go oczekiwaniem na konkretny stan interfejsu użytkownika, API lub strony."
       },
       {
         "id": "ex-2-1-4",
         "title": "Diagnostyka",
-        "description": "Dodaj trace, screenshot na awarii albo test.step opisujący etapy scenariusza."
+        "description": "Dodaj trace, zrzut ekranu na awarii albo test.step opisujący etapy scenariusza."
       },
       {
         "id": "ex-2-1-5",
@@ -47,14 +48,14 @@ export const lesson2_1: Lesson = {
       },
       {
         "id": "ex-2-1-6",
-        "title": "Code review",
-        "description": "Przygotuj checklistę review dla testów wykorzystujących tę technikę."
+        "title": "Przegląd kodu",
+        "description": "Przygotuj checklistę przeglądu kodu dla testów wykorzystujących tę technikę."
       }
     ],
     "quiz": [
       {
         "id": "q2-1-1",
-        "question": "Jaki jest główny cel zagadnienia „Browser, Context i Page”?",
+        "question": "Jaki jest główny cel zagadnienia „Przeglądarka, kontekst i strona”?",
         "options": [
           "Stabilne i czytelne sterowanie przeglądarką w scenariuszach użytkownika",
           "Pisanie losowych sleepów",
@@ -163,7 +164,7 @@ export const lesson2_1: Lesson = {
       {
         "title": "Playwright Auto-waiting",
         "url": "https://playwright.dev/docs/actionability",
-        "description": "Opis mechanizmu actionability checks i automatycznego oczekiwania."
+        "description": "Opis mechanizmu sprawdzanie gotowości elementu do akcji i automatycznego oczekiwania."
       },
       {
         "title": "Playwright Screenshots",

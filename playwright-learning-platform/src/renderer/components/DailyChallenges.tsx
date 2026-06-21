@@ -5,7 +5,7 @@ import { Target, CheckCircle2, Flame, Trophy, Zap } from 'lucide-react';
 const CHALLENGES = [
   { id: 'd1', title: '3 lekcje dzisiaj', desc: 'Ukończ 3 dowolne lekcje', target: 3, icon: '📚', points: 50 },
   { id: 'd2', title: 'Quiz mistrz', desc: 'Zdobądź 100% w dowolnym quizie', target: 1, icon: '🧠', points: 30 },
-  { id: 'd3', title: 'Playground explorer', desc: 'Uruchom kod w Playground 3 razy', target: 3, icon: '🎮', points: 20 },
+  { id: 'd3', title: 'Odkrywca placu zabaw', desc: 'Uruchom kod na placu zabaw 3 razy', target: 3, icon: '🎮', points: 20 },
   { id: 'd4', title: 'Notatnik', desc: 'Dodaj notatkę do 2 lekcji', target: 2, icon: '📝', points: 20 },
   { id: 'd5', title: 'Zakładki', desc: 'Dodaj 3 zakładki do ulubionych lekcji', target: 3, icon: '🔖', points: 25 },
   { id: 'd6', title: 'Codzienna passa', desc: 'Ucz się 5 dni z rzędu', target: 5, icon: '🔥', points: 100 },

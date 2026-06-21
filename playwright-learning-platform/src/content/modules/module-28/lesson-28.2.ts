@@ -1,10 +1,11 @@
 import type { Lesson } from "../../../renderer/types";
+import theory28_2 from './lesson-28.2.md?raw';
 
 export const lesson28_2: Lesson = {
   "id": "28.2",
   "moduleId": 28,
-  "title": "Projekt końcowy: UI + API + DB + CI",
-  "duration": "180 min",
+  "title": "Projekt końcowy: interfejs użytkownika, API, baza danych i CI",
+  "duration": "6-8 godz.",
   "description": "Zakres projektu, architektura frameworka, test plan, dane, raporty, praktyczny egzamin i kryteria zaliczenia full stack testera.",
   "order": 2,
   "difficulty": "expert",
@@ -18,8 +19,8 @@ export const lesson28_2: Lesson = {
     "exam"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz zaprojektować projekt końcowy obejmujący UI, API, DB, CI, raportowanie i diagnostykę oraz opisać go w sposób nadający się do portfolio i oceny rekrutacyjnej.",
-    "theory": "# Projekt końcowy: UI + API + DB + CI\n\n## 1. Projekt jako dowód umiejętności\n\nProjekt końcowy nie powinien być zbiorem przypadkowych testów. Ma udowodnić, że potrafisz myśleć jak tester full stack: rozumiesz ryzyko, dobierasz poziomy testów, kontrolujesz dane, diagnozujesz awarie i włączasz testy w proces CI.\n\nDobry projekt jest mniejszy, ale spójny. Lepiej pokazać jeden przepływ checkoutu przez UI, API, bazę i pipeline niż dwadzieścia testów klikających formularze bez architektury.\n\n## 2. Minimalny zakres\n\nProjekt powinien zawierać:\n\n- test UI krytycznego przepływu;\n- testy API happy path i negative path;\n- weryfikację bazy danych;\n- dane testowe i cleanup;\n- raport HTML/JUnit;\n- trace/screenshot na awarii;\n- GitHub Actions lub inny CI;\n- README z instrukcją uruchomienia;\n- opis strategii testów i kompromisów.\n\n## 3. Architektura\n\nWarto wydzielić Page Objects, API clients, builders, fixtures, assertions i config. Nie chodzi o tworzenie nadmiarowych warstw, lecz o czytelny podział odpowiedzialności. Każda abstrakcja powinna zmniejszać złożoność testu, a nie ją ukrywać.\n\n## 4. Kryteria zaliczenia\n\nProjekt powinien przechodzić lokalnie i w CI. Powinien mieć jasne komendy, stabilne dane i raport. Kryteria zaliczenia muszą być jawne: lint, typecheck, testy, raporty, brak sekretów, dokumentacja i praktyczne zadania.\n\n## 5. Podsumowanie\n\nProjekt końcowy jest symulacją realnej pracy. Ma pokazać nie tylko, że umiesz użyć Playwrighta, ale że potrafisz zbudować utrzymywalny system testów i wyjaśnić swoje decyzje.\n",
+    "objective": "Po ukończeniu lekcji potrafisz zaprojektować projekt końcowy obejmujący interfejs użytkownika, API, baza danych, CI, raportowanie i diagnostykę oraz opisać go w sposób nadający się do portfolio i oceny rekrutacyjnej.",
+    "theory": theory28_2,
     "codeExamples": [
       "# Struktura projektu końcowego\n.\n├── tests/\n│   ├── e2e/\n│   ├── api/\n│   └── db/\n├── src/\n│   ├── pages/\n│   ├── clients/\n│   ├── builders/\n│   ├── fixtures/\n│   └── config/\n├── .github/workflows/e2e.yml\n├── playwright.config.ts\n└── README.md\n",
       "# Kryteria quality gate\n- npm run lint\n- npm run typecheck\n- npx playwright test --grep @smoke\n- raport HTML jako artefakt\n- trace na awarii\n- brak sekretów w repozytorium\n"
@@ -28,7 +29,7 @@ export const lesson28_2: Lesson = {
       {
         "id": "ex-28-2-1",
         "title": "Opis kompetencji",
-        "description": "Dla tematu „Projekt końcowy: UI + API + DB + CI” zapisz, jakie kompetencje junior/mid/senior powinien pokazać kandydat."
+        "description": "Dla tematu „Projekt końcowy: interfejs użytkownika, API, baza danych i CI” zapisz, jakie kompetencje junior/mid/senior powinien pokazać kandydat."
       },
       {
         "id": "ex-28-2-2",
@@ -97,7 +98,7 @@ export const lesson28_2: Lesson = {
         "id": "q28-2-4",
         "question": "Co powinien obejmować projekt końcowy full stack testera?",
         "options": [
-          "UI, API, DB, CI, raportowanie, dane, diagnostykę i opis strategii",
+          "interfejs użytkownika, API, baza danych, CI, raportowanie, dane, diagnostykę i opis strategii",
           "Tylko jeden test loginu",
           "Wyłącznie screenshoty",
           "Brak asercji"
@@ -134,7 +135,7 @@ export const lesson28_2: Lesson = {
         "question": "Czym jest matryca kompetencji?",
         "options": [
           "Opis poziomów umiejętności i oczekiwań na różnych etapach rozwoju",
-          "Tabela kolorów UI",
+          "Tabela kolorów interfejs użytkownika",
           "Lista sekretów",
           "Raport błędów produkcyjnych"
         ],
@@ -143,7 +144,7 @@ export const lesson28_2: Lesson = {
       },
       {
         "id": "q28-2-8",
-        "question": "Najważniejszy rezultat lekcji „Projekt końcowy: UI + API + DB + CI” to:",
+        "question": "Najważniejszy rezultat lekcji „Projekt końcowy: interfejs użytkownika, API, baza danych i CI” to:",
         "options": [
           "Umiejętność pokazania kompetencji przez działający, udokumentowany i uzasadniony projekt",
           "Zapamiętanie nazwy narzędzia",
@@ -196,7 +197,7 @@ export const lesson28_2: Lesson = {
         "solution": "Napisz, co świadomie pominięto, dlaczego i jak rozwinąć projekt dalej."
       },
       {
-        "mistake": "Przygotowanie tylko pod live coding",
+        "mistake": "Przygotowanie tylko pod programowanie na żywo",
         "solution": "Ćwicz również rozmowę o strategii, debugowaniu, CI, danych i obserwowalności."
       }
     ]

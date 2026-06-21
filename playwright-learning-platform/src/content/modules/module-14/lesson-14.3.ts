@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory14_3 from './lesson-14.3.md?raw';
 
 export const lesson14_3: Lesson = {
   "id": "14.3",
   "moduleId": 14,
-  "title": "Visual Regression Testing",
-  "duration": "120 min",
-  "description": "toHaveScreenshot, baseline, masking, cross-browser, Percy, Storybook i responsive visual review.",
+  "title": "Testy regresji wizualnej",
+  "duration": "6-8 godz.",
+  "description": "toHaveScreenshot, baseline, maskowanie, testy wieloprzeglądarkowe, Percy, Storybook i responsywny przegląd wizualny.",
   "order": 3,
   "difficulty": "advanced",
   "tags": [
@@ -15,8 +16,8 @@ export const lesson14_3: Lesson = {
     "compliance"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz projektować testy dla obszaru „Visual Regression Testing”, łącząc automatyzację z analizą ryzyka, dowodami audytowymi i świadomą interpretacją wyników.",
-    "theory": "# Visual Regression Testing\n\n## 1. Regresja wizualna jako zmiana znaczenia UI\n\nNie każda zmiana pikseli jest błędem, ale część zmian wizualnych niszczy użyteczność: przesunięty przycisk, niewidoczny tekst, zepsuty layout, brak ikony, zły kontrast. Visual regression testing pomaga wykrywać takie problemy wcześniej.\n\n## 2. Baseline i review\n\nBaseline jest oczekiwanym obrazem. Aktualizacja baseline powinna przechodzić review. Automatyczne akceptowanie różnic bez zrozumienia jest niebezpieczne.\n\n## 3. Maskowanie i stabilizacja\n\nDaty, animacje, avatary, reklamy i dane losowe powinny być maskowane lub stabilizowane. Im bardziej deterministyczny obraz, tym mniej fałszywych alarmów.\n\n## 4. Cross-browser i responsive\n\nRóżne przeglądarki renderują subtelnie inaczej. Baseline powinien być osobny dla projektu/przeglądarki/viewportu. Testy komponentów w Storybooku mogą uzupełniać pełnostronicowe screenshoty.\n\n## 5. Podsumowanie\n\nVisual testing jest wartościowy, gdy chroni ważny UI i ma kontrolowane baseline. Bez dyscypliny zmienia się w generator szumu.\n",
+    "objective": "Po ukończeniu lekcji potrafisz projektować testy dla obszaru „Testy regresji wizualnej”, łącząc automatyzację z analizą ryzyka, dowodami audytowymi i świadomą interpretacją wyników.",
+    "theory": theory14_3,
     "codeExamples": [
       "await expect(page).toHaveScreenshot('dashboard.png', {\n  mask: [page.getByTestId('current-time'), page.getByTestId('user-avatar')],\n});\n",
       "const card = page.getByTestId('pricing-card').filter({ hasText: 'Pro' });\nawait expect(card).toHaveScreenshot('pricing-card-pro.png');\n"
@@ -25,7 +26,7 @@ export const lesson14_3: Lesson = {
       {
         "id": "ex-14-3-1",
         "title": "Mapa ryzyk",
-        "description": "Dla tematu „Visual Regression Testing” wypisz ryzyka, dane testowe i oczekiwane dowody."
+        "description": "Dla tematu „Testy regresji wizualnej” wypisz ryzyka, dane testowe i oczekiwane dowody."
       },
       {
         "id": "ex-14-3-2",
@@ -119,7 +120,7 @@ export const lesson14_3: Lesson = {
         "question": "Co jest istotne w GDPR/RODO testing?",
         "options": [
           "Zgody, prawo do usunięcia, minimalizacja danych, audyt i retencja",
-          "Tylko UI banneru",
+          "Tylko interfejs użytkownika banneru",
           "Wyłącznie kolor cookies",
           "Brak logów"
         ],
@@ -140,7 +141,7 @@ export const lesson14_3: Lesson = {
       },
       {
         "id": "q14-3-8",
-        "question": "Najważniejsza zasada lekcji „Visual Regression Testing” to:",
+        "question": "Najważniejsza zasada lekcji „Testy regresji wizualnej” to:",
         "options": [
           "Testuj ryzyko i dowody, nie tylko narzędzie",
           "Zaufaj jednemu skanerowi",
@@ -153,7 +154,7 @@ export const lesson14_3: Lesson = {
     ],
     "references": [
       {
-        "title": "OWASP Web Security Testing Guide",
+        "title": "OWASP Web Bezpieczeństwo Testing Guide",
         "url": "https://owasp.org/www-project-web-security-testing-guide/",
         "description": "Przewodnik po testowaniu bezpieczeństwa aplikacji webowych."
       },
@@ -181,7 +182,7 @@ export const lesson14_3: Lesson = {
     ],
     "commonMistakes": [
       {
-        "mistake": "Security testing ograniczony do npm audit",
+        "mistake": "Bezpieczeństwo testing ograniczony do npm audit",
         "solution": "Łącz dependency audit z testami auth, authorization, headers, cookies, CORS, XSS i rate limiting."
       },
       {

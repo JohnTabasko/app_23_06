@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useEffect, useMemo, useState, useCallback } from
 import { useAppStore } from '@stores/appStore';
 import { getNextLesson, getPrevLesson, loadLessonById } from '@content/modules';
 import { cn } from '@lib/utils';
-import type { Module, ViewMode } from '../types';
+import type { ExerciseResultRow, Module, ViewMode } from '../types';
 import { BookOpen, Code2, HelpCircle, Play, Bookmark, StickyNote, ArrowLeft, ArrowRight, CheckCircle2, TrendingUp, Clock, Sparkles, GraduationCap, Target, Maximize2, Minimize2 } from 'lucide-react';
 
 const LessonView = lazy(() => import('./LessonView').then((m) => ({ default: m.LessonView })));
@@ -15,10 +15,17 @@ function ContentFallback() {
   return <div className="h-full flex items-center justify-center text-xs text-muted-foreground animate-pulse">Ładowanie...</div>;
 }
 
-function CourseDashboard({ modules }: { modules: Module[] }) {
+function CoursePanel({ modules }: { modules: Module[] }) {
   const { progress, setCurrentLesson, getModuleProgress } = useAppStore();
   const [overviewModuleId, setOverviewModuleId] = useState<number | null>(null);
   const overviewModule = modules.find((m) => m.id === overviewModuleId) ?? null;
+  const [overviewExerciseStats, setOverviewExerciseStats] = useState<{
+    total: number;
+    completed: number;
+    average: number;
+    byLesson: Record<string, { total: number; completed: number; average: number }>;
+  }>({ total: 0, completed: 0, average: 0, byLesson: {} });
+  const [allExerciseResults, setAllExerciseResults] = useState<ExerciseResultRow[]>([]);
   const totalLessons = modules.reduce((acc, module) => acc + module.lessons.length, 0);
   const completed = Object.values(progress).filter((item) => item.completed).length;
   const percentage = totalLessons ? Math.round((completed / totalLessons) * 100) : 0;
@@ -28,6 +35,63 @@ function CourseDashboard({ modules }: { modules: Module[] }) {
     .filter((item) => item.accessedAt)
     .sort((a, b) => new Date(b.accessedAt!).getTime() - new Date(a.accessedAt!).getTime())[0];
   const nextLesson = recentLesson ?? allLessonRefs.find(({ module, lesson }) => !progress[`${module.id}-${lesson.id}`]?.completed);
+  const completedExerciseRows = allExerciseResults.filter((row) => row.completed || row.score >= 80);
+  const averageExerciseScore = allExerciseResults.length
+    ? Math.round(allExerciseResults.reduce((sum, row) => sum + row.score, 0) / allExerciseResults.length)
+    : 0;
+
+  useEffect(() => {
+    window.electronAPI?.getAllExerciseResults().then((rows) => setAllExerciseResults(rows ?? []));
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadOverviewExerciseStats() {
+      if (!overviewModule) {
+        setOverviewExerciseStats({ total: 0, completed: 0, average: 0, byLesson: {} });
+        return;
+      }
+
+      const rows = (await window.electronAPI?.getAllExerciseResults() ?? []) as ExerciseResultRow[];
+      const byLesson: Record<string, { total: number; completed: number; average: number }> = {};
+      let total = 0;
+      let completed = 0;
+      let scoreSum = 0;
+      let scoredCount = 0;
+
+      for (const lessonRef of overviewModule.lessons) {
+        const fullLesson = await loadLessonById(overviewModule.id, lessonRef.id);
+        const lessonTotal = fullLesson?.content.exercises.length ?? 0;
+        const latest = new Map<string, ExerciseResultRow>();
+        rows
+          .filter((row) => row.module_id === overviewModule.id && row.lesson_id === lessonRef.id)
+          .forEach((row) => latest.set(row.exercise_id, row));
+        const lessonRows = [...latest.values()];
+        const lessonCompleted = lessonRows.filter((row) => row.completed || row.score >= 80).length;
+        const lessonAverage = lessonRows.length ? Math.round(lessonRows.reduce((sum, row) => sum + row.score, 0) / lessonRows.length) : 0;
+
+        byLesson[lessonRef.id] = { total: lessonTotal, completed: lessonCompleted, average: lessonAverage };
+        total += lessonTotal;
+        completed += lessonCompleted;
+        scoreSum += lessonRows.reduce((sum, row) => sum + row.score, 0);
+        scoredCount += lessonRows.length;
+      }
+
+      if (!cancelled) {
+        setOverviewExerciseStats({
+          total,
+          completed,
+          average: scoredCount ? Math.round(scoreSum / scoredCount) : 0,
+          byLesson,
+        });
+      }
+    }
+
+    loadOverviewExerciseStats();
+    return () => {
+      cancelled = true;
+    };
+  }, [overviewModule]);
 
   if (overviewModule) {
     const moduleProgress = getModuleProgress(overviewModule.id, overviewModule.lessons.length);
@@ -42,15 +106,24 @@ function CourseDashboard({ modules }: { modules: Module[] }) {
               <h1 className="text-2xl sm:text-3xl font-bold mt-1">{overviewModule.title}</h1>
               <p className="text-sm text-muted-foreground mt-2 max-w-2xl leading-relaxed">{overviewModule.description}</p>
             </div>
-            <div className="min-w-40 rounded-2xl bg-secondary/60 p-4">
-              <div className="text-2xl font-bold text-primary">{moduleProgress}%</div>
-              <div className="text-xs text-muted-foreground">postępu modułu</div>
-              <div className="mt-3 h-2 rounded-full bg-background overflow-hidden"><div className="h-full progress-gradient" style={{ width: `${moduleProgress}%` }} /></div>
+            <div className="grid min-w-52 gap-3">
+              <div className="rounded-2xl bg-secondary/60 p-4">
+                <div className="text-2xl font-bold text-primary">{moduleProgress}%</div>
+                <div className="text-xs text-muted-foreground">postępu lekcji</div>
+                <div className="mt-3 h-2 rounded-full bg-background overflow-hidden"><div className="h-full progress-gradient" style={{ width: `${moduleProgress}%` }} /></div>
+              </div>
+              <div className="rounded-2xl bg-secondary/60 p-4">
+                <div className="text-2xl font-bold text-primary">{overviewExerciseStats.completed}/{overviewExerciseStats.total}</div>
+                <div className="text-xs text-muted-foreground">zaliczonych ćwiczeń</div>
+                <div className="mt-1 text-[11px] text-muted-foreground">średni wynik: {overviewExerciseStats.average}%</div>
+                <div className="mt-3 h-2 rounded-full bg-background overflow-hidden"><div className="h-full progress-gradient" style={{ width: `${overviewExerciseStats.total ? Math.round((overviewExerciseStats.completed / overviewExerciseStats.total) * 100) : 0}%` }} /></div>
+              </div>
             </div>
           </div>
           <div className="grid gap-2 mt-6">
             {overviewModule.lessons.map((lesson) => {
               const done = progress[`${overviewModule.id}-${lesson.id}`]?.completed;
+              const exerciseStats = overviewExerciseStats.byLesson[lesson.id];
               return (
                 <button key={lesson.id} onClick={() => setCurrentLesson(overviewModule.id, lesson.id)} className="group flex items-center gap-3 rounded-2xl border border-border bg-background/50 p-3 text-left transition-all hover:border-primary/40 hover:bg-primary/5">
                   <div className={cn('flex h-9 w-9 items-center justify-center rounded-xl border', done ? 'border-green-500/30 bg-green-500/10 text-green-500' : 'border-border bg-card text-muted-foreground')}>
@@ -59,6 +132,13 @@ function CourseDashboard({ modules }: { modules: Module[] }) {
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-medium group-hover:text-primary">{lesson.title}</div>
                     <div className="text-xs text-muted-foreground truncate">{lesson.description}</div>
+                    {exerciseStats && exerciseStats.total > 0 && (
+                      <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
+                        <span>Ćwiczenia: {exerciseStats.completed}/{exerciseStats.total}</span>
+                        <span>·</span>
+                        <span>średnio {exerciseStats.average}%</span>
+                      </div>
+                    )}
                   </div>
                   <span className="text-[11px] text-muted-foreground">{lesson.duration}</span>
                 </button>
@@ -76,7 +156,7 @@ function CourseDashboard({ modules }: { modules: Module[] }) {
         <div className="relative z-10 max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary mb-4"><Sparkles size={14} /> Ścieżka Full Stack Testera</div>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">Witaj w centrum nauki</h1>
-          <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">Kontynuuj kurs, wybierz moduł lub przejdź do praktyki. Dashboard pokazuje postęp bez zmuszania Cię do zaczynania od konkretnej lekcji.</p>
+          <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">Kontynuuj kurs, wybierz moduł lub przejdź do praktyki. Panel pokazuje postęp bez zmuszania Cię do zaczynania od konkretnej lekcji.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             {nextLesson && <button onClick={() => setCurrentLesson(nextLesson.module.id, nextLesson.lesson.id)} className="rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90">{recentLesson ? 'Wróć do ostatniej lekcji' : 'Kontynuuj naukę'}</button>}
             <button onClick={() => setOverviewModuleId(1)} className="rounded-xl border border-border bg-background/70 px-4 py-2 text-sm font-medium hover:bg-accent">Przegląd modułów</button>
@@ -85,9 +165,10 @@ function CourseDashboard({ modules }: { modules: Module[] }) {
         <div className="absolute right-6 top-6 hidden md:block text-7xl opacity-20">🎭</div>
       </section>
 
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mt-5">
+      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3 mt-5">
         <div className="rounded-2xl border border-border bg-card/80 p-4"><GraduationCap className="text-primary mb-2" size={20} /><div className="text-2xl font-bold">{completed}/{totalLessons}</div><div className="text-xs text-muted-foreground">ukończonych lekcji</div></div>
         <div className="rounded-2xl border border-border bg-card/80 p-4"><TrendingUp className="text-primary mb-2" size={20} /><div className="text-2xl font-bold">{percentage}%</div><div className="text-xs text-muted-foreground">postępu kursu</div></div>
+        <div className="rounded-2xl border border-border bg-card/80 p-4"><Code2 className="text-primary mb-2" size={20} /><div className="text-2xl font-bold">{completedExerciseRows.length}</div><div className="text-xs text-muted-foreground">zaliczonych ćwiczeń</div><div className="text-[11px] text-muted-foreground mt-1">średnio {averageExerciseScore}%</div></div>
         <div className="rounded-2xl border border-border bg-card/80 p-4"><Target className="text-primary mb-2" size={20} /><div className="text-2xl font-bold">6</div><div className="text-xs text-muted-foreground">zadań egzaminu praktycznego</div></div>
         <div className="rounded-2xl border border-border bg-card/80 p-4"><Clock className="text-primary mb-2" size={20} /><div className="text-sm font-semibold truncate">{nextLesson ? nextLesson.lesson.title : 'Kurs ukończony'}</div><div className="text-xs text-muted-foreground mt-1">najbliższy cel</div></div>
       </section>
@@ -212,7 +293,7 @@ export function MainContent({ modules, currentModuleId, currentLessonId }: MainC
   }
 
   if (!currentModule || !currentLesson) {
-    return <CourseDashboard modules={modules} />;
+    return <CoursePanel modules={modules} />;
   }
 
   const completed = currentModuleId && currentLessonId
@@ -223,7 +304,7 @@ export function MainContent({ modules, currentModuleId, currentLessonId }: MainC
     { id: 'theory', label: 'Teoria', icon: <BookOpen size={15} /> },
     { id: 'practice', label: 'Ćwiczenia', icon: <Code2 size={15} /> },
     { id: 'quiz', label: 'Quiz', icon: <HelpCircle size={15} /> },
-    { id: 'playground', label: 'Playground', icon: <Play size={15} /> },
+    { id: 'playground', label: 'Plac zabaw', icon: <Play size={15} /> },
   ];
 
   return (

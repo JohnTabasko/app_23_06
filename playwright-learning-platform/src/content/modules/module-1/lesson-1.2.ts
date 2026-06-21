@@ -1,10 +1,11 @@
 import type { Lesson } from '../../../renderer/types';
+import theory1_2 from './lesson-1.2.md?raw';
 
 export const lesson1_2: Lesson = {
   "id": "1.2",
   "moduleId": 1,
   "title": "Instalacja i konfiguracja środowiska",
-  "duration": "90 min",
+  "duration": "6-8 godz.",
   "description": "Instalacja Playwright, konfiguracja TypeScript, Node.js, przeglądarek, skryptów npm i diagnostyka pierwszego uruchomienia.",
   "order": 2,
   "difficulty": "beginner",
@@ -18,7 +19,7 @@ export const lesson1_2: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz zainstalować Playwright w projekcie TypeScript, uruchomić pierwszy test, skonfigurować skrypty npm i zdiagnozować typowe problemy środowiskowe.",
-    "theory": "# Instalacja i konfiguracja środowiska\n\n## 1. Środowisko jako fundament stabilności\n\nPierwsze problemy z automatyzacją rzadko wynikają z samego testu. Częściej pojawiają się przez różnice wersji Node.js, brak przeglądarek, nieaktualny lockfile, błędne zmienne środowiskowe albo niejasne skrypty. Dlatego instalacja nie jest mechanicznym krokiem — jest początkiem budowania powtarzalnego środowiska.\n\n## 2. Node.js i npm\n\nPlaywright działa w ekosystemie Node.js. W projekcie zespołowym warto jawnie ustalić wersję Node, np. przez `.nvmrc`, Volta albo dokumentację. Różne wersje runtime’u potrafią powodować subtelne różnice w zależnościach.\n\nDo instalacji zależności w CI używamy zwykle `npm ci`, ponieważ respektuje `package-lock.json`. Lokalnie można używać `npm install`, ale lockfile powinien być świadomie commitowany.\n\n## 3. Instalacja Playwright\n\nNajprostsza ścieżka to:\n\n```bash\nnpm init playwright@latest\n```\n\nGenerator przygotowuje konfigurację, przykładowe testy i instaluje przeglądarki. W istniejącym projekcie można dodać paczkę ręcznie, ale początkujący zespół powinien przejść przez generator, aby zobaczyć rekomendowaną strukturę.\n\n## 4. TypeScript\n\nTypeScript zwiększa bezpieczeństwo kodu testowego. Już od początku warto mieć `tsconfig.json`, typecheck w CI i edytor skonfigurowany do podpowiedzi typów. Testy są kodem, więc zasługują na te same mechanizmy jakości co aplikacja.\n\n## 5. Skrypty npm\n\nSkrypty powinny opisywać workflow:\n\n```json\n{\n  \"scripts\": {\n    \"test\": \"playwright test\",\n    \"test:ui\": \"playwright test --ui\",\n    \"test:headed\": \"playwright test --headed\",\n    \"test:debug\": \"playwright test --debug\",\n    \"report\": \"playwright show-report\"\n  }\n}\n```\n\nNowa osoba w projekcie powinna umieć uruchomić testy bez pytania autora o prywatne komendy.\n\n## 6. Diagnostyka pierwszego uruchomienia\n\nJeśli pierwszy test nie działa, sprawdź kolejno: wersję Node, instalację zależności, instalację przeglądarek, ścieżkę `baseURL`, port aplikacji, proxy, uprawnienia systemowe i logi. Nie zaczynaj od zmiany testu, dopóki nie wiesz, czy środowisko działa.\n\n## 7. Podsumowanie\n\nDobra instalacja jest powtarzalna, udokumentowana i gotowa do CI. Jeżeli środowisko jest niestabilne, testy będą niesprawiedliwie oskarżane o flaky zachowanie.\n",
+    "theory": theory1_2,
     "codeExamples": [
       "# Minimalny setup\nnpm init playwright@latest\nnpx playwright test\nnpx playwright show-report\n",
       "{\n  \"scripts\": {\n    \"test\": \"playwright test\",\n    \"test:ui\": \"playwright test --ui\",\n    \"test:headed\": \"playwright test --headed\",\n    \"test:debug\": \"playwright test --debug\",\n    \"report\": \"playwright show-report\",\n    \"typecheck\": \"tsc --noEmit\"\n  }\n}\n"
@@ -138,7 +139,7 @@ export const lesson1_2: Lesson = {
           "Każdy sleep jest bezpieczny"
         ],
         "correctAnswer": 0,
-        "explanation": "Auto-waiting pomaga przy UI, ale nie zastępuje oczekiwania na procesy domenowe."
+        "explanation": "Auto-waiting pomaga przy interfejs użytkownika, ale nie zastępuje oczekiwania na procesy domenowe."
       },
       {
         "id": "q1-2-8",

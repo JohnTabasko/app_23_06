@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory8_4 from './lesson-8.4.md?raw';
 
 export const lesson8_4: Lesson = {
   "id": "8.4",
   "moduleId": 8,
-  "title": "Performance i Load Testing API",
-  "duration": "120 min",
-  "description": "k6, load/stress/spike/soak testing, VUs, percentyle, thresholds i podstawy wydajności API.",
+  "title": "Wydajność i testy obciążeniowe API",
+  "duration": "6-8 godz.",
+  "description": "k6, testy load/stress/spike/soak, wirtualni użytkownicy, percentyle i progi jakości i podstawy wydajności API.",
   "order": 4,
   "difficulty": "intermediate",
   "tags": [
@@ -15,8 +16,8 @@ export const lesson8_4: Lesson = {
     "http"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz projektować testy API dla tematu „Performance i Load Testing API”, obejmujące kontrakt, dane, scenariusze negatywne, cleanup i diagnostykę.",
-    "theory": "# Performance i Load Testing API\n\n## 1. API pod obciążeniem\n\nEndpoint może być poprawny funkcjonalnie i jednocześnie niewystarczająco wydajny. Testy API powinny obejmować nie tylko kontrakt, ale również podstawowe wymagania niefunkcjonalne: czas odpowiedzi, error rate, throughput i zachowanie przy większej liczbie użytkowników.\n\n## 2. Metryki\n\nNajważniejsze metryki to p95/p99, error rate, RPS, throughput i saturacja zasobów. Średnia jest często myląca, bo ukrywa wolny ogon rozkładu.\n\n## 3. Thresholds\n\nW k6 thresholds zamieniają wymagania w automatyczny wynik testu. Przykład: p95 < 300 ms i error rate < 1%. To sprawia, że performance staje się częścią quality gate.\n\n## 4. Zakres testów\n\nKrótki performance smoke może działać w CI. Dłuższe load/stress/soak testy uruchamiaj nocą, przed release albo na żądanie.\n\n## 5. Podsumowanie\n\nPerformance API testing powinien mieć cel, profil obciążenia, dane i progi. Bez tego jest tylko generowaniem ruchu.\n",
+    "objective": "Po ukończeniu lekcji potrafisz projektować testy API dla tematu „Wydajność i testy obciążeniowe API”, obejmujące kontrakt, dane, scenariusze negatywne, sprzątanie danych i diagnostykę.",
+    "theory": theory8_4,
     "codeExamples": [
       "import http from 'k6/http';\nimport { check } from 'k6';\n\nexport const options = {\n  thresholds: {\n    http_req_failed: ['rate<0.01'],\n    http_req_duration: ['p(95)<300'],\n  },\n};\n\nexport default function () {\n  const res = http.get('https://api.example.test/orders');\n  check(res, { 'status is 200': (r) => r.status === 200 });\n}\n",
       "// Minimalny performance smoke w CI:\n// - krótki czas\n// - małe obciążenie\n// - progi regresji\n// - artefakt z wynikami\n"
@@ -24,8 +25,8 @@ export const lesson8_4: Lesson = {
     "exercises": [
       {
         "id": "ex-8-4-1",
-        "title": "Happy path kontraktu",
-        "description": "Dla tematu „Performance i Load Testing API” napisz test poprawnej odpowiedzi: status, body i headers."
+        "title": "Ścieżka sukcesu kontraktu",
+        "description": "Dla tematu „Wydajność i testy obciążeniowe API” napisz test poprawnej odpowiedzi: status, body i headers."
       },
       {
         "id": "ex-8-4-2",
@@ -35,7 +36,7 @@ export const lesson8_4: Lesson = {
       {
         "id": "ex-8-4-3",
         "title": "Dane testowe",
-        "description": "Przygotuj dane przez API lub fixture i zaplanuj cleanup."
+        "description": "Przygotuj dane przez API lub fixture i zaplanuj sprzątanie danych."
       },
       {
         "id": "ex-8-4-4",
@@ -58,7 +59,7 @@ export const lesson8_4: Lesson = {
         "id": "q8-4-1",
         "question": "Co powinien sprawdzać dobry test API?",
         "options": [
-          "Status, body, headers, kontrakt i semantykę odpowiedzi",
+          "Status, ciało odpowiedzi, nagłówki, kontrakt i semantykę odpowiedzi",
           "Wyłącznie 200 OK",
           "Tylko screenshot",
           "Kolor przycisku"
@@ -109,14 +110,14 @@ export const lesson8_4: Lesson = {
           "Limit, cursor/offset, sortowanie i brak duplikatów między stronami",
           "Tylko pierwszy element",
           "Brak asercji",
-          "Wyłącznie UI"
+          "Wyłącznie interfejs użytkownika"
         ],
         "correctAnswer": 0,
         "explanation": "Paginacja często psuje się na granicach i przy sortowaniu."
       },
       {
         "id": "q8-4-6",
-        "question": "Po co cleanup tracker w API tests?",
+        "question": "Po co sprzątanie danych tracker w API tests?",
         "options": [
           "Aby usuwać zasoby utworzone w teście",
           "Aby przyspieszać CSS",
@@ -140,7 +141,7 @@ export const lesson8_4: Lesson = {
       },
       {
         "id": "q8-4-8",
-        "question": "Najważniejsza zasada lekcji „Performance i Load Testing API” to:",
+        "question": "Najważniejsza zasada lekcji „Wydajność i testy obciążeniowe API” to:",
         "options": [
           "API testuje kontrakt i zachowanie usługi, nie tylko techniczne połączenie",
           "Wystarczy response.ok",
@@ -153,7 +154,7 @@ export const lesson8_4: Lesson = {
     ],
     "references": [
       {
-        "title": "Playwright API Testing",
+        "title": "Playwright Testowanie API",
         "url": "https://playwright.dev/docs/api-testing",
         "description": "Oficjalna dokumentacja testowania API w Playwright."
       },
@@ -176,21 +177,21 @@ export const lesson8_4: Lesson = {
     "tipsAndTricks": [
       "Test API powinien weryfikować kontrakt, semantykę i skutki uboczne, nie tylko status HTTP.",
       "Scenariusze negatywne API są równie ważne jak happy path: auth, validation, forbidden, conflict i not found.",
-      "Dane tworzone przez API muszą mieć cleanup albo unikalny identyfikator przebiegu.",
+      "Dane tworzone przez API muszą mieć sprzątanie danych albo unikalny identyfikator przebiegu.",
       "Klient API w testach powinien upraszczać requesty, ale nie ukrywać istotnych asercji."
     ],
     "commonMistakes": [
       {
         "mistake": "Sprawdzanie wyłącznie response.ok()",
-        "solution": "Dodaj asercje statusu, body, headers, kontraktu i skutku w systemie."
+        "solution": "Dodaj asercje statusu, ciało odpowiedzi, nagłówki, kontraktu i skutku w systemie."
       },
       {
         "mistake": "Brak testów 401/403/404/409/422",
         "solution": "Projektuj negatywne scenariusze jako część kontraktu API."
       },
       {
-        "mistake": "Tworzenie danych bez cleanupu",
-        "solution": "Używaj cleanup trackera, run_id albo fixture usuwającej zasoby po teście."
+        "mistake": "Tworzenie danych bez sprzątanie danychu",
+        "solution": "Używaj sprzątanie danych trackera, run_id albo fixture usuwającej zasoby po teście."
       },
       {
         "mistake": "Wartości wklejane w string GraphQL",

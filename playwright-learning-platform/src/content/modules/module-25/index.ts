@@ -6,8 +6,8 @@ import { lesson25_4 } from "./lesson-25.4";
 
 export const module25: Module = {
   id: 25,
-  title: "DevOps essentials i środowiska testowe",
-  description: "Linux, bash, networking, Docker Compose, Kubernetes basics, secrets, feature flags i ephemeral environments",
+  title: "Podstawy DevOps i środowiska testowe",
+  description: "Linux, bash, sieci, Docker Compose, podstawy Kubernetes, sekrety, flagi funkcji i środowiska efemeryczne",
   duration: "16-22 godzin",
   level: "intermediate",
   icon: "🛠️",

@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory12_1 from './lesson-12.1.md?raw';
 
 export const lesson12_1: Lesson = {
   "id": "12.1",
   "moduleId": 12,
   "title": "Zasady projektowania testów",
-  "duration": "105 min",
-  "description": "Testing pyramid, AAA, Given-When-Then, niezależność, deterministyczność, risk-based testing i smoke/regression.",
+  "duration": "6-8 godz.",
+  "description": "Piramida testów, AAA, Given-When-Then, niezależność, deterministyczność, testowanie oparte na ryzyku oraz smoke/regresja.",
   "order": 1,
   "difficulty": "advanced",
   "tags": [
@@ -16,7 +17,7 @@ export const lesson12_1: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz zastosować temat „Zasady projektowania testów” w sposób świadomy: rozpoznajesz korzyści, ograniczenia, antywzorce i wpływ na utrzymywalność testów.",
-    "theory": "# Zasady projektowania testów\n\n## 1. Test jako projekt inżynierski\n\nDobry test nie jest przypadkową sekwencją akcji. Ma cel, zakres, dane, warunki początkowe, działanie i asercję. Zasady projektowania testów pomagają pisać scenariusze, które są czytelne, stabilne i ekonomiczne w utrzymaniu.\n\n## 2. AAA i Given-When-Then\n\nArrange–Act–Assert porządkuje kod testu. Given–When–Then porządkuje narrację zachowania. Oba podejścia prowadzą do tego samego: czytelnik ma natychmiast rozumieć, co przygotowujemy, co wykonujemy i co sprawdzamy.\n\n## 3. Piramida testów\n\nNie każdą regułę warto sprawdzać przez UI. Testy jednostkowe, integracyjne, API i E2E mają różne koszty. Projektując test, wybierz najniższy poziom, który daje wiarygodną informację o ryzyku.\n\n## 4. Niezależność i deterministyczność\n\nTest powinien działać samodzielnie, w dowolnej kolejności i równolegle. Dane losowe muszą być kontrolowane, a stan przygotowany jawnie. Test zależny od poprzedniego testu jest długiem technicznym.\n\n## 5. Risk-based testing\n\nNie wszystkie testy są równie ważne. Priorytet wynika z wpływu awarii i prawdopodobieństwa. Smoke suite powinna chronić krytyczne przepływy, a pełna regresja może działać rzadziej.\n\n## 6. Podsumowanie\n\nProjektowanie testów to sztuka selekcji. Dobry test dostarcza ważnej informacji możliwie niskim kosztem.\n",
+    "theory": theory12_1,
     "codeExamples": [
       "test('użytkownik bez uprawnień nie może eksportować danych', async ({ page }) => {\n  // Arrange\n  const user = await usersApi.create({ role: 'viewer' });\n  await loginAs(user);\n\n  // Act\n  await page.goto('/reports');\n  await page.getByRole('button', { name: 'Eksportuj' }).click();\n\n  // Assert\n  await expect(page.getByRole('alert')).toContainText('Brak uprawnień');\n});\n",
       "type TestPriority = 'P0' | 'P1' | 'P2' | 'P3';\nconst checkoutSmoke = { priority: 'P0' as TestPriority, reason: 'krytyczny przepływ przychodowy' };\n"
@@ -80,7 +81,7 @@ export const lesson12_1: Lesson = {
       },
       {
         "id": "q12-1-3",
-        "question": "Co jest celem code review testów?",
+        "question": "Co jest celem przegląd kodu testów?",
         "options": [
           "Poprawa jakości informacji, stabilności i utrzymywalności",
           "Szukanie winnych",

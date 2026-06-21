@@ -8,8 +8,8 @@ import { lesson4_6 } from './lesson-4.6';
 
 export const module4: Module = {
   id: 4,
-  title: 'Interakcje Zaawansowane',
-  description: 'Multiple pages, iFrames, Shadow DOM, Network Interception, Authentication i Device Emulation',
+  title: 'Mechanizmy zaawansowane przeglądarki',
+  description: 'Wiele stron i okien, ramki iframe, Shadow DOM, przechwytywanie sieci, uwierzytelnianie i emulacja urządzeń',
   duration: '18-22 godzin',
   level: 'intermediate',
   icon: '🔮',

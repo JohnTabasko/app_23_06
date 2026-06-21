@@ -7,7 +7,7 @@ import { lesson20_4 } from "./lesson-20.4";
 export const module20: Module = {
   id: 20,
   title: "SQL i bazy danych dla testerów",
-  description: "SQL, schematy, transakcje, migracje, seedowanie, cleanup i weryfikacja danych po UI/API",
+  description: "SQL, schematy, transakcje, migracje, seedowanie, sprzątanie danych i weryfikacja danych po operacjach UI/API",
   duration: "16-20 godzin",
   level: "intermediate",
   icon: "🗄️",

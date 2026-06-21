@@ -38,7 +38,7 @@ const STEPS: (Step | null)[] = [
   ]},
   // Auth
   { question: 'Jak obsługujesz logowanie?', options: [
-    { label: 'Loguję przez UI w każdym teście', next: 'solution', solution: 'auth-ui' },
+    { label: 'Loguję przez interfejs użytkownika w każdym teście', next: 'solution', solution: 'auth-ui' },
     { label: 'Używam storageState / globalSetup', next: 'solution', solution: 'auth-token' },
   ]},
   // Strict mode
@@ -99,10 +99,10 @@ const SOLUTIONS: Record<string, Solution> = {
     'Mockuj zewnętrzne API: `page.route("**/external/**", route => route.fulfill({...}))`',
     'Lub użyj HAR replay: `page.routeFromHAR("network.har")`',
   ], code: 'await page.route("**/external-api/**", route => route.fulfill({ status: 200, body: "mocked" }));' },
-  'auth-ui': { title: 'UI login — użyj storageState', steps: [
+  'auth-ui': { title: 'Logowanie przez interfejs użytkownika — użyj storageState', steps: [
     'Zaloguj się raz w globalSetup i zapisz stan',
     'Wszystkie testy używają zapisanego stanu — pomijają logowanie',
-    '10x szybsze niż logowanie przez UI w każdym teście',
+    '10x szybsze niż logowanie przez interfejs użytkownika w każdym teście',
   ], code: '// global-setup.ts\nawait context.storageState({ path: "auth/state.json" });\n// playwright.config.ts\nuse: { storageState: "auth/state.json" },' },
   'auth-token': { title: 'Token wygasł — odśwież go', steps: [
     'Sprawdź czy token nie wygasł (sprawdź expiry w JWT)',

@@ -6,8 +6,8 @@ import { lesson27_4 } from "./lesson-27.4";
 
 export const module27: Module = {
   id: 27,
-  title: "AI-assisted testing",
-  description: "AI do analizy wymagań, generowania test cases, danych, debugowania, review kodu i zarządzania ryzykami prywatności",
+  title: "Testowanie wspierane przez sztuczną inteligencję",
+  description: "AI do analizy wymagań, generowania przypadków testowych, danych, debugowania, przeglądu kodu i zarządzania ryzykami prywatności",
   duration: "10-14 godzin",
   level: "intermediate",
   icon: "🤖",

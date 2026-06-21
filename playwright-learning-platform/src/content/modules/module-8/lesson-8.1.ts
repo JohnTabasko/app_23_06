@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory8_1 from './lesson-8.1.md?raw';
 
 export const lesson8_1: Lesson = {
   "id": "8.1",
   "moduleId": 8,
-  "title": "REST API Testing Complete",
-  "duration": "120 min",
-  "description": "HTTP methods, CRUD, status codes, auth, pagination, JSON Schema, rate limiting i error handling.",
+  "title": "Kompletne testowanie REST API",
+  "duration": "6-8 godz.",
+  "description": "Metody HTTP, CRUD, kody statusu, uwierzytelnianie, paginacja, schemat JSON, limity zapytań i obsługa błędów.",
   "order": 1,
   "difficulty": "intermediate",
   "tags": [
@@ -15,8 +16,8 @@ export const lesson8_1: Lesson = {
     "http"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz projektować testy API dla tematu „REST API Testing Complete”, obejmujące kontrakt, dane, scenariusze negatywne, cleanup i diagnostykę.",
-    "theory": "# REST API Testing Complete\n\n## 1. REST jako kontrakt zasobów\n\nREST API opisuje operacje na zasobach przez metody HTTP, statusy, nagłówki i reprezentacje danych. Test REST nie powinien ograniczać się do sprawdzenia, czy endpoint odpowiada. Powinien potwierdzać semantykę operacji: czy tworzenie zwraca 201, czy usunięty zasób zwraca 404, czy brak tokena daje 401, a brak uprawnień 403.\n\n## 2. Metody HTTP\n\n`GET` pobiera dane, `POST` zwykle tworzy zasób, `PUT` zastępuje reprezentację, `PATCH` aktualizuje częściowo, `DELETE` usuwa. Idempotentność metod ma znaczenie przy retry i awariach sieci. Testy powinny weryfikować nie tylko response, ale również stan po operacji.\n\n## 3. CRUD flow\n\nPełny test CRUD może tworzyć zasób, odczytać go, zmienić, usunąć i potwierdzić brak. Nie każdy PR powinien uruchamiać pełny CRUD dla wszystkiego, ale dla krytycznych zasobów jest to wartościowa kontrola integracyjna.\n\n## 4. Auth i rate limiting\n\nAPI bez testów autoryzacji jest niepełne. Sprawdzaj brak tokena, błędny token, poprawny token bez uprawnień i poprawny token z rolą. Rate limiting testuj ostrożnie, najlepiej w izolowanym środowisku.\n\n## 5. Podsumowanie\n\nREST API testing jest jednym z najwydajniejszych poziomów testów full stack. Daje wysoką wartość diagnostyczną bez kosztu przeglądarki.\n",
+    "objective": "Po ukończeniu lekcji potrafisz projektować testy API dla tematu „Kompletne testowanie REST API”, obejmujące kontrakt, dane, scenariusze negatywne, sprzątanie danych i diagnostykę.",
+    "theory": theory8_1,
     "codeExamples": [
       "const created = await request.post('/api/users', { data: { email, role: 'customer' } });\nexpect(created.status()).toBe(201);\nconst user = await created.json();\n\nconst fetched = await request.get(`/api/users/${user.id}`);\nexpect(fetched.status()).toBe(200);\nexpect(await fetched.json()).toMatchObject({ email, role: 'customer' });\n\nconst deleted = await request.delete(`/api/users/${user.id}`);\nexpect(deleted.status()).toBe(204);\nexpect((await request.get(`/api/users/${user.id}`)).status()).toBe(404);\n",
       "const forbidden = await request.get('/api/admin/users', {\n  headers: { Authorization: `Bearer ${customerToken}` },\n});\nexpect(forbidden.status()).toBe(403);\n"
@@ -24,8 +25,8 @@ export const lesson8_1: Lesson = {
     "exercises": [
       {
         "id": "ex-8-1-1",
-        "title": "Happy path kontraktu",
-        "description": "Dla tematu „REST API Testing Complete” napisz test poprawnej odpowiedzi: status, body i headers."
+        "title": "Ścieżka sukcesu kontraktu",
+        "description": "Dla tematu „Kompletne testowanie REST API” napisz test poprawnej odpowiedzi: status, body i headers."
       },
       {
         "id": "ex-8-1-2",
@@ -35,7 +36,7 @@ export const lesson8_1: Lesson = {
       {
         "id": "ex-8-1-3",
         "title": "Dane testowe",
-        "description": "Przygotuj dane przez API lub fixture i zaplanuj cleanup."
+        "description": "Przygotuj dane przez API lub fixture i zaplanuj sprzątanie danych."
       },
       {
         "id": "ex-8-1-4",
@@ -58,7 +59,7 @@ export const lesson8_1: Lesson = {
         "id": "q8-1-1",
         "question": "Co powinien sprawdzać dobry test API?",
         "options": [
-          "Status, body, headers, kontrakt i semantykę odpowiedzi",
+          "Status, ciało odpowiedzi, nagłówki, kontrakt i semantykę odpowiedzi",
           "Wyłącznie 200 OK",
           "Tylko screenshot",
           "Kolor przycisku"
@@ -109,14 +110,14 @@ export const lesson8_1: Lesson = {
           "Limit, cursor/offset, sortowanie i brak duplikatów między stronami",
           "Tylko pierwszy element",
           "Brak asercji",
-          "Wyłącznie UI"
+          "Wyłącznie interfejs użytkownika"
         ],
         "correctAnswer": 0,
         "explanation": "Paginacja często psuje się na granicach i przy sortowaniu."
       },
       {
         "id": "q8-1-6",
-        "question": "Po co cleanup tracker w API tests?",
+        "question": "Po co sprzątanie danych tracker w API tests?",
         "options": [
           "Aby usuwać zasoby utworzone w teście",
           "Aby przyspieszać CSS",
@@ -140,7 +141,7 @@ export const lesson8_1: Lesson = {
       },
       {
         "id": "q8-1-8",
-        "question": "Najważniejsza zasada lekcji „REST API Testing Complete” to:",
+        "question": "Najważniejsza zasada lekcji „Kompletne testowanie REST API” to:",
         "options": [
           "API testuje kontrakt i zachowanie usługi, nie tylko techniczne połączenie",
           "Wystarczy response.ok",
@@ -153,7 +154,7 @@ export const lesson8_1: Lesson = {
     ],
     "references": [
       {
-        "title": "Playwright API Testing",
+        "title": "Playwright Testowanie API",
         "url": "https://playwright.dev/docs/api-testing",
         "description": "Oficjalna dokumentacja testowania API w Playwright."
       },
@@ -176,21 +177,21 @@ export const lesson8_1: Lesson = {
     "tipsAndTricks": [
       "Test API powinien weryfikować kontrakt, semantykę i skutki uboczne, nie tylko status HTTP.",
       "Scenariusze negatywne API są równie ważne jak happy path: auth, validation, forbidden, conflict i not found.",
-      "Dane tworzone przez API muszą mieć cleanup albo unikalny identyfikator przebiegu.",
+      "Dane tworzone przez API muszą mieć sprzątanie danych albo unikalny identyfikator przebiegu.",
       "Klient API w testach powinien upraszczać requesty, ale nie ukrywać istotnych asercji."
     ],
     "commonMistakes": [
       {
         "mistake": "Sprawdzanie wyłącznie response.ok()",
-        "solution": "Dodaj asercje statusu, body, headers, kontraktu i skutku w systemie."
+        "solution": "Dodaj asercje statusu, ciało odpowiedzi, nagłówki, kontraktu i skutku w systemie."
       },
       {
         "mistake": "Brak testów 401/403/404/409/422",
         "solution": "Projektuj negatywne scenariusze jako część kontraktu API."
       },
       {
-        "mistake": "Tworzenie danych bez cleanupu",
-        "solution": "Używaj cleanup trackera, run_id albo fixture usuwającej zasoby po teście."
+        "mistake": "Tworzenie danych bez sprzątanie danychu",
+        "solution": "Używaj sprzątanie danych trackera, run_id albo fixture usuwającej zasoby po teście."
       },
       {
         "mistake": "Wartości wklejane w string GraphQL",

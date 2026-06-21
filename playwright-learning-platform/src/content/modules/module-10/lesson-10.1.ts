@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory10_1 from './lesson-10.1.md?raw';
 
 export const lesson10_1: Lesson = {
   "id": "10.1",
   "moduleId": 10,
   "title": "Raportowanie wbudowane",
-  "duration": "90 min",
-  "description": "HTML, JSON, JUnit, GitHub, List, Dot, Line, Blob reporters oraz attachments.",
+  "duration": "6-8 godz.",
+  "description": "Reportery HTML, JSON, JUnit, GitHub, list, dot, line, blob oraz załączniki.",
   "order": 1,
   "difficulty": "intermediate",
   "tags": [
@@ -16,9 +17,9 @@ export const lesson10_1: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz zaprojektować raportowanie dla tematu „Raportowanie wbudowane” tak, aby wspierało diagnozę, decyzje zespołu i jakość procesu CI/CD.",
-    "theory": "# Raportowanie wbudowane\n\n## 1. Raport jako produkt uboczny testu\n\nTest bez raportu jest sygnałem jednorazowym. Raport zamienia wynik w informację możliwą do przekazania, przeanalizowania i zarchiwizowania. Playwright oferuje kilka reporterów, ponieważ różni odbiorcy potrzebują różnych formatów.\n\n## 2. HTML reporter\n\nHTML report jest przeznaczony dla ludzi. Pokazuje strukturę testów, statusy, błędy, kroki, trace i screenshoty. Jest świetny do analizy pojedynczej awarii oraz do przeglądu wyników lokalnych.\n\n## 3. JUnit i JSON\n\nJUnit XML jest formatem dla CI. JSON jest formatem dla dalszej analityki. Jeżeli chcesz budować dashboard, liczyć flaky rate albo analizować trendy, potrzebujesz danych maszynowych.\n\n## 4. GitHub reporter\n\nGitHub reporter dodaje adnotacje w PR, skracając drogę od awarii do pliku i linii. To użyteczne w code review.\n\n## 5. Blob reporter\n\nBlob reporter jest potrzebny przy shardingu i łączeniu raportów z wielu maszyn. Pozwala zbudować jeden raport z wielu części pipeline’u.\n\n## 6. Attachments\n\nAttachmenty są sercem diagnostyki: screenshot, trace, log, response JSON, correlation ID. Dobrze dobrany attachment potrafi oszczędzić godziny reprodukcji.\n\n## 7. Podsumowanie\n\nReporter wybieramy według odbiorcy. Człowiek potrzebuje HTML, CI potrzebuje JUnit, analityka potrzebuje JSON, a sharding potrzebuje blobów.\n",
+    "theory": theory10_1,
     "codeExamples": [
-      "export default defineConfig({\n  reporter: [\n    ['html', { open: 'never', outputFolder: 'playwright-report' }],\n    ['junit', { outputFile: 'test-results/junit.xml' }],\n    ['json', { outputFile: 'test-results/results.json' }],\n    ['github'],\n  ],\n});\n",
+      "export default defineConfig({\n  reporter: [\n    ['html', { open: 'never', wyjścieFolder: 'playwright-report' }],\n    ['junit', { wyjścieFile: 'test-results/junit.xml' }],\n    ['json', { wyjścieFile: 'test-results/results.json' }],\n    ['github'],\n  ],\n});\n",
       "await testInfo.attach('api-response.json', {\n  body: JSON.stringify(responseBody, null, 2),\n  contentType: 'application/json',\n});\n"
     ],
     "exercises": [
@@ -124,7 +125,7 @@ export const lesson10_1: Lesson = {
           "Aby usunąć trace"
         ],
         "correctAnswer": 0,
-        "explanation": "Custom reporter integruje wyniki z narzędziami i procesem organizacji."
+        "explanation": "niestandardowy reporter integruje wyniki z narzędziami i procesem organizacji."
       },
       {
         "id": "q10-1-7",
@@ -177,7 +178,7 @@ export const lesson10_1: Lesson = {
       "Raport ma służyć decyzji: naprawić, zignorować, powtórzyć, eskalować albo wdrożyć.",
       "Inny raport jest potrzebny programiście, inny liderowi technicznemu, a inny biznesowi.",
       "Artefakty z awarii są cenniejsze niż raport sukcesu; dbaj o trace, screenshoty, video i logi.",
-      "Metryki testów bez trendu historycznego szybko tracą kontekst."
+      "Metryki testów bez trendu historiacznego szybko tracą kontekst."
     ],
     "commonMistakes": [
       {

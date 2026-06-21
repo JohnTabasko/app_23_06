@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory25_2 from './lesson-25.2.md?raw';
 
 export const lesson25_2: Lesson = {
   "id": "25.2",
   "moduleId": 25,
-  "title": "Networking basics",
-  "duration": "135 min",
-  "description": "DNS, HTTP/TLS, porty, proxy, CORS, cookies, nagłówki i debugowanie problemów sieciowych w środowiskach testowych.",
+  "title": "Podstawy sieci",
+  "duration": "6-8 godz.",
+  "description": "DNS, HTTP/TLS, porty, proxy, CORS, ciasteczka, nagłówki i debugowanie problemów sieciowych w środowiskach testowych.",
   "order": 2,
   "difficulty": "intermediate",
   "tags": [
@@ -14,21 +15,21 @@ export const lesson25_2: Lesson = {
     "tls",
     "proxy",
     "cors",
-    "cookies",
+    "ciasteczka",
     "http"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji rozumiesz podstawowe warstwy komunikacji sieciowej, potrafisz diagnozować problemy DNS/TLS/CORS/cookies i wiesz, jak oddzielić błąd aplikacji od błędu infrastruktury.",
-    "theory": "# Networking basics\n\n## 1. Sieć jako niewidzialna zależność testów\n\nWiele testów „flaky” nie jest wcale problemem selektorów. Przyczyną bywa DNS, certyfikat, proxy, CORS, cookie, przekierowanie albo port zajęty przez inny proces. Tester full stack powinien znać podstawy sieci, bo aplikacje webowe są systemami komunikującymi się przez protokoły.\n\n## 2. DNS i porty\n\nDNS tłumaczy nazwę na adres IP. Port wskazuje usługę na danym hoście. Jeżeli aplikacja nie odpowiada, najpierw sprawdzamy, czy nazwa się rozwiązuje i czy usługa nasłuchuje.\n\n```bash\nnslookup api.example.test\ncurl -v https://api.example.test/health\n```\n\n## 3. HTTP i nagłówki\n\nHTTP to nie tylko body. Nagłówki niosą autoryzację, content type, cache, cookies, correlation ID i informacje o CORS. W testach API warto sprawdzać nagłówki tam, gdzie są częścią kontraktu.\n\n## 4. TLS i certyfikaty\n\nBłędy TLS często wynikają z wygasłego certyfikatu, złego CN/SAN, nieznanego CA albo proxy przechwytującego ruch. Ignorowanie TLS w testach może ukrywać realne problemy produkcyjne.\n\n## 5. CORS i cookies\n\nCORS dotyczy przeglądarki, nie samego backendu. Request z curl może działać, a aplikacja w przeglądarce może zostać zablokowana przez brak właściwego nagłówka. Cookies z kolei zależą od domeny, ścieżki, `SameSite`, `Secure` i `HttpOnly`.\n\n## 6. Podsumowanie\n\nPodstawy sieci pozwalają testerowi szybciej klasyfikować awarie. Zanim dopiszemy retry do testu, warto sprawdzić, czy problem nie leży w DNS, TLS, proxy, CORS albo cookies.\n",
+    "objective": "Po ukończeniu lekcji rozumiesz podstawowe warstwy komunikacji sieciowej, potrafisz diagnozować problemy DNS/TLS/CORS/ciasteczka i wiesz, jak oddzielić błąd aplikacji od błędu infrastruktury.",
+    "theory": theory25_2,
     "codeExamples": [
       "# Diagnostyka endpointu\ncurl -v https://api.example.test/health\n\n# Sprawdzenie nagłówków odpowiedzi\ncurl -I https://api.example.test/orders\n\n# DNS\nnslookup api.example.test\n",
-      "// Playwright: sprawdzenie cookie sesji.\nconst cookies = await context.cookies();\nexpect(cookies.find(c => c.name === 'session')?.httpOnly).toBe(true);\nexpect(cookies.find(c => c.name === 'session')?.secure).toBe(true);\n"
+      "// Playwright: sprawdzenie cookie sesji.\nconst ciasteczka = await context.ciasteczka();\nexpect(ciasteczka.find(c => c.name === 'session')?.httpOnly).toBe(true);\nexpect(ciasteczka.find(c => c.name === 'session')?.secure).toBe(true);\n"
     ],
     "exercises": [
       {
         "id": "ex-25-2-1",
         "title": "Procedura diagnostyczna",
-        "description": "Dla tematu „Networking basics” zapisz procedurę: komendy, oczekiwane wyniki i możliwe wnioski."
+        "description": "Dla tematu „Podstawy sieci” zapisz procedurę: komendy, oczekiwane wyniki i możliwe wnioski."
       },
       {
         "id": "ex-25-2-2",
@@ -98,7 +99,7 @@ export const lesson25_2: Lesson = {
         "question": "Po co używać Docker Compose w testach?",
         "options": [
           "Aby odtwarzać zestaw zależności w kontrolowany sposób",
-          "Aby ręcznie klikać UI",
+          "Aby ręcznie klikać interfejs użytkownika",
           "Aby zastąpić asercje",
           "Aby wyłączyć bazę danych"
         ],
@@ -112,7 +113,7 @@ export const lesson25_2: Lesson = {
           "dig lub nslookup",
           "toHaveText",
           "git revert",
-          "screenshot UI"
+          "screenshot interfejs użytkownika"
         ],
         "correctAnswer": 0,
         "explanation": "Narzędzia DNS pozwalają sprawdzić rozwiązywanie nazw."
@@ -143,7 +144,7 @@ export const lesson25_2: Lesson = {
       },
       {
         "id": "q25-2-8",
-        "question": "Najważniejsza idea lekcji „Networking basics” to:",
+        "question": "Najważniejsza idea lekcji „Podstawy sieci” to:",
         "options": [
           "Środowisko testowe musi być powtarzalne, obserwowalne i bezpiecznie konfigurowane",
           "Testy powinny zależeć od ręcznej konfiguracji",
@@ -173,7 +174,7 @@ export const lesson25_2: Lesson = {
       {
         "title": "Mozilla MDN - HTTP",
         "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
-        "description": "Rzetelne źródło wiedzy o HTTP, nagłówkach, cookies, CORS i TLS."
+        "description": "Rzetelne źródło wiedzy o HTTP, nagłówkach, ciasteczka, CORS i TLS."
       }
     ],
     "tipsAndTricks": [

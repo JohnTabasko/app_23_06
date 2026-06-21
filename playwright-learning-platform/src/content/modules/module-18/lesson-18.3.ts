@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory18_3 from './lesson-18.3.md?raw';
 
 export const lesson18_3: Lesson = {
   "id": "18.3",
   "moduleId": 18,
   "title": "Node.js, npm i struktura projektu testowego",
-  "duration": "120 min",
-  "description": "package.json, scripts, env variables, konfiguracja, filesystem, procesy, struktura katalogów i uruchamianie narzędzi testowych.",
+  "duration": "6-8 godz.",
+  "description": "package.json, skrypty, zmienne środowiskowe, konfiguracja, system plików, procesy, struktura katalogów i uruchamianie narzędzi testowych.",
   "order": 3,
   "difficulty": "beginner",
   "tags": [
@@ -18,7 +19,7 @@ export const lesson18_3: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz zorganizować projekt testowy w Node.js, świadomie używać package.json i skryptów npm, zarządzać konfiguracją środowiskową oraz projektować strukturę katalogów wspierającą utrzymanie testów.",
-    "theory": "# Node.js, npm i struktura projektu testowego\n\n## 1. Projekt testowy jako aplikacja\n\nFramework testowy jest aplikacją. Ma zależności, konfigurację, strukturę katalogów, punkty wejścia, artefakty, logi i cykl życia. Jeśli traktujemy testy jak zbiór luźnych skryptów, szybko pojawia się chaos: nie wiadomo, jak uruchomić regresję, gdzie dodać helper, które zmienne środowiskowe są wymagane i dlaczego lokalnie działa, a w CI nie.\n\nNode.js i npm są fundamentem większości współczesnych projektów Playwright. Tester full stack powinien rozumieć je na tyle, aby diagnozować problemy instalacji, wersji, skryptów, konfiguracji i środowiska.\n\n## 2. package.json jako kontrakt uruchomieniowy\n\n`package.json` opisuje, czym jest projekt i jak go uruchamiać. Dla zespołu testowego najważniejsze są skrypty. Powinny być przewidywalne i nazwane zgodnie z intencją:\n\n```json\n{\n  \"scripts\": {\n    \"test\": \"playwright test\",\n    \"test:smoke\": \"playwright test --grep @smoke\",\n    \"test:headed\": \"playwright test --headed\",\n    \"test:debug\": \"playwright test --debug\",\n    \"lint\": \"eslint .\",\n    \"typecheck\": \"tsc --noEmit\"\n  }\n}\n```\n\nDobrze zaprojektowane skrypty są dokumentacją. Nowa osoba w zespole nie powinna pytać, jak uruchomić smoke testy — powinna zobaczyć to w `npm run`.\n\n## 3. npm ci kontra npm install\n\nW CI używamy zwykle `npm ci`, ponieważ instaluje zależności dokładnie według `package-lock.json`. `npm install` może aktualizować lockfile i wprowadzać różnice między środowiskami. Determinizm zależności jest częścią stabilności testów.\n\nJeżeli testy przechodzą lokalnie, ale padają w CI, jednym z pierwszych pytań powinno być: czy oba środowiska używają tej samej wersji Node.js i tych samych zależności?\n\n## 4. Zmienne środowiskowe i konfiguracja\n\nTesty potrzebują konfiguracji: bazowego URL, danych logowania, flag, identyfikatorów tenantów, adresów usług pomocniczych. Nie należy wpisywać sekretów w kod. Konfigurację środowiskową wczytujemy przez `process.env`, a następnie walidujemy.\n\nPrzykład:\n\n```typescript\nfunction requireEnv(name: string): string {\n  const value = process.env[name];\n  if (!value) throw new Error(`Missing required env variable: ${name}`);\n  return value;\n}\n```\n\nBrak walidacji zmiennych prowadzi do błędów późnych i nieczytelnych. Lepiej przerwać start testów komunikatem „Missing BASE_URL” niż otrzymać serię timeoutów.\n\n## 5. Struktura katalogów\n\nNie istnieje jedna idealna struktura, ale dobra struktura ujawnia odpowiedzialności. Przykład:\n\n```text\ntests/\n  e2e/\n  api/\n  contract/\n  accessibility/\nsrc/\n  pages/\n  components/\n  fixtures/\n  clients/\n  builders/\n  assertions/\n  config/\n```\n\nStruktura powinna odpowiadać architekturze testów. Jeżeli projekt ma silną warstwę API, warto wydzielić klientów API. Jeżeli dużo pracuje z danymi, potrzebne są builders i cleanup. Jeżeli ma wiele stron, Page Object Model powinien być podzielony rozsądnie.\n\n## 6. Artefakty testowe\n\nTesty generują raporty, trace, screenshoty, video, pliki pobrane i logi. Muszą mieć przewidywalne miejsce i nie powinny trafiać do repozytorium. `.gitignore` powinien obejmować:\n\n```text\nnode_modules/\nplaywright-report/\ntest-results/\n.env\n.env.*\n```\n\nW CI artefakty powinny być publikowane nawet wtedy, gdy testy się nie powiodą. Raport po nieudanym teście jest często cenniejszy niż raport po sukcesie.\n\n## 7. Case study: „u mnie działa”\n\nZespół ma flaky pipeline. Lokalnie testy przechodzą, w CI padają na braku zmiennej `BASE_URL`. Problem nie był widoczny, bo konfiguracja była odczytywana bez walidacji, a testy po prostu próbowały otworzyć `undefined/login`. Po dodaniu modułu konfiguracji z walidacją błąd stał się natychmiastowy i czytelny. Czas diagnozy spadł z kilkudziesięciu minut do kilku sekund.\n\n## 8. Podsumowanie\n\nNode.js, npm i struktura projektu są niewidoczną infrastrukturą automatyzacji. Dobrze zaprojektowane skrypty, walidowana konfiguracja i czytelna organizacja katalogów sprawiają, że testy są łatwe do uruchomienia, utrzymania i diagnozowania. Bez tego nawet najlepsze scenariusze szybko stają się kosztowne.\n\n## Pytania kontrolne\n\n1. Dlaczego w CI preferujemy npm ci?\n2. Jakie skrypty powinien mieć profesjonalny projekt testowy?\n3. Dlaczego warto walidować zmienne środowiskowe na starcie?\n4. Jak rozdzielić katalogi pages, fixtures, clients i builders?\n5. Jakie artefakty powinny być ignorowane przez Git, ale publikowane w CI?\n",
+    "theory": theory18_3,
     "codeExamples": [
       "// src/config/env.ts\nexport function requireEnv(name: string): string {\n  const value = process.env[name];\n  if (!value) {\n    throw new Error(`Missing required environment variable: ${name}`);\n  }\n  return value;\n}\n\nexport const testEnv = {\n  baseURL: requireEnv('BASE_URL'),\n  adminEmail: requireEnv('ADMIN_EMAIL'),\n  runId: process.env.RUN_ID ?? `local-${Date.now()}`,\n};\n",
       "{\n  \"scripts\": {\n    \"test\": \"playwright test\",\n    \"test:smoke\": \"playwright test --grep @smoke\",\n    \"test:api\": \"playwright test tests/api\",\n    \"test:e2e\": \"playwright test tests/e2e\",\n    \"test:debug\": \"playwright test --debug\",\n    \"lint\": \"eslint src tests\",\n    \"typecheck\": \"tsc --noEmit\"\n  }\n}\n"
@@ -37,7 +38,7 @@ export const lesson18_3: Lesson = {
       {
         "id": "ex-18-3-3",
         "title": "Struktura katalogów",
-        "description": "Zaproponuj strukturę projektu testowego dla aplikacji SaaS z UI, API, DB i kontraktami."
+        "description": "Zaproponuj strukturę projektu testowego dla aplikacji SaaS z interfejs użytkownika, API, Baza danych i kontraktami."
       },
       {
         "id": "ex-18-3-4",
@@ -162,7 +163,7 @@ export const lesson18_3: Lesson = {
       {
         "title": "Node.js Documentation",
         "url": "https://nodejs.org/docs/latest/api/",
-        "description": "Dokumentacja runtime’u Node.js i jego standardowych modułów."
+        "description": "Dokumentacja środowisko uruchomieniowe’u Node.js i jego standardowych modułów."
       },
       {
         "title": "Git Documentation",

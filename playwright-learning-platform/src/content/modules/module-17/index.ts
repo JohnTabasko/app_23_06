@@ -6,8 +6,8 @@ import { lesson17_4 } from "./lesson-17.4";
 
 export const module17: Module = {
   id: 17,
-  title: "Fundamenty QA i strategia testowania",
-  description: "Teoria jakości, piramida testów, techniki projektowania przypadków, risk-based testing, exploratory testing i bug reporting",
+  title: "Fundamenty pracy testera i strategia jakości",
+  description: "Teoria jakości, piramida testów, techniki projektowania przypadków, testowanie oparte na ryzyku, testowanie eksploracyjne i raportowanie błędów",
   duration: "14-18 godzin",
   level: "beginner",
   icon: "🧭",

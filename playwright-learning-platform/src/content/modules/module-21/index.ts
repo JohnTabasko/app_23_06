@@ -6,8 +6,8 @@ import { lesson21_4 } from "./lesson-21.4";
 
 export const module21: Module = {
   id: 21,
-  title: "Contract testing i governance API",
-  description: "OpenAPI, Pact, consumer-driven contracts, wersjonowanie, breaking changes i kontrakty w CI/CD",
+  title: "Testy kontraktowe i zarządzanie API",
+  description: "OpenAPI, Pact, kontrakty sterowane przez konsumenta, wersjonowanie, zmiany niekompatybilne i kontrakty w CI/CD",
   duration: "14-18 godzin",
   level: "advanced",
   icon: "📜",

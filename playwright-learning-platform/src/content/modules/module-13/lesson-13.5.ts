@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory13_5 from './lesson-13.5.md?raw';
 
 export const lesson13_5: Lesson = {
   "id": "13.5",
   "moduleId": 13,
-  "title": "Monitorowanie wydajności i Continuous Performance",
-  "duration": "105 min",
-  "description": "Prometheus, Grafana, regression detection, CI budgets, alerting, long-term tracking i baseline comparison.",
+  "title": "Monitorowanie wydajności i ciągła kontrola wydajności",
+  "duration": "6-8 godz.",
+  "description": "Prometheus, Grafana, wykrywanie regresji, budżety CI, alertowanie, długoterminowe śledzenie i porównanie z baseline.",
   "order": 5,
   "difficulty": "advanced",
   "tags": [
@@ -15,8 +16,8 @@ export const lesson13_5: Lesson = {
     "metrics"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz mierzyć i optymalizować obszar „Monitorowanie wydajności i Continuous Performance” z użyciem baseline, metryk, budżetów wydajnościowych i świadomej analizy kompromisów.",
-    "theory": "# Monitorowanie wydajności i Continuous Performance\n\n## 1. Wydajność degraduje się stopniowo\n\nRegresja wydajności nie zawsze pojawia się jako nagła awaria. Często każda zmiana dodaje kilka procent kosztu. Po miesiącu aplikacja jest wyraźnie wolniejsza. Continuous Performance polega na stałym pomiarze i porównywaniu z baseline.\n\n## 2. Metryki i trendy\n\nWarto śledzić p95 endpointów, LCP, INP, rozmiar bundle, czas suite, RPS i error rate. Pojedynczy wynik jest mniej ważny niż trend i odchylenie od baseline.\n\n## 3. CI performance budgets\n\nKrótki test wydajnościowy w CI może blokować oczywiste regresje. Dłuższe testy powinny działać okresowo. Budżety powinny być realistyczne i oparte na historii.\n\n## 4. Alerting\n\nAlert wydajnościowy powinien mówić, jaki budżet został przekroczony, w jakim środowisku, od kiedy i jaki jest wpływ. Alert bez kontekstu stanie się szumem.\n\n## 5. Podsumowanie\n\nContinuous Performance zamienia wydajność z jednorazowego audytu w stały element jakości. Testerzy pełnią tu rolę strażników trendu i interpretacji.\n",
+    "objective": "Po ukończeniu lekcji potrafisz mierzyć i optymalizować obszar „Monitorowanie wydajności i ciągła kontrola wydajności” z użyciem baseline, metryk, budżetów wydajnościowych i świadomej analizy kompromisów.",
+    "theory": theory13_5,
     "codeExamples": [
       "type PerformanceSample = {\n  timestamp: string;\n  metric: 'checkout_p95' | 'lcp_p75' | 'bundle_size_kb';\n  value: number;\n  commit: string;\n};\n",
       "# Przykład alertu\nPerformance budget exceeded:\nmetric: checkout_p95\nvalue: 980ms\nbudget: 800ms\nenvironment: staging\ncommit: abc123\nreport: https://ci.example/report/123\n"
@@ -25,7 +26,7 @@ export const lesson13_5: Lesson = {
       {
         "id": "ex-13-5-1",
         "title": "Baseline",
-        "description": "Dla tematu „Monitorowanie wydajności i Continuous Performance” zaprojektuj pomiar bazowy i wskaż, jakie dane zapiszesz w raporcie."
+        "description": "Dla tematu „Monitorowanie wydajności i ciągła kontrola wydajności” zaprojektuj pomiar bazowy i wskaż, jakie dane zapiszesz w raporcie."
       },
       {
         "id": "ex-13-5-2",
@@ -140,7 +141,7 @@ export const lesson13_5: Lesson = {
       },
       {
         "id": "q13-5-8",
-        "question": "Najważniejsza zasada lekcji „Monitorowanie wydajności i Continuous Performance” to:",
+        "question": "Najważniejsza zasada lekcji „Monitorowanie wydajności i ciągła kontrola wydajności” to:",
         "options": [
           "Wydajność jest hipotezą mierzoną w kontrolowanych warunkach",
           "Wystarczy subiektywne wrażenie",
@@ -165,7 +166,7 @@ export const lesson13_5: Lesson = {
       {
         "title": "Lighthouse CI",
         "url": "https://github.com/GoogleChrome/lighthouse-ci",
-        "description": "Automatyzacja audytów Lighthouse i performance budgets w CI."
+        "description": "Automatyzacja audytów Lighthouse i budżety wydajnościowe w CI."
       },
       {
         "title": "Prometheus Documentation",

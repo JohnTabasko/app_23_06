@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory28_3 from './lesson-28.3.md?raw';
 
 export const lesson28_3: Lesson = {
   "id": "28.3",
   "moduleId": 28,
-  "title": "Zadania rekrutacyjne i live coding",
-  "duration": "135 min",
-  "description": "Typowe zadania QA automation, debugging flaky testu, API task, SQL task, live coding i rozmowa techniczna z użyciem metody STAR.",
+  "title": "Zadania rekrutacyjne i programowanie na żywo",
+  "duration": "6-8 godz.",
+  "description": "Typowe zadania QA automation, debugowanie niestabilnego testu, zadanie API, zadanie SQL, programowanie na żywo i rozmowa techniczna z użyciem metody STAR.",
   "order": 3,
   "difficulty": "expert",
   "tags": [
@@ -16,8 +17,8 @@ export const lesson28_3: Lesson = {
     "star-method"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz przygotować się do zadań rekrutacyjnych QA automation, opowiadać o decyzjach technicznych i rozwiązywać live coding w sposób uporządkowany, komunikując założenia oraz kompromisy.",
-    "theory": "# Zadania rekrutacyjne i live coding\n\n## 1. Rekrutacja sprawdza sposób myślenia\n\nDobre zadanie rekrutacyjne nie polega na napisaniu jak największej liczby testów. Sprawdza, jak rozumiesz wymaganie, dobierasz poziom testu, projektujesz dane, nazywasz testy, diagnozujesz błędy i komunikujesz decyzje.\n\nPodczas live codingu ważne jest mówienie na głos: jakie masz założenia, co robisz najpierw, gdzie widzisz ryzyko, czego nie zdążysz i jak rozwinąłbyś rozwiązanie.\n\n## 2. Typowe zadania\n\nNajczęściej pojawiają się:\n\n- test logowania lub formularza;\n- test API z autoryzacją i walidacją błędów;\n- poprawa flaky testu;\n- zapytanie SQL weryfikujące dane;\n- projekt struktury frameworka;\n- review gotowego testu;\n- rozmowa o CI i raportowaniu.\n\n## 3. Debugging flaky testu\n\nPrzy flaky teście nie zaczynaj od zwiększenia timeoutu. Zapytaj: czy brakuje await, czy dane są izolowane, czy selektor jest stabilny, czy test zależy od kolejności, czy środowisko jest gotowe, czy asercja czeka na właściwy stan.\n\n## 4. Metoda STAR\n\nSTAR pomaga opowiadać o doświadczeniu:\n\n- Situation — jaka była sytuacja;\n- Task — jakie było zadanie;\n- Action — co zrobiłeś;\n- Result — jaki był wynik.\n\nW QA warto dodać piąty element: Learn — czego nauczył się zespół i jak zmienił proces.\n\n## 5. Podsumowanie\n\nNa rozmowie technicznej pokazujesz nie tylko wiedzę, ale sposób pracy. Spokojne uzasadnianie decyzji, świadomość ograniczeń i umiejętność diagnozy są często ważniejsze niż perfekcyjna składnia z pamięci.\n",
+    "objective": "Po ukończeniu lekcji potrafisz przygotować się do zadań rekrutacyjnych QA automation, opowiadać o decyzjach technicznych i rozwiązywać programowanie na żywo w sposób uporządkowany, komunikując założenia oraz kompromisy.",
+    "theory": theory28_3,
     "codeExamples": [
       "# Odpowiedź STAR+L\nSituation: Testy checkoutu były flaky w CI.\nTask: Miałem ustalić przyczynę i ustabilizować pipeline.\nAction: Dodałem trace, correlation ID, przeanalizowałem logi i odkryłem współdzielone dane koszyka.\nResult: Flaky rate spadł z 18% do poniżej 1%.\nLearn: Wprowadziliśmy run_id i cleanup danych jako standard.\n",
       "// Schemat diagnozy flaky testu\nconst checklist = [\n  'brak await / race condition',\n  'niestabilny selektor',\n  'współdzielone dane',\n  'brak gotowości środowiska',\n  'zbyt ogólna asercja',\n  'problem zależności zewnętrznej',\n];\n"
@@ -26,7 +27,7 @@ export const lesson28_3: Lesson = {
       {
         "id": "ex-28-3-1",
         "title": "Opis kompetencji",
-        "description": "Dla tematu „Zadania rekrutacyjne i live coding” zapisz, jakie kompetencje junior/mid/senior powinien pokazać kandydat."
+        "description": "Dla tematu „Zadania rekrutacyjne i programowanie na żywo” zapisz, jakie kompetencje junior/mid/senior powinien pokazać kandydat."
       },
       {
         "id": "ex-28-3-2",
@@ -95,7 +96,7 @@ export const lesson28_3: Lesson = {
         "id": "q28-3-4",
         "question": "Co powinien obejmować projekt końcowy full stack testera?",
         "options": [
-          "UI, API, DB, CI, raportowanie, dane, diagnostykę i opis strategii",
+          "interfejs użytkownika, API, baza danych, CI, raportowanie, dane, diagnostykę i opis strategii",
           "Tylko jeden test loginu",
           "Wyłącznie screenshoty",
           "Brak asercji"
@@ -132,7 +133,7 @@ export const lesson28_3: Lesson = {
         "question": "Czym jest matryca kompetencji?",
         "options": [
           "Opis poziomów umiejętności i oczekiwań na różnych etapach rozwoju",
-          "Tabela kolorów UI",
+          "Tabela kolorów interfejs użytkownika",
           "Lista sekretów",
           "Raport błędów produkcyjnych"
         ],
@@ -141,7 +142,7 @@ export const lesson28_3: Lesson = {
       },
       {
         "id": "q28-3-8",
-        "question": "Najważniejszy rezultat lekcji „Zadania rekrutacyjne i live coding” to:",
+        "question": "Najważniejszy rezultat lekcji „Zadania rekrutacyjne i programowanie na żywo” to:",
         "options": [
           "Umiejętność pokazania kompetencji przez działający, udokumentowany i uzasadniony projekt",
           "Zapamiętanie nazwy narzędzia",
@@ -194,7 +195,7 @@ export const lesson28_3: Lesson = {
         "solution": "Napisz, co świadomie pominięto, dlaczego i jak rozwinąć projekt dalej."
       },
       {
-        "mistake": "Przygotowanie tylko pod live coding",
+        "mistake": "Przygotowanie tylko pod programowanie na żywo",
         "solution": "Ćwicz również rozmowę o strategii, debugowaniu, CI, danych i obserwowalności."
       }
     ]

@@ -1,11 +1,12 @@
 import type { Lesson } from '../../../renderer/types';
+import theory4_6 from './lesson-4.6.md?raw';
 
 export const lesson4_6: Lesson = {
   "id": "4.6",
   "moduleId": 4,
-  "title": "Geolocation, Permissions i Device Emulation",
-  "duration": "105 min",
-  "description": "Geolokalizacja, uprawnienia, urządzenia, dark mode, offline mode, locale i emulacja warunków środowiskowych.",
+  "title": "Geolokalizacja, uprawnienia i emulacja urządzeń",
+  "duration": "6-8 godz.",
+  "description": "Geolokalizacja, uprawnienia, urządzenia, tryb ciemny, tryb offline, ustawienia regionalne i emulacja warunków środowiskowych.",
   "order": 6,
   "difficulty": "intermediate",
   "tags": [
@@ -14,8 +15,8 @@ export const lesson4_6: Lesson = {
     "ui-testing"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz stosować technikę: Geolocation, Permissions i Device Emulation, rozumiesz jej ryzyka i umiesz projektować stabilne testy z diagnostyką oraz izolacją stanu.",
-    "theory": "# Geolocation, Permissions i Device Emulation\n\n## 1. Środowisko użytkownika jako część scenariusza\n\nAplikacja może zachowywać się inaczej w zależności od lokalizacji, uprawnień, trybu offline, urządzenia, języka, strefy czasowej i preferencji kolorystycznych. Playwright pozwala kontrolować wiele z tych warunków przez context.\n\n## 2. Uprawnienia\n\nUprawnienia ustawiaj jawnie. Test geolokalizacji powinien zarówno przyznać, jak i odmówić dostępu, jeśli oba warianty są częścią ryzyka.\n\n## 3. Device emulation\n\nEmulacja urządzeń pomaga szybko sprawdzać viewport, user agent i dotyk, ale nie zastępuje realnych urządzeń w krytycznych testach mobilnych.\n\n## 4. Offline i dark mode\n\nOffline mode pozwala testować komunikaty i zachowanie cache. Dark mode wymaga sprawdzenia kontrastu, czytelności i braku regresji wizualnych.\n\n## 5. Podsumowanie\n\nEmulacja warunków środowiskowych pozwala testować scenariusze, których użytkownik doświadcza poza idealnym desktopem z szybkim internetem.\n",
+    "objective": "Po ukończeniu lekcji potrafisz stosować technikę: Geolokalizacja, uprawnienia i emulacja urządzeń, rozumiesz jej ryzyka i umiesz projektować stabilne testy z diagnostyką oraz izolacją stanu.",
+    "theory": theory4_6,
     "codeExamples": [
       "const context = await browser.newContext({\n  geolocation: { latitude: 52.2297, longitude: 21.0122 },\n  permissions: ['geolocation'],\n  locale: 'pl-PL',\n  timezoneId: 'Europe/Warsaw',\n});\n",
       "await context.setOffline(true);\nawait page.goto('/dashboard');\nawait expect(page.getByText(/brak połączenia/i)).toBeVisible();\n"
@@ -24,7 +25,7 @@ export const lesson4_6: Lesson = {
       {
         "id": "ex-4-6-1",
         "title": "Scenariusz podstawowy",
-        "description": "Napisz test wykorzystujący technikę „Geolocation, Permissions i Device Emulation” i sprawdzający widoczny rezultat."
+        "description": "Napisz test wykorzystujący technikę „Geolokalizacja, uprawnienia i emulacja urządzeń” i sprawdzający widoczny rezultat."
       },
       {
         "id": "ex-4-6-2",
@@ -55,7 +56,7 @@ export const lesson4_6: Lesson = {
     "quiz": [
       {
         "id": "q4-6-1",
-        "question": "Co jest najważniejsze przy technice „Geolocation, Permissions i Device Emulation”?",
+        "question": "Co jest najważniejsze przy technice „Geolokalizacja, uprawnienia i emulacja urządzeń”?",
         "options": [
           "Kontrolowanie zdarzenia, stanu i asercji rezultatu",
           "Dodanie stałego sleep",
@@ -81,7 +82,7 @@ export const lesson4_6: Lesson = {
         "id": "q4-6-3",
         "question": "Co jest właściwą asercją po mocku API?",
         "options": [
-          "Widoczna reakcja UI lub sprawdzony request/response",
+          "Widoczna reakcja interfejs użytkownika lub sprawdzony request/response",
           "Sam fakt wywołania route",
           "Brak expect",
           "Dowolny timeout"
@@ -105,7 +106,7 @@ export const lesson4_6: Lesson = {
         "id": "q4-6-5",
         "question": "Co jest antywzorcem w auth testach?",
         "options": [
-          "Logowanie przez UI w każdym scenariuszu niebędącym testem logowania",
+          "Logowanie przez interfejs użytkownika w każdym scenariuszu niebędącym testem logowania",
           "storageState w setupie",
           "osobny test logowania",
           "izolowane konta"
@@ -139,10 +140,10 @@ export const lesson4_6: Lesson = {
       },
       {
         "id": "q4-6-8",
-        "question": "Jak wybrać, czy testować technikę przez UI czy niżej?",
+        "question": "Jak wybrać, czy testować technikę przez interfejs użytkownika czy niżej?",
         "options": [
           "Na podstawie ryzyka i kosztu utrzymania",
-          "Zawsze przez UI",
+          "Zawsze przez interfejs użytkownika",
           "Zawsze przez mock",
           "Losowo"
         ],
@@ -154,7 +155,7 @@ export const lesson4_6: Lesson = {
       {
         "title": "Playwright Pages",
         "url": "https://playwright.dev/docs/pages",
-        "description": "Obsługa wielu stron, popupów i kontekstów."
+        "description": "Obsługa wielu stron, wyskakujących okien i kontekstów."
       },
       {
         "title": "Playwright Frames",
@@ -192,7 +193,7 @@ export const lesson4_6: Lesson = {
         "solution": "Mockuj tylko zależność istotną dla scenariusza i zostaw osobne testy integracyjne kontraktu."
       },
       {
-        "mistake": "Logowanie przez UI w każdym teście",
+        "mistake": "Logowanie przez interfejs użytkownika w każdym teście",
         "solution": "Użyj storageState przygotowanego w setupie i testuj samo logowanie osobno."
       }
     ]

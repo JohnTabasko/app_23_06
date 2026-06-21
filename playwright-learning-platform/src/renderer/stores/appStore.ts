@@ -71,23 +71,18 @@ export const useAppStore = create<AppState>((set, get) => ({
   searchQuery: '',
   bookmarkedLessons: new Set(),
   unlockedAchievements: [],
-  playgroundCode: `// 🎭 Playwright Playground
-// Eksperymentuj z kodem Playwright tutaj!
+  playgroundCode: `// 🎭 Plac zabaw Playwright
+// Ten kod jest uruchamiany naprawdę przez runner Playwright.
 
 import { test, expect } from '@playwright/test';
 
-test('Mój pierwszy test', async ({ page }) => {
-  // Otwórz stronę
-  await page.goto('https://example.com');
+test('rzeczywisty test API bez przeglądarki', async ({ request }) => {
+  const response = await request.get('https://example.com');
 
-  // Sprawdź tytuł
-  await expect(page).toHaveTitle(/Example Domain/);
-
-  // Zrób screenshot
-  await page.screenshot({ path: 'example.png' });
-
+  expect(response.status()).toBe(200);
+  console.log('Status odpowiedzi:', response.status());
   console.log('✅ Test zakończony pomyślnie!');
-});`,
+});`, 
   playgroundOutput: '',
 
   // Actions

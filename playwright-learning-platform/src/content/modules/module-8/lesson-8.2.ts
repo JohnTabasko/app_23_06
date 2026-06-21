@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory8_2 from './lesson-8.2.md?raw';
 
 export const lesson8_2: Lesson = {
   "id": "8.2",
   "moduleId": 8,
-  "title": "GraphQL Testing",
-  "duration": "120 min",
-  "description": "GraphQL queries, mutations, variables, fragments, errors, pagination i introspection.",
+  "title": "Testowanie GraphQL",
+  "duration": "6-8 godz.",
+  "description": "Zapytania GraphQL, mutacje, zmienne, fragmenty, błędy, paginacja i introspekcja.",
   "order": 2,
   "difficulty": "intermediate",
   "tags": [
@@ -15,8 +16,8 @@ export const lesson8_2: Lesson = {
     "http"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz projektować testy API dla tematu „GraphQL Testing”, obejmujące kontrakt, dane, scenariusze negatywne, cleanup i diagnostykę.",
-    "theory": "# GraphQL Testing\n\n## 1. GraphQL jako kontrakt zapytania\n\nGraphQL różni się od REST tym, że zwykle używa jednego endpointu, a klient określa, jakich pól potrzebuje. Test musi więc weryfikować nie tylko status HTTP, ale również `data`, `errors`, typy pól i zachowanie resolverów.\n\n## 2. Query, mutation, variables\n\nQuery służy do odczytu, mutation do zmiany. Zmienne powinny być przekazywane przez `variables`, nie wklejane w string. To poprawia czytelność i ogranicza ryzyko błędów formatowania.\n\n## 3. Errors array\n\nGraphQL może zwrócić HTTP 200 z tablicą `errors`. Dlatego test, który sprawdza wyłącznie status, jest niewystarczający. Zawsze sprawdzaj, czy `errors` jest puste lub zawiera oczekiwany błąd.\n\n## 4. Fragments i paginacja\n\nFragments redukują duplikację pól w query. Paginacja cursor-based wymaga testów `edges`, `nodes`, `pageInfo`, `hasNextPage`, `endCursor` i braku duplikatów między stronami.\n\n## 5. Podsumowanie\n\nTest GraphQL jest testem kontraktu zapytania i resolverów. Najważniejsze są: `data`, `errors`, zmienne i paginacja.\n",
+    "objective": "Po ukończeniu lekcji potrafisz projektować testy API dla tematu „Testowanie GraphQL”, obejmujące kontrakt, dane, scenariusze negatywne, sprzątanie danych i diagnostykę.",
+    "theory": theory8_2,
     "codeExamples": [
       "const response = await request.post('/graphql', {\n  data: {\n    query: `query Order($id: ID!) { order(id: $id) { id status totalGross } }`,\n    variables: { id: 'ord-123' },\n  },\n});\n\nconst body = await response.json();\nexpect(body.errors).toBeUndefined();\nexpect(body.data.order).toMatchObject({ id: 'ord-123', status: 'paid' });\n",
       "const mutation = await request.post('/graphql', {\n  data: {\n    query: `mutation CreateUser($input: CreateUserInput!) { createUser(input: $input) { id email } }`,\n    variables: { input: { email } },\n  },\n});\n"
@@ -24,8 +25,8 @@ export const lesson8_2: Lesson = {
     "exercises": [
       {
         "id": "ex-8-2-1",
-        "title": "Happy path kontraktu",
-        "description": "Dla tematu „GraphQL Testing” napisz test poprawnej odpowiedzi: status, body i headers."
+        "title": "Ścieżka sukcesu kontraktu",
+        "description": "Dla tematu „Testowanie GraphQL” napisz test poprawnej odpowiedzi: status, body i headers."
       },
       {
         "id": "ex-8-2-2",
@@ -35,7 +36,7 @@ export const lesson8_2: Lesson = {
       {
         "id": "ex-8-2-3",
         "title": "Dane testowe",
-        "description": "Przygotuj dane przez API lub fixture i zaplanuj cleanup."
+        "description": "Przygotuj dane przez API lub fixture i zaplanuj sprzątanie danych."
       },
       {
         "id": "ex-8-2-4",
@@ -58,7 +59,7 @@ export const lesson8_2: Lesson = {
         "id": "q8-2-1",
         "question": "Co powinien sprawdzać dobry test API?",
         "options": [
-          "Status, body, headers, kontrakt i semantykę odpowiedzi",
+          "Status, ciało odpowiedzi, nagłówki, kontrakt i semantykę odpowiedzi",
           "Wyłącznie 200 OK",
           "Tylko screenshot",
           "Kolor przycisku"
@@ -109,14 +110,14 @@ export const lesson8_2: Lesson = {
           "Limit, cursor/offset, sortowanie i brak duplikatów między stronami",
           "Tylko pierwszy element",
           "Brak asercji",
-          "Wyłącznie UI"
+          "Wyłącznie interfejs użytkownika"
         ],
         "correctAnswer": 0,
         "explanation": "Paginacja często psuje się na granicach i przy sortowaniu."
       },
       {
         "id": "q8-2-6",
-        "question": "Po co cleanup tracker w API tests?",
+        "question": "Po co sprzątanie danych tracker w API tests?",
         "options": [
           "Aby usuwać zasoby utworzone w teście",
           "Aby przyspieszać CSS",
@@ -140,7 +141,7 @@ export const lesson8_2: Lesson = {
       },
       {
         "id": "q8-2-8",
-        "question": "Najważniejsza zasada lekcji „GraphQL Testing” to:",
+        "question": "Najważniejsza zasada lekcji „Testowanie GraphQL” to:",
         "options": [
           "API testuje kontrakt i zachowanie usługi, nie tylko techniczne połączenie",
           "Wystarczy response.ok",
@@ -153,7 +154,7 @@ export const lesson8_2: Lesson = {
     ],
     "references": [
       {
-        "title": "Playwright API Testing",
+        "title": "Playwright Testowanie API",
         "url": "https://playwright.dev/docs/api-testing",
         "description": "Oficjalna dokumentacja testowania API w Playwright."
       },
@@ -176,21 +177,21 @@ export const lesson8_2: Lesson = {
     "tipsAndTricks": [
       "Test API powinien weryfikować kontrakt, semantykę i skutki uboczne, nie tylko status HTTP.",
       "Scenariusze negatywne API są równie ważne jak happy path: auth, validation, forbidden, conflict i not found.",
-      "Dane tworzone przez API muszą mieć cleanup albo unikalny identyfikator przebiegu.",
+      "Dane tworzone przez API muszą mieć sprzątanie danych albo unikalny identyfikator przebiegu.",
       "Klient API w testach powinien upraszczać requesty, ale nie ukrywać istotnych asercji."
     ],
     "commonMistakes": [
       {
         "mistake": "Sprawdzanie wyłącznie response.ok()",
-        "solution": "Dodaj asercje statusu, body, headers, kontraktu i skutku w systemie."
+        "solution": "Dodaj asercje statusu, ciało odpowiedzi, nagłówki, kontraktu i skutku w systemie."
       },
       {
         "mistake": "Brak testów 401/403/404/409/422",
         "solution": "Projektuj negatywne scenariusze jako część kontraktu API."
       },
       {
-        "mistake": "Tworzenie danych bez cleanupu",
-        "solution": "Używaj cleanup trackera, run_id albo fixture usuwającej zasoby po teście."
+        "mistake": "Tworzenie danych bez sprzątanie danychu",
+        "solution": "Używaj sprzątanie danych trackera, run_id albo fixture usuwającej zasoby po teście."
       },
       {
         "mistake": "Wartości wklejane w string GraphQL",

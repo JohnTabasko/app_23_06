@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory12_5 from './lesson-12.5.md?raw';
 
 export const lesson12_5: Lesson = {
   "id": "12.5",
   "moduleId": 12,
   "title": "Antywzorce i typowe błędy",
-  "duration": "105 min",
-  "description": "Hardcoded waits, fragile selectors, test interdependence, God objects, test logic in POM i sposoby refaktoryzacji.",
+  "duration": "6-8 godz.",
+  "description": "Oczekiwania wpisane na stałe, kruche selektory, zależności między testami, obiekty-bogi, logika testowa we wzorcu obiektu strony i sposoby refaktoryzacji.",
   "order": 5,
   "difficulty": "advanced",
   "tags": [
@@ -16,7 +17,7 @@ export const lesson12_5: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz zastosować temat „Antywzorce i typowe błędy” w sposób świadomy: rozpoznajesz korzyści, ograniczenia, antywzorce i wpływ na utrzymywalność testów.",
-    "theory": "# Antywzorce i typowe błędy\n\n## 1. Antywzorzec jako dług ukryty\n\nAntywzorzec często zaczyna się niewinnie. `waitForTimeout` szybko „naprawia” test. XPath z DevTools działa od razu. Wspólne konto oszczędza setup. Problem pojawia się przy skali: testy stają się flaky, wolne i niezrozumiałe.\n\n## 2. Najczęstsze antywzorce\n\n- hardcoded waits;\n- fragile selectors;\n- testy zależne od kolejności;\n- God Page Object;\n- asercje ukryte w akcjach;\n- brak cleanupu;\n- globalne mocki;\n- testy bez diagnostyki.\n\n## 3. Refaktoryzacja antywzorców\n\nNie naprawiaj wszystkiego naraz. Wybierz jeden ból, zabezpiecz scenariusz, zrób mały refaktor, uruchom testy, powtórz. Refaktor testów powinien być równie kontrolowany jak refaktor aplikacji.\n\n## 4. Podsumowanie\n\nAntywzorce są sygnałem, że lokalna wygoda wygrała z długoterminową utrzymywalnością. Profesjonalny zespół rozpoznaje je wcześnie i usuwa systematycznie.\n",
+    "theory": theory12_5,
     "codeExamples": [
       "// Antywzorzec\nawait page.waitForTimeout(5000);\nawait page.locator('.btn-primary').click();\n\n// Refaktor\nawait expect(page.getByRole('button', { name: 'Zapisz' })).toBeEnabled();\nawait page.getByRole('button', { name: 'Zapisz' }).click();\nawait expect(page.getByText('Zapisano')).toBeVisible();\n",
       "// Antywzorzec: test zależny od poprzedniego.\n// Lepsze: utwórz dane przez API w Arrange i usuń je w cleanup.\n"
@@ -80,7 +81,7 @@ export const lesson12_5: Lesson = {
       },
       {
         "id": "q12-5-3",
-        "question": "Co jest celem code review testów?",
+        "question": "Co jest celem przegląd kodu testów?",
         "options": [
           "Poprawa jakości informacji, stabilności i utrzymywalności",
           "Szukanie winnych",

@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory14_5 from './lesson-14.5.md?raw';
 
 export const lesson14_5: Lesson = {
   "id": "14.5",
   "moduleId": 14,
-  "title": "Testowanie zgodności i compliance",
-  "duration": "120 min",
-  "description": "RODO/GDPR, cookie consent, right to erasure, WCAG, audit trail, PII, PCI DSS i HTTPS enforcement.",
+  "title": "Testowanie zgodności i wymagań regulacyjnych",
+  "duration": "6-8 godz.",
+  "description": "RODO/GDPR, zgoda cookies, prawo do usunięcia danych, WCAG, ślad audytowy, PII, PCI DSS i wymuszanie HTTPS.",
   "order": 5,
   "difficulty": "advanced",
   "tags": [
@@ -15,8 +16,8 @@ export const lesson14_5: Lesson = {
     "compliance"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz projektować testy dla obszaru „Testowanie zgodności i compliance”, łącząc automatyzację z analizą ryzyka, dowodami audytowymi i świadomą interpretacją wyników.",
-    "theory": "# Testowanie zgodności i compliance\n\n## 1. Compliance jako sprawdzalny proces\n\nZgodność nie polega na deklaracji w regulaminie. Musi być widoczna w działaniu systemu: zgody, retencja danych, prawo do usunięcia, logi audytu, minimalizacja danych, bezpieczeństwo transmisji i kontrola dostępu.\n\n## 2. RODO/GDPR\n\nTesty powinny obejmować zgody cookies, eksport danych, usunięcie konta, anonimizację, retencję i brak nadmiarowego przetwarzania danych. Ważne są dowody: log audytu, status żądania, brak danych po usunięciu.\n\n## 3. Cookie consent\n\nPrzed zgodą nie powinny działać trackery nieistotne. Po odrzuceniu powinny zostać tylko cookies konieczne. Po zmianie decyzji aplikacja musi respektować nowy stan.\n\n## 4. PCI DSS i dane płatnicze\n\nAplikacja nie powinna logować danych kart ani przechowywać ich poza certyfikowanym dostawcą. Testy mogą sprawdzać maskowanie, brak danych w logach i bezpieczne przekierowanie do providera.\n\n## 5. Podsumowanie\n\nCompliance testing wymaga ścieżki dowodowej. Test ma pokazać nie tylko ekran, ale także proces, dane i audyt.\n",
+    "objective": "Po ukończeniu lekcji potrafisz projektować testy dla obszaru „Testowanie zgodności i wymagań regulacyjnych”, łącząc automatyzację z analizą ryzyka, dowodami audytowymi i świadomą interpretacją wyników.",
+    "theory": theory14_5,
     "codeExamples": [
       "// Cookie consent — koncepcyjnie\nawait page.goto('/');\nawait expectNoMarketingCookies(context);\nawait page.getByRole('button', { name: 'Odrzuć' }).click();\nawait expectOnlyEssentialCookies(context);\n",
       "// Right to erasure — koncepcyjnie\nawait privacyApi.requestAccountDeletion(user.id);\nawait expect.poll(() => usersApi.get(user.id).then(r => r.status())).toBe(404);\nawait expectAuditEvent('account.deleted', user.id);\n"
@@ -25,7 +26,7 @@ export const lesson14_5: Lesson = {
       {
         "id": "ex-14-5-1",
         "title": "Mapa ryzyk",
-        "description": "Dla tematu „Testowanie zgodności i compliance” wypisz ryzyka, dane testowe i oczekiwane dowody."
+        "description": "Dla tematu „Testowanie zgodności i wymagań regulacyjnych” wypisz ryzyka, dane testowe i oczekiwane dowody."
       },
       {
         "id": "ex-14-5-2",
@@ -119,7 +120,7 @@ export const lesson14_5: Lesson = {
         "question": "Co jest istotne w GDPR/RODO testing?",
         "options": [
           "Zgody, prawo do usunięcia, minimalizacja danych, audyt i retencja",
-          "Tylko UI banneru",
+          "Tylko interfejs użytkownika banneru",
           "Wyłącznie kolor cookies",
           "Brak logów"
         ],
@@ -140,7 +141,7 @@ export const lesson14_5: Lesson = {
       },
       {
         "id": "q14-5-8",
-        "question": "Najważniejsza zasada lekcji „Testowanie zgodności i compliance” to:",
+        "question": "Najważniejsza zasada lekcji „Testowanie zgodności i wymagań regulacyjnych” to:",
         "options": [
           "Testuj ryzyko i dowody, nie tylko narzędzie",
           "Zaufaj jednemu skanerowi",
@@ -153,7 +154,7 @@ export const lesson14_5: Lesson = {
     ],
     "references": [
       {
-        "title": "OWASP Web Security Testing Guide",
+        "title": "OWASP Web Bezpieczeństwo Testing Guide",
         "url": "https://owasp.org/www-project-web-security-testing-guide/",
         "description": "Przewodnik po testowaniu bezpieczeństwa aplikacji webowych."
       },
@@ -181,7 +182,7 @@ export const lesson14_5: Lesson = {
     ],
     "commonMistakes": [
       {
-        "mistake": "Security testing ograniczony do npm audit",
+        "mistake": "Bezpieczeństwo testing ograniczony do npm audit",
         "solution": "Łącz dependency audit z testami auth, authorization, headers, cookies, CORS, XSS i rate limiting."
       },
       {

@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory20_2 from './lesson-20.2.md?raw';
 
 export const lesson20_2: Lesson = {
   "id": "20.2",
   "moduleId": 20,
-  "title": "Relacje, constraints i indeksy",
-  "duration": "135 min",
-  "description": "Primary key, foreign key, unique, not null, check constraints, indeksy i testowanie integralności danych.",
+  "title": "Relacje, ograniczenia i indeksy",
+  "duration": "6-8 godz.",
+  "description": "klucz główny, klucz obcy, unique, not null, ograniczenia check, indeksy i testowanie integralności danych.",
   "order": 2,
   "difficulty": "intermediate",
   "tags": [
@@ -18,15 +19,15 @@ export const lesson20_2: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji rozumiesz, jak relacje i ograniczenia chronią integralność danych, potrafisz testować constraints oraz wiesz, jak indeksy wpływają na wydajność zapytań i stabilność aplikacji.",
-    "theory": "# Relacje, constraints i indeksy\n\n## 1. Schemat bazy jako strażnik reguł\n\nCzęść jakości systemu powinna być zapisana nie tylko w kodzie aplikacji, ale również w schemacie bazy. Ograniczenia takie jak `NOT NULL`, `UNIQUE`, `FOREIGN KEY` i `CHECK` chronią dane przed stanami niemożliwymi lub sprzecznymi. Jeżeli aplikacja ma błąd, baza nadal może odmówić zapisu niepoprawnego rekordu.\n\nTester full stack powinien rozumieć, które reguły należą do aplikacji, a które powinny być zabezpieczone również w bazie. Brak ograniczeń często prowadzi do cichych, kosztownych defektów: zdublowanych użytkowników, pozycji zamówienia bez zamówienia albo płatności bez waluty.\n\n## 2. Klucze główne i obce\n\nPrimary key jednoznacznie identyfikuje rekord. Foreign key opisuje relację między tabelami i zapobiega osieroconym rekordom. Jeżeli `order_items.order_id` wskazuje na nieistniejące zamówienie, system traci spójność.\n\nTestowanie relacji polega nie tylko na potwierdzeniu ścieżki pozytywnej. Warto sprawdzić, czy baza odrzuca próbę zapisu rekordu zależnego bez rekordu nadrzędnego.\n\n## 3. UNIQUE, NOT NULL i CHECK\n\n`UNIQUE` chroni przed duplikatami, np. dwoma kontami z tym samym e-mailem. `NOT NULL` wymusza obecność danych krytycznych. `CHECK` pozwala zapisać prostą regułę, np. `total_gross >= 0` albo `status IN (...)`.\n\nTakie reguły powinny mieć testy migracji lub testy integracyjne. Jeżeli zespół polega tylko na walidacji frontendu, API albo import danych może ominąć regułę.\n\n## 4. Indeksy\n\nIndeks przyspiesza wyszukiwanie, ale nie jest darmowy. Zwiększa koszt zapisu i zajmuje miejsce. W testach wydajnościowych oraz diagnostyce powolnych endpointów warto sprawdzać, czy zapytania filtrujące po często używanych kolumnach mają wsparcie indeksów.\n\nIndeks może być również unikalny, łącząc aspekt wydajności i integralności.\n\n## 5. Case study: multi-tenant SaaS\n\nW systemie multi-tenant każdy rekord powinien należeć do organizacji. Brak `tenant_id`, brak indeksu po `(tenant_id, external_id)` albo brak unikalności w obrębie tenant-a może doprowadzić do wycieku danych lub duplikatów. Tester powinien sprawdzić nie tylko API autoryzacji, ale również schemat bazy i zapytania, które filtrują dane.\n\n## 6. Podsumowanie\n\nConstraints i indeksy są częścią jakości systemu. Chronią dane przed sprzecznością i pomagają utrzymać wydajność. Tester, który rozumie schemat bazy, potrafi wykrywać błędy wcześniej niż użytkownik i diagnozować problemy głębiej niż przez UI.\n\n## Pytania kontrolne\n\n1. Jakie ryzyko ogranicza foreign key?\n2. Kiedy użyć unique constraint?\n3. Dlaczego walidacja tylko w UI nie wystarcza?\n4. Jak indeks wpływa na odczyt i zapis?\n5. Jakie constraints są ważne w systemie multi-tenant?\n",
+    "theory": theory20_2,
     "codeExamples": [
-      "-- Przykładowe constraints dla zamówień.\nCREATE TABLE orders (\n  id UUID PRIMARY KEY,\n  tenant_id UUID NOT NULL,\n  external_id TEXT NOT NULL,\n  status TEXT NOT NULL CHECK (status IN ('new', 'paid', 'cancelled')),\n  total_gross NUMERIC NOT NULL CHECK (total_gross >= 0),\n  UNIQUE (tenant_id, external_id)\n);\n",
+      "-- Przykładowe constraints dla zamówień.\nCREATE TABLE orders (\n  id Uinterfejs użytkownikaD PRIMARY KEY,\n  tenant_id Uinterfejs użytkownikaD NOT NULL,\n  external_id TEXT NOT NULL,\n  status TEXT NOT NULL CHECK (status IN ('new', 'paid', 'cancelled')),\n  total_gross NUMERIC NOT NULL CHECK (total_gross >= 0),\n  UNIQUE (tenant_id, external_id)\n);\n",
       "-- Diagnostyka indeksów w PostgreSQL.\nEXPLAIN ANALYZE\nSELECT id, status\nFROM orders\nWHERE tenant_id = :tenant_id AND external_id = :external_id;\n"
     ],
     "exercises": [
       {
         "id": "ex-20-2-1",
-        "title": "Constraints zamówień",
+        "title": "Ograniczenia zamówień",
         "description": "Zaprojektuj constraints dla tabeli orders: status, kwota, waluta, tenant i external_id."
       },
       {
@@ -58,7 +59,7 @@ export const lesson20_2: Lesson = {
     "quiz": [
       {
         "id": "q20-2-1",
-        "question": "Co chroni foreign key?",
+        "question": "Co chroni klucz obcy?",
         "options": [
           "Spójność relacji między tabelami",
           "Kolor interfejsu",
@@ -87,7 +88,7 @@ export const lesson20_2: Lesson = {
           "Wymusza obecność danych krytycznych",
           "Przyspiesza każdy SELECT",
           "Zastępuje backup",
-          "Działa tylko w UI"
+          "Działa tylko w interfejs użytkownika"
         ],
         "correctAnswer": 0,
         "explanation": "NOT NULL zapobiega zapisowi niekompletnych rekordów."
@@ -97,7 +98,7 @@ export const lesson20_2: Lesson = {
         "question": "Co może sprawdzić CHECK constraint?",
         "options": [
           "Prostą regułę, np. kwota >= 0",
-          "Responsywność UI",
+          "Responsywność interfejs użytkownika",
           "Działanie Gita",
           "Czas ładowania fontów"
         ],
@@ -133,7 +134,7 @@ export const lesson20_2: Lesson = {
         "question": "Dlaczego constraints warto testować?",
         "options": [
           "Bo są częścią kontraktu danych",
-          "Bo zastępują wszystkie testy UI",
+          "Bo zastępują wszystkie testy interfejs użytkownika",
           "Bo nie mogą się zepsuć",
           "Bo są widoczne w CSS"
         ],
@@ -183,7 +184,7 @@ export const lesson20_2: Lesson = {
     ],
     "commonMistakes": [
       {
-        "mistake": "Walidacja tylko w UI",
+        "mistake": "Walidacja tylko w interfejs użytkownika",
         "solution": "Krytyczne reguły zabezpieczaj również w API i bazie."
       },
       {

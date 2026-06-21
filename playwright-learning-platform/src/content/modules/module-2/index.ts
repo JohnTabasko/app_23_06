@@ -12,7 +12,7 @@ import { lesson2_9 } from './lesson-2.9';
 export const module2: Module = {
   id: 2,
   title: 'Podstawy Playwright',
-  description: 'Opanuj hierarchię Browser/Context/Page, selektory, nawigację, akcje i visual testing',
+  description: 'Opanuj hierarchię przeglądarka/kontekst/strona, selektory, lokatory, nawigację, akcje i testy wizualne',
   duration: '20-25 godzin',
   level: 'beginner',
   icon: '⚙️',

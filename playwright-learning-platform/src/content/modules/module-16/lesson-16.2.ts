@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory16_2 from './lesson-16.2.md?raw';
 
 export const lesson16_2: Lesson = {
   "id": "16.2",
   "moduleId": 16,
-  "title": "Testowanie emaili",
-  "duration": "105 min",
-  "description": "MailHog, Mailpit, SMTP testing, activation links, password reset, HTML templates i REST API skrzynki testowej.",
+  "title": "Testowanie poczty elektronicznej",
+  "duration": "6-8 godz.",
+  "description": "MailHog, Mailpit, testowanie SMTP, linki aktywacyjne, reset hasła, szablony HTML i REST API skrzynki testowej.",
   "order": 2,
   "difficulty": "advanced",
   "tags": [
@@ -15,8 +16,8 @@ export const lesson16_2: Lesson = {
     "reliability"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz projektować testy dla obszaru „Testowanie emaili” z kontrolą środowiska, scenariuszami awarii, retry, idempotencją i artefaktami diagnostycznymi.",
-    "theory": "# Testowanie emaili\n\n## 1. E-mail jako część procesu\n\nAktywacja konta, reset hasła, potwierdzenie zamówienia i faktura często odbywają się przez e-mail. Jeśli test kończy się przed sprawdzeniem wiadomości, nie pokrywa całego procesu.\n\n## 2. MailHog i Mailpit\n\nNarzędzia takie jak MailHog i Mailpit udostępniają testowy serwer SMTP oraz API do odczytu wiadomości. Aplikacja wysyła e-mail jak zwykle, ale wiadomość nie opuszcza środowiska testowego.\n\n## 3. Co sprawdzać?\n\nTemat, odbiorcę, treść, link aktywacyjny, wygaśnięcie tokenu, brak danych wrażliwych, format HTML i fallback tekstowy. Linki powinny być klikane lub odczytywane i używane w dalszym kroku testu.\n\n## 4. Podsumowanie\n\nE-mail testing łączy backend, szablony, bezpieczeństwo tokenów i UX. To ważny element wielu realnych przepływów.\n",
+    "objective": "Po ukończeniu lekcji potrafisz projektować testy dla obszaru „Testowanie poczty elektronicznej” z kontrolą środowiska, scenariuszami awarii, retry, idempotencją i artefaktami diagnostycznymi.",
+    "theory": theory16_2,
     "codeExamples": [
       "const messages = await mailhogApi.search('user@example.test');\nconst resetEmail = messages.find(m => m.subject.includes('Reset hasła'));\nexpect(resetEmail).toBeTruthy();\n\nconst resetLink = extractLink(resetEmail.html, /reset-password/);\nawait page.goto(resetLink);\nawait expect(page.getByRole('heading', { name: 'Ustaw nowe hasło' })).toBeVisible();\n",
       "// Sprawdź, że e-mail nie zawiera sekretów.\nexpect(email.text).not.toContain('password');\nexpect(email.text).not.toContain('Bearer ');\n"
@@ -25,7 +26,7 @@ export const lesson16_2: Lesson = {
       {
         "id": "ex-16-2-1",
         "title": "Środowisko kontrolowane",
-        "description": "Dla tematu „Testowanie emaili” zaprojektuj środowisko testowe: zależności, healthchecki, dane i cleanup."
+        "description": "Dla tematu „Testowanie poczty elektronicznej” zaprojektuj środowisko testowe: zależności, healthchecki, dane i cleanup."
       },
       {
         "id": "ex-16-2-2",
@@ -140,7 +141,7 @@ export const lesson16_2: Lesson = {
       },
       {
         "id": "q16-2-8",
-        "question": "Najważniejsza zasada lekcji „Testowanie emaili” to:",
+        "question": "Najważniejsza zasada lekcji „Testowanie poczty elektronicznej” to:",
         "options": [
           "Testuj granice integracji w kontrolowanych warunkach",
           "Ufaj zewnętrznej usłudze bez testów",
@@ -163,7 +164,7 @@ export const lesson16_2: Lesson = {
         "description": "Biblioteka do uruchamiania zależności testowych w kontenerach."
       },
       {
-        "title": "Playwright Component Testing",
+        "title": "Testowanie komponentów w Playwright",
         "url": "https://playwright.dev/docs/test-components",
         "description": "Dokumentacja testowania komponentów w Playwright."
       },

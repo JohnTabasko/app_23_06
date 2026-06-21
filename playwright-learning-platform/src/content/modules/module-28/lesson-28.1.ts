@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory28_1 from './lesson-28.1.md?raw';
 
 export const lesson28_1: Lesson = {
   "id": "28.1",
   "moduleId": 28,
-  "title": "Matryca kompetencji Full Stack Testera",
-  "duration": "120 min",
-  "description": "Junior/mid/senior expectations, mapa umiejętności, samoocena, luki kompetencyjne i plan rozwoju po kursie.",
+  "title": "Matryca kompetencji testera full stack",
+  "duration": "6-8 godz.",
+  "description": "Oczekiwania junior/mid/senior, mapa umiejętności, samoocena, luki kompetencyjne i plan rozwoju po kursie.",
   "order": 1,
   "difficulty": "expert",
   "tags": [
@@ -16,7 +17,7 @@ export const lesson28_1: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz ocenić własne kompetencje full stack testera, odróżnić wymagania junior, mid i senior oraz zaplanować dalszy rozwój na podstawie konkretnych luk, a nie ogólnych deklaracji.",
-    "theory": "# Matryca kompetencji Full Stack Testera\n\n## 1. Po co matryca kompetencji?\n\nRozwój testera łatwo sprowadzić do listy narzędzi: Playwright, Postman, SQL, Docker, k6. Taka lista jest jednak płytka. Narzędzie jest tylko środkiem. Kompetencja oznacza zdolność do rozwiązania problemu w określonym kontekście, z uzasadnieniem decyzji i świadomością konsekwencji.\n\nMatryca kompetencji porządkuje rozwój. Pomaga zobaczyć, co już potrafisz, co wymaga praktyki, a co jest następnym rozsądnym krokiem. Nie służy do etykietowania ludzi, lecz do rozmowy o oczekiwaniach.\n\n## 2. Wymiary kompetencji\n\nFull stack tester rozwija się w kilku wymiarach:\n\n- fundamenty QA i projektowanie testów;\n- automatyzacja UI;\n- API i kontrakty;\n- SQL i dane;\n- CI/CD i środowiska;\n- observability i debugging;\n- performance, security, accessibility, mobile;\n- komunikacja, review i strategia.\n\nNie trzeba być ekspertem we wszystkim, aby być wartościowym testerem. Trzeba jednak rozumieć granice własnych kompetencji i wiedzieć, kiedy zaprosić specjalistę.\n\n## 3. Junior, mid, senior\n\nJunior potrafi wykonywać zadania według uzgodnionej strategii i uczy się rozumienia ryzyka. Mid samodzielnie projektuje testy, diagnozuje awarie i proponuje usprawnienia. Senior wpływa na strategię jakości, architekturę testów, proces zespołu i rozwój innych osób.\n\nRóżnica między poziomami nie polega na liczbie znanych frameworków. Polega na samodzielności, odpowiedzialności i jakości decyzji.\n\n## 4. Samoocena\n\nDobra samoocena wymaga dowodów. Zamiast pisać „znam SQL”, lepiej wskazać: „potrafię zweryfikować spójność zamówienia przez JOIN, zaprojektować cleanup po run_id i rozumiem constraints”. Każda kompetencja powinna mieć artefakt: test, raport, diagram, PR, ADR lub opis incydentu.\n\n## 5. Plan rozwoju\n\nPlan rozwoju powinien być krótki i konkretny: jedna luka, jedno ćwiczenie, jeden dowód. Przykład: „Nie czuję się pewnie w contract testingu. W ciągu dwóch tygodni dodam prosty kontrakt OpenAPI i walidację response w CI”.\n\n## 6. Podsumowanie\n\nMatryca kompetencji pomaga przejść od ogólnego „chcę być lepszy” do konkretnego „umiem to udowodnić”. To narzędzie nauki, rekrutacji i rozmowy rozwojowej.\n",
+    "theory": theory28_1,
     "codeExamples": [
       "type SkillLevel = 'learning' | 'working' | 'independent' | 'mentor';\n\ntype SkillEvidence = {\n  skill: string;\n  level: SkillLevel;\n  evidence: string;\n  nextStep: string;\n};\n\nconst mySkills: SkillEvidence[] = [\n  {\n    skill: 'API contract testing',\n    level: 'working',\n    evidence: 'OpenAPI validation in CI for Orders API',\n    nextStep: 'Add consumer-driven Pact example',\n  },\n];\n",
       "# Przykład dowodu kompetencji\nKompetencja: SQL i dane testowe\nDowód: test integracyjny checkoutu sprawdzający orders, order_items i audit_events przez JOIN.\nNastępny krok: dodać test race condition dla ostatniej sztuki produktu.\n"
@@ -25,7 +26,7 @@ export const lesson28_1: Lesson = {
       {
         "id": "ex-28-1-1",
         "title": "Opis kompetencji",
-        "description": "Dla tematu „Matryca kompetencji Full Stack Testera” zapisz, jakie kompetencje junior/mid/senior powinien pokazać kandydat."
+        "description": "Dla tematu „Matryca kompetencji testera full stack” zapisz, jakie kompetencje junior/mid/senior powinien pokazać kandydat."
       },
       {
         "id": "ex-28-1-2",
@@ -94,7 +95,7 @@ export const lesson28_1: Lesson = {
         "id": "q28-1-4",
         "question": "Co powinien obejmować projekt końcowy full stack testera?",
         "options": [
-          "UI, API, DB, CI, raportowanie, dane, diagnostykę i opis strategii",
+          "interfejs użytkownika, API, baza danych, CI, raportowanie, dane, diagnostykę i opis strategii",
           "Tylko jeden test loginu",
           "Wyłącznie screenshoty",
           "Brak asercji"
@@ -131,7 +132,7 @@ export const lesson28_1: Lesson = {
         "question": "Czym jest matryca kompetencji?",
         "options": [
           "Opis poziomów umiejętności i oczekiwań na różnych etapach rozwoju",
-          "Tabela kolorów UI",
+          "Tabela kolorów interfejs użytkownika",
           "Lista sekretów",
           "Raport błędów produkcyjnych"
         ],
@@ -140,7 +141,7 @@ export const lesson28_1: Lesson = {
       },
       {
         "id": "q28-1-8",
-        "question": "Najważniejszy rezultat lekcji „Matryca kompetencji Full Stack Testera” to:",
+        "question": "Najważniejszy rezultat lekcji „Matryca kompetencji testera full stack” to:",
         "options": [
           "Umiejętność pokazania kompetencji przez działający, udokumentowany i uzasadniony projekt",
           "Zapamiętanie nazwy narzędzia",
@@ -193,7 +194,7 @@ export const lesson28_1: Lesson = {
         "solution": "Napisz, co świadomie pominięto, dlaczego i jak rozwinąć projekt dalej."
       },
       {
-        "mistake": "Przygotowanie tylko pod live coding",
+        "mistake": "Przygotowanie tylko pod programowanie na żywo",
         "solution": "Ćwicz również rozmowę o strategii, debugowaniu, CI, danych i obserwowalności."
       }
     ]

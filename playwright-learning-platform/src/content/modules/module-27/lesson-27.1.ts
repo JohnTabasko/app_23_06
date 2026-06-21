@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory27_1 from './lesson-27.1.md?raw';
 
 export const lesson27_1: Lesson = {
   "id": "27.1",
   "moduleId": 27,
-  "title": "AI do analizy wymagań i ryzyk",
-  "duration": "120 min",
-  "description": "Prompting, identyfikacja luk w wymaganiach, test ideas, assumptions, acceptance criteria i review ryzyk z pomocą AI.",
+  "title": "Sztuczna inteligencja w analizie wymagań i ryzyk",
+  "duration": "6-8 godz.",
+  "description": "Promptowanie, identyfikacja luk w wymaganiach, pomysły testowe, założenia, kryteria akceptacji i review ryzyk z pomocą AI.",
   "order": 1,
   "difficulty": "intermediate",
   "tags": [
@@ -17,7 +18,7 @@ export const lesson27_1: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz używać AI do rozszerzania analizy wymagań, identyfikacji luk, generowania hipotez testowych i przygotowania pytań do interesariuszy bez rezygnacji z własnej odpowiedzialności za ocenę ryzyka.",
-    "theory": "# AI do analizy wymagań i ryzyk\n\n## 1. AI jako partner do rozmowy z wymaganiami\n\nAnaliza wymagań jest jednym z najważniejszych momentów w cyklu jakości. Błąd wykryty na tym etapie kosztuje mniej niż błąd znaleziony po wdrożeniu. Narzędzia AI mogą pomóc testerowi zauważyć niejednoznaczności, brakujące scenariusze, ukryte założenia i ryzyka niefunkcjonalne. Nie zastępują jednak znajomości domeny ani rozmowy z product ownerem.\n\nAI warto traktować jak cierpliwego recenzenta: można poprosić o listę pytań, potencjalne edge case’y, ryzyka bezpieczeństwa, scenariusze negatywne i propozycję kryteriów akceptacji. Odpowiedź nie jest prawdą — jest materiałem do oceny.\n\n## 2. Dobry prompt analityczny\n\nSkuteczny prompt zawiera kontekst produktu, opis funkcji, rolę użytkownika, ograniczenia, oczekiwany format i kryteria oceny. Im precyzyjniej opiszemy zadanie, tym łatwiej oddzielić użyteczne sugestie od ogólników.\n\n## 3. Luki w wymaganiach\n\nAI dobrze sprawdza się jako generator pytań: co z użytkownikiem bez uprawnień, pustymi danymi, ponowieniem operacji, awarią sieci, duplikatem, dostępnością, wydajnością, prywatnością? Taka lista nie jest gotowym planem testów, ale może poprawić refinement.\n\n## 4. Case study: eksport danych\n\nWymaganie brzmi: „Użytkownik może wyeksportować raport do CSV”. AI może zaproponować pytania o limit wierszy, kodowanie, separatory, uprawnienia, dane innych tenantów, audyt, czas generowania, ponowienie kliknięcia, format dat i zgodność z RODO. Tester wybiera, które ryzyka są istotne.\n\n## 5. Podsumowanie\n\nAI wzmacnia analizę wymagań, gdy działa jako narzędzie poszerzania perspektywy. Największa wartość pojawia się wtedy, gdy tester zadaje dobre pytania i potrafi krytycznie ocenić odpowiedź.\n",
+    "theory": theory27_1,
     "codeExamples": [
       "# Przykład promptu\nJesteś doświadczonym testerem full stack. Przeanalizuj wymaganie:\n„Użytkownik może wyeksportować raport transakcji do CSV”.\n\nZwróć wynik w tabeli:\n- obszar ryzyka,\n- pytanie do product ownera,\n- proponowany test,\n- sugerowany poziom testu,\n- priorytet.\n\nUwzględnij bezpieczeństwo, dane, wydajność, dostępność i scenariusze negatywne.\n",
       "type AiSuggestion = {\n  risk: string;\n  question: string;\n  proposedTest: string;\n  level: 'unit' | 'api' | 'e2e' | 'exploratory' | 'security';\n  accepted: boolean;\n  reason: string;\n};\n"
@@ -26,7 +27,7 @@ export const lesson27_1: Lesson = {
       {
         "id": "ex-27-1-1",
         "title": "Prompt z kryteriami",
-        "description": "Napisz prompt dla tematu „AI do analizy wymagań i ryzyk”, zawierający kontekst, ograniczenia i format odpowiedzi."
+        "description": "Napisz prompt dla tematu „Sztuczna inteligencja w analizie wymagań i ryzyk”, zawierający kontekst, ograniczenia i format odpowiedzi."
       },
       {
         "id": "ex-27-1-2",
@@ -141,7 +142,7 @@ export const lesson27_1: Lesson = {
       },
       {
         "id": "q27-1-8",
-        "question": "Najważniejszy wniosek z lekcji „AI do analizy wymagań i ryzyk” to:",
+        "question": "Najważniejszy wniosek z lekcji „Sztuczna inteligencja w analizie wymagań i ryzyk” to:",
         "options": [
           "AI zwiększa produktywność tylko wtedy, gdy działa w ramach zasad jakości, prywatności i review",
           "AI zwalnia z myślenia",

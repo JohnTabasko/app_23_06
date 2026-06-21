@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory23_4 from './lesson-23.4.md?raw';
 
 export const lesson23_4: Lesson = {
   "id": "23.4",
   "moduleId": 23,
   "title": "SLO, SLA, SLI i testowanie odporności",
-  "duration": "135 min",
-  "description": "Budżet błędów, alert fatigue, progi jakości, niezawodność, odporność usług i testy oparte na sygnałach produkcyjnych.",
+  "duration": "6-8 godz.",
+  "description": "Budżet błędów, zmęczenie alertami, progi jakości, niezawodność, odporność usług i testy oparte na sygnałach produkcyjnych.",
   "order": 4,
   "difficulty": "advanced",
   "tags": [
@@ -18,7 +19,7 @@ export const lesson23_4: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji rozumiesz różnice między SLI, SLO i SLA, potrafisz zaproponować sensowny cel niezawodności dla funkcji oraz wiesz, jak łączyć testy automatyczne z sygnałami produkcyjnymi i budżetem błędów.",
-    "theory": "# SLO, SLA, SLI i testowanie odporności\n\n## 1. Jakość jako poziom usługi\n\nNie każda funkcja musi działać z identycznym poziomem niezawodności. Panel administracyjny, checkout i eksport raportów mają różny wpływ na użytkownika. SLI, SLO i SLA pomagają rozmawiać o jakości w sposób mierzalny.\n\n## 2. SLI, SLO, SLA\n\n**SLI** to wskaźnik, np. procent udanych logowań lub p95 czasu checkoutu. **SLO** to cel, np. 99,9% udanych logowań w miesiącu. **SLA** to formalna umowa z konsekwencjami biznesowymi.\n\nTesterzy najczęściej pracują ze SLI i SLO: projektują testy, które pomagają wykrywać naruszenia i interpretować ich znaczenie.\n\n## 3. Error budget\n\nError budget określa, ile niedoskonałości system może mieć bez naruszenia SLO. Jeśli budżet błędów szybko się wyczerpuje, zespół powinien ograniczyć ryzykowne zmiany i skupić się na stabilności.\n\n## 4. Alert fatigue\n\nAlert powinien oznaczać potrzebę działania. Jeżeli alertów jest za dużo albo są mało istotne, zespół przestaje na nie reagować. Dobre alerty wynikają z SLO i wpływu na użytkownika, nie z każdej technicznej fluktuacji.\n\n## 5. Testowanie odporności\n\nTestowanie odporności obejmuje timeouty, retry, circuit breaker, fallback, degradację funkcji i zachowanie przy awarii zależności. Celem nie jest udowodnienie, że nic się nie zepsuje, lecz że system psuje się w sposób kontrolowany.\n\n## 6. Case study: logowanie\n\nSLI: procent udanych prób logowania bez błędów 5xx. SLO: 99,9% w skali 30 dni. Testy smoke sprawdzają logowanie po deployu, monitoring mierzy realne próby, alert uruchamia się przy spadku SLO burn rate. To połączenie testów i produkcyjnych sygnałów daje pełniejszy obraz jakości.\n\n## 7. Podsumowanie\n\nSLO przenosi rozmowę o jakości z poziomu intuicji na poziom mierzalnych oczekiwań. Tester full stack powinien umieć łączyć testy automatyczne z metrykami niezawodności i doświadczenia użytkownika.\n",
+    "theory": theory23_4,
     "codeExamples": [
       "type SloDefinition = {\n  feature: string;\n  sli: string;\n  target: string;\n  window: string;\n  alertWhen: string;\n};\n\nconst loginSlo: SloDefinition = {\n  feature: 'Logowanie',\n  sli: 'Procent prób logowania bez odpowiedzi 5xx',\n  target: '99.9%',\n  window: '30 dni',\n  alertWhen: 'burn rate wskazuje wyczerpanie budżetu błędów w < 48h',\n};\n",
       "// Test odporności: zależność rekomendacji niedostępna, checkout nadal działa.\nawait recommendationService.disable();\nawait page.goto('/checkout');\nawait expect(page.getByRole('heading', { name: /podsumowanie/i })).toBeVisible();\nawait expect(page.getByText(/rekomendacje niedostępne/i)).toBeVisible();\n"
@@ -27,7 +28,7 @@ export const lesson23_4: Lesson = {
       {
         "id": "ex-23-4-1",
         "title": "Mapa sygnałów",
-        "description": "Dla przepływu „SLO, SLA, SLI i testowanie odporności” wypisz logi, metryki i trace potrzebne do diagnozy awarii."
+        "description": "Dla przepływu „SLO, SLA, SLI i testowanie odporności” wypisz logi, metryki i ślady wykonania potrzebne do diagnozy awarii."
       },
       {
         "id": "ex-23-4-2",
@@ -36,7 +37,7 @@ export const lesson23_4: Lesson = {
       },
       {
         "id": "ex-23-4-3",
-        "title": "Dashboard diagnostyczny",
+        "title": "Panel diagnostyczny",
         "description": "Opisz panel Grafany dla krytycznego endpointu: p95, error rate, throughput i saturacja."
       },
       {
@@ -47,7 +48,7 @@ export const lesson23_4: Lesson = {
       {
         "id": "ex-23-4-5",
         "title": "Analiza incydentu",
-        "description": "Na podstawie przykładowej awarii opisz, jak przejdziesz od testu do logów, trace i przyczyny."
+        "description": "Na podstawie przykładowej awarii opisz, jak przejdziesz od testu do logów, ślady wykonania i przyczyny."
       },
       {
         "id": "ex-23-4-6",
@@ -58,9 +59,9 @@ export const lesson23_4: Lesson = {
     "quiz": [
       {
         "id": "q23-4-1",
-        "question": "Jakie są trzy klasyczne filary observability?",
+        "question": "Jakie są trzy klasyczne filary obserwowalności?",
         "options": [
-          "Logi, metryki i trace",
+          "Logi, metryki i ślady wykonania",
           "HTML, CSS i JS",
           "Unit, mock i spy",
           "Merge, rebase i commit"
@@ -106,7 +107,7 @@ export const lesson23_4: Lesson = {
       },
       {
         "id": "q23-4-5",
-        "question": "Co oznacza alert fatigue?",
+        "question": "Co oznacza zmęczenie alertami?",
         "options": [
           "Zobojętnienie na zbyt liczne lub mało użyteczne alerty",
           "Brak testów jednostkowych",
@@ -118,7 +119,7 @@ export const lesson23_4: Lesson = {
       },
       {
         "id": "q23-4-6",
-        "question": "Kiedy trace rozproszony jest szczególnie przydatny?",
+        "question": "Kiedy ślady wykonania rozproszony jest szczególnie przydatny?",
         "options": [
           "Gdy request przechodzi przez wiele usług",
           "Tylko przy lokalnym CSS",
@@ -132,7 +133,7 @@ export const lesson23_4: Lesson = {
         "id": "q23-4-7",
         "question": "Co powinien zrobić test po wykryciu awarii krytycznego przepływu?",
         "options": [
-          "Zostawić kontekst diagnostyczny: correlation ID, trace, screenshot lub logi",
+          "Zostawić kontekst diagnostyczny: correlation ID, ślady wykonania, screenshot lub logi",
           "Ukryć błąd",
           "Usunąć raport",
           "Zawsze powtórzyć bez zapisu"
@@ -150,7 +151,7 @@ export const lesson23_4: Lesson = {
           "Logi są zbędne"
         ],
         "correctAnswer": 0,
-        "explanation": "Observability rozszerza testowanie o zdolność rozumienia działania systemu."
+        "explanation": "Obserwowalność rozszerza testowanie o zdolność rozumienia działania systemu."
       }
     ],
     "references": [
@@ -188,7 +189,7 @@ export const lesson23_4: Lesson = {
       },
       {
         "mistake": "Alerty na każdą drobną anomalię",
-        "solution": "Projektuj alerty wokół SLO i wpływu na użytkownika, aby uniknąć alert fatigue."
+        "solution": "Projektuj alerty wokół SLO i wpływu na użytkownika, aby uniknąć zmęczenie alertami."
       },
       {
         "mistake": "Brak dashboardu dla testowanych przepływów",
@@ -196,7 +197,7 @@ export const lesson23_4: Lesson = {
       },
       {
         "mistake": "Test kończy się na błędzie bez kontekstu",
-        "solution": "Dołącz trace, logi, request/response i dane środowiskowe do raportu testu."
+        "solution": "Dołącz ślady wykonania, logi, request/response i dane środowiskowe do raportu testu."
       }
     ]
   }

@@ -1,26 +1,27 @@
 import type { Lesson } from "../../../renderer/types";
+import theory24_3 from './lesson-24.3.md?raw';
 
 export const lesson24_3: Lesson = {
   "id": "24.3",
   "moduleId": 24,
   "title": "JMeter i testy protokołów",
-  "duration": "120 min",
-  "description": "Thread groups, samplers, assertions, timers, listeners, parametryzacja, korelacja i praca z dużymi planami testów protokołów.",
+  "duration": "6-8 godz.",
+  "description": "Grupy wątków, samplery, asercje, timery, listenery, parametryzacja, korelacja i praca z dużymi planami testów protokołów.",
   "order": 3,
   "difficulty": "advanced",
   "tags": [
     "jmeter",
     "protocol-testing",
-    "samplers",
-    "assertions",
-    "timers"
+    "samplery",
+    "asercje",
+    "timery"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji rozumiesz model pracy JMetera, potrafisz odróżnić test protokołu od testu UI i wiesz, jak projektować plany testów, które są czytelne, parametryzowane i możliwe do utrzymania.",
-    "theory": "# JMeter i testy protokołów\n\n## 1. Dlaczego JMeter nadal jest użyteczny?\n\nJMeter jest starszy niż k6, ale nadal bardzo popularny w organizacjach, zwłaszcza tam, gdzie testuje się różne protokoły, istnieją rozbudowane plany testów lub zespół ma długą historię narzędzia. Tester full stack nie musi preferować JMetera, ale powinien rozumieć jego pojęcia i umieć czytać istniejące test plany.\n\n## 2. Thread Group, Sampler, Assertion\n\nThread Group definiuje użytkowników i harmonogram. Sampler wykonuje żądanie, np. HTTP. Assertion sprawdza odpowiedź. Timer modeluje odstępy między akcjami. Listener zbiera wyniki, ale w testach dużego obciążenia trzeba uważać, bo rozbudowane listenery mogą zniekształcać wynik.\n\n## 3. Parametryzacja i korelacja\n\nRealistyczny test nie powinien wysyłać ciągle tych samych danych. CSV Data Set Config pozwala parametryzować użytkowników, produkty i tokeny. Korelacja polega na wydobyciu wartości z jednej odpowiedzi i użyciu jej w kolejnym żądaniu, np. tokena CSRF albo ID sesji.\n\n## 4. Test protokołu, nie przeglądarki\n\nJMeter nie renderuje UI jak przeglądarka. Testuje protokół HTTP i inne protokoły. Dlatego nie mierzy kosztu renderowania frontendu, ale świetnie nadaje się do obciążania backendu, API i integracji.\n\n## 5. Utrzymywalność planów\n\nDuże plany JMetera potrafią stać się nieczytelne. Warto stosować nazewnictwo, moduły, zmienne, dane zewnętrzne i komentarze. Plan testu jest kodem jakości, nawet jeśli zapisany jest w XML.\n\n## 6. Podsumowanie\n\nJMeter pozostaje ważnym narzędziem w testach protokołów. Największą wartość daje tam, gdzie potrzebna jest parametryzacja, różne protokoły i integracja z istniejącym ekosystemem.\n",
+    "objective": "Po ukończeniu lekcji rozumiesz model pracy JMetera, potrafisz odróżnić test protokołu od testu interfejs użytkownika i wiesz, jak projektować plany testów, które są czytelne, parametryzowane i możliwe do utrzymania.",
+    "theory": theory24_3,
     "codeExamples": [
       "# Struktura planu JMeter — opis koncepcyjny\nTest Plan\n  Thread Group: 100 users, ramp-up 5 min\n    CSV Data Set Config: users.csv\n    HTTP Request: POST /login\n    JSON Extractor: token\n    HTTP Header Manager: Authorization: Bearer ${token}\n    HTTP Request: GET /orders\n    Response Assertion: status 200\n",
-      "# Zasada interpretacji\nJeżeli chcesz zmierzyć backend API — JMeter/k6 są właściwe.\nJeżeli chcesz zmierzyć doświadczenie użytkownika w przeglądarce — użyj także Web Vitals, Lighthouse albo testów syntetycznych UI.\n"
+      "# Zasada interpretacji\nJeżeli chcesz zmierzyć backend API — JMeter/k6 są właściwe.\nJeżeli chcesz zmierzyć doświadczenie użytkownika w przeglądarce — użyj także Web Vitals, Lighthouse albo testów syntetycznych interfejs użytkownika.\n"
     ],
     "exercises": [
       {
@@ -31,12 +32,12 @@ export const lesson24_3: Lesson = {
       {
         "id": "ex-24-3-2",
         "title": "Metryki sukcesu",
-        "description": "Zdefiniuj p95, p99, error rate, throughput i progi akceptacji dla krytycznego endpointu."
+        "description": "Zdefiniuj p95, p99, współczynnik błędów, przepustowość i progi akceptacji dla krytycznego endpointu."
       },
       {
         "id": "ex-24-3-3",
-        "title": "Analiza bottlenecku",
-        "description": "Na podstawie hipotetycznych metryk CPU, DB i latency wskaż najbardziej prawdopodobne wąskie gardło."
+        "title": "Analiza wąskie gardłou",
+        "description": "Na podstawie hipotetycznych metryk CPU, Baza danych i latency wskaż najbardziej prawdopodobne wąskie gardło."
       },
       {
         "id": "ex-24-3-4",
@@ -74,7 +75,7 @@ export const lesson24_3: Lesson = {
           "Ukrywa ogon rozkładu i problemy części użytkowników",
           "Zawsze jest równa p95",
           "Nie da się jej policzyć",
-          "Dotyczy tylko UI"
+          "Dotyczy tylko interfejs użytkownika"
         ],
         "correctAnswer": 0,
         "explanation": "Percentyle pokazują doświadczenie wolniejszych żądań, których średnia może nie ujawniać."
@@ -97,7 +98,7 @@ export const lesson24_3: Lesson = {
         "options": [
           "Load sprawdza oczekiwane obciążenie, stress szuka granic systemu",
           "To dokładnie to samo",
-          "Stress jest tylko dla UI",
+          "Stress jest tylko dla interfejs użytkownika",
           "Load nie używa metryk"
         ],
         "correctAnswer": 0,
@@ -105,7 +106,7 @@ export const lesson24_3: Lesson = {
       },
       {
         "id": "q24-3-5",
-        "question": "Po co thresholds w k6?",
+        "question": "Po co progi jakości w k6?",
         "options": [
           "Aby automatycznie ocenić, czy wynik spełnia kryteria",
           "Aby ukryć błędy",
@@ -117,7 +118,7 @@ export const lesson24_3: Lesson = {
       },
       {
         "id": "q24-3-6",
-        "question": "Co jest typowym bottleneckiem?",
+        "question": "Co jest typowym wąskie gardłoiem?",
         "options": [
           "Baza danych, CPU, zewnętrzne API, blokady albo pula połączeń",
           "Kolor tekstu",
@@ -134,7 +135,7 @@ export const lesson24_3: Lesson = {
           "Rozmiar i rozkład danych wpływają na czas odpowiedzi",
           "Nie mają znaczenia",
           "Zawsze powinny być puste",
-          "Służą tylko do UI"
+          "Służą tylko do interfejs użytkownika"
         ],
         "correctAnswer": 0,
         "explanation": "Zapytania na pustej bazie mogą wyglądać świetnie, a na realistycznych danych — fatalnie."
@@ -156,7 +157,7 @@ export const lesson24_3: Lesson = {
       {
         "title": "Grafana k6 Documentation",
         "url": "https://grafana.com/docs/k6/latest/",
-        "description": "Dokumentacja k6: scenariusze, metryki, thresholds i uruchamianie testów obciążeniowych."
+        "description": "Dokumentacja k6: scenariusze, metryki, progi jakości i uruchamianie testów obciążeniowych."
       },
       {
         "title": "Apache JMeter User Manual",
@@ -187,14 +188,14 @@ export const lesson24_3: Lesson = {
       },
       {
         "mistake": "Analiza wyłącznie średniego czasu odpowiedzi",
-        "solution": "Używaj p90, p95, p99, error rate i throughput."
+        "solution": "Używaj p90, p95, p99, współczynnik błędów i przepustowość."
       },
       {
         "mistake": "Testy na nierealistycznych danych",
         "solution": "Przygotuj dane zbliżone rozmiarem i rozkładem do produkcyjnych."
       },
       {
-        "mistake": "Brak thresholds w CI",
+        "mistake": "Brak progi jakości w CI",
         "solution": "Dodaj progi jakości, które automatycznie wykrywają regresje wydajności."
       }
     ]

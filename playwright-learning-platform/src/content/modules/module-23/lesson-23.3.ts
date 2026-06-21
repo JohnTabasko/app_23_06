@@ -1,10 +1,11 @@
 import type { Lesson } from "../../../renderer/types";
+import theory23_3 from './lesson-23.3.md?raw';
 
 export const lesson23_3: Lesson = {
   "id": "23.3",
   "moduleId": 23,
   "title": "Grafana, Prometheus, Loki i Kibana",
-  "duration": "135 min",
+  "duration": "6-8 godz.",
   "description": "Czytanie dashboardów, PromQL, analiza logów, Loki/Kibana, alerty i badanie regresji jakości w środowiskach testowych.",
   "order": 3,
   "difficulty": "advanced",
@@ -18,7 +19,7 @@ export const lesson23_3: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz czytać podstawowe dashboardy, interpretować metryki usług, wyszukiwać logi po correlation ID i projektować widoki wspierające diagnostykę testów oraz incydentów.",
-    "theory": "# Grafana, Prometheus, Loki i Kibana\n\n## 1. Narzędzia jako język operacyjny\n\nGrafana, Prometheus, Loki i Kibana nie są wyłącznie narzędziami DevOps. Dla testera full stack stanowią język rozmowy o zachowaniu systemu. Pozwalają sprawdzić, czy regresja z testu jest pojedynczym problemem testowym, czy objawem szerszej awarii usługi.\n\n## 2. Prometheus i metryki\n\nPrometheus zbiera metryki liczbowe. Typowe pytania: ile requestów obsługujemy, jaki jest error rate, jaki jest p95 latency, czy rośnie kolejka, czy baza jest wysycona. PromQL pozwala zadawać pytania o te dane.\n\n## 3. Grafana i dashboardy\n\nGrafana wizualizuje metryki, logi i trace. Dobry dashboard nie jest galerią wykresów, lecz narzędziem decyzji. Dla testów krytycznych warto mieć panel pokazujący stan zależności, czasy odpowiedzi, błędy i najnowsze deploye.\n\n## 4. Loki i Kibana\n\nLoki oraz Kibana służą do analizy logów. Najważniejszą praktyką jest możliwość wyszukiwania po correlation ID, orderId, userId albo runId testu. Logi bez struktury i wspólnych pól są trudne do analizy.\n\n## 5. Case study: regresja po deployu\n\nPo deployu test API zaczyna padać sporadycznie. Dashboard pokazuje wzrost p99, Prometheus wskazuje saturację puli połączeń, Loki pokazuje timeouty do bazy. Test ujawnił problem, ale observability pozwoliło znaleźć przyczynę.\n\n## 6. Podsumowanie\n\nTester, który potrafi czytać dashboardy i logi, staje się partnerem w diagnozie systemu. Nie kończy pracy na zgłoszeniu „test padł”, lecz pomaga zespołowi zrozumieć, co naprawdę się wydarzyło.\n",
+    "theory": theory23_3,
     "codeExamples": [
       "# Przykładowe zapytania PromQL\nrate(http_requests_total{service=\"orders\",status=~\"5..\"}[5m])\n\nhistogram_quantile(0.95,\n  sum(rate(http_request_duration_seconds_bucket{service=\"checkout\"}[5m])) by (le)\n)\n",
       "# Przykład zapytania logów po correlation ID w Loki\n{service=\"orders-api\"} |= \"checkout-1700000000\"\n"
@@ -27,7 +28,7 @@ export const lesson23_3: Lesson = {
       {
         "id": "ex-23-3-1",
         "title": "Mapa sygnałów",
-        "description": "Dla przepływu „Grafana, Prometheus, Loki i Kibana” wypisz logi, metryki i trace potrzebne do diagnozy awarii."
+        "description": "Dla przepływu „Grafana, Prometheus, Loki i Kibana” wypisz logi, metryki i ślady wykonania potrzebne do diagnozy awarii."
       },
       {
         "id": "ex-23-3-2",
@@ -36,7 +37,7 @@ export const lesson23_3: Lesson = {
       },
       {
         "id": "ex-23-3-3",
-        "title": "Dashboard diagnostyczny",
+        "title": "Panel diagnostyczny",
         "description": "Opisz panel Grafany dla krytycznego endpointu: p95, error rate, throughput i saturacja."
       },
       {
@@ -47,7 +48,7 @@ export const lesson23_3: Lesson = {
       {
         "id": "ex-23-3-5",
         "title": "Analiza incydentu",
-        "description": "Na podstawie przykładowej awarii opisz, jak przejdziesz od testu do logów, trace i przyczyny."
+        "description": "Na podstawie przykładowej awarii opisz, jak przejdziesz od testu do logów, ślady wykonania i przyczyny."
       },
       {
         "id": "ex-23-3-6",
@@ -58,9 +59,9 @@ export const lesson23_3: Lesson = {
     "quiz": [
       {
         "id": "q23-3-1",
-        "question": "Jakie są trzy klasyczne filary observability?",
+        "question": "Jakie są trzy klasyczne filary obserwowalności?",
         "options": [
-          "Logi, metryki i trace",
+          "Logi, metryki i ślady wykonania",
           "HTML, CSS i JS",
           "Unit, mock i spy",
           "Merge, rebase i commit"
@@ -106,7 +107,7 @@ export const lesson23_3: Lesson = {
       },
       {
         "id": "q23-3-5",
-        "question": "Co oznacza alert fatigue?",
+        "question": "Co oznacza zmęczenie alertami?",
         "options": [
           "Zobojętnienie na zbyt liczne lub mało użyteczne alerty",
           "Brak testów jednostkowych",
@@ -118,7 +119,7 @@ export const lesson23_3: Lesson = {
       },
       {
         "id": "q23-3-6",
-        "question": "Kiedy trace rozproszony jest szczególnie przydatny?",
+        "question": "Kiedy ślady wykonania rozproszony jest szczególnie przydatny?",
         "options": [
           "Gdy request przechodzi przez wiele usług",
           "Tylko przy lokalnym CSS",
@@ -132,7 +133,7 @@ export const lesson23_3: Lesson = {
         "id": "q23-3-7",
         "question": "Co powinien zrobić test po wykryciu awarii krytycznego przepływu?",
         "options": [
-          "Zostawić kontekst diagnostyczny: correlation ID, trace, screenshot lub logi",
+          "Zostawić kontekst diagnostyczny: correlation ID, ślady wykonania, screenshot lub logi",
           "Ukryć błąd",
           "Usunąć raport",
           "Zawsze powtórzyć bez zapisu"
@@ -150,7 +151,7 @@ export const lesson23_3: Lesson = {
           "Logi są zbędne"
         ],
         "correctAnswer": 0,
-        "explanation": "Observability rozszerza testowanie o zdolność rozumienia działania systemu."
+        "explanation": "Obserwowalność rozszerza testowanie o zdolność rozumienia działania systemu."
       }
     ],
     "references": [
@@ -188,7 +189,7 @@ export const lesson23_3: Lesson = {
       },
       {
         "mistake": "Alerty na każdą drobną anomalię",
-        "solution": "Projektuj alerty wokół SLO i wpływu na użytkownika, aby uniknąć alert fatigue."
+        "solution": "Projektuj alerty wokół SLO i wpływu na użytkownika, aby uniknąć zmęczenie alertami."
       },
       {
         "mistake": "Brak dashboardu dla testowanych przepływów",
@@ -196,7 +197,7 @@ export const lesson23_3: Lesson = {
       },
       {
         "mistake": "Test kończy się na błędzie bez kontekstu",
-        "solution": "Dołącz trace, logi, request/response i dane środowiskowe do raportu testu."
+        "solution": "Dołącz ślady wykonania, logi, request/response i dane środowiskowe do raportu testu."
       }
     ]
   }

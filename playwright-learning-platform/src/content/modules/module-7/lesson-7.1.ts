@@ -1,11 +1,12 @@
 import type { Lesson } from '../../../renderer/types';
+import theory7_1 from './lesson-7.1.md?raw';
 
 export const lesson7_1: Lesson = {
   "id": "7.1",
   "moduleId": 7,
   "title": "Strategie danych testowych",
-  "duration": "105 min",
-  "description": "Hard-coded data, JSON fixtures, factory, builder, Faker.js, API setup, DB seed i wybór strategii według ryzyka.",
+  "duration": "6-8 godz.",
+  "description": "Dane wpisane na stałe, fixture JSON, fabryka, budowniczy, Faker.js, setup przez API, seed bazy danych i wybór strategii według ryzyka.",
   "order": 1,
   "difficulty": "intermediate",
   "tags": [
@@ -15,8 +16,8 @@ export const lesson7_1: Lesson = {
     "builders"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz zaprojektować i utrzymywać dane testowe dla tematu „Strategie danych testowych”, z uwzględnieniem izolacji, powtarzalności, prywatności i cleanupu.",
-    "theory": "# Strategie danych testowych\n\n## 1. Dane jako część testu\n\nDane testowe nie są dodatkiem do testu. Są jednym z jego najważniejszych elementów. Ten sam scenariusz może być stabilny lub flaky wyłącznie z powodu sposobu przygotowania danych. Jeżeli test zależy od konta współdzielonego przez cały zespół, od starych rekordów w bazie albo od losowych wartości bez zapisu kontekstu, wynik przestaje być wiarygodny.\n\n## 2. Główne strategie\n\nNajprostsza strategia to dane wpisane bezpośrednio w teście. Jest dobra dla krótkich przykładów, ale źle skaluje się w większym projekcie. JSON fixtures są czytelne dla statycznych danych referencyjnych. Factory i builder sprawdzają się przy obiektach z wieloma polami. API setup jest bliski realnemu systemowi, a DB seed daje szybkość i kontrolę, ale wymaga znajomości schematu.\n\n## 3. Kryteria wyboru\n\nWybierając strategię, pytaj: czy dane muszą być unikalne, czy wymagają cleanupu, czy mają reprezentować prawdziwy proces, czy są wrażliwe, czy testy będą równoległe, czy dane mają być czytelne w raporcie.\n\n## 4. Powtarzalność kontra realizm\n\nDane realistyczne nie muszą być produkcyjne. Możemy tworzyć dane syntetyczne, które mają podobny kształt i rozkład, ale nie naruszają prywatności. Realizm bez kontroli jest niebezpieczny; kontrola bez realizmu może ukrywać błędy.\n\n## 5. Podsumowanie\n\nStrategia danych testowych powinna wynikać z ryzyka i poziomu testu. Nie ma jednej najlepszej metody. Profesjonalny framework zwykle łączy kilka strategii.\n",
+    "objective": "Po ukończeniu lekcji potrafisz zaprojektować i utrzymywać dane testowe dla tematu „Strategie danych testowych”, z uwzględnieniem izolacji, powtarzalności, prywatności i sprzątania danych.",
+    "theory": theory7_1,
     "codeExamples": [
       "type DataStrategy = 'inline' | 'json-fixture' | 'factory' | 'builder' | 'api-setup' | 'db-seed';\n\ntype TestDataDecision = {\n  scenario: string;\n  strategy: DataStrategy;\n  reason: string;\n};\n\nconst decisions: TestDataDecision[] = [\n  { scenario: 'login smoke', strategy: 'json-fixture', reason: 'stałe konto techniczne' },\n  { scenario: 'checkout', strategy: 'api-setup', reason: 'realistyczny produkt i koszyk' },\n  { scenario: 'walidacja formularza', strategy: 'builder', reason: 'wiele wariantów danych' },\n];\n",
       "// runId jako wspólny identyfikator danych i diagnostyki\nconst runId = `e2e-${Date.now()}`;\nconst email = `qa+${runId}@example.test`;\n"
@@ -61,7 +62,7 @@ export const lesson7_1: Lesson = {
           "Powtarzalność i izolacja",
           "Losowość bez kontroli",
           "Wspólne konto dla wszystkich",
-          "Brak cleanupu"
+          "Brak sprzątania danych"
         ],
         "correctAnswer": 0,
         "explanation": "CI uruchamia testy równolegle i często; dane muszą być deterministyczne oraz niezależne."
@@ -76,7 +77,7 @@ export const lesson7_1: Lesson = {
           "Aby zwiększyć flakiness"
         ],
         "correctAnswer": 0,
-        "explanation": "run_id ułatwia filtrowanie, diagnostykę i cleanup danych."
+        "explanation": "run_id ułatwia filtrowanie, diagnostykę i sprzątanie danych danych."
       },
       {
         "id": "q7-1-3",
@@ -116,7 +117,7 @@ export const lesson7_1: Lesson = {
       },
       {
         "id": "q7-1-6",
-        "question": "Co jest dobrą strategią cleanupu?",
+        "question": "Co jest dobrą strategią sprzątania danych?",
         "options": [
           "Usuwanie zasobów po ID zebranych w teście lub rollback transakcji",
           "DELETE bez WHERE",
@@ -177,7 +178,7 @@ export const lesson7_1: Lesson = {
       "Dane testowe powinny być jawne, izolowane i możliwe do posprzątania po przebiegu.",
       "Nie używaj danych produkcyjnych, jeśli nie są zanonimizowane i zgodne z polityką organizacji.",
       "Buildery i factory mają zwiększać czytelność scenariusza, a nie ukrywać ryzyko testowe.",
-      "Każdy test tworzący dane powinien mieć strategię cleanupu albo działać w izolowanym środowisku."
+      "Każdy test tworzący dane powinien mieć strategię sprzątania danych albo działać w izolowanym środowisku."
     ],
     "commonMistakes": [
       {
@@ -189,7 +190,7 @@ export const lesson7_1: Lesson = {
         "solution": "Ustawiaj seed lub zapisuj wygenerowane dane w raporcie testu."
       },
       {
-        "mistake": "Brak cleanupu danych tworzonych przez API",
+        "mistake": "Brak sprzątania danych danych tworzonych przez API",
         "solution": "Zbieraj identyfikatory utworzonych zasobów i usuwaj je w afterEach albo fixture."
       },
       {

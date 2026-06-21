@@ -1,11 +1,12 @@
 import type { Lesson } from '../../../renderer/types';
+import theory5_3 from './lesson-5.3.md?raw';
 
 export const lesson5_3: Lesson = {
   "id": "5.3",
   "moduleId": 5,
-  "title": "Test Configuration Advanced",
-  "duration": "105 min",
-  "description": "Konfiguracja wielu środowisk, projekty, globalSetup, sharding, CI/CD, env validation i kompozycja configów.",
+  "title": "Zaawansowana konfiguracja testów",
+  "duration": "6-8 godz.",
+  "description": "Konfiguracja wielu środowisk, projekty, globalSetup, dzielenie testów, CI/CD, walidacja zmiennych środowiskowych i kompozycja konfiguracji.",
   "order": 3,
   "difficulty": "intermediate",
   "tags": [
@@ -16,8 +17,8 @@ export const lesson5_3: Lesson = {
     "sharding"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz projektować konfigurację Playwright dla wielu środowisk, walidować zmienne, rozdzielać projekty, global setup i ustawienia CI bez powielania kodu.",
-    "theory": "# Test Configuration Advanced\n\n## 1. Konfiguracja jako mapa środowisk\n\nW profesjonalnym projekcie testy działają lokalnie, w CI, na stagingu, czasem na środowisku efemerycznym i przed release. Każde środowisko ma inny URL, sekrety, liczbę workerów, retry i zakres testów. Konfiguracja powinna być jawna, walidowana i możliwa do zrozumienia w review.\n\n## 2. Walidacja env\n\nBrak `BASE_URL` nie powinien skutkować serią timeoutów. Powinien zatrzymać testy na starcie czytelnym błędem. Moduł konfiguracji powinien walidować wymagane zmienne i nadawać sensowne wartości domyślne tylko tam, gdzie to bezpieczne.\n\n## 3. Kompozycja configów\n\nZamiast kopiować kilka plików config, można mieć bazową konfigurację i rozszerzenia dla CI lub konkretnych projektów. Ważne, aby wynik był prosty do przewidzenia.\n\n## 4. globalSetup\n\n`globalSetup` nadaje się do przygotowania stanu wspólnego: storageState, seed podstawowy, sprawdzenie zdrowia środowiska. Nie powinien ukrywać skomplikowanych zależności, których awaria jest trudna do diagnozy.\n\n## 5. Podsumowanie\n\nZaawansowana konfiguracja ma zwiększać powtarzalność i czytelność, nie liczbę magicznych przełączników.\n",
+    "objective": "Po ukończeniu lekcji potrafisz projektować konfigurację Playwright dla wielu środowisk, walidować zmienne, rozdzielać projekty, konfigurację globalną i ustawienia CI bez powielania kodu.",
+    "theory": theory5_3,
     "codeExamples": [
       "function requireEnv(name: string): string {\n  const value = process.env[name];\n  if (!value) throw new Error(`Missing required env: ${name}`);\n  return value;\n}\n\nexport const env = {\n  baseURL: requireEnv('BASE_URL'),\n  ci: process.env.CI === 'true',\n};\n",
       "import { defineConfig } from '@playwright/test';\nimport { env } from './src/config/env';\n\nexport default defineConfig({\n  retries: env.ci ? 2 : 0,\n  workers: env.ci ? 4 : undefined,\n  use: { baseURL: env.baseURL, trace: 'retain-on-failure' },\n});\n"
@@ -25,8 +26,8 @@ export const lesson5_3: Lesson = {
     "exercises": [
       {
         "id": "ex-5-3-1",
-        "title": "Struktura suite",
-        "description": "Dla tematu „Test Configuration Advanced” zaprojektuj strukturę test.describe/testów lub fixture odpowiadającą realnemu modułowi aplikacji."
+        "title": "Struktura pakietu",
+        "description": "Dla tematu „Zaawansowana konfiguracja testów” zaprojektuj strukturę test.describe/testów lub fixture odpowiadającą realnemu modułowi aplikacji."
       },
       {
         "id": "ex-5-3-2",
@@ -57,7 +58,7 @@ export const lesson5_3: Lesson = {
     "quiz": [
       {
         "id": "q5-3-1",
-        "question": "Jaka jest rola Playwright Test Runnera?",
+        "question": "Jaka jest rola Runner testów Playwrighta?",
         "options": [
           "Organizuje uruchamianie testów, izolację, fixtures, raporty i równoległość",
           "Zastępuje aplikację backendową",
@@ -141,7 +142,7 @@ export const lesson5_3: Lesson = {
       },
       {
         "id": "q5-3-8",
-        "question": "Najważniejsza zasada lekcji „Test Configuration Advanced” to:",
+        "question": "Najważniejsza zasada lekcji „Zaawansowana konfiguracja testów” to:",
         "options": [
           "Organizacja wykonania testów jest elementem strategii jakości",
           "Runner nie wymaga konfiguracji",
@@ -154,7 +155,7 @@ export const lesson5_3: Lesson = {
     ],
     "references": [
       {
-        "title": "Playwright Test Runner",
+        "title": "Runner testów Playwright",
         "url": "https://playwright.dev/docs/test-intro",
         "description": "Oficjalny przewodnik po runnerze Playwright Test."
       },

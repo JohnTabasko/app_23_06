@@ -6,8 +6,8 @@ import { lesson10_4 } from "./lesson-10.4";
 import { lesson10_5 } from "./lesson-10.5";
 
 export const module10: Module = {
-  id: 10, title: "Reporting i Analytics", duration: "12-15 godzin",
-  description: "Built-in i custom reporters, test analytics, Allure, advanced reporting strategies",
+  id: 10, title: "Raportowanie i analityka", duration: "12-15 godzin",
+  description: "Wbudowane i niestandardowe reportery, analityka testów, Allure i zaawansowane strategie raportowania",
   level: "intermediate", icon: "📊", order: 10,
   lessons: [lesson10_1, lesson10_2, lesson10_3, lesson10_4, lesson10_5],
 };

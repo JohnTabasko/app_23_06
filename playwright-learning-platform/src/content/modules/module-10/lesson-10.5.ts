@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory10_5 from './lesson-10.5.md?raw';
 
 export const lesson10_5: Lesson = {
   "id": "10.5",
   "moduleId": 10,
   "title": "Zaawansowane strategie raportowania",
-  "duration": "90 min",
-  "description": "Multi-level reporting, executive summaries, quality gates, dashboards, Slack alerts, email reports i trendy metryk.",
+  "duration": "6-8 godz.",
+  "description": "Raportowanie wielopoziomowe, streszczenia zarządcze, bramki jakości, dashboardy, alerty Slack, raporty e-mail i trendy metryk.",
   "order": 5,
   "difficulty": "intermediate",
   "tags": [
@@ -16,7 +17,7 @@ export const lesson10_5: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz zaprojektować raportowanie dla tematu „Zaawansowane strategie raportowania” tak, aby wspierało diagnozę, decyzje zespołu i jakość procesu CI/CD.",
-    "theory": "# Zaawansowane strategie raportowania\n\n## 1. Różni odbiorcy, różne raporty\n\nDeveloper potrzebuje trace i stack trace. QA lead potrzebuje trendu flaky. Manager potrzebuje krótkiego podsumowania ryzyka release. Jeden raport rzadko spełni wszystkie potrzeby. Dlatego dojrzała strategia raportowania ma kilka poziomów.\n\n## 2. Executive summary\n\nPodsumowanie wykonawcze powinno być krótkie: status release, krytyczne awarie, ryzyko, trend, rekomendacja. Musi jednak linkować do danych źródłowych, aby nie stało się opinią bez dowodu.\n\n## 3. Quality gates\n\nRaportowanie powinno wspierać automatyczne bramki: smoke pass rate 100%, flaky rate poniżej progu, brak failed critical, czas suite poniżej limitu, brak regresji performance.\n\n## 4. Alerty\n\nAlert powinien być oszczędny i użyteczny. Wysyłaj go, gdy potrzebna jest reakcja. Dodaj ownera, środowisko, branch, commit, link do raportu i krótki opis wpływu.\n\n## 5. Podsumowanie\n\nZaawansowane raportowanie zmienia testy w system informacji o jakości. Celem nie jest więcej wykresów, lecz lepsze decyzje.\n",
+    "theory": theory10_5,
     "codeExamples": [
       "type ExecutiveSummary = {\n  releaseCandidate: string;\n  status: 'go' | 'no-go' | 'needs-investigation';\n  criticalFailures: number;\n  flakyRate: number;\n  recommendation: string;\n  reportUrl: string;\n};\n",
       "const qualityGate = {\n  smokePassRate: 1,\n  maxFlakyRate: 0.02,\n  maxSuiteDurationMinutes: 30,\n  allowCriticalFailures: false,\n};\n"
@@ -124,7 +125,7 @@ export const lesson10_5: Lesson = {
           "Aby usunąć trace"
         ],
         "correctAnswer": 0,
-        "explanation": "Custom reporter integruje wyniki z narzędziami i procesem organizacji."
+        "explanation": "niestandardowy reporter integruje wyniki z narzędziami i procesem organizacji."
       },
       {
         "id": "q10-5-7",
@@ -177,7 +178,7 @@ export const lesson10_5: Lesson = {
       "Raport ma służyć decyzji: naprawić, zignorować, powtórzyć, eskalować albo wdrożyć.",
       "Inny raport jest potrzebny programiście, inny liderowi technicznemu, a inny biznesowi.",
       "Artefakty z awarii są cenniejsze niż raport sukcesu; dbaj o trace, screenshoty, video i logi.",
-      "Metryki testów bez trendu historycznego szybko tracą kontekst."
+      "Metryki testów bez trendu historiacznego szybko tracą kontekst."
     ],
     "commonMistakes": [
       {

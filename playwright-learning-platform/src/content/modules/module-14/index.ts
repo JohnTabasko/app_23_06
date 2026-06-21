@@ -6,8 +6,8 @@ import { lesson14_4 } from "./lesson-14.4";
 import { lesson14_5 } from "./lesson-14.5";
 
 export const module14: Module = {
-  id: 14, title: "Security i Accessibility Testing", duration: "18-22 godzin",
-  description: "OWASP Top 10 security testing, WCAG accessibility testing, penetration testing basics, compliance testing (GDPR, PCI DSS)",
+  id: 14, title: "Testowanie bezpieczeństwa i dostępności", duration: "18-22 godzin",
+  description: "OWASP Top 10, testowanie dostępności WCAG, podstawy testów penetracyjnych i testowanie zgodności (RODO/GDPR, PCI DSS)",
   level: "advanced", icon: "🛡️", order: 14,
   lessons: [lesson14_1, lesson14_2, lesson14_3, lesson14_4, lesson14_5],
 };

@@ -1,11 +1,12 @@
 import type { Lesson } from '../../../renderer/types';
+import theory7_5 from './lesson-7.5.md?raw';
 
 export const lesson7_5: Lesson = {
   "id": "7.5",
   "moduleId": 7,
   "title": "Organizacja i utrzymanie danych testowych",
-  "duration": "105 min",
-  "description": "Struktura folderów, nazewnictwo, dane wrażliwe, walidacja JSON Schema, refaktoryzacja i governance danych testowych.",
+  "duration": "6-8 godz.",
+  "description": "Struktura folderów, nazewnictwo, dane wrażliwe, walidacja schematów JSON, refaktoryzacja i zarządzanie danymi testowymi.",
   "order": 5,
   "difficulty": "intermediate",
   "tags": [
@@ -15,8 +16,8 @@ export const lesson7_5: Lesson = {
     "builders"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz zaprojektować i utrzymywać dane testowe dla tematu „Organizacja i utrzymanie danych testowych”, z uwzględnieniem izolacji, powtarzalności, prywatności i cleanupu.",
-    "theory": "# Organizacja i utrzymanie danych testowych\n\n## 1. Dane też mają architekturę\n\nWraz ze wzrostem projektu dane testowe mogą stać się chaotyczne: JSON-y bez właściciela, powielone konta, stare fixture, sekrety w repozytorium. Dane wymagają takiej samej dbałości jak kod.\n\n## 2. Struktura\n\nPrzykładowa organizacja:\n\n```text\nsrc/test-data/\n  builders/\n  factories/\n  fixtures/\n  schemas/\n  seeds/\n```\n\nKażdy katalog ma odpowiedzialność. Buildery tworzą dane dynamiczne, fixtures przechowują statyczne przykłady, schemas walidują format.\n\n## 3. Dane wrażliwe\n\nHasła, tokeny, dane osobowe i klucze API nie należą do repozytorium. Jeśli potrzebujesz realistycznych danych, użyj danych syntetycznych albo zanonimizowanych.\n\n## 4. Walidacja danych\n\nFixture JSON może się zestarzeć. Walidacja schematem lub typem wykrywa problem zanim test padnie w nieczytelnym miejscu.\n\n## 5. Refaktoryzacja danych\n\nJeżeli zmiana pola wymaga poprawek w dwudziestu plikach JSON, dane są źle zorganizowane. Buildery i factory ograniczają koszt zmiany.\n\n## 6. Podsumowanie\n\nUtrzymanie danych testowych jest stałym procesem. Dobre dane są czytelne, bezpieczne, aktualne i powiązane z cleanupem.\n",
+    "objective": "Po ukończeniu lekcji potrafisz zaprojektować i utrzymywać dane testowe dla tematu „Organizacja i utrzymanie danych testowych”, z uwzględnieniem izolacji, powtarzalności, prywatności i sprzątania danych.",
+    "theory": theory7_5,
     "codeExamples": [
       "src/test-data/\n  builders/userBuilder.ts\n  builders/orderBuilder.ts\n  factories/users.ts\n  fixtures/countries.json\n  schemas/order.schema.json\n  seeds/minimalCatalog.ts\n",
       "type FixtureMetadata = {\n  owner: string;\n  purpose: string;\n  lastReviewedAt: string;\n  containsSensitiveData: boolean;\n};\n"
@@ -61,7 +62,7 @@ export const lesson7_5: Lesson = {
           "Powtarzalność i izolacja",
           "Losowość bez kontroli",
           "Wspólne konto dla wszystkich",
-          "Brak cleanupu"
+          "Brak sprzątania danych"
         ],
         "correctAnswer": 0,
         "explanation": "CI uruchamia testy równolegle i często; dane muszą być deterministyczne oraz niezależne."
@@ -76,7 +77,7 @@ export const lesson7_5: Lesson = {
           "Aby zwiększyć flakiness"
         ],
         "correctAnswer": 0,
-        "explanation": "run_id ułatwia filtrowanie, diagnostykę i cleanup danych."
+        "explanation": "run_id ułatwia filtrowanie, diagnostykę i sprzątanie danych danych."
       },
       {
         "id": "q7-5-3",
@@ -116,7 +117,7 @@ export const lesson7_5: Lesson = {
       },
       {
         "id": "q7-5-6",
-        "question": "Co jest dobrą strategią cleanupu?",
+        "question": "Co jest dobrą strategią sprzątania danych?",
         "options": [
           "Usuwanie zasobów po ID zebranych w teście lub rollback transakcji",
           "DELETE bez WHERE",
@@ -177,7 +178,7 @@ export const lesson7_5: Lesson = {
       "Dane testowe powinny być jawne, izolowane i możliwe do posprzątania po przebiegu.",
       "Nie używaj danych produkcyjnych, jeśli nie są zanonimizowane i zgodne z polityką organizacji.",
       "Buildery i factory mają zwiększać czytelność scenariusza, a nie ukrywać ryzyko testowe.",
-      "Każdy test tworzący dane powinien mieć strategię cleanupu albo działać w izolowanym środowisku."
+      "Każdy test tworzący dane powinien mieć strategię sprzątania danych albo działać w izolowanym środowisku."
     ],
     "commonMistakes": [
       {
@@ -189,7 +190,7 @@ export const lesson7_5: Lesson = {
         "solution": "Ustawiaj seed lub zapisuj wygenerowane dane w raporcie testu."
       },
       {
-        "mistake": "Brak cleanupu danych tworzonych przez API",
+        "mistake": "Brak sprzątania danych danych tworzonych przez API",
         "solution": "Zbieraj identyfikatory utworzonych zasobów i usuwaj je w afterEach albo fixture."
       },
       {

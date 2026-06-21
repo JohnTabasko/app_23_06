@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory16_1 from './lesson-16.1.md?raw';
 
 export const lesson16_1: Lesson = {
   "id": "16.1",
   "moduleId": 16,
   "title": "Testowanie w Dockerze",
-  "duration": "105 min",
-  "description": "Docker Compose for tests, Playwright Docker image, Testcontainers, PostgreSQL, Redis, tmpfs, healthchecks i parity z CI.",
+  "duration": "6-8 godz.",
+  "description": "Docker Compose dla testów, obraz Docker Playwright, Testcontainers, PostgreSQL, Redis, tmpfs, healthchecki i zgodność z CI.",
   "order": 1,
   "difficulty": "advanced",
   "tags": [
@@ -16,7 +17,7 @@ export const lesson16_1: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz projektować testy dla obszaru „Testowanie w Dockerze” z kontrolą środowiska, scenariuszami awarii, retry, idempotencją i artefaktami diagnostycznymi.",
-    "theory": "# Testowanie w Dockerze\n\n## 1. Kontener jako powtarzalne środowisko\n\nDocker pozwala opisać środowisko testowe jako kod. Aplikacja, baza, Redis, MailHog i mock server mogą być uruchamiane w przewidywalny sposób lokalnie i w CI. To ogranicza problem „u mnie działa”.\n\n## 2. Playwright Docker image\n\nOficjalne obrazy Playwright zawierają przeglądarki i zależności systemowe. Dzięki temu CI nie musi ręcznie instalować bibliotek systemowych.\n\n## 3. Docker Compose\n\nCompose jest dobry do środowisk integracyjnych: aplikacja + DB + cache + poczta. Kluczowe są healthchecki i jawne zależności. Start kontenera nie oznacza gotowości usługi.\n\n## 4. Testcontainers\n\nTestcontainers pozwala uruchamiać zależności z poziomu testów, np. PostgreSQL lub Redis. To świetne dla testów integracyjnych, gdy chcemy izolować środowisko per suite.\n\n## 5. Podsumowanie\n\nDocker daje powtarzalność, ale wymaga dyscypliny: healthchecki, cleanup, deterministyczne dane i logi kontenerów jako artefakty.\n",
+    "theory": theory16_1,
     "codeExamples": [
       "services:\n  db:\n    image: postgres:16\n    tmpfs: /var/lib/postgresql/data\n    environment:\n      POSTGRES_PASSWORD: test\n    healthcheck:\n      test: ['CMD-SHELL', 'pg_isready -U postgres']\n      interval: 5s\n      retries: 20\n  mailhog:\n    image: mailhog/mailhog\n    ports: ['8025:8025']\n",
       "# CI\nnpx playwright test\n# po awarii:\ndocker compose logs --no-color > compose.log\n"
@@ -163,7 +164,7 @@ export const lesson16_1: Lesson = {
         "description": "Biblioteka do uruchamiania zależności testowych w kontenerach."
       },
       {
-        "title": "Playwright Component Testing",
+        "title": "Testowanie komponentów w Playwright",
         "url": "https://playwright.dev/docs/test-components",
         "description": "Dokumentacja testowania komponentów w Playwright."
       },

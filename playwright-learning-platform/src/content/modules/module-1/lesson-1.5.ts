@@ -1,10 +1,11 @@
 import type { Lesson } from '../../../renderer/types';
+import theory1_5 from './lesson-1.5.md?raw';
 
 export const lesson1_5: Lesson = {
   "id": "1.5",
   "moduleId": 1,
-  "title": "Pierwszy test - Anatomia testu Playwright",
-  "duration": "105 min",
+  "title": "Pierwszy test — anatomia testu Playwright",
+  "duration": "6-8 godz.",
   "description": "Pierwszy test Playwright od importu po asercje, lokatory, kroki, diagnostykę, uruchomienie i interpretację wyniku.",
   "order": 5,
   "difficulty": "beginner",
@@ -17,7 +18,7 @@ export const lesson1_5: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz napisać pierwszy czytelny test Playwright, rozumiesz rolę `test`, `page`, `locator` i `expect`, potrafisz uruchomić test oraz zinterpretować wynik i artefakty diagnostyczne.",
-    "theory": "# Pierwszy test — Anatomia testu Playwright\n\n## 1. Test jako historia zachowania\n\nPierwszy test nie powinien być przypadkowym zbiorem komend. Powinien opowiadać krótką historię: użytkownik wchodzi na stronę, wykonuje działanie, widzi oczekiwany rezultat. Taka narracja pozostanie aktualna nawet wtedy, gdy zmienią się szczegóły implementacji.\n\n## 2. Importy i fixture page\n\n`test` definiuje scenariusz, `expect` służy do asercji, a `page` reprezentuje kartę przeglądarki. Playwright tworzy ją dla testu i izoluje stan między scenariuszami.\n\n## 3. Lokatory\n\nLocator jest opisem elementu. Preferuj `getByRole`, `getByLabel`, `getByTestId` i inne lokatory bliskie użytkownikowi. Unikaj kruchych selektorów CSS zależnych od layoutu.\n\n## 4. Asercje\n\nAsercja powinna sprawdzać rezultat, który ma znaczenie. `await expect(page).toHaveTitle(...)` mówi coś o stronie, ale zwykle potrzebujemy asercji na widoczny element, komunikat, URL, stan przycisku albo odpowiedź API.\n\n## 5. test.step i diagnostyka\n\nJuż w pierwszych testach warto stosować `test.step`, gdy scenariusz ma kilka logicznych etapów. Raport staje się czytelniejszy, a trace łatwiejszy do analizy.\n\n## 6. Case study: strona logowania\n\nDobry pierwszy test logowania nie musi sprawdzać całej aplikacji. Wystarczy wejść na stronę, wypełnić pola stabilnymi lokatorami, kliknąć przycisk i sprawdzić widoczny rezultat. Ważne, aby test miał jasną nazwę i sensowne asercje.\n\n## 7. Podsumowanie\n\nPierwszy test wyznacza standard. Jeżeli od początku piszesz testy z intencją, stabilnymi lokatorami, asercjami i diagnostyką, łatwiej zbudujesz utrzymywalny framework.\n",
+    "theory": theory1_5,
     "codeExamples": [
       "import { test, expect } from '@playwright/test';\n\ntest('użytkownik może otworzyć stronę logowania', async ({ page }) => {\n  await test.step('Przejście na stronę logowania', async () => {\n    await page.goto('/login');\n  });\n\n  await test.step('Weryfikacja podstawowych elementów formularza', async () => {\n    await expect(page.getByRole('heading', { name: /logowanie/i })).toBeVisible();\n    await expect(page.getByLabel(/e-mail/i)).toBeVisible();\n    await expect(page.getByLabel(/hasło/i)).toBeVisible();\n    await expect(page.getByRole('button', { name: /zaloguj/i })).toBeEnabled();\n  });\n});\n",
       "# Uruchomienie i diagnostyka\nnpx playwright test tests/e2e/login.spec.ts\nnpx playwright test --headed\nnpx playwright test --debug\nnpx playwright show-report\n"
@@ -26,7 +27,7 @@ export const lesson1_5: Lesson = {
       {
         "id": "ex-1-5-1",
         "title": "Notatka koncepcyjna",
-        "description": "Wyjaśnij własnymi słowami temat „Pierwszy test - Anatomia testu Playwright” i wskaż, jakie ryzyko rozwiązuje w projekcie testowym."
+        "description": "Wyjaśnij własnymi słowami temat „Pierwszy test — anatomia testu Playwright” i wskaż, jakie ryzyko rozwiązuje w projekcie testowym."
       },
       {
         "id": "ex-1-5-2",
@@ -57,7 +58,7 @@ export const lesson1_5: Lesson = {
     "quiz": [
       {
         "id": "q1-5-1",
-        "question": "Jaki jest najważniejszy cel lekcji „Pierwszy test - Anatomia testu Playwright”?",
+        "question": "Jaki jest najważniejszy cel lekcji „Pierwszy test — anatomia testu Playwright”?",
         "options": [
           "Zrozumienie fundamentu, na którym będą budowane stabilne testy",
           "Zapamiętanie przypadkowej komendy",
@@ -137,7 +138,7 @@ export const lesson1_5: Lesson = {
           "Każdy sleep jest bezpieczny"
         ],
         "correctAnswer": 0,
-        "explanation": "Auto-waiting pomaga przy UI, ale nie zastępuje oczekiwania na procesy domenowe."
+        "explanation": "Auto-waiting pomaga przy interfejs użytkownika, ale nie zastępuje oczekiwania na procesy domenowe."
       },
       {
         "id": "q1-5-8",

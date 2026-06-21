@@ -1,24 +1,25 @@
 import type { Lesson } from "../../../renderer/types";
+import theory26_2 from './lesson-26.2.md?raw';
 
 export const lesson26_2: Lesson = {
   "id": "26.2",
   "moduleId": 26,
-  "title": "Appium fundamentals",
-  "duration": "135 min",
-  "description": "Architektura Appium, capabilities, locators, gesty, waits, stabilność testów aplikacji natywnych i hybrydowych.",
+  "title": "Podstawy Appium",
+  "duration": "6-8 godz.",
+  "description": "Architektura Appium, capabilities, lokatory, gesty, oczekiwania, stabilność testów aplikacji natywnych i hybrydowych.",
   "order": 2,
   "difficulty": "advanced",
   "tags": [
     "appium",
-    "native-mobile",
+    "natywne-mobile",
     "capabilities",
-    "locators",
+    "lokatory",
     "gestures",
-    "waits"
+    "oczekiwania"
   ],
   "content": {
     "objective": "Po ukończeniu lekcji rozumiesz architekturę Appium, potrafisz zaprojektować capabilities, stabilne lokatory i podstawowe scenariusze automatyzacji aplikacji mobilnej.",
-    "theory": "# Appium fundamentals\n\n## 1. Appium jako WebDriver dla urządzeń mobilnych\n\nAppium umożliwia automatyzację aplikacji Android, iOS i hybrydowych przez standard WebDriver. Test komunikuje się z serwerem Appium, a ten z odpowiednim driverem platformy. Dzięki temu można pisać testy w znanych językach, ale trzeba rozumieć specyfikę urządzeń.\n\n## 2. Capabilities\n\nCapabilities opisują urządzenie, system, aplikację i sposób uruchomienia. Błędne capabilities są jedną z najczęstszych przyczyn problemów początkujących. Warto jasno rozdzielić konfigurację lokalną, CI i device farm.\n\n## 3. Lokatory\n\nW mobile testingu stabilne identyfikatory są równie ważne jak w web. Dla Androida i iOS warto stosować accessibility id albo test id udostępnione przez aplikację. XPath bywa kruchy i wolny, szczególnie przy głębokich drzewach widoków.\n\n## 4. Gesty i waits\n\nUżytkownik mobilny dotyka, przesuwa, obraca ekran, korzysta z klawiatury ekranowej i opuszcza aplikację. Testy muszą obsługiwać gesty oraz czekać na realny stan aplikacji, nie na arbitralny czas.\n\n## 5. Stabilność\n\nTest mobilny powinien kontrolować instalację aplikacji, dane lokalne, uprawnienia, stan sieci i sesję. Brak kontroli stanu prowadzi do testów zależnych od poprzednich uruchomień.\n\n## 6. Podsumowanie\n\nAppium daje potężne możliwości, ale wymaga dyscypliny: stabilnych capabilities, lokatorów dostępnościowych, kontroli stanu urządzenia i realistycznej macierzy uruchomień.\n",
+    "theory": theory26_2,
     "codeExamples": [
       "// Przykład capabilities — koncepcyjnie.\nconst capabilities = {\n  platformName: 'Android',\n  'appium:automationName': 'UiAutomator2',\n  'appium:deviceName': 'Pixel_7_API_34',\n  'appium:app': './apps/app-debug.apk',\n  'appium:autoGrantPermissions': false,\n};\n",
       "// Preferuj accessibility id / test id zamiast kruchego XPath.\nawait driver.$('~login-email').setValue('qa@example.test');\nawait driver.$('~login-submit').click();\n"
@@ -27,7 +28,7 @@ export const lesson26_2: Lesson = {
       {
         "id": "ex-26-2-1",
         "title": "Macierz urządzeń",
-        "description": "Dla tematu „Appium fundamentals” zaprojektuj minimalną macierz urządzeń, systemów i rozdzielczości opartą na ryzyku."
+        "description": "Dla tematu „Podstawy Appium” zaprojektuj minimalną macierz urządzeń, systemów i rozdzielczości opartą na ryzyku."
       },
       {
         "id": "ex-26-2-2",
@@ -58,9 +59,9 @@ export const lesson26_2: Lesson = {
     "quiz": [
       {
         "id": "q26-2-1",
-        "question": "Czym różni się mobile web od aplikacji native?",
+        "question": "Czym różni się mobile web od aplikacji natywne?",
         "options": [
-          "Mobile web działa w przeglądarce, native korzysta z API systemu i jest instalowana jako aplikacja",
+          "Mobile web działa w przeglądarce, natywne korzysta z API systemu i jest instalowana jako aplikacja",
           "Niczym",
           "Native zawsze jest stroną HTML",
           "Mobile web nie wymaga sieci"
@@ -130,7 +131,7 @@ export const lesson26_2: Lesson = {
       },
       {
         "id": "q26-2-7",
-        "question": "Co odróżnia dobry test offline mode?",
+        "question": "Co odróżnia dobry test tryb offline?",
         "options": [
           "Jawnie przełącza sieć, sprawdza komunikat i synchronizację po powrocie online",
           "Dodaje sleep",
@@ -142,7 +143,7 @@ export const lesson26_2: Lesson = {
       },
       {
         "id": "q26-2-8",
-        "question": "Najważniejsza zasada lekcji „Appium fundamentals” to:",
+        "question": "Najważniejsza zasada lekcji „Podstawy Appium” to:",
         "options": [
           "Testy mobilne muszą kontrolować urządzenie, system i stan aplikacji",
           "Wystarczy jeden emulator",
@@ -179,7 +180,7 @@ export const lesson26_2: Lesson = {
       "Macierz urządzeń powinna wynikać z danych użytkowników i ryzyka, nie z listy wszystkich możliwych modeli.",
       "Emulator jest świetny do szybkiej informacji zwrotnej, ale realne urządzenie ujawnia problemy sprzętowe, sieciowe i systemowe.",
       "W testach mobilnych szczególnie dbaj o stan aplikacji: uprawnienia, pamięć, sieć, sesję i dane lokalne.",
-      "Każdy test deep linku, offline mode lub push notification powinien mieć jawny setup i cleanup stanu urządzenia."
+      "Każdy test deep linku, tryb offline lub push notification powinien mieć jawny setup i cleanup stanu urządzenia."
     ],
     "commonMistakes": [
       {
@@ -195,8 +196,8 @@ export const lesson26_2: Lesson = {
         "solution": "Czyść dane aplikacji, resetuj sesję i jawnie ustawiaj warunki początkowe."
       },
       {
-        "mistake": "Mylenie mobile web z native",
-        "solution": "Dobierz narzędzia i strategię do typu aplikacji: RWD/PWA, hybrid albo native."
+        "mistake": "Mylenie mobile web z natywne",
+        "solution": "Dobierz narzędzia i strategię do typu aplikacji: RWD/PWA, hybrydowe albo natywne."
       }
     ]
   }

@@ -6,8 +6,8 @@ import { lesson19_4 } from "./lesson-19.4";
 
 export const module19: Module = {
   id: 19,
-  title: "Unit, integration i component testing",
-  description: "Testy niższych poziomów: Vitest/Jest, mocki, React Testing Library, backend integration i dobór poziomu testu",
+  title: "Testy jednostkowe, integracyjne i komponentowe",
+  description: "Testy niższych poziomów: Vitest/Jest, mocki, React Testing Library, integracje backendowe i dobór poziomu testu",
   duration: "16-22 godzin",
   level: "intermediate",
   icon: "🧪",

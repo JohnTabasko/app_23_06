@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory21_2 from './lesson-21.2.md?raw';
 
 export const lesson21_2: Lesson = {
   "id": "21.2",
   "moduleId": 21,
-  "title": "Consumer-driven contract testing z Pact",
-  "duration": "135 min",
-  "description": "Consumer, provider, Pact Broker, publikacja kontraktów, provider verification i workflow kontraktów między zespołami.",
+  "title": "Testy kontraktowe sterowane przez konsumenta z Pact",
+  "duration": "6-8 godz.",
+  "description": "Konsument, dostawca, Pact Broker, publikacja kontraktów, weryfikacja dostawcy i workflow kontraktów między zespołami.",
   "order": 2,
   "difficulty": "advanced",
   "tags": [
@@ -15,8 +16,8 @@ export const lesson21_2: Lesson = {
     "pact-broker"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji rozumiesz ideę consumer-driven contract testing, potrafisz zaprojektować kontrakt z perspektywy konsumenta i wiesz, jak provider weryfikuje zgodność bez uruchamiania pełnego E2E.",
-    "theory": "# Consumer-driven contract testing z Pact\n\n## 1. Problem niezależnych zespołów\n\nW architekturze usługowej frontend, backend, aplikacja mobilna i mikroserwisy często rozwijają się niezależnie. Każdy zespół może mieć własny cykl wdrożeń. Błąd integracji pojawia się wtedy nie dlatego, że pojedyncza usługa nie działa, lecz dlatego, że dostawca zmienił coś, czego potrzebował konsument.\n\nConsumer-driven contract testing odwraca perspektywę. To konsument opisuje, czego potrzebuje od providera. Provider weryfikuje, czy nadal spełnia te oczekiwania.\n\n## 2. Consumer i provider\n\n**Consumer** to system korzystający z API. **Provider** to system dostarczający API. W Pact consumer zapisuje interakcję: dla danego requestu oczekuję takiej odpowiedzi. Ta interakcja staje się kontraktem publikowanym do Pact Brokera. Provider pobiera kontrakt i uruchamia weryfikację przeciw własnej implementacji.\n\n## 3. Co testuje Pact?\n\nPact nie testuje całej logiki biznesowej providera. Sprawdza, czy provider potrafi odpowiedzieć zgodnie z oczekiwaniami konsumenta. To subtelna, ale ważna różnica. Dzięki temu test jest szybki i precyzyjny: wykrywa niezgodność interfejsu, a nie każdy możliwy błąd systemu.\n\n## 4. Provider states\n\nProvider musi umieć przygotować stan wymagany przez kontrakt, np. „zamówienie ord-123 istnieje i należy do użytkownika”. Provider states są jawnie nazwanymi warunkami początkowymi. To chroni kontrakty przed zależnością od przypadkowych danych.\n\n## 5. Case study: aplikacja mobilna i Orders API\n\nAplikacja mobilna potrzebuje pola `estimatedDeliveryDate`. Backend planuje refaktor odpowiedzi. Bez kontraktu zmiana może trafić na staging i dopiero tam złamać aplikację. Z Pact kontrakt mobilnego konsumenta zostanie zweryfikowany w pipeline providera, zanim zmiana zostanie wdrożona.\n\n## 6. Podsumowanie\n\nPact jest narzędziem współpracy między zespołami. Największa wartość nie leży w samej bibliotece, lecz w procesie: konsumenci jawnie opisują potrzeby, providerzy weryfikują kompatybilność, a broker staje się miejscem prawdy o relacjach między usługami.\n",
+    "objective": "Po ukończeniu lekcji rozumiesz ideę testy kontraktowe sterowane przez konsumenta, potrafisz zaprojektować kontrakt z perspektywy konsumenta i wiesz, jak provider weryfikuje zgodność bez uruchamiania pełnego E2E.",
+    "theory": theory21_2,
     "codeExamples": [
       "// Przykład koncepcyjny testu konsumenta Pact.\nawait provider.addInteraction({\n  state: 'order ord-123 exists',\n  uponReceiving: 'a request for order details',\n  withRequest: { method: 'GET', path: '/orders/ord-123' },\n  willRespondWith: {\n    status: 200,\n    headers: { 'Content-Type': 'application/json' },\n    body: {\n      id: 'ord-123',\n      status: 'paid',\n      estimatedDeliveryDate: '2026-06-21',\n    },\n  },\n});\n",
       "# Typowy pipeline\n# 1. Consumer test -> publikuje pact\n# 2. Provider verification -> pobiera pact z brokera\n# 3. can-i-deploy -> sprawdza zgodność wersji\n"
@@ -25,7 +26,7 @@ export const lesson21_2: Lesson = {
       {
         "id": "ex-21-2-1",
         "title": "Mapa konsumentów",
-        "description": "Dla API z tematu „Consumer-driven contract testing z Pact” wypisz konsumentów i pola, których naprawdę potrzebują."
+        "description": "Dla API z tematu „Testy kontraktowe sterowane przez konsumenta z Pact” wypisz konsumentów i pola, których naprawdę potrzebują."
       },
       {
         "id": "ex-21-2-2",
@@ -60,7 +61,7 @@ export const lesson21_2: Lesson = {
         "options": [
           "Umową opisującą oczekiwany sposób komunikacji między systemami",
           "Logiem z produkcji",
-          "Zrzutem ekranu UI",
+          "Zrzutem ekranu interfejs użytkownika",
           "Dowolnym testem E2E"
         ],
         "correctAnswer": 0,
@@ -80,7 +81,7 @@ export const lesson21_2: Lesson = {
       },
       {
         "id": "q21-2-3",
-        "question": "Co jest przykładem breaking change?",
+        "question": "Co jest przykładem zmiana niekompatybilna?",
         "options": [
           "Usunięcie pola używanego przez konsumenta",
           "Dodanie opcjonalnego pola",
@@ -140,7 +141,7 @@ export const lesson21_2: Lesson = {
       },
       {
         "id": "q21-2-8",
-        "question": "Jaki jest najważniejszy rezultat lekcji „Consumer-driven contract testing z Pact”?",
+        "question": "Jaki jest najważniejszy rezultat lekcji „Testy kontraktowe sterowane przez konsumenta z Pact”?",
         "options": [
           "Umiejętność myślenia o API jako o wersjonowanej umowie",
           "Zapamiętanie jednego narzędzia",
@@ -160,10 +161,10 @@ export const lesson21_2: Lesson = {
       {
         "title": "Pact Documentation",
         "url": "https://docs.pact.io/",
-        "description": "Dokumentacja narzędzia do consumer-driven contract testing."
+        "description": "Dokumentacja narzędzia do testy kontraktowe sterowane przez konsumenta."
       },
       {
-        "title": "OWASP API Security Top 10",
+        "title": "OWASP API Bezpieczeństwo Top 10",
         "url": "https://owasp.org/www-project-api-security/",
         "description": "Lista najważniejszych ryzyk bezpieczeństwa API."
       },

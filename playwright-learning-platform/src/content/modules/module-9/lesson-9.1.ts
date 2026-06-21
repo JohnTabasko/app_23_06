@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory9_1 from './lesson-9.1.md?raw';
 
 export const lesson9_1: Lesson = {
   "id": "9.1",
   "moduleId": 9,
   "title": "Narzędzia debugowania w Playwright",
-  "duration": "105 min",
-  "description": "Inspector, Trace Viewer, UI Mode, page.pause, VS Code, console/network debugging i artefakty CI.",
+  "duration": "6-8 godz.",
+  "description": "Inspector, Trace Viewer, tryb UI, page.pause, VS Code, debugowanie konsoli i sieci oraz artefakty CI.",
   "order": 1,
   "difficulty": "intermediate",
   "tags": [
@@ -16,7 +17,7 @@ export const lesson9_1: Lesson = {
   ],
   "content": {
     "objective": "Po ukończeniu lekcji potrafisz diagnozować problemy z obszaru „Narzędzia debugowania w Playwright”, zbierać właściwe artefakty i projektować testy bardziej odporne na niestabilność.",
-    "theory": "# Narzędzia debugowania w Playwright\n\n## 1. Debugowanie jako proces dowodowy\n\nDebugowanie testu nie polega na przypadkowym uruchamianiu go aż przejdzie. To proces zbierania dowodów. Playwright dostarcza wyjątkowo dobre narzędzia: Inspector, UI Mode, Trace Viewer, `page.pause`, integrację z VS Code, screenshoty, video i logi sieciowe. Ich celem jest skrócenie drogi od objawu do przyczyny.\n\n## 2. Inspector i UI Mode\n\nInspector pozwala zatrzymać test, sprawdzić lokatory i wykonać scenariusz krok po kroku. UI Mode daje szerszy widok suite: filtrowanie, watch mode, timeline, szybkie powtarzanie testów. To narzędzia do pracy lokalnej, szczególnie podczas tworzenia i stabilizacji testów.\n\n## 3. Trace Viewer\n\nTrace Viewer jest najważniejszym narzędziem analizy awarii w CI. Pokazuje akcje, snapshot DOM, console, network i załączniki. Dobrze skonfigurowany trace pozwala analizować błąd bez odtwarzania środowiska lokalnie.\n\n## 4. Console i network debugging\n\nBłędy frontendowe często pojawiają się w `pageerror` albo console. Problemy backendowe widać w requestfailed lub response 4xx/5xx. Nasłuchiwanie tych zdarzeń w krytycznych testach może znacząco skrócić diagnozę.\n\n## 5. Podsumowanie\n\nNarzędzia debugowania są skuteczne tylko wtedy, gdy wiesz, jakiego dowodu szukasz. Trace, screenshot i logi powinny odpowiadać na konkretne pytanie diagnostyczne.\n",
+    "theory": theory9_1,
     "codeExamples": [
       "test.beforeEach(async ({ page }, testInfo) => {\n  page.on('console', (msg) => console.log(`[browser:${msg.type()}] ${msg.text()}`));\n  page.on('pageerror', (error) => console.error('[pageerror]', error.message));\n  page.on('requestfailed', (request) => console.error('[requestfailed]', request.url()));\n\n  testInfo.annotations.push({ type: 'diagnostics', description: 'console/pageerror/requestfailed enabled' });\n});\n",
       "// playwright.config.ts\nuse: {\n  trace: 'retain-on-failure',\n  screenshot: 'only-on-failure',\n  video: 'retain-on-failure',\n}\n"
@@ -155,7 +156,7 @@ export const lesson9_1: Lesson = {
       {
         "title": "Playwright Debugging",
         "url": "https://playwright.dev/docs/debug",
-        "description": "Oficjalny przewodnik po Inspectorze, UI Mode i debugowaniu testów Playwright."
+        "description": "Oficjalny przewodnik po Inspectorze, tryb UI i debugowaniu testów Playwright."
       },
       {
         "title": "Playwright Trace Viewer",
@@ -165,7 +166,7 @@ export const lesson9_1: Lesson = {
       {
         "title": "Playwright Test Retries",
         "url": "https://playwright.dev/docs/test-retries",
-        "description": "Retry, flaky tests i raportowanie ponowień w Playwright Test."
+        "description": "Retry, niestabilne testy i raportowanie ponowień w Playwright Test."
       },
       {
         "title": "Google SRE Book - Monitoring",

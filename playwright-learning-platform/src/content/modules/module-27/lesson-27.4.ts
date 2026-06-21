@@ -1,23 +1,24 @@
 import type { Lesson } from "../../../renderer/types";
+import theory27_4 from './lesson-27.4.md?raw';
 
 export const lesson27_4: Lesson = {
   "id": "27.4",
   "moduleId": 27,
-  "title": "Ryzyka AI: prywatność, halucynacje i governance",
-  "duration": "120 min",
-  "description": "Bezpieczeństwo danych, redakcja sekretów, deterministyczność, human-in-the-loop, policy zespołowe i odpowiedzialne użycie AI.",
+  "title": "Ryzyka sztucznej inteligencji: prywatność, halucynacje i zarządzanie",
+  "duration": "6-8 godz.",
+  "description": "Bezpieczeństwo danych, redakcja sekretów, deterministyczność, human-in-the-loop, polityki zespołowe i odpowiedzialne użycie AI.",
   "order": 4,
   "difficulty": "intermediate",
   "tags": [
-    "ai-governance",
+    "ai-zarządzanie",
     "privacy",
     "security",
     "hallucinations",
     "responsible-ai"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji rozumiesz najważniejsze ryzyka użycia AI w testowaniu, potrafisz zaproponować zasady governance i wiesz, jak chronić dane, sekrety oraz jakość decyzji technicznych.",
-    "theory": "# Ryzyka AI: prywatność, halucynacje i governance\n\n## 1. AI jako narzędzie wysokiej dźwigni\n\nNarzędzie, które przyspiesza pracę, może też przyspieszać błędy. AI potrafi wygenerować setki przypadków testowych, ale również setki przypadków pozornych. Może pomóc znaleźć lukę w wymaganiach, ale może też wymyślić nieistniejące API. Dlatego organizacja potrzebuje zasad użycia AI.\n\n## 2. Prywatność i sekrety\n\nNajważniejsza zasada jest prosta: nie wysyłaj do niekontrolowanego narzędzia danych, których nie wolno ujawnić. Dotyczy to tokenów, haseł, danych osobowych, logów produkcyjnych, informacji klientów, kodu objętego ograniczeniami i niepublicznych incydentów.\n\n## 3. Halucynacje i nieaktualna wiedza\n\nModel językowy może wygenerować odpowiedź brzmiącą profesjonalnie, ale fałszywą. Może podać nieistniejącą metodę biblioteki, błędny parametr konfiguracji albo nieaktualną praktykę. Każdą sugestię techniczną trzeba sprawdzić w dokumentacji lub przez eksperyment.\n\n## 4. Governance zespołowe\n\nZespół powinien ustalić: jakie narzędzia są dozwolone, jakie dane wolno wklejać, jak anonimizować logi, czy wolno wysyłać kod źródłowy, jak oznaczać treści wygenerowane przez AI i kto zatwierdza wynik.\n\n## 5. Human-in-the-loop\n\nNajważniejsze decyzje muszą pozostać po stronie człowieka: priorytet ryzyka, akceptacja testu, interpretacja incydentu, decyzja o wdrożeniu, publikacja raportu. AI może przygotować materiał, ale nie ponosi odpowiedzialności.\n\n## 6. Podsumowanie\n\nOdpowiedzialne użycie AI polega na połączeniu produktywności z kontrolą jakości, prywatności i odpowiedzialności. Tester full stack powinien znać zarówno możliwości, jak i granice narzędzia.\n",
+    "objective": "Po ukończeniu lekcji rozumiesz najważniejsze ryzyka użycia AI w testowaniu, potrafisz zaproponować zasady zarządzanie i wiesz, jak chronić dane, sekrety oraz jakość decyzji technicznych.",
+    "theory": theory27_4,
     "codeExamples": [
       "# Minimalna polityka użycia AI w zespole QA\n- Nie wklejamy sekretów, tokenów ani danych osobowych.\n- Logi produkcyjne anonimizujemy przed analizą.\n- Każdy test wygenerowany przez AI przechodzi code review.\n- Sugestie techniczne weryfikujemy w dokumentacji lub eksperymencie.\n- Decyzje o ryzyku i release pozostają po stronie zespołu.\n",
       "type AiReviewChecklist = {\n  noSecrets: boolean;\n  verifiedAgainstDocs: boolean;\n  hasMeaningfulAssertions: boolean;\n  matchesProjectArchitecture: boolean;\n  reviewedByHuman: boolean;\n};\n"
@@ -26,7 +27,7 @@ export const lesson27_4: Lesson = {
       {
         "id": "ex-27-4-1",
         "title": "Prompt z kryteriami",
-        "description": "Napisz prompt dla tematu „Ryzyka AI: prywatność, halucynacje i governance”, zawierający kontekst, ograniczenia i format odpowiedzi."
+        "description": "Napisz prompt dla tematu „Ryzyka sztucznej inteligencji: prywatność, halucynacje i zarządzanie”, zawierający kontekst, ograniczenia i format odpowiedzi."
       },
       {
         "id": "ex-27-4-2",
@@ -141,7 +142,7 @@ export const lesson27_4: Lesson = {
       },
       {
         "id": "q27-4-8",
-        "question": "Najważniejszy wniosek z lekcji „Ryzyka AI: prywatność, halucynacje i governance” to:",
+        "question": "Najważniejszy wniosek z lekcji „Ryzyka sztucznej inteligencji: prywatność, halucynacje i zarządzanie” to:",
         "options": [
           "AI zwiększa produktywność tylko wtedy, gdy działa w ramach zasad jakości, prywatności i review",
           "AI zwalnia z myślenia",

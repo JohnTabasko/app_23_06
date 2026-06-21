@@ -102,7 +102,7 @@ export function PdfExport() {
       {/* Title */}
       <div className="text-center">
         <div className="text-4xl font-bold mb-2">Playwright 1.60</div>
-        <div className="text-xl text-gray-600">Full-Stack Testing Professional</div>
+        <div className="text-xl text-gray-600">Profesjonalista testowania full stack</div>
         <div className="w-24 h-0.5 bg-gray-300 mx-auto my-4" />
         <div className="text-sm text-gray-500">Niniejszym zaswiadcza sie, ze</div>
         <div className="text-3xl font-bold my-3 border-b-2 border-gray-300 pb-1 inline-block min-w-[200px]">
@@ -132,11 +132,11 @@ export function PdfExport() {
         <div className="text-xs text-gray-500 mb-2">ZAKRES UMIEJETNOSCI</div>
         <div className="flex flex-wrap justify-center gap-1.5">
           {[
-            'Playwright Test Runner', 'Page Object Model', 'API Testing (REST/GraphQL)',
-            'CI/CD (GitHub Actions)', 'Performance Testing', 'Security & OWASP',
-            'Docker & Testcontainers', 'Contract Testing (Pact)', 'Component Testing',
-            'Monitoring (Grafana)', 'WCAG Accessibility', 'SQL & DB Testing',
-            'Mobile Testing', 'AI-assisted Testing', 'Practical Exam',
+            'Runner testów Playwright', 'Wzorzec obiektu strony', 'Testowanie API (REST/GraphQL)',
+            'CI/CD (GitHub Actions)', 'Testy wydajnościowe', 'Bezpieczeństwo & OWASP',
+            'Docker & Testcontainers', 'Testy kontraktowe (Pact)', 'Testowanie komponentów',
+            'Monitoring (Grafana)', 'Dostępność WCAG', 'SQL i testowanie baz danych',
+            'Testowanie mobilne', 'Testowanie wspierane przez SI', 'Egzamin praktyczny',
           ].map(skill => (
             <span key={skill} className="text-[10px] px-2 py-1 bg-gray-100 rounded">{skill}</span>
           ))}
@@ -170,7 +170,7 @@ export function PdfExport() {
         </div>
         <h1 className="text-3xl font-bold mb-3">Certyfikat zablokowany</h1>
         <p className="text-gray-600 mb-6">
-          Certyfikat Full-Stack Testing Professional jest dostępny dopiero po zaliczeniu praktycznego egzaminu w sekcji <strong>Praktyka</strong>.
+          Certyfikat Profesjonalista testowania full stack jest dostępny dopiero po zaliczeniu praktycznego egzaminu w sekcji <strong>Praktyka</strong>.
         </p>
         <div className="grid grid-cols-3 gap-4 mb-6">
           <div className="p-4 rounded-lg bg-gray-50 border">
@@ -189,12 +189,12 @@ export function PdfExport() {
         <div className="text-sm text-gray-600 text-left bg-gray-50 border rounded-lg p-4">
           <div className="font-semibold mb-2 flex items-center gap-2"><FlaskConical size={16} /> Wymagane zadania praktyczne:</div>
           <ul className="list-disc ml-5 space-y-1">
-            <li>UI E2E z diagnostyką</li>
+            <li>E2E interfejsu użytkownika z diagnostyką</li>
             <li>API contract + scenariusz negatywny</li>
-            <li>DB integrity check</li>
+            <li>Baza danych integrity check</li>
             <li>CI/CD quality gate</li>
-            <li>Observability z correlation ID</li>
-            <li>Security IDOR / multi-tenant isolation</li>
+            <li>Obserwowalność z correlation ID</li>
+            <li>Bezpieczeństwo IDOR / multi-tenant isolation</li>
           </ul>
         </div>
       </div>
@@ -213,7 +213,7 @@ export function PdfExport() {
         <div className="grid grid-cols-2 gap-1 text-[9px]">
           <div>npx playwright test</div><div>Uruchom wszystkie testy</div>
           <div>npx playwright test --headed</div><div>Tryb headed</div>
-          <div>npx playwright test --ui</div><div>UI Mode</div>
+          <div>npx playwright test --ui</div><div>tryb UI</div>
           <div>npx playwright test --debug</div><div>Debug mode</div>
           <div>npx playwright test --grep @smoke</div><div>Filtruj po tagu</div>
           <div>npx playwright test --repeat-each=10</div><div>Wykrywanie flaky</div>
@@ -282,7 +282,7 @@ export function PdfExport() {
         </div>
       </div>
 
-      {/* API Testing */}
+      {/* Testowanie API */}
       <div>
         <h2 className="text-xs font-bold bg-gray-200 px-1 mb-1" style={{ fontFamily: 'sans-serif' }}>API TESTING</h2>
         <div className="text-[9px] leading-relaxed">

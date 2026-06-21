@@ -1,11 +1,12 @@
 import type { Lesson } from "../../../renderer/types";
+import theory16_4 from './lesson-16.4.md?raw';
 
 export const lesson16_4: Lesson = {
   "id": "16.4",
   "moduleId": 16,
-  "title": "Playwright Component Testing",
-  "duration": "105 min",
-  "description": "Component Testing dla React/Vue/Svelte, mount, props/state, visual regression per component i CT vs E2E vs unit.",
+  "title": "Testowanie komponentów w Playwright",
+  "duration": "6-8 godz.",
+  "description": "Testowanie komponentów React/Vue/Svelte, mount, props/state, regresja wizualna komponentu oraz porównanie CT, E2E i testów jednostkowych.",
   "order": 4,
   "difficulty": "advanced",
   "tags": [
@@ -15,8 +16,8 @@ export const lesson16_4: Lesson = {
     "reliability"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz projektować testy dla obszaru „Playwright Component Testing” z kontrolą środowiska, scenariuszami awarii, retry, idempotencją i artefaktami diagnostycznymi.",
-    "theory": "# Playwright Component Testing\n\n## 1. Gdzie mieści się component testing?\n\nComponent Testing znajduje się między unit a E2E. Pozwala uruchomić komponent w prawdziwej przeglądarce, ale bez całej aplikacji. To dobre miejsce na warianty propsów, stany błędów, accessibility i visual regression komponentów.\n\n## 2. mount\n\n`mount()` renderuje komponent z danymi i zależnościami. Test powinien sprawdzać zachowanie komponentu widoczne dla użytkownika: tekst, role, interakcje, komunikaty.\n\n## 3. Mockowanie API w CT\n\nKomponent może potrzebować danych. Można przekazać propsy, mockować fetch albo dostarczyć provider. Nie zamieniaj CT w pełny test integracyjny całej aplikacji.\n\n## 4. Visual per component\n\nScreenshot komponentu jest stabilniejszy niż całej strony. Dobrze nadaje się do design systemu i regresji UI.\n\n## 5. Podsumowanie\n\nCT daje szybki feedback dla UI, ale nie zastępuje E2E. Używaj go do wariantów komponentów i zachowań lokalnych.\n",
+    "objective": "Po ukończeniu lekcji potrafisz projektować testy dla obszaru „Testowanie komponentów w Playwright” z kontrolą środowiska, scenariuszami awarii, retry, idempotencją i artefaktami diagnostycznymi.",
+    "theory": theory16_4,
     "codeExamples": [
       "import { test, expect } from '@playwright/experimental-ct-react';\nimport { LoginForm } from './LoginForm';\n\ntest('shows validation error', async ({ mount }) => {\n  const component = await mount(<LoginForm />);\n  await component.getByRole('button', { name: 'Zaloguj' }).click();\n  await expect(component.getByText('Podaj adres e-mail')).toBeVisible();\n});\n",
       "await expect(component).toHaveScreenshot('login-form-error.png');\n"
@@ -25,7 +26,7 @@ export const lesson16_4: Lesson = {
       {
         "id": "ex-16-4-1",
         "title": "Środowisko kontrolowane",
-        "description": "Dla tematu „Playwright Component Testing” zaprojektuj środowisko testowe: zależności, healthchecki, dane i cleanup."
+        "description": "Dla tematu „Testowanie komponentów w Playwright” zaprojektuj środowisko testowe: zależności, healthchecki, dane i cleanup."
       },
       {
         "id": "ex-16-4-2",
@@ -140,7 +141,7 @@ export const lesson16_4: Lesson = {
       },
       {
         "id": "q16-4-8",
-        "question": "Najważniejsza zasada lekcji „Playwright Component Testing” to:",
+        "question": "Najważniejsza zasada lekcji „Testowanie komponentów w Playwright” to:",
         "options": [
           "Testuj granice integracji w kontrolowanych warunkach",
           "Ufaj zewnętrznej usłudze bez testów",
@@ -163,7 +164,7 @@ export const lesson16_4: Lesson = {
         "description": "Biblioteka do uruchamiania zależności testowych w kontenerach."
       },
       {
-        "title": "Playwright Component Testing",
+        "title": "Testowanie komponentów w Playwright",
         "url": "https://playwright.dev/docs/test-components",
         "description": "Dokumentacja testowania komponentów w Playwright."
       },

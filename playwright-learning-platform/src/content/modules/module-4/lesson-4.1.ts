@@ -1,11 +1,12 @@
 import type { Lesson } from '../../../renderer/types';
+import theory4_1 from './lesson-4.1.md?raw';
 
 export const lesson4_1: Lesson = {
   "id": "4.1",
   "moduleId": 4,
-  "title": "Multiple Pages i Windows",
-  "duration": "105 min",
-  "description": "Obsługa wielu kart, okien, popupów, target=_blank i komunikacji między stronami.",
+  "title": "Wiele stron i okien",
+  "duration": "6-8 godz.",
+  "description": "Obsługa wielu kart, okien, wyskakujących okien, target=_blank i komunikacji między stronami.",
   "order": 1,
   "difficulty": "intermediate",
   "tags": [
@@ -14,8 +15,8 @@ export const lesson4_1: Lesson = {
     "ui-testing"
   ],
   "content": {
-    "objective": "Po ukończeniu lekcji potrafisz stosować technikę: Multiple Pages i Windows, rozumiesz jej ryzyka i umiesz projektować stabilne testy z diagnostyką oraz izolacją stanu.",
-    "theory": "# Multiple Pages i Windows\n\n## 1. Popup jako osobne zdarzenie\n\nNowa karta lub popup nie jest zwykłym elementem DOM. To nowy obiekt `Page`, który pojawia się jako zdarzenie. Stabilny test musi zacząć oczekiwanie na popup zanim kliknie element, który go otwiera. W przeciwnym razie zdarzenie może zostać utracone.\n\n## 2. Kiedy pojawia się wiele stron?\n\nWiele stron występuje przy płatnościach, OAuth, dokumentach PDF, linkach `target=_blank`, panelach administracyjnych i integracjach zewnętrznych. Test powinien jasno wskazać, która strona jest przedmiotem asercji.\n\n## 3. Izolacja i cleanup\n\nKażda nowa strona zużywa zasoby. Po teście zamykaj context lub popup, jeśli został utworzony ręcznie. W testach wieloużytkownikowych preferuj osobne konteksty.\n\n## 4. Case study: bramka płatności\n\nCheckout otwiera popup dostawcy płatności. Test powinien przechwycić popup, sprawdzić jego URL, wykonać akcję w popupie, a następnie wrócić do strony sklepu i zweryfikować status zamówienia.\n\n## 5. Podsumowanie\n\nTest wielu stron jest testem koordynacji zdarzeń. Najważniejsze są: rejestracja oczekiwania przed akcją, jasne rozróżnienie stron i asercja końcowego stanu procesu.\n",
+    "objective": "Po ukończeniu lekcji potrafisz stosować technikę: Wiele stron i okien, rozumiesz jej ryzyka i umiesz projektować stabilne testy z diagnostyką oraz izolacją stanu.",
+    "theory": theory4_1,
     "codeExamples": [
       "const [popup] = await Promise.all([\n  page.waitForEvent('popup'),\n  page.getByRole('link', { name: 'Otwórz dokument' }).click(),\n]);\n\nawait expect(popup).toHaveURL(/documents/);\nawait expect(popup.getByRole('heading', { name: /dokument/i })).toBeVisible();\n",
       "const [paymentPage] = await Promise.all([\n  page.waitForEvent('popup'),\n  page.getByRole('button', { name: 'Zapłać' }).click(),\n]);\n\nawait paymentPage.getByRole('button', { name: 'Potwierdź' }).click();\nawait expect(page.getByText('Płatność zakończona')).toBeVisible();\n"
@@ -24,7 +25,7 @@ export const lesson4_1: Lesson = {
       {
         "id": "ex-4-1-1",
         "title": "Scenariusz podstawowy",
-        "description": "Napisz test wykorzystujący technikę „Multiple Pages i Windows” i sprawdzający widoczny rezultat."
+        "description": "Napisz test wykorzystujący technikę „Wiele stron i okien” i sprawdzający widoczny rezultat."
       },
       {
         "id": "ex-4-1-2",
@@ -55,7 +56,7 @@ export const lesson4_1: Lesson = {
     "quiz": [
       {
         "id": "q4-1-1",
-        "question": "Co jest najważniejsze przy technice „Multiple Pages i Windows”?",
+        "question": "Co jest najważniejsze przy technice „Wiele stron i okien”?",
         "options": [
           "Kontrolowanie zdarzenia, stanu i asercji rezultatu",
           "Dodanie stałego sleep",
@@ -81,7 +82,7 @@ export const lesson4_1: Lesson = {
         "id": "q4-1-3",
         "question": "Co jest właściwą asercją po mocku API?",
         "options": [
-          "Widoczna reakcja UI lub sprawdzony request/response",
+          "Widoczna reakcja interfejs użytkownika lub sprawdzony request/response",
           "Sam fakt wywołania route",
           "Brak expect",
           "Dowolny timeout"
@@ -105,7 +106,7 @@ export const lesson4_1: Lesson = {
         "id": "q4-1-5",
         "question": "Co jest antywzorcem w auth testach?",
         "options": [
-          "Logowanie przez UI w każdym scenariuszu niebędącym testem logowania",
+          "Logowanie przez interfejs użytkownika w każdym scenariuszu niebędącym testem logowania",
           "storageState w setupie",
           "osobny test logowania",
           "izolowane konta"
@@ -139,10 +140,10 @@ export const lesson4_1: Lesson = {
       },
       {
         "id": "q4-1-8",
-        "question": "Jak wybrać, czy testować technikę przez UI czy niżej?",
+        "question": "Jak wybrać, czy testować technikę przez interfejs użytkownika czy niżej?",
         "options": [
           "Na podstawie ryzyka i kosztu utrzymania",
-          "Zawsze przez UI",
+          "Zawsze przez interfejs użytkownika",
           "Zawsze przez mock",
           "Losowo"
         ],
@@ -154,7 +155,7 @@ export const lesson4_1: Lesson = {
       {
         "title": "Playwright Pages",
         "url": "https://playwright.dev/docs/pages",
-        "description": "Obsługa wielu stron, popupów i kontekstów."
+        "description": "Obsługa wielu stron, wyskakujących okien i kontekstów."
       },
       {
         "title": "Playwright Frames",
@@ -192,7 +193,7 @@ export const lesson4_1: Lesson = {
         "solution": "Mockuj tylko zależność istotną dla scenariusza i zostaw osobne testy integracyjne kontraktu."
       },
       {
-        "mistake": "Logowanie przez UI w każdym teście",
+        "mistake": "Logowanie przez interfejs użytkownika w każdym teście",
         "solution": "Użyj storageState przygotowanego w setupie i testuj samo logowanie osobno."
       }
     ]
