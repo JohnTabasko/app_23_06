@@ -41,3 +41,10 @@ theory: theory2_6
 ## Dlaczego tak?
 
 Oddzielenie teorii od metadanych ułatwia redakcję, zmniejsza ryzyko błędów składniowych w TypeScript i przygotowuje aplikację do późniejszego eksportu lekcji do PDF/e-booka albo do dalszej migracji na MDX.
+
+
+## Dobre praktyki i perspektywa inżynierska
+Automatyzacja to proces ciągłego doskonalenia. Aby Twoje testy niosły realną wartość, stosuj się do poniższych zasad:
+- **Testuj zachowanie, nie kod**: Skup się na tym, co widzi i robi użytkownik. Zmienne nazwy klas CSS nie powinny psuć Twoich testów.
+- **Fail-fast**: Test powinien dawać jasny sygnał o błędzie tak szybko, jak to możliwe. Unikaj "wiszących" testów, które blokują kolejkę CI.
+- **Ewoluuj**: Regularnie przeglądaj swoje testy. Usuwaj te, które są niestabilne i nie dają wartości, a refaktoryzuj te, które stają się zbyt skomplikowane.

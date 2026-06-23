@@ -1,393 +1,56 @@
-# Nawigacja
+# Nawigacja i stany ładowania (Mastering page.goto)
 
-"> Moduł drugi jest praktycznym rdzeniem Playwrighta. Uczy, jak sterować przeglądarką bez tworzenia kruchych skryptów. Celem nie jest zapamiętanie nazw metod, lecz zrozumienie relacji między użytkownikiem, stroną, lokatorem, akcją, oczekiwaniem i asercją skutku.
+Nawigacja w nowoczesnych aplikacjach webowych (SPA - Single Page Applications) nie jest tak prosta jak w starych stronach HTML. Jako Full Stack Tester musisz rozumieć, kiedy strona jest "naprawdę" gotowa do interakcji.
 
-## Jak czytać ten moduł
+## 1. page.goto() — Co dzieje się pod maską?
 
-Każdą lekcję czytaj w trzech warstwach. Najpierw zrozum model: co reprezentuje dana abstrakcja Playwrighta i jakie ograniczenia ma przeglądarka. Następnie przeanalizuj kod: gdzie jest stan początkowy, jaka akcja wywołuje zachowanie i jaka asercja potwierdza rezultat. Na końcu oceń utrzymywalność: czy ten sam test będzie czytelny po zmianie layoutu, danych lub środowiska CI.
+Gdy wywołujesz `await page.goto('https://example.com')`, Playwright czeka na tzw. **load state**.
+Domyślnie jest to zdarzenie `load` emitowane przez przeglądarkę, gdy cały HTML oraz wszystkie zasoby (obrazy, skrypty) zostały pobrane.
 
-W module drugim szczególnie ważne są trzy zasady:
+Możesz jednak kontrolować ten proces za pomocą parametru `waitUntil`:
+- `domcontentloaded`: HTML został sparsowany, ale obrazy czy style mogą się jeszcze dociągać. Najszybsza opcja.
+- `load`: (Domyślne) Czeka na pełne załadowanie okna.
+- `networkidle`: Czeka, aż przez co najmniej 500ms nie będzie żadnych nowych żądań sieciowych. 
+    - *Uwaga*: Unikaj `networkidle` w testach komercyjnych, jeśli aplikacja ma ciągły ruch sieciowy (np. polling, analytics), bo test może wisieć aż do timeoutu.
 
-1. **Lokator opisuje intencję użytkownika.** Jeśli test wybiera element przez przypadkową klasę CSS, jest związany z implementacją, a nie zachowaniem.
-2. **Akcja musi mieć skutek.** Kliknięcie, wpisanie tekstu lub przeciągnięcie elementu nie jest wartością samo w sobie. Wartością jest stan, który po akcji można zaobserwować.
-3. **Czekamy na znaczący stan.** Stałe opóźnienie jest najczęściej objawem braku wiedzy o systemie. Stabilny test czeka na tekst, URL, odpowiedź API, status elementu, rekord albo zdarzenie.
+## 2. Obsługa błędów nawigacji
 
-
-## Cel lekcji
-
-Ta lekcja koncentruje się na: **page.goto, strategie waitUntil, routing SPA, przekierowania, błędy ładowania i asercje stanu po nawigacji**. Najważniejsze ryzyko, które ograniczamy, to: **test uznaje stronę za gotową, choć aplikacja nadal ładuje dane albo pokazała ekran błędu**. Po lekturze powinieneś umieć dobrać właściwe API Playwrighta, zaprojektować asercję skutku i wyjaśnić, dlaczego dane rozwiązanie będzie stabilne w CI.
-
-## Sytuacja przewodnia
-
-Wyobraź sobie następujący przypadek: aplikacja React zmienia adres URL bez pełnego przeładowania dokumentu i pobiera dane zamówienia asynchronicznie. W takim scenariuszu łatwo napisać test, który działa lokalnie, ale nie daje zaufania. Dlatego będziemy stale wracać do pytań: jaki jest stan początkowy, jaka akcja jest wykonywana, gdzie widać skutek i co zostanie po awarii.
-
-## 1. Nawigacja dokumentu
-
-`page.goto()` ładuje dokument pod wskazanym adresem. To dobry początek scenariusza, ale nie zawsze dowód gotowości aplikacji.
-
-## 2. waitUntil
-
-`load`, `domcontentloaded`, `commit` i `networkidle` opisują różne momenty ładowania. Nie wybieraj ich mechanicznie; dobierz do typu aplikacji.
-
-## 3. Aplikacje SPA
-
-W SPA kliknięcie linku często nie powoduje pełnego przeładowania. Czekaj na URL, nagłówek, dane lub odpowiedź API, a nie tylko na zdarzenie load.
-
-## 4. Przekierowania
-
-Logowanie, uprawnienia i płatności często powodują przekierowania. Test powinien sprawdzać adres końcowy i widoczny stan.
-
-## 5. Błędy ładowania
-
-Timeout nawigacji może oznaczać zły adres, niedziałający backend, certyfikat, proxy albo błąd aplikacji. Diagnozuj warstwami.
-
-## Przykład referencyjny
-
+W profesjonalnych testach nie zakładamy, że sieć zawsze działa.
 ```typescript
-import { test, expect } from '@playwright/test';
-
-test('użytkownik przechodzi do szczegółów zamówienia w aplikacji SPA', async ({ page }) => {
-  await page.goto('/orders');
-  await page.getByRole('link', { name: /zamówienie #1001/i }).click();
-
-  await expect(page).toHaveURL(/\/orders\/1001$/);
-  await expect(page.getByRole('heading', { name: /zamówienie #1001/i })).toBeVisible();
-  await expect(page.getByText('Status: opłacone')).toBeVisible();
-});
+try {
+  await page.goto('/dashboard', { timeout: 5000, waitUntil: 'domcontentloaded' });
+} catch (error) {
+  if (error instanceof errors.TimeoutError) {
+    console.error("Serwer nie odpowiedział w ciągu 5 sekund!");
+  }
+}
 ```
 
-Przykład należy czytać jako wzorzec myślenia, nie jako jedyny poprawny kod. Warto zauważyć, że scenariusz ma wyraźny stan, akcję i asercję. Nie kończy się na samym wywołaniu metody Playwrighta, lecz sprawdza obserwowalny rezultat.
+## 3. Nawigacja w aplikacjach React/Vue (SPA)
 
-## Lista kontrolna lekcji
+W aplikacjach SPA kliknięcie w menu często zmienia URL bez przeładowywania strony (używając History API). 
+`page.goto` tego nie obsłuży. Wtedy musisz użyć:
+- `page.waitForURL('**/settings')`: Czeka, aż URL zmieni się na pasujący do wzorca.
+- `page.waitForFunction(() => window.location.pathname === '/success')`: Bardziej zaawansowane sprawdzenie stanu.
 
-- Czy lokator opisuje zachowanie użytkownika?
-- Czy akcja ma asercję skutku?
-- Czy test nie zależy od stałego opóźnienia?
-- Czy dane są jawne i powtarzalne?
-- Czy błąd testu będzie możliwy do zdiagnozowania z raportu?
-- Czy scenariusz można uruchomić równolegle z innymi testami?
-- Czy rozwiązanie nie ukrywa zbyt wiele w helperach?
+## 4. Monitoring odpowiedzi (Response Validation)
 
-## 1. Strategia testowania: Nawigacja
-Strategia zaczyna się od rozpoznania, czy temat „Nawigacja” powinien być sprawdzany przez pełny test UI, test API, test komponentu czy krótszy test integracyjny. W module drugim pracujemy blisko przeglądarki, ale nie oznacza to, że każdy szczegół aplikacji ma być testowany przez interfejs. Test UI jest najdroższy, lecz daje najwięcej realizmu. Dlatego używaj go tam, gdzie zachowanie użytkownika, dostępność elementów, routing, renderowanie i integracja z backendem są częścią ryzyka.
+Jako Full Stack Tester zawsze sprawdzaj, czy nawigacja zakończyła się sukcesem po stronie serwera:
+```typescript
+const response = await page.goto('/product/123');
+expect(response?.status()).toBe(200);
+```
+Jeśli serwer rzucił błędem 404 lub 500, test powinien paść natychmiast, zamiast czekać na lokator, którego nie ma.
 
-Dla tego tematu główny obszar decyzji to: page.goto, waitUntil, routing SPA, przekierowania, błędy ładowania i asercje stanu po nawigacji. Jeżeli test dotyczy tylko pojedynczej reguły walidacyjnej, często lepiej sprawdzić ją niżej. Jeżeli jednak ryzykiem jest to, że użytkownik nie może wykonać przepływu w przeglądarce, Playwright jest właściwym narzędziem. Ważne jest świadome uzasadnienie, a nie automatyczny wybór UI.
+## 5. Praca z historią i odświeżaniem
 
-Praktyczny standard: każdy test powinien mieć jednozdaniowy cel, jawny stan początkowy i asercję skutku. Jeśli celu nie da się wyrazić po polsku bez słów „kliknięcie”, „selektor” albo „metoda”, prawdopodobnie opisujesz implementację, a nie zachowanie. Nazwa testu powinna brzmieć jak wymaganie użytkownika albo warunek jakości.
+- `page.reload()`: Odświeża stronę. Przydatne do testowania stanów utrwalonych w bazie.
+- `page.goBack()` / `page.goForward()`: Testowanie nawigacji "Wstecz/Dalej". Krytyczne w aplikacjach z formularzami wielokrokowymi.
 
-## 2. Dane i stan początkowy
-Najczęstszą przyczyną niestabilności nie jest Playwright, lecz stan aplikacji. Dla tematu „Nawigacja” szczególnie groźne jest: uznanie strony za gotową, mimo że aplikacja nadal ładuje dane albo pokazała ekran błędu. Test, który zależy od ręcznie przygotowanego konta, istniejącego koszyka, dzisiejszej daty albo poprzedniego testu, nie jest powtarzalnym eksperymentem.
+## Dobre praktyki i perspektywa QA
+- **Unikaj stałych opóźnień**: Nigdy nie pisz `await page.waitForTimeout(3000)`. Zamiast tego poczekaj na konkretny element: `await expect(page.getByText('Witaj')).toBeVisible()`.
+- **BaseURL**: Zawsze konfiguruj `baseURL` w `playwright.config.ts`. W testach pisz `await page.goto('/login')` zamiast pełnego adresu. Pozwala to na łatwe przełączanie testów między środowiskami dev, staging i prod.
 
-Stan początkowy powinien być przygotowany w sposób jawny. Może to być API, fixture, seed, fabryka danych albo osobny użytkownik z zapisanym `storageState`. Ważne jest, aby test nie zakładał historii środowiska. Jeżeli test potrzebuje zamówienia, utwórz zamówienie. Jeżeli potrzebuje pustej listy, upewnij się, że lista jest pusta. Jeżeli potrzebuje konkretnej roli, przygotuj użytkownika z tą rolą.
-
-Dane testowe powinny mieć identyfikator przebiegu, prefiks lub inny mechanizm odróżniający je od danych ręcznych. To ułatwia sprzątanie i diagnozę. Przy równoległym uruchamianiu dane muszą być niezależne. Jeden wspólny użytkownik dla wszystkich testów jest wygodny tylko do pierwszej awarii.
-
-## 3. Synchronizacja i oczekiwanie na stan
-Stabilny test nie czeka „trochę”. Stabilny test czeka na warunek, który ma znaczenie dla scenariusza. W przypadku „Nawigacja” takim warunkiem może być widoczność elementu, zmiana URL, odpowiedź API, status przycisku, komunikat walidacyjny, pojawienie się pliku, zniknięcie loadera albo zgodność z obrazem bazowym.
-
-Stałe opóźnienie ma dwie wady: spowalnia szybkie przebiegi i nadal nie gwarantuje sukcesu wolnych przebiegów. Jeśli test używa `waitForTimeout`, zapytaj, jaki stan powinien zastąpić ten timeout. Czasem będzie to asercja webowa. Czasem `waitForResponse`. Czasem polling API. Czasem zmiana architektury testu, bo UI nie jest najlepszym miejscem do sprawdzenia danej reguły.
-
-Dobra synchronizacja jest blisko sensu biznesowego. Po kliknięciu „Zapisz” nie czekaj na losową liczbę milisekund; sprawdź komunikat, odpowiedź API albo trwały status. Po nawigacji nie zakładaj, że dokument załadowany oznacza dane gotowe. Po uploadzie nie sprawdzaj tylko nazwy pliku; sprawdź, czy aplikacja przyjęła plik i co zrobiła z walidacją.
-
-## 4. Diagnostyka awarii
-Test należy pisać tak, jakby jutro miał zawieść w CI. Gdy zawiedzie, zespół potrzebuje odpowiedzi: gdzie byliśmy, jaki element wybrał lokator, jakie dane były użyte, jakie żądania wyszły, co odpowiedział backend i jaki stan zobaczył użytkownik. Bez tych danych awaria staje się zgadywaniem.
-
-Dla lekcji „Nawigacja” minimum diagnostyczne to czytelna nazwa testu, kroki `test.step` dla najważniejszych faz, trace na awarii oraz asercje, które wskazują oczekiwany stan. W bardziej złożonych przypadkach dodaj identyfikator danych testowych, aktualny URL, informację o roli użytkownika i załączniki z odpowiedzi API.
-
-Trace viewer jest szczególnie ważny w module drugim, bo pokazuje relację między akcją, lokatorem i stanem strony. Możesz zobaczyć, czy element był zasłonięty, czy kliknięto właściwy przycisk, czy aplikacja przeszła do innego URL, czy konsola zgłosiła błąd i czy żądanie sieciowe zwróciło właściwy status.
-
-## 5. Antywzorzec i poprawa
-Typowy antywzorzec w tym obszarze wygląda następująco: test znajduje element przez przypadkowy selektor, wykonuje akcję, czeka stałą liczbę milisekund i kończy się bez asercji albo z asercją zbyt ogólną. Taki test może przechodzić, gdy funkcja nie działa, i padać, gdy funkcja działa, ale zmienił się layout.
-
-Poprawa wymaga zmiany myślenia. Najpierw nazwij zachowanie. Następnie wybierz lokator opisujący intencję użytkownika. Potem wykonaj akcję i sprawdź skutek. Jeżeli pojawia się problem z actionability, nie zaczynaj od wymuszenia akcji. Sprawdź, czy element jest widoczny, włączony, niezasłonięty i jednoznaczny.
-
-Przykładowe pytanie review: czy test padnie wtedy, gdy użytkownik naprawdę nie może wykonać operacji? Jeśli tak, jest wartościowy. Czy padnie tylko dlatego, że zmieniła się kolejność `div` w DOM? Jeśli tak, jest zbyt blisko implementacji.
-
-## 6. Praca w CI
-CI jest bardziej wymagającym środowiskiem niż laptop autora. Testy działają równolegle, zasoby są ograniczone, backend może odpowiadać wolniej, a artefakty są jedynym źródłem diagnozy. Dlatego scenariusze z lekcji „Nawigacja” muszą być samowystarczalne i odporne na różnice środowiskowe.
-
-W pipeline warto rozdzielić szybkie testy smoke od pełniejszej regresji. Nie każdy test wizualny, mobilny lub wieloprzeglądarkowy musi działać w każdym pull requeście. Z drugiej strony krytyczne przepływy powinny dawać szybki sygnał. Dobór zestawu testów to decyzja jakościowa, nie tylko techniczna.
-
-Jeżeli test pada tylko w CI, nie zakładaj od razu, że jest flaky. Porównaj wersje, dane, `baseURL`, przeglądarkę, viewport, uprawnienia, dostęp do backendu i obciążenie środowiska. Dopiero potem klasyfikuj problem. Słowo „flaky” powinno rozpoczynać analizę, a nie ją kończyć.
-
-## 7. Case study
-Case study dla tej lekcji: aplikacja SPA przechodzi do szczegółów zamówienia bez pełnego przeładowania dokumentu. Pierwsza wersja testu zwykle powstaje szybko: wejście na stronę, kilka kliknięć, jedna asercja. Problem pojawia się później, gdy test zaczyna padać po zmianie danych albo przy wolniejszym backendzie. Wtedy okazuje się, że test nie czekał na właściwy stan i nie miał wystarczającej diagnostyki.
-
-Wersja dojrzała zaczyna się od przygotowania danych, używa lokatorów semantycznych, opisuje kroki i sprawdza rezultat w kilku miejscach tylko wtedy, gdy te miejsca są częścią tego samego zachowania. Jeżeli operacja powinna zmienić UI i wysłać żądanie API, można sprawdzić oba aspekty. Jeżeli jeden test zaczyna obejmować pięć niezależnych procesów, należy go podzielić.
-
-Po awarii case study powinno być możliwe do odtworzenia. W raporcie chcemy zobaczyć dane wejściowe, URL, krok, który zawiódł, stan elementu i ewentualną odpowiedź API. Bez tego nawet najlepsza teoria nie przełoży się na praktyczną stabilność.
-
-## 8. Refaktoryzacja i utrzymanie
-Nie próbuj od razu budować idealnej abstrakcji. Najpierw napisz kilka czytelnych testów. Gdy zobaczysz powtórzenie, nazwij je. Jeśli powtarza się przygotowanie danych, stwórz builder albo klienta API. Jeśli powtarza się fragment interfejsu, stwórz komponent. Jeśli powtarza się asercja domenowa, rozważ helper asercyjny.
-
-Refaktoryzacja nie powinna ukrywać sensu testu. Helper, który wykonuje pięć akcji i trzy asercje, może skrócić plik, ale utrudnić diagnozę. Dobra abstrakcja ma nazwę domenową i jedną odpowiedzialność. Zła abstrakcja jest workiem na przypadkowy kod.
-
-Po kilku miesiącach utrzymania największą wartość mają testy, które czyta się bez kontekstu autora. Jeżeli nowa osoba rozumie, co test chroni i jak naprawić awarię, projekt jest zdrowy. Jeśli musi pytać, dlaczego klikamy trzeci przycisk w drugim kontenerze, projekt wymaga refaktoryzacji.
-
-## 9. Ćwiczenia zaawansowane
-1. Znajdź w istniejącym teście jeden selektor zależny od struktury DOM i zastąp go lokatorem semantycznym.
-2. Usuń jedno `waitForTimeout` i zastąp je oczekiwaniem na znaczący stan.
-3. Dodaj `test.step` do scenariusza, który ma więcej niż trzy fazy.
-4. Przygotuj wariant negatywny dla tego samego zachowania.
-5. Uruchom test w trybie trace i opisz, jakie informacje są widoczne po awarii.
-6. Sprawdź, czy test działa równolegle z samym sobą przy innym zestawie danych.
-7. Napisz krótką notatkę review: co test chroni, jakie dane tworzy i jaki jest oczekiwany skutek.
-
-Te ćwiczenia nie są dodatkiem. To sposób zamiany wiedzy z lekcji „Nawigacja” w nawyk projektowy. Automatyzacja staje się stabilna dopiero wtedy, gdy dobre decyzje są powtarzane konsekwentnie.
-
-## 10. Strategia testowania: Nawigacja
-Strategia zaczyna się od rozpoznania, czy temat „Nawigacja” powinien być sprawdzany przez pełny test UI, test API, test komponentu czy krótszy test integracyjny. W module drugim pracujemy blisko przeglądarki, ale nie oznacza to, że każdy szczegół aplikacji ma być testowany przez interfejs. Test UI jest najdroższy, lecz daje najwięcej realizmu. Dlatego używaj go tam, gdzie zachowanie użytkownika, dostępność elementów, routing, renderowanie i integracja z backendem są częścią ryzyka.
-
-Dla tego tematu główny obszar decyzji to: page.goto, waitUntil, routing SPA, przekierowania, błędy ładowania i asercje stanu po nawigacji. Jeżeli test dotyczy tylko pojedynczej reguły walidacyjnej, często lepiej sprawdzić ją niżej. Jeżeli jednak ryzykiem jest to, że użytkownik nie może wykonać przepływu w przeglądarce, Playwright jest właściwym narzędziem. Ważne jest świadome uzasadnienie, a nie automatyczny wybór UI.
-
-Praktyczny standard: każdy test powinien mieć jednozdaniowy cel, jawny stan początkowy i asercję skutku. Jeśli celu nie da się wyrazić po polsku bez słów „kliknięcie”, „selektor” albo „metoda”, prawdopodobnie opisujesz implementację, a nie zachowanie. Nazwa testu powinna brzmieć jak wymaganie użytkownika albo warunek jakości.
-
-## 11. Dane i stan początkowy
-Najczęstszą przyczyną niestabilności nie jest Playwright, lecz stan aplikacji. Dla tematu „Nawigacja” szczególnie groźne jest: uznanie strony za gotową, mimo że aplikacja nadal ładuje dane albo pokazała ekran błędu. Test, który zależy od ręcznie przygotowanego konta, istniejącego koszyka, dzisiejszej daty albo poprzedniego testu, nie jest powtarzalnym eksperymentem.
-
-Stan początkowy powinien być przygotowany w sposób jawny. Może to być API, fixture, seed, fabryka danych albo osobny użytkownik z zapisanym `storageState`. Ważne jest, aby test nie zakładał historii środowiska. Jeżeli test potrzebuje zamówienia, utwórz zamówienie. Jeżeli potrzebuje pustej listy, upewnij się, że lista jest pusta. Jeżeli potrzebuje konkretnej roli, przygotuj użytkownika z tą rolą.
-
-Dane testowe powinny mieć identyfikator przebiegu, prefiks lub inny mechanizm odróżniający je od danych ręcznych. To ułatwia sprzątanie i diagnozę. Przy równoległym uruchamianiu dane muszą być niezależne. Jeden wspólny użytkownik dla wszystkich testów jest wygodny tylko do pierwszej awarii.
-
-## 12. Synchronizacja i oczekiwanie na stan
-Stabilny test nie czeka „trochę”. Stabilny test czeka na warunek, który ma znaczenie dla scenariusza. W przypadku „Nawigacja” takim warunkiem może być widoczność elementu, zmiana URL, odpowiedź API, status przycisku, komunikat walidacyjny, pojawienie się pliku, zniknięcie loadera albo zgodność z obrazem bazowym.
-
-Stałe opóźnienie ma dwie wady: spowalnia szybkie przebiegi i nadal nie gwarantuje sukcesu wolnych przebiegów. Jeśli test używa `waitForTimeout`, zapytaj, jaki stan powinien zastąpić ten timeout. Czasem będzie to asercja webowa. Czasem `waitForResponse`. Czasem polling API. Czasem zmiana architektury testu, bo UI nie jest najlepszym miejscem do sprawdzenia danej reguły.
-
-Dobra synchronizacja jest blisko sensu biznesowego. Po kliknięciu „Zapisz” nie czekaj na losową liczbę milisekund; sprawdź komunikat, odpowiedź API albo trwały status. Po nawigacji nie zakładaj, że dokument załadowany oznacza dane gotowe. Po uploadzie nie sprawdzaj tylko nazwy pliku; sprawdź, czy aplikacja przyjęła plik i co zrobiła z walidacją.
-
-## 13. Diagnostyka awarii
-Test należy pisać tak, jakby jutro miał zawieść w CI. Gdy zawiedzie, zespół potrzebuje odpowiedzi: gdzie byliśmy, jaki element wybrał lokator, jakie dane były użyte, jakie żądania wyszły, co odpowiedział backend i jaki stan zobaczył użytkownik. Bez tych danych awaria staje się zgadywaniem.
-
-Dla lekcji „Nawigacja” minimum diagnostyczne to czytelna nazwa testu, kroki `test.step` dla najważniejszych faz, trace na awarii oraz asercje, które wskazują oczekiwany stan. W bardziej złożonych przypadkach dodaj identyfikator danych testowych, aktualny URL, informację o roli użytkownika i załączniki z odpowiedzi API.
-
-Trace viewer jest szczególnie ważny w module drugim, bo pokazuje relację między akcją, lokatorem i stanem strony. Możesz zobaczyć, czy element był zasłonięty, czy kliknięto właściwy przycisk, czy aplikacja przeszła do innego URL, czy konsola zgłosiła błąd i czy żądanie sieciowe zwróciło właściwy status.
-
-## 14. Antywzorzec i poprawa
-Typowy antywzorzec w tym obszarze wygląda następująco: test znajduje element przez przypadkowy selektor, wykonuje akcję, czeka stałą liczbę milisekund i kończy się bez asercji albo z asercją zbyt ogólną. Taki test może przechodzić, gdy funkcja nie działa, i padać, gdy funkcja działa, ale zmienił się layout.
-
-Poprawa wymaga zmiany myślenia. Najpierw nazwij zachowanie. Następnie wybierz lokator opisujący intencję użytkownika. Potem wykonaj akcję i sprawdź skutek. Jeżeli pojawia się problem z actionability, nie zaczynaj od wymuszenia akcji. Sprawdź, czy element jest widoczny, włączony, niezasłonięty i jednoznaczny.
-
-Przykładowe pytanie review: czy test padnie wtedy, gdy użytkownik naprawdę nie może wykonać operacji? Jeśli tak, jest wartościowy. Czy padnie tylko dlatego, że zmieniła się kolejność `div` w DOM? Jeśli tak, jest zbyt blisko implementacji.
-
-## 15. Praca w CI
-CI jest bardziej wymagającym środowiskiem niż laptop autora. Testy działają równolegle, zasoby są ograniczone, backend może odpowiadać wolniej, a artefakty są jedynym źródłem diagnozy. Dlatego scenariusze z lekcji „Nawigacja” muszą być samowystarczalne i odporne na różnice środowiskowe.
-
-W pipeline warto rozdzielić szybkie testy smoke od pełniejszej regresji. Nie każdy test wizualny, mobilny lub wieloprzeglądarkowy musi działać w każdym pull requeście. Z drugiej strony krytyczne przepływy powinny dawać szybki sygnał. Dobór zestawu testów to decyzja jakościowa, nie tylko techniczna.
-
-Jeżeli test pada tylko w CI, nie zakładaj od razu, że jest flaky. Porównaj wersje, dane, `baseURL`, przeglądarkę, viewport, uprawnienia, dostęp do backendu i obciążenie środowiska. Dopiero potem klasyfikuj problem. Słowo „flaky” powinno rozpoczynać analizę, a nie ją kończyć.
-
-## 16. Case study
-Case study dla tej lekcji: aplikacja SPA przechodzi do szczegółów zamówienia bez pełnego przeładowania dokumentu. Pierwsza wersja testu zwykle powstaje szybko: wejście na stronę, kilka kliknięć, jedna asercja. Problem pojawia się później, gdy test zaczyna padać po zmianie danych albo przy wolniejszym backendzie. Wtedy okazuje się, że test nie czekał na właściwy stan i nie miał wystarczającej diagnostyki.
-
-Wersja dojrzała zaczyna się od przygotowania danych, używa lokatorów semantycznych, opisuje kroki i sprawdza rezultat w kilku miejscach tylko wtedy, gdy te miejsca są częścią tego samego zachowania. Jeżeli operacja powinna zmienić UI i wysłać żądanie API, można sprawdzić oba aspekty. Jeżeli jeden test zaczyna obejmować pięć niezależnych procesów, należy go podzielić.
-
-Po awarii case study powinno być możliwe do odtworzenia. W raporcie chcemy zobaczyć dane wejściowe, URL, krok, który zawiódł, stan elementu i ewentualną odpowiedź API. Bez tego nawet najlepsza teoria nie przełoży się na praktyczną stabilność.
-
-## 17. Refaktoryzacja i utrzymanie
-Nie próbuj od razu budować idealnej abstrakcji. Najpierw napisz kilka czytelnych testów. Gdy zobaczysz powtórzenie, nazwij je. Jeśli powtarza się przygotowanie danych, stwórz builder albo klienta API. Jeśli powtarza się fragment interfejsu, stwórz komponent. Jeśli powtarza się asercja domenowa, rozważ helper asercyjny.
-
-Refaktoryzacja nie powinna ukrywać sensu testu. Helper, który wykonuje pięć akcji i trzy asercje, może skrócić plik, ale utrudnić diagnozę. Dobra abstrakcja ma nazwę domenową i jedną odpowiedzialność. Zła abstrakcja jest workiem na przypadkowy kod.
-
-Po kilku miesiącach utrzymania największą wartość mają testy, które czyta się bez kontekstu autora. Jeżeli nowa osoba rozumie, co test chroni i jak naprawić awarię, projekt jest zdrowy. Jeśli musi pytać, dlaczego klikamy trzeci przycisk w drugim kontenerze, projekt wymaga refaktoryzacji.
-
-## 18. Ćwiczenia zaawansowane
-1. Znajdź w istniejącym teście jeden selektor zależny od struktury DOM i zastąp go lokatorem semantycznym.
-2. Usuń jedno `waitForTimeout` i zastąp je oczekiwaniem na znaczący stan.
-3. Dodaj `test.step` do scenariusza, który ma więcej niż trzy fazy.
-4. Przygotuj wariant negatywny dla tego samego zachowania.
-5. Uruchom test w trybie trace i opisz, jakie informacje są widoczne po awarii.
-6. Sprawdź, czy test działa równolegle z samym sobą przy innym zestawie danych.
-7. Napisz krótką notatkę review: co test chroni, jakie dane tworzy i jaki jest oczekiwany skutek.
-
-Te ćwiczenia nie są dodatkiem. To sposób zamiany wiedzy z lekcji „Nawigacja” w nawyk projektowy. Automatyzacja staje się stabilna dopiero wtedy, gdy dobre decyzje są powtarzane konsekwentnie.
-
-## 19. Strategia testowania: Nawigacja
-Strategia zaczyna się od rozpoznania, czy temat „Nawigacja” powinien być sprawdzany przez pełny test UI, test API, test komponentu czy krótszy test integracyjny. W module drugim pracujemy blisko przeglądarki, ale nie oznacza to, że każdy szczegół aplikacji ma być testowany przez interfejs. Test UI jest najdroższy, lecz daje najwięcej realizmu. Dlatego używaj go tam, gdzie zachowanie użytkownika, dostępność elementów, routing, renderowanie i integracja z backendem są częścią ryzyka.
-
-Dla tego tematu główny obszar decyzji to: page.goto, waitUntil, routing SPA, przekierowania, błędy ładowania i asercje stanu po nawigacji. Jeżeli test dotyczy tylko pojedynczej reguły walidacyjnej, często lepiej sprawdzić ją niżej. Jeżeli jednak ryzykiem jest to, że użytkownik nie może wykonać przepływu w przeglądarce, Playwright jest właściwym narzędziem. Ważne jest świadome uzasadnienie, a nie automatyczny wybór UI.
-
-Praktyczny standard: każdy test powinien mieć jednozdaniowy cel, jawny stan początkowy i asercję skutku. Jeśli celu nie da się wyrazić po polsku bez słów „kliknięcie”, „selektor” albo „metoda”, prawdopodobnie opisujesz implementację, a nie zachowanie. Nazwa testu powinna brzmieć jak wymaganie użytkownika albo warunek jakości.
-
-## 20. Dane i stan początkowy
-Najczęstszą przyczyną niestabilności nie jest Playwright, lecz stan aplikacji. Dla tematu „Nawigacja” szczególnie groźne jest: uznanie strony za gotową, mimo że aplikacja nadal ładuje dane albo pokazała ekran błędu. Test, który zależy od ręcznie przygotowanego konta, istniejącego koszyka, dzisiejszej daty albo poprzedniego testu, nie jest powtarzalnym eksperymentem.
-
-Stan początkowy powinien być przygotowany w sposób jawny. Może to być API, fixture, seed, fabryka danych albo osobny użytkownik z zapisanym `storageState`. Ważne jest, aby test nie zakładał historii środowiska. Jeżeli test potrzebuje zamówienia, utwórz zamówienie. Jeżeli potrzebuje pustej listy, upewnij się, że lista jest pusta. Jeżeli potrzebuje konkretnej roli, przygotuj użytkownika z tą rolą.
-
-Dane testowe powinny mieć identyfikator przebiegu, prefiks lub inny mechanizm odróżniający je od danych ręcznych. To ułatwia sprzątanie i diagnozę. Przy równoległym uruchamianiu dane muszą być niezależne. Jeden wspólny użytkownik dla wszystkich testów jest wygodny tylko do pierwszej awarii.
-
-## 21. Synchronizacja i oczekiwanie na stan
-Stabilny test nie czeka „trochę”. Stabilny test czeka na warunek, który ma znaczenie dla scenariusza. W przypadku „Nawigacja” takim warunkiem może być widoczność elementu, zmiana URL, odpowiedź API, status przycisku, komunikat walidacyjny, pojawienie się pliku, zniknięcie loadera albo zgodność z obrazem bazowym.
-
-Stałe opóźnienie ma dwie wady: spowalnia szybkie przebiegi i nadal nie gwarantuje sukcesu wolnych przebiegów. Jeśli test używa `waitForTimeout`, zapytaj, jaki stan powinien zastąpić ten timeout. Czasem będzie to asercja webowa. Czasem `waitForResponse`. Czasem polling API. Czasem zmiana architektury testu, bo UI nie jest najlepszym miejscem do sprawdzenia danej reguły.
-
-Dobra synchronizacja jest blisko sensu biznesowego. Po kliknięciu „Zapisz” nie czekaj na losową liczbę milisekund; sprawdź komunikat, odpowiedź API albo trwały status. Po nawigacji nie zakładaj, że dokument załadowany oznacza dane gotowe. Po uploadzie nie sprawdzaj tylko nazwy pliku; sprawdź, czy aplikacja przyjęła plik i co zrobiła z walidacją.
-
-## 22. Diagnostyka awarii
-Test należy pisać tak, jakby jutro miał zawieść w CI. Gdy zawiedzie, zespół potrzebuje odpowiedzi: gdzie byliśmy, jaki element wybrał lokator, jakie dane były użyte, jakie żądania wyszły, co odpowiedział backend i jaki stan zobaczył użytkownik. Bez tych danych awaria staje się zgadywaniem.
-
-Dla lekcji „Nawigacja” minimum diagnostyczne to czytelna nazwa testu, kroki `test.step` dla najważniejszych faz, trace na awarii oraz asercje, które wskazują oczekiwany stan. W bardziej złożonych przypadkach dodaj identyfikator danych testowych, aktualny URL, informację o roli użytkownika i załączniki z odpowiedzi API.
-
-Trace viewer jest szczególnie ważny w module drugim, bo pokazuje relację między akcją, lokatorem i stanem strony. Możesz zobaczyć, czy element był zasłonięty, czy kliknięto właściwy przycisk, czy aplikacja przeszła do innego URL, czy konsola zgłosiła błąd i czy żądanie sieciowe zwróciło właściwy status.
-
-## 23. Antywzorzec i poprawa
-Typowy antywzorzec w tym obszarze wygląda następująco: test znajduje element przez przypadkowy selektor, wykonuje akcję, czeka stałą liczbę milisekund i kończy się bez asercji albo z asercją zbyt ogólną. Taki test może przechodzić, gdy funkcja nie działa, i padać, gdy funkcja działa, ale zmienił się layout.
-
-Poprawa wymaga zmiany myślenia. Najpierw nazwij zachowanie. Następnie wybierz lokator opisujący intencję użytkownika. Potem wykonaj akcję i sprawdź skutek. Jeżeli pojawia się problem z actionability, nie zaczynaj od wymuszenia akcji. Sprawdź, czy element jest widoczny, włączony, niezasłonięty i jednoznaczny.
-
-Przykładowe pytanie review: czy test padnie wtedy, gdy użytkownik naprawdę nie może wykonać operacji? Jeśli tak, jest wartościowy. Czy padnie tylko dlatego, że zmieniła się kolejność `div` w DOM? Jeśli tak, jest zbyt blisko implementacji.
-
-## 24. Praca w CI
-CI jest bardziej wymagającym środowiskiem niż laptop autora. Testy działają równolegle, zasoby są ograniczone, backend może odpowiadać wolniej, a artefakty są jedynym źródłem diagnozy. Dlatego scenariusze z lekcji „Nawigacja” muszą być samowystarczalne i odporne na różnice środowiskowe.
-
-W pipeline warto rozdzielić szybkie testy smoke od pełniejszej regresji. Nie każdy test wizualny, mobilny lub wieloprzeglądarkowy musi działać w każdym pull requeście. Z drugiej strony krytyczne przepływy powinny dawać szybki sygnał. Dobór zestawu testów to decyzja jakościowa, nie tylko techniczna.
-
-Jeżeli test pada tylko w CI, nie zakładaj od razu, że jest flaky. Porównaj wersje, dane, `baseURL`, przeglądarkę, viewport, uprawnienia, dostęp do backendu i obciążenie środowiska. Dopiero potem klasyfikuj problem. Słowo „flaky” powinno rozpoczynać analizę, a nie ją kończyć.
-
-## 25. Case study
-Case study dla tej lekcji: aplikacja SPA przechodzi do szczegółów zamówienia bez pełnego przeładowania dokumentu. Pierwsza wersja testu zwykle powstaje szybko: wejście na stronę, kilka kliknięć, jedna asercja. Problem pojawia się później, gdy test zaczyna padać po zmianie danych albo przy wolniejszym backendzie. Wtedy okazuje się, że test nie czekał na właściwy stan i nie miał wystarczającej diagnostyki.
-
-Wersja dojrzała zaczyna się od przygotowania danych, używa lokatorów semantycznych, opisuje kroki i sprawdza rezultat w kilku miejscach tylko wtedy, gdy te miejsca są częścią tego samego zachowania. Jeżeli operacja powinna zmienić UI i wysłać żądanie API, można sprawdzić oba aspekty. Jeżeli jeden test zaczyna obejmować pięć niezależnych procesów, należy go podzielić.
-
-Po awarii case study powinno być możliwe do odtworzenia. W raporcie chcemy zobaczyć dane wejściowe, URL, krok, który zawiódł, stan elementu i ewentualną odpowiedź API. Bez tego nawet najlepsza teoria nie przełoży się na praktyczną stabilność.
-
-## 26. Refaktoryzacja i utrzymanie
-Nie próbuj od razu budować idealnej abstrakcji. Najpierw napisz kilka czytelnych testów. Gdy zobaczysz powtórzenie, nazwij je. Jeśli powtarza się przygotowanie danych, stwórz builder albo klienta API. Jeśli powtarza się fragment interfejsu, stwórz komponent. Jeśli powtarza się asercja domenowa, rozważ helper asercyjny.
-
-Refaktoryzacja nie powinna ukrywać sensu testu. Helper, który wykonuje pięć akcji i trzy asercje, może skrócić plik, ale utrudnić diagnozę. Dobra abstrakcja ma nazwę domenową i jedną odpowiedzialność. Zła abstrakcja jest workiem na przypadkowy kod.
-
-Po kilku miesiącach utrzymania największą wartość mają testy, które czyta się bez kontekstu autora. Jeżeli nowa osoba rozumie, co test chroni i jak naprawić awarię, projekt jest zdrowy. Jeśli musi pytać, dlaczego klikamy trzeci przycisk w drugim kontenerze, projekt wymaga refaktoryzacji.
-
-## 27. Ćwiczenia zaawansowane
-1. Znajdź w istniejącym teście jeden selektor zależny od struktury DOM i zastąp go lokatorem semantycznym.
-2. Usuń jedno `waitForTimeout` i zastąp je oczekiwaniem na znaczący stan.
-3. Dodaj `test.step` do scenariusza, który ma więcej niż trzy fazy.
-4. Przygotuj wariant negatywny dla tego samego zachowania.
-5. Uruchom test w trybie trace i opisz, jakie informacje są widoczne po awarii.
-6. Sprawdź, czy test działa równolegle z samym sobą przy innym zestawie danych.
-7. Napisz krótką notatkę review: co test chroni, jakie dane tworzy i jaki jest oczekiwany skutek.
-
-Te ćwiczenia nie są dodatkiem. To sposób zamiany wiedzy z lekcji „Nawigacja” w nawyk projektowy. Automatyzacja staje się stabilna dopiero wtedy, gdy dobre decyzje są powtarzane konsekwentnie.
-
-## 28. Strategia testowania: Nawigacja
-Strategia zaczyna się od rozpoznania, czy temat „Nawigacja” powinien być sprawdzany przez pełny test UI, test API, test komponentu czy krótszy test integracyjny. W module drugim pracujemy blisko przeglądarki, ale nie oznacza to, że każdy szczegół aplikacji ma być testowany przez interfejs. Test UI jest najdroższy, lecz daje najwięcej realizmu. Dlatego używaj go tam, gdzie zachowanie użytkownika, dostępność elementów, routing, renderowanie i integracja z backendem są częścią ryzyka.
-
-Dla tego tematu główny obszar decyzji to: page.goto, waitUntil, routing SPA, przekierowania, błędy ładowania i asercje stanu po nawigacji. Jeżeli test dotyczy tylko pojedynczej reguły walidacyjnej, często lepiej sprawdzić ją niżej. Jeżeli jednak ryzykiem jest to, że użytkownik nie może wykonać przepływu w przeglądarce, Playwright jest właściwym narzędziem. Ważne jest świadome uzasadnienie, a nie automatyczny wybór UI.
-
-Praktyczny standard: każdy test powinien mieć jednozdaniowy cel, jawny stan początkowy i asercję skutku. Jeśli celu nie da się wyrazić po polsku bez słów „kliknięcie”, „selektor” albo „metoda”, prawdopodobnie opisujesz implementację, a nie zachowanie. Nazwa testu powinna brzmieć jak wymaganie użytkownika albo warunek jakości.
-
-## 29. Dane i stan początkowy
-Najczęstszą przyczyną niestabilności nie jest Playwright, lecz stan aplikacji. Dla tematu „Nawigacja” szczególnie groźne jest: uznanie strony za gotową, mimo że aplikacja nadal ładuje dane albo pokazała ekran błędu. Test, który zależy od ręcznie przygotowanego konta, istniejącego koszyka, dzisiejszej daty albo poprzedniego testu, nie jest powtarzalnym eksperymentem.
-
-Stan początkowy powinien być przygotowany w sposób jawny. Może to być API, fixture, seed, fabryka danych albo osobny użytkownik z zapisanym `storageState`. Ważne jest, aby test nie zakładał historii środowiska. Jeżeli test potrzebuje zamówienia, utwórz zamówienie. Jeżeli potrzebuje pustej listy, upewnij się, że lista jest pusta. Jeżeli potrzebuje konkretnej roli, przygotuj użytkownika z tą rolą.
-
-Dane testowe powinny mieć identyfikator przebiegu, prefiks lub inny mechanizm odróżniający je od danych ręcznych. To ułatwia sprzątanie i diagnozę. Przy równoległym uruchamianiu dane muszą być niezależne. Jeden wspólny użytkownik dla wszystkich testów jest wygodny tylko do pierwszej awarii.
-
-## 30. Synchronizacja i oczekiwanie na stan
-Stabilny test nie czeka „trochę”. Stabilny test czeka na warunek, który ma znaczenie dla scenariusza. W przypadku „Nawigacja” takim warunkiem może być widoczność elementu, zmiana URL, odpowiedź API, status przycisku, komunikat walidacyjny, pojawienie się pliku, zniknięcie loadera albo zgodność z obrazem bazowym.
-
-Stałe opóźnienie ma dwie wady: spowalnia szybkie przebiegi i nadal nie gwarantuje sukcesu wolnych przebiegów. Jeśli test używa `waitForTimeout`, zapytaj, jaki stan powinien zastąpić ten timeout. Czasem będzie to asercja webowa. Czasem `waitForResponse`. Czasem polling API. Czasem zmiana architektury testu, bo UI nie jest najlepszym miejscem do sprawdzenia danej reguły.
-
-Dobra synchronizacja jest blisko sensu biznesowego. Po kliknięciu „Zapisz” nie czekaj na losową liczbę milisekund; sprawdź komunikat, odpowiedź API albo trwały status. Po nawigacji nie zakładaj, że dokument załadowany oznacza dane gotowe. Po uploadzie nie sprawdzaj tylko nazwy pliku; sprawdź, czy aplikacja przyjęła plik i co zrobiła z walidacją.
-
-## 31. Diagnostyka awarii
-Test należy pisać tak, jakby jutro miał zawieść w CI. Gdy zawiedzie, zespół potrzebuje odpowiedzi: gdzie byliśmy, jaki element wybrał lokator, jakie dane były użyte, jakie żądania wyszły, co odpowiedział backend i jaki stan zobaczył użytkownik. Bez tych danych awaria staje się zgadywaniem.
-
-Dla lekcji „Nawigacja” minimum diagnostyczne to czytelna nazwa testu, kroki `test.step` dla najważniejszych faz, trace na awarii oraz asercje, które wskazują oczekiwany stan. W bardziej złożonych przypadkach dodaj identyfikator danych testowych, aktualny URL, informację o roli użytkownika i załączniki z odpowiedzi API.
-
-Trace viewer jest szczególnie ważny w module drugim, bo pokazuje relację między akcją, lokatorem i stanem strony. Możesz zobaczyć, czy element był zasłonięty, czy kliknięto właściwy przycisk, czy aplikacja przeszła do innego URL, czy konsola zgłosiła błąd i czy żądanie sieciowe zwróciło właściwy status.
-
-## 32. Antywzorzec i poprawa
-Typowy antywzorzec w tym obszarze wygląda następująco: test znajduje element przez przypadkowy selektor, wykonuje akcję, czeka stałą liczbę milisekund i kończy się bez asercji albo z asercją zbyt ogólną. Taki test może przechodzić, gdy funkcja nie działa, i padać, gdy funkcja działa, ale zmienił się layout.
-
-Poprawa wymaga zmiany myślenia. Najpierw nazwij zachowanie. Następnie wybierz lokator opisujący intencję użytkownika. Potem wykonaj akcję i sprawdź skutek. Jeżeli pojawia się problem z actionability, nie zaczynaj od wymuszenia akcji. Sprawdź, czy element jest widoczny, włączony, niezasłonięty i jednoznaczny.
-
-Przykładowe pytanie review: czy test padnie wtedy, gdy użytkownik naprawdę nie może wykonać operacji? Jeśli tak, jest wartościowy. Czy padnie tylko dlatego, że zmieniła się kolejność `div` w DOM? Jeśli tak, jest zbyt blisko implementacji.
-
-## 33. Praca w CI
-CI jest bardziej wymagającym środowiskiem niż laptop autora. Testy działają równolegle, zasoby są ograniczone, backend może odpowiadać wolniej, a artefakty są jedynym źródłem diagnozy. Dlatego scenariusze z lekcji „Nawigacja” muszą być samowystarczalne i odporne na różnice środowiskowe.
-
-W pipeline warto rozdzielić szybkie testy smoke od pełniejszej regresji. Nie każdy test wizualny, mobilny lub wieloprzeglądarkowy musi działać w każdym pull requeście. Z drugiej strony krytyczne przepływy powinny dawać szybki sygnał. Dobór zestawu testów to decyzja jakościowa, nie tylko techniczna.
-
-Jeżeli test pada tylko w CI, nie zakładaj od razu, że jest flaky. Porównaj wersje, dane, `baseURL`, przeglądarkę, viewport, uprawnienia, dostęp do backendu i obciążenie środowiska. Dopiero potem klasyfikuj problem. Słowo „flaky” powinno rozpoczynać analizę, a nie ją kończyć.
-
-## 34. Case study
-Case study dla tej lekcji: aplikacja SPA przechodzi do szczegółów zamówienia bez pełnego przeładowania dokumentu. Pierwsza wersja testu zwykle powstaje szybko: wejście na stronę, kilka kliknięć, jedna asercja. Problem pojawia się później, gdy test zaczyna padać po zmianie danych albo przy wolniejszym backendzie. Wtedy okazuje się, że test nie czekał na właściwy stan i nie miał wystarczającej diagnostyki.
-
-Wersja dojrzała zaczyna się od przygotowania danych, używa lokatorów semantycznych, opisuje kroki i sprawdza rezultat w kilku miejscach tylko wtedy, gdy te miejsca są częścią tego samego zachowania. Jeżeli operacja powinna zmienić UI i wysłać żądanie API, można sprawdzić oba aspekty. Jeżeli jeden test zaczyna obejmować pięć niezależnych procesów, należy go podzielić.
-
-Po awarii case study powinno być możliwe do odtworzenia. W raporcie chcemy zobaczyć dane wejściowe, URL, krok, który zawiódł, stan elementu i ewentualną odpowiedź API. Bez tego nawet najlepsza teoria nie przełoży się na praktyczną stabilność.
-
-## 35. Refaktoryzacja i utrzymanie
-Nie próbuj od razu budować idealnej abstrakcji. Najpierw napisz kilka czytelnych testów. Gdy zobaczysz powtórzenie, nazwij je. Jeśli powtarza się przygotowanie danych, stwórz builder albo klienta API. Jeśli powtarza się fragment interfejsu, stwórz komponent. Jeśli powtarza się asercja domenowa, rozważ helper asercyjny.
-
-Refaktoryzacja nie powinna ukrywać sensu testu. Helper, który wykonuje pięć akcji i trzy asercje, może skrócić plik, ale utrudnić diagnozę. Dobra abstrakcja ma nazwę domenową i jedną odpowiedzialność. Zła abstrakcja jest workiem na przypadkowy kod.
-
-Po kilku miesiącach utrzymania największą wartość mają testy, które czyta się bez kontekstu autora. Jeżeli nowa osoba rozumie, co test chroni i jak naprawić awarię, projekt jest zdrowy. Jeśli musi pytać, dlaczego klikamy trzeci przycisk w drugim kontenerze, projekt wymaga refaktoryzacji.
-
-## 36. Ćwiczenia zaawansowane
-1. Znajdź w istniejącym teście jeden selektor zależny od struktury DOM i zastąp go lokatorem semantycznym.
-2. Usuń jedno `waitForTimeout` i zastąp je oczekiwaniem na znaczący stan.
-3. Dodaj `test.step` do scenariusza, który ma więcej niż trzy fazy.
-4. Przygotuj wariant negatywny dla tego samego zachowania.
-5. Uruchom test w trybie trace i opisz, jakie informacje są widoczne po awarii.
-6. Sprawdź, czy test działa równolegle z samym sobą przy innym zestawie danych.
-7. Napisz krótką notatkę review: co test chroni, jakie dane tworzy i jaki jest oczekiwany skutek.
-
-Te ćwiczenia nie są dodatkiem. To sposób zamiany wiedzy z lekcji „Nawigacja” w nawyk projektowy. Automatyzacja staje się stabilna dopiero wtedy, gdy dobre decyzje są powtarzane konsekwentnie.
-
-## 37. Strategia testowania: Nawigacja
-Strategia zaczyna się od rozpoznania, czy temat „Nawigacja” powinien być sprawdzany przez pełny test UI, test API, test komponentu czy krótszy test integracyjny. W module drugim pracujemy blisko przeglądarki, ale nie oznacza to, że każdy szczegół aplikacji ma być testowany przez interfejs. Test UI jest najdroższy, lecz daje najwięcej realizmu. Dlatego używaj go tam, gdzie zachowanie użytkownika, dostępność elementów, routing, renderowanie i integracja z backendem są częścią ryzyka.
-
-Dla tego tematu główny obszar decyzji to: page.goto, waitUntil, routing SPA, przekierowania, błędy ładowania i asercje stanu po nawigacji. Jeżeli test dotyczy tylko pojedynczej reguły walidacyjnej, często lepiej sprawdzić ją niżej. Jeżeli jednak ryzykiem jest to, że użytkownik nie może wykonać przepływu w przeglądarce, Playwright jest właściwym narzędziem. Ważne jest świadome uzasadnienie, a nie automatyczny wybór UI.
-
-Praktyczny standard: każdy test powinien mieć jednozdaniowy cel, jawny stan początkowy i asercję skutku. Jeśli celu nie da się wyrazić po polsku bez słów „kliknięcie”, „selektor” albo „metoda”, prawdopodobnie opisujesz implementację, a nie zachowanie. Nazwa testu powinna brzmieć jak wymaganie użytkownika albo warunek jakości.
-
-## 38. Dane i stan początkowy
-Najczęstszą przyczyną niestabilności nie jest Playwright, lecz stan aplikacji. Dla tematu „Nawigacja” szczególnie groźne jest: uznanie strony za gotową, mimo że aplikacja nadal ładuje dane albo pokazała ekran błędu. Test, który zależy od ręcznie przygotowanego konta, istniejącego koszyka, dzisiejszej daty albo poprzedniego testu, nie jest powtarzalnym eksperymentem.
-
-Stan początkowy powinien być przygotowany w sposób jawny. Może to być API, fixture, seed, fabryka danych albo osobny użytkownik z zapisanym `storageState`. Ważne jest, aby test nie zakładał historii środowiska. Jeżeli test potrzebuje zamówienia, utwórz zamówienie. Jeżeli potrzebuje pustej listy, upewnij się, że lista jest pusta. Jeżeli potrzebuje konkretnej roli, przygotuj użytkownika z tą rolą.
-
-Dane testowe powinny mieć identyfikator przebiegu, prefiks lub inny mechanizm odróżniający je od danych ręcznych. To ułatwia sprzątanie i diagnozę. Przy równoległym uruchamianiu dane muszą być niezależne. Jeden wspólny użytkownik dla wszystkich testów jest wygodny tylko do pierwszej awarii.
-
-## 39. Synchronizacja i oczekiwanie na stan
-Stabilny test nie czeka „trochę”. Stabilny test czeka na warunek, który ma znaczenie dla scenariusza. W przypadku „Nawigacja” takim warunkiem może być widoczność elementu, zmiana URL, odpowiedź API, status przycisku, komunikat walidacyjny, pojawienie się pliku, zniknięcie loadera albo zgodność z obrazem bazowym.
-
-Stałe opóźnienie ma dwie wady: spowalnia szybkie przebiegi i nadal nie gwarantuje sukcesu wolnych przebiegów. Jeśli test używa `waitForTimeout`, zapytaj, jaki stan powinien zastąpić ten timeout. Czasem będzie to asercja webowa. Czasem `waitForResponse`. Czasem polling API. Czasem zmiana architektury testu, bo UI nie jest najlepszym miejscem do sprawdzenia danej reguły.
-
-Dobra synchronizacja jest blisko sensu biznesowego. Po kliknięciu „Zapisz” nie czekaj na losową liczbę milisekund; sprawdź komunikat, odpowiedź API albo trwały status. Po nawigacji nie zakładaj, że dokument załadowany oznacza dane gotowe. Po uploadzie nie sprawdzaj tylko nazwy pliku; sprawdź, czy aplikacja przyjęła plik i co zrobiła z walidacją.
-
-## 40. Diagnostyka awarii
-Test należy pisać tak, jakby jutro miał zawieść w CI. Gdy zawiedzie, zespół potrzebuje odpowiedzi: gdzie byliśmy, jaki element wybrał lokator, jakie dane były użyte, jakie żądania wyszły, co odpowiedział backend i jaki stan zobaczył użytkownik. Bez tych danych awaria staje się zgadywaniem.
-
-Dla lekcji „Nawigacja” minimum diagnostyczne to czytelna nazwa testu, kroki `test.step` dla najważniejszych faz, trace na awarii oraz asercje, które wskazują oczekiwany stan. W bardziej złożonych przypadkach dodaj identyfikator danych testowych, aktualny URL, informację o roli użytkownika i załączniki z odpowiedzi API.
-
-Trace viewer jest szczególnie ważny w module drugim, bo pokazuje relację między akcją, lokatorem i stanem strony. Możesz zobaczyć, czy element był zasłonięty, czy kliknięto właściwy przycisk, czy aplikacja przeszła do innego URL, czy konsola zgłosiła błąd i czy żądanie sieciowe zwróciło właściwy status.
-
-## 41. Antywzorzec i poprawa
-Typowy antywzorzec w tym obszarze wygląda następująco: test znajduje element przez przypadkowy selektor, wykonuje akcję, czeka stałą liczbę milisekund i kończy się bez asercji albo z asercją zbyt ogólną. Taki test może przechodzić, gdy funkcja nie działa, i padać, gdy funkcja działa, ale zmienił się layout.
-
-Poprawa wymaga zmiany myślenia. Najpierw nazwij zachowanie. Następnie wybierz lokator opisujący intencję użytkownika. Potem wykonaj akcję i sprawdź skutek. Jeżeli pojawia się problem z actionability, nie zaczynaj od wymuszenia akcji. Sprawdź, czy element jest widoczny, włączony, niezasłonięty i jednoznaczny.
-
-Przykładowe pytanie review: czy test padnie wtedy, gdy użytkownik naprawdę nie może wykonać operacji? Jeśli tak, jest wartościowy. Czy padnie tylko dlatego, że zmieniła się kolejność `div` w DOM? Jeśli tak, jest zbyt blisko implementacji.
-
-## 42. Praca w CI
-CI jest bardziej wymagającym środowiskiem niż laptop autora. Testy działają równolegle, zasoby są ograniczone, backend może odpowiadać wolniej, a artefakty są jedynym źródłem diagnozy. Dlatego scenariusze z lekcji „Nawigacja” muszą być samowystarczalne i odporne na różnice środowiskowe.
-
-W pipeline warto rozdzielić szybkie testy smoke od pełniejszej regresji. Nie każdy test wizualny, mobilny lub wieloprzeglądarkowy musi działać w każdym pull requeście. Z drugiej strony krytyczne przepływy powinny dawać szybki sygnał. Dobór zestawu testów to decyzja jakościowa, nie tylko techniczna.
-
-Jeżeli test pada tylko w CI, nie zakładaj od razu, że jest flaky. Porównaj wersje, dane, `baseURL`, przeglądarkę, viewport, uprawnienia, dostęp do backendu i obciążenie środowiska. Dopiero potem klasyfikuj problem. Słowo „flaky” powinno rozpoczynać analizę, a nie ją kończyć.
-
-## 43. Case study
-Case study dla tej lekcji: aplikacja SPA przechodzi do szczegółów zamówienia bez pełnego przeładowania dokumentu. Pierwsza wersja testu zwykle powstaje szybko: wejście na stronę, kilka kliknięć, jedna asercja. Problem pojawia się później, gdy test zaczyna padać po zmianie danych albo przy wolniejszym backendzie. Wtedy okazuje się, że test nie czekał na właściwy stan i nie miał wystarczającej diagnostyki.
-
-Wersja dojrzała zaczyna się od przygotowania danych, używa lokatorów semantycznych, opisuje kroki i sprawdza rezultat w kilku miejscach tylko wtedy, gdy te miejsca są częścią tego samego zachowania. Jeżeli operacja powinna zmienić UI i wysłać żądanie API, można sprawdzić oba aspekty. Jeżeli jeden test zaczyna obejmować pięć niezależnych procesów, należy go podzielić.
-
-Po awarii case study powinno być możliwe do odtworzenia. W raporcie chcemy zobaczyć dane wejściowe, URL, krok, który zawiódł, stan elementu i ewentualną odpowiedź API. Bez tego nawet najlepsza teoria nie przełoży się na praktyczną stabilność.
-
-## 44. Refaktoryzacja i utrzymanie
-Nie próbuj od razu budować idealnej abstrakcji. Najpierw napisz kilka czytelnych testów. Gdy zobaczysz powtórzenie, nazwij je. Jeśli powtarza się przygotowanie danych, stwórz builder albo klienta API. Jeśli powtarza się fragment interfejsu, stwórz komponent. Jeśli powtarza się asercja domenowa, rozważ helper asercyjny.
-
-Refaktoryzacja nie powinna ukrywać sensu testu. Helper, który wykonuje pięć akcji i trzy asercje, może skrócić plik, ale utrudnić diagnozę. Dobra abstrakcja ma nazwę domenową i jedną odpowiedzialność. Zła abstrakcja jest workiem na przypadkowy kod.
-
-Po kilku miesiącach utrzymania największą wartość mają testy, które czyta się bez kontekstu autora. Jeżeli nowa osoba rozumie, co test chroni i jak naprawić awarię, projekt jest zdrowy. Jeśli musi pytać, dlaczego klikamy trzeci przycisk w drugim kontenerze, projekt wymaga refaktoryzacji.
+## Linki do dokumentacji
+- [Nawigacja w Playwright](https://playwright.dev/docs/navigations)
+- [Obsługa zdarzeń sieciowych](https://playwright.dev/docs/network)

@@ -1,383 +1,57 @@
-# Zrzuty ekranu i testy wizualne
+# Testy wizualne i regresja (Pixel-Perfect Testing)
 
-"> Moduł drugi jest praktycznym rdzeniem Playwrighta. Uczy, jak sterować przeglądarką bez tworzenia kruchych skryptów. Celem nie jest zapamiętanie nazw metod, lecz zrozumienie relacji między użytkownikiem, stroną, lokatorem, akcją, oczekiwaniem i asercją skutku.
+Jako Full Stack Tester wiesz, że kod może być poprawny, ale interfejs może być "rozjechany" (np. przycisk nachodzi na tekst). Testy funkcjonalne tego nie wyłapią. Rozwiązaniem jest **Visual Regression Testing**.
 
-## Jak czytać ten moduł
+## 1. Zrzuty ekranu (Screenshots)
 
-Każdą lekcję czytaj w trzech warstwach. Najpierw zrozum model: co reprezentuje dana abstrakcja Playwrighta i jakie ograniczenia ma przeglądarka. Następnie przeanalizuj kod: gdzie jest stan początkowy, jaka akcja wywołuje zachowanie i jaka asercja potwierdza rezultat. Na końcu oceń utrzymywalność: czy ten sam test będzie czytelny po zmianie layoutu, danych lub środowiska CI.
+Playwright pozwala na robienie zdjęć w różnych formatach:
+- `page.screenshot({ path: 'full-page.png', fullPage: true })`: Cała przewijana strona.
+- `locator.screenshot({ path: 'element.png' })`: Tylko konkretny komponent (np. nagłówek).
 
-W module drugim szczególnie ważne są trzy zasady:
+## 2. Asercja toHaveScreenshot()
 
-1. **Lokator opisuje intencję użytkownika.** Jeśli test wybiera element przez przypadkową klasę CSS, jest związany z implementacją, a nie zachowaniem.
-2. **Akcja musi mieć skutek.** Kliknięcie, wpisanie tekstu lub przeciągnięcie elementu nie jest wartością samo w sobie. Wartością jest stan, który po akcji można zaobserwować.
-3. **Czekamy na znaczący stan.** Stałe opóźnienie jest najczęściej objawem braku wiedzy o systemie. Stabilny test czeka na tekst, URL, odpowiedź API, status elementu, rekord albo zdarzenie.
-
-
-## Cel lekcji
-
-Ta lekcja koncentruje się na: **screenshoty, porównania wizualne, baseline, maskowanie dynamicznej treści, animacje, progi różnic i interpretacja regresji**. Najważniejsze ryzyko, które ograniczamy, to: **test wizualny generuje fałszywe alarmy przez daty, animacje, losowe dane, fonty lub niestabilny viewport**. Po lekturze powinieneś umieć dobrać właściwe API Playwrighta, zaprojektować asercję skutku i wyjaśnić, dlaczego dane rozwiązanie będzie stabilne w CI.
-
-## Sytuacja przewodnia
-
-Wyobraź sobie następujący przypadek: zespół chce chronić wygląd strony płatności przed przypadkową zmianą layoutu i ukryciem przycisku zapłaty. W takim scenariuszu łatwo napisać test, który działa lokalnie, ale nie daje zaufania. Dlatego będziemy stale wracać do pytań: jaki jest stan początkowy, jaka akcja jest wykonywana, gdzie widać skutek i co zostanie po awarii.
-
-## 1. Screenshot diagnostyczny
-
-Zrzut ekranu po awarii pomaga zobaczyć stan UI, ale nie zastępuje trace i logów sieci.
-
-## 2. Regresja wizualna
-
-`toHaveScreenshot` porównuje aktualny obraz z baseline. To test kontraktu wyglądu.
-
-## 3. Baseline
-
-Baseline jest artefaktem referencyjnym. Musi być świadomie aktualizowany i reviewowany.
-
-## 4. Maskowanie
-
-Daty, reklamy, awatary, liczniki i losowe dane powinny być maskowane albo stabilizowane.
-
-## 5. Interpretacja różnic
-
-Nie każda różnica jest defektem. Test wizualny wymaga procesu akceptacji zmian i jasnych progów.
-
-## Przykład referencyjny
-
+To serce testów wizualnych. Playwright porównuje aktualny zrzut z **obrazem bazowym (baseline)**.
 ```typescript
-await page.goto('/checkout');
-await expect(page.getByRole('heading', { name: 'Płatność' })).toBeVisible();
+await expect(page).toHaveScreenshot('landing-page.png');
+```
+Przy pierwszym uruchomieniu test padnie, ponieważ Playwright nie ma jeszcze obrazu wzorcowego. Stworzy go automatycznie w katalogu `*.spec.ts-snapshots`. Przy kolejnych uruchomieniach będzie porównywał obraz piksel po pikselu.
 
-await expect(page).toHaveScreenshot('checkout.png', {
-  mask: [page.getByTestId('current-time'), page.getByTestId('ad-banner')],
-  animations: 'disabled',
+## 3. Problemy w projektach komercyjnych (Kluczowa wiedza!)
+
+### Problem 1: Różnice między systemami (OS Differences)
+Ten sam przycisk wyrenderowany na macOS będzie wyglądał inaczej niż na Windowsie lub Linuksie (inne wygładzanie czcionek).
+**Rozwiązanie**: Uruchamiaj testy wizualne w **Dockerze**. Dzięki temu zarówno programista na Macu, jak i system CI na Linuksie używają tego samego środowiska.
+
+### Problem 2: Dynamiczne dane (Daty, ID)
+Zrzut ekranu padnie, jeśli na stronie wyświetla się aktualna data lub losowe ID.
+**Rozwiązanie**: Maskowanie elementów.
+```typescript
+await expect(page).toHaveScreenshot({
+  mask: [page.getByTestId('current-date')]
 });
 ```
 
-Przykład należy czytać jako wzorzec myślenia, nie jako jedyny poprawny kod. Warto zauważyć, że scenariusz ma wyraźny stan, akcję i asercję. Nie kończy się na samym wywołaniu metody Playwrighta, lecz sprawdza obserwowalny rezultat.
-
-## Lista kontrolna lekcji
-
-- Czy lokator opisuje zachowanie użytkownika?
-- Czy akcja ma asercję skutku?
-- Czy test nie zależy od stałego opóźnienia?
-- Czy dane są jawne i powtarzalne?
-- Czy błąd testu będzie możliwy do zdiagnozowania z raportu?
-- Czy scenariusz można uruchomić równolegle z innymi testami?
-- Czy rozwiązanie nie ukrywa zbyt wiele w helperach?
-
-## 1. Strategia testowania: Zrzuty ekranu i testy wizualne
-Strategia zaczyna się od rozpoznania, czy temat „Zrzuty ekranu i testy wizualne” powinien być sprawdzany przez pełny test UI, test API, test komponentu czy krótszy test integracyjny. W module drugim pracujemy blisko przeglądarki, ale nie oznacza to, że każdy szczegół aplikacji ma być testowany przez interfejs. Test UI jest najdroższy, lecz daje najwięcej realizmu. Dlatego używaj go tam, gdzie zachowanie użytkownika, dostępność elementów, routing, renderowanie i integracja z backendem są częścią ryzyka.
-
-Dla tego tematu główny obszar decyzji to: screenshoty, baseline, maskowanie dynamicznej treści, animacje, progi różnic i review zmian wizualnych. Jeżeli test dotyczy tylko pojedynczej reguły walidacyjnej, często lepiej sprawdzić ją niżej. Jeżeli jednak ryzykiem jest to, że użytkownik nie może wykonać przepływu w przeglądarce, Playwright jest właściwym narzędziem. Ważne jest świadome uzasadnienie, a nie automatyczny wybór UI.
-
-Praktyczny standard: każdy test powinien mieć jednozdaniowy cel, jawny stan początkowy i asercję skutku. Jeśli celu nie da się wyrazić po polsku bez słów „kliknięcie”, „selektor” albo „metoda”, prawdopodobnie opisujesz implementację, a nie zachowanie. Nazwa testu powinna brzmieć jak wymaganie użytkownika albo warunek jakości.
-
-## 2. Dane i stan początkowy
-Najczęstszą przyczyną niestabilności nie jest Playwright, lecz stan aplikacji. Dla tematu „Zrzuty ekranu i testy wizualne” szczególnie groźne jest: fałszywe alarmy przez daty, animacje, losowe dane, fonty lub niestabilny viewport. Test, który zależy od ręcznie przygotowanego konta, istniejącego koszyka, dzisiejszej daty albo poprzedniego testu, nie jest powtarzalnym eksperymentem.
-
-Stan początkowy powinien być przygotowany w sposób jawny. Może to być API, fixture, seed, fabryka danych albo osobny użytkownik z zapisanym `storageState`. Ważne jest, aby test nie zakładał historii środowiska. Jeżeli test potrzebuje zamówienia, utwórz zamówienie. Jeżeli potrzebuje pustej listy, upewnij się, że lista jest pusta. Jeżeli potrzebuje konkretnej roli, przygotuj użytkownika z tą rolą.
-
-Dane testowe powinny mieć identyfikator przebiegu, prefiks lub inny mechanizm odróżniający je od danych ręcznych. To ułatwia sprzątanie i diagnozę. Przy równoległym uruchamianiu dane muszą być niezależne. Jeden wspólny użytkownik dla wszystkich testów jest wygodny tylko do pierwszej awarii.
-
-## 3. Synchronizacja i oczekiwanie na stan
-Stabilny test nie czeka „trochę”. Stabilny test czeka na warunek, który ma znaczenie dla scenariusza. W przypadku „Zrzuty ekranu i testy wizualne” takim warunkiem może być widoczność elementu, zmiana URL, odpowiedź API, status przycisku, komunikat walidacyjny, pojawienie się pliku, zniknięcie loadera albo zgodność z obrazem bazowym.
-
-Stałe opóźnienie ma dwie wady: spowalnia szybkie przebiegi i nadal nie gwarantuje sukcesu wolnych przebiegów. Jeśli test używa `waitForTimeout`, zapytaj, jaki stan powinien zastąpić ten timeout. Czasem będzie to asercja webowa. Czasem `waitForResponse`. Czasem polling API. Czasem zmiana architektury testu, bo UI nie jest najlepszym miejscem do sprawdzenia danej reguły.
-
-Dobra synchronizacja jest blisko sensu biznesowego. Po kliknięciu „Zapisz” nie czekaj na losową liczbę milisekund; sprawdź komunikat, odpowiedź API albo trwały status. Po nawigacji nie zakładaj, że dokument załadowany oznacza dane gotowe. Po uploadzie nie sprawdzaj tylko nazwy pliku; sprawdź, czy aplikacja przyjęła plik i co zrobiła z walidacją.
-
-## 4. Diagnostyka awarii
-Test należy pisać tak, jakby jutro miał zawieść w CI. Gdy zawiedzie, zespół potrzebuje odpowiedzi: gdzie byliśmy, jaki element wybrał lokator, jakie dane były użyte, jakie żądania wyszły, co odpowiedział backend i jaki stan zobaczył użytkownik. Bez tych danych awaria staje się zgadywaniem.
-
-Dla lekcji „Zrzuty ekranu i testy wizualne” minimum diagnostyczne to czytelna nazwa testu, kroki `test.step` dla najważniejszych faz, trace na awarii oraz asercje, które wskazują oczekiwany stan. W bardziej złożonych przypadkach dodaj identyfikator danych testowych, aktualny URL, informację o roli użytkownika i załączniki z odpowiedzi API.
-
-Trace viewer jest szczególnie ważny w module drugim, bo pokazuje relację między akcją, lokatorem i stanem strony. Możesz zobaczyć, czy element był zasłonięty, czy kliknięto właściwy przycisk, czy aplikacja przeszła do innego URL, czy konsola zgłosiła błąd i czy żądanie sieciowe zwróciło właściwy status.
-
-## 5. Antywzorzec i poprawa
-Typowy antywzorzec w tym obszarze wygląda następująco: test znajduje element przez przypadkowy selektor, wykonuje akcję, czeka stałą liczbę milisekund i kończy się bez asercji albo z asercją zbyt ogólną. Taki test może przechodzić, gdy funkcja nie działa, i padać, gdy funkcja działa, ale zmienił się layout.
-
-Poprawa wymaga zmiany myślenia. Najpierw nazwij zachowanie. Następnie wybierz lokator opisujący intencję użytkownika. Potem wykonaj akcję i sprawdź skutek. Jeżeli pojawia się problem z actionability, nie zaczynaj od wymuszenia akcji. Sprawdź, czy element jest widoczny, włączony, niezasłonięty i jednoznaczny.
-
-Przykładowe pytanie review: czy test padnie wtedy, gdy użytkownik naprawdę nie może wykonać operacji? Jeśli tak, jest wartościowy. Czy padnie tylko dlatego, że zmieniła się kolejność `div` w DOM? Jeśli tak, jest zbyt blisko implementacji.
-
-## 6. Praca w CI
-CI jest bardziej wymagającym środowiskiem niż laptop autora. Testy działają równolegle, zasoby są ograniczone, backend może odpowiadać wolniej, a artefakty są jedynym źródłem diagnozy. Dlatego scenariusze z lekcji „Zrzuty ekranu i testy wizualne” muszą być samowystarczalne i odporne na różnice środowiskowe.
-
-W pipeline warto rozdzielić szybkie testy smoke od pełniejszej regresji. Nie każdy test wizualny, mobilny lub wieloprzeglądarkowy musi działać w każdym pull requeście. Z drugiej strony krytyczne przepływy powinny dawać szybki sygnał. Dobór zestawu testów to decyzja jakościowa, nie tylko techniczna.
-
-Jeżeli test pada tylko w CI, nie zakładaj od razu, że jest flaky. Porównaj wersje, dane, `baseURL`, przeglądarkę, viewport, uprawnienia, dostęp do backendu i obciążenie środowiska. Dopiero potem klasyfikuj problem. Słowo „flaky” powinno rozpoczynać analizę, a nie ją kończyć.
-
-## 7. Case study
-Case study dla tej lekcji: zespół chroni stronę płatności przed przypadkowym przesunięciem przycisku zapłaty. Pierwsza wersja testu zwykle powstaje szybko: wejście na stronę, kilka kliknięć, jedna asercja. Problem pojawia się później, gdy test zaczyna padać po zmianie danych albo przy wolniejszym backendzie. Wtedy okazuje się, że test nie czekał na właściwy stan i nie miał wystarczającej diagnostyki.
-
-Wersja dojrzała zaczyna się od przygotowania danych, używa lokatorów semantycznych, opisuje kroki i sprawdza rezultat w kilku miejscach tylko wtedy, gdy te miejsca są częścią tego samego zachowania. Jeżeli operacja powinna zmienić UI i wysłać żądanie API, można sprawdzić oba aspekty. Jeżeli jeden test zaczyna obejmować pięć niezależnych procesów, należy go podzielić.
-
-Po awarii case study powinno być możliwe do odtworzenia. W raporcie chcemy zobaczyć dane wejściowe, URL, krok, który zawiódł, stan elementu i ewentualną odpowiedź API. Bez tego nawet najlepsza teoria nie przełoży się na praktyczną stabilność.
-
-## 8. Refaktoryzacja i utrzymanie
-Nie próbuj od razu budować idealnej abstrakcji. Najpierw napisz kilka czytelnych testów. Gdy zobaczysz powtórzenie, nazwij je. Jeśli powtarza się przygotowanie danych, stwórz builder albo klienta API. Jeśli powtarza się fragment interfejsu, stwórz komponent. Jeśli powtarza się asercja domenowa, rozważ helper asercyjny.
-
-Refaktoryzacja nie powinna ukrywać sensu testu. Helper, który wykonuje pięć akcji i trzy asercje, może skrócić plik, ale utrudnić diagnozę. Dobra abstrakcja ma nazwę domenową i jedną odpowiedzialność. Zła abstrakcja jest workiem na przypadkowy kod.
-
-Po kilku miesiącach utrzymania największą wartość mają testy, które czyta się bez kontekstu autora. Jeżeli nowa osoba rozumie, co test chroni i jak naprawić awarię, projekt jest zdrowy. Jeśli musi pytać, dlaczego klikamy trzeci przycisk w drugim kontenerze, projekt wymaga refaktoryzacji.
-
-## 9. Ćwiczenia zaawansowane
-1. Znajdź w istniejącym teście jeden selektor zależny od struktury DOM i zastąp go lokatorem semantycznym.
-2. Usuń jedno `waitForTimeout` i zastąp je oczekiwaniem na znaczący stan.
-3. Dodaj `test.step` do scenariusza, który ma więcej niż trzy fazy.
-4. Przygotuj wariant negatywny dla tego samego zachowania.
-5. Uruchom test w trybie trace i opisz, jakie informacje są widoczne po awarii.
-6. Sprawdź, czy test działa równolegle z samym sobą przy innym zestawie danych.
-7. Napisz krótką notatkę review: co test chroni, jakie dane tworzy i jaki jest oczekiwany skutek.
-
-Te ćwiczenia nie są dodatkiem. To sposób zamiany wiedzy z lekcji „Zrzuty ekranu i testy wizualne” w nawyk projektowy. Automatyzacja staje się stabilna dopiero wtedy, gdy dobre decyzje są powtarzane konsekwentnie.
-
-## 10. Strategia testowania: Zrzuty ekranu i testy wizualne
-Strategia zaczyna się od rozpoznania, czy temat „Zrzuty ekranu i testy wizualne” powinien być sprawdzany przez pełny test UI, test API, test komponentu czy krótszy test integracyjny. W module drugim pracujemy blisko przeglądarki, ale nie oznacza to, że każdy szczegół aplikacji ma być testowany przez interfejs. Test UI jest najdroższy, lecz daje najwięcej realizmu. Dlatego używaj go tam, gdzie zachowanie użytkownika, dostępność elementów, routing, renderowanie i integracja z backendem są częścią ryzyka.
-
-Dla tego tematu główny obszar decyzji to: screenshoty, baseline, maskowanie dynamicznej treści, animacje, progi różnic i review zmian wizualnych. Jeżeli test dotyczy tylko pojedynczej reguły walidacyjnej, często lepiej sprawdzić ją niżej. Jeżeli jednak ryzykiem jest to, że użytkownik nie może wykonać przepływu w przeglądarce, Playwright jest właściwym narzędziem. Ważne jest świadome uzasadnienie, a nie automatyczny wybór UI.
-
-Praktyczny standard: każdy test powinien mieć jednozdaniowy cel, jawny stan początkowy i asercję skutku. Jeśli celu nie da się wyrazić po polsku bez słów „kliknięcie”, „selektor” albo „metoda”, prawdopodobnie opisujesz implementację, a nie zachowanie. Nazwa testu powinna brzmieć jak wymaganie użytkownika albo warunek jakości.
-
-## 11. Dane i stan początkowy
-Najczęstszą przyczyną niestabilności nie jest Playwright, lecz stan aplikacji. Dla tematu „Zrzuty ekranu i testy wizualne” szczególnie groźne jest: fałszywe alarmy przez daty, animacje, losowe dane, fonty lub niestabilny viewport. Test, który zależy od ręcznie przygotowanego konta, istniejącego koszyka, dzisiejszej daty albo poprzedniego testu, nie jest powtarzalnym eksperymentem.
-
-Stan początkowy powinien być przygotowany w sposób jawny. Może to być API, fixture, seed, fabryka danych albo osobny użytkownik z zapisanym `storageState`. Ważne jest, aby test nie zakładał historii środowiska. Jeżeli test potrzebuje zamówienia, utwórz zamówienie. Jeżeli potrzebuje pustej listy, upewnij się, że lista jest pusta. Jeżeli potrzebuje konkretnej roli, przygotuj użytkownika z tą rolą.
-
-Dane testowe powinny mieć identyfikator przebiegu, prefiks lub inny mechanizm odróżniający je od danych ręcznych. To ułatwia sprzątanie i diagnozę. Przy równoległym uruchamianiu dane muszą być niezależne. Jeden wspólny użytkownik dla wszystkich testów jest wygodny tylko do pierwszej awarii.
-
-## 12. Synchronizacja i oczekiwanie na stan
-Stabilny test nie czeka „trochę”. Stabilny test czeka na warunek, który ma znaczenie dla scenariusza. W przypadku „Zrzuty ekranu i testy wizualne” takim warunkiem może być widoczność elementu, zmiana URL, odpowiedź API, status przycisku, komunikat walidacyjny, pojawienie się pliku, zniknięcie loadera albo zgodność z obrazem bazowym.
-
-Stałe opóźnienie ma dwie wady: spowalnia szybkie przebiegi i nadal nie gwarantuje sukcesu wolnych przebiegów. Jeśli test używa `waitForTimeout`, zapytaj, jaki stan powinien zastąpić ten timeout. Czasem będzie to asercja webowa. Czasem `waitForResponse`. Czasem polling API. Czasem zmiana architektury testu, bo UI nie jest najlepszym miejscem do sprawdzenia danej reguły.
-
-Dobra synchronizacja jest blisko sensu biznesowego. Po kliknięciu „Zapisz” nie czekaj na losową liczbę milisekund; sprawdź komunikat, odpowiedź API albo trwały status. Po nawigacji nie zakładaj, że dokument załadowany oznacza dane gotowe. Po uploadzie nie sprawdzaj tylko nazwy pliku; sprawdź, czy aplikacja przyjęła plik i co zrobiła z walidacją.
-
-## 13. Diagnostyka awarii
-Test należy pisać tak, jakby jutro miał zawieść w CI. Gdy zawiedzie, zespół potrzebuje odpowiedzi: gdzie byliśmy, jaki element wybrał lokator, jakie dane były użyte, jakie żądania wyszły, co odpowiedział backend i jaki stan zobaczył użytkownik. Bez tych danych awaria staje się zgadywaniem.
-
-Dla lekcji „Zrzuty ekranu i testy wizualne” minimum diagnostyczne to czytelna nazwa testu, kroki `test.step` dla najważniejszych faz, trace na awarii oraz asercje, które wskazują oczekiwany stan. W bardziej złożonych przypadkach dodaj identyfikator danych testowych, aktualny URL, informację o roli użytkownika i załączniki z odpowiedzi API.
-
-Trace viewer jest szczególnie ważny w module drugim, bo pokazuje relację między akcją, lokatorem i stanem strony. Możesz zobaczyć, czy element był zasłonięty, czy kliknięto właściwy przycisk, czy aplikacja przeszła do innego URL, czy konsola zgłosiła błąd i czy żądanie sieciowe zwróciło właściwy status.
-
-## 14. Antywzorzec i poprawa
-Typowy antywzorzec w tym obszarze wygląda następująco: test znajduje element przez przypadkowy selektor, wykonuje akcję, czeka stałą liczbę milisekund i kończy się bez asercji albo z asercją zbyt ogólną. Taki test może przechodzić, gdy funkcja nie działa, i padać, gdy funkcja działa, ale zmienił się layout.
-
-Poprawa wymaga zmiany myślenia. Najpierw nazwij zachowanie. Następnie wybierz lokator opisujący intencję użytkownika. Potem wykonaj akcję i sprawdź skutek. Jeżeli pojawia się problem z actionability, nie zaczynaj od wymuszenia akcji. Sprawdź, czy element jest widoczny, włączony, niezasłonięty i jednoznaczny.
-
-Przykładowe pytanie review: czy test padnie wtedy, gdy użytkownik naprawdę nie może wykonać operacji? Jeśli tak, jest wartościowy. Czy padnie tylko dlatego, że zmieniła się kolejność `div` w DOM? Jeśli tak, jest zbyt blisko implementacji.
-
-## 15. Praca w CI
-CI jest bardziej wymagającym środowiskiem niż laptop autora. Testy działają równolegle, zasoby są ograniczone, backend może odpowiadać wolniej, a artefakty są jedynym źródłem diagnozy. Dlatego scenariusze z lekcji „Zrzuty ekranu i testy wizualne” muszą być samowystarczalne i odporne na różnice środowiskowe.
-
-W pipeline warto rozdzielić szybkie testy smoke od pełniejszej regresji. Nie każdy test wizualny, mobilny lub wieloprzeglądarkowy musi działać w każdym pull requeście. Z drugiej strony krytyczne przepływy powinny dawać szybki sygnał. Dobór zestawu testów to decyzja jakościowa, nie tylko techniczna.
-
-Jeżeli test pada tylko w CI, nie zakładaj od razu, że jest flaky. Porównaj wersje, dane, `baseURL`, przeglądarkę, viewport, uprawnienia, dostęp do backendu i obciążenie środowiska. Dopiero potem klasyfikuj problem. Słowo „flaky” powinno rozpoczynać analizę, a nie ją kończyć.
-
-## 16. Case study
-Case study dla tej lekcji: zespół chroni stronę płatności przed przypadkowym przesunięciem przycisku zapłaty. Pierwsza wersja testu zwykle powstaje szybko: wejście na stronę, kilka kliknięć, jedna asercja. Problem pojawia się później, gdy test zaczyna padać po zmianie danych albo przy wolniejszym backendzie. Wtedy okazuje się, że test nie czekał na właściwy stan i nie miał wystarczającej diagnostyki.
-
-Wersja dojrzała zaczyna się od przygotowania danych, używa lokatorów semantycznych, opisuje kroki i sprawdza rezultat w kilku miejscach tylko wtedy, gdy te miejsca są częścią tego samego zachowania. Jeżeli operacja powinna zmienić UI i wysłać żądanie API, można sprawdzić oba aspekty. Jeżeli jeden test zaczyna obejmować pięć niezależnych procesów, należy go podzielić.
-
-Po awarii case study powinno być możliwe do odtworzenia. W raporcie chcemy zobaczyć dane wejściowe, URL, krok, który zawiódł, stan elementu i ewentualną odpowiedź API. Bez tego nawet najlepsza teoria nie przełoży się na praktyczną stabilność.
-
-## 17. Refaktoryzacja i utrzymanie
-Nie próbuj od razu budować idealnej abstrakcji. Najpierw napisz kilka czytelnych testów. Gdy zobaczysz powtórzenie, nazwij je. Jeśli powtarza się przygotowanie danych, stwórz builder albo klienta API. Jeśli powtarza się fragment interfejsu, stwórz komponent. Jeśli powtarza się asercja domenowa, rozważ helper asercyjny.
-
-Refaktoryzacja nie powinna ukrywać sensu testu. Helper, który wykonuje pięć akcji i trzy asercje, może skrócić plik, ale utrudnić diagnozę. Dobra abstrakcja ma nazwę domenową i jedną odpowiedzialność. Zła abstrakcja jest workiem na przypadkowy kod.
-
-Po kilku miesiącach utrzymania największą wartość mają testy, które czyta się bez kontekstu autora. Jeżeli nowa osoba rozumie, co test chroni i jak naprawić awarię, projekt jest zdrowy. Jeśli musi pytać, dlaczego klikamy trzeci przycisk w drugim kontenerze, projekt wymaga refaktoryzacji.
-
-## 18. Ćwiczenia zaawansowane
-1. Znajdź w istniejącym teście jeden selektor zależny od struktury DOM i zastąp go lokatorem semantycznym.
-2. Usuń jedno `waitForTimeout` i zastąp je oczekiwaniem na znaczący stan.
-3. Dodaj `test.step` do scenariusza, który ma więcej niż trzy fazy.
-4. Przygotuj wariant negatywny dla tego samego zachowania.
-5. Uruchom test w trybie trace i opisz, jakie informacje są widoczne po awarii.
-6. Sprawdź, czy test działa równolegle z samym sobą przy innym zestawie danych.
-7. Napisz krótką notatkę review: co test chroni, jakie dane tworzy i jaki jest oczekiwany skutek.
-
-Te ćwiczenia nie są dodatkiem. To sposób zamiany wiedzy z lekcji „Zrzuty ekranu i testy wizualne” w nawyk projektowy. Automatyzacja staje się stabilna dopiero wtedy, gdy dobre decyzje są powtarzane konsekwentnie.
-
-## 19. Strategia testowania: Zrzuty ekranu i testy wizualne
-Strategia zaczyna się od rozpoznania, czy temat „Zrzuty ekranu i testy wizualne” powinien być sprawdzany przez pełny test UI, test API, test komponentu czy krótszy test integracyjny. W module drugim pracujemy blisko przeglądarki, ale nie oznacza to, że każdy szczegół aplikacji ma być testowany przez interfejs. Test UI jest najdroższy, lecz daje najwięcej realizmu. Dlatego używaj go tam, gdzie zachowanie użytkownika, dostępność elementów, routing, renderowanie i integracja z backendem są częścią ryzyka.
-
-Dla tego tematu główny obszar decyzji to: screenshoty, baseline, maskowanie dynamicznej treści, animacje, progi różnic i review zmian wizualnych. Jeżeli test dotyczy tylko pojedynczej reguły walidacyjnej, często lepiej sprawdzić ją niżej. Jeżeli jednak ryzykiem jest to, że użytkownik nie może wykonać przepływu w przeglądarce, Playwright jest właściwym narzędziem. Ważne jest świadome uzasadnienie, a nie automatyczny wybór UI.
-
-Praktyczny standard: każdy test powinien mieć jednozdaniowy cel, jawny stan początkowy i asercję skutku. Jeśli celu nie da się wyrazić po polsku bez słów „kliknięcie”, „selektor” albo „metoda”, prawdopodobnie opisujesz implementację, a nie zachowanie. Nazwa testu powinna brzmieć jak wymaganie użytkownika albo warunek jakości.
-
-## 20. Dane i stan początkowy
-Najczęstszą przyczyną niestabilności nie jest Playwright, lecz stan aplikacji. Dla tematu „Zrzuty ekranu i testy wizualne” szczególnie groźne jest: fałszywe alarmy przez daty, animacje, losowe dane, fonty lub niestabilny viewport. Test, który zależy od ręcznie przygotowanego konta, istniejącego koszyka, dzisiejszej daty albo poprzedniego testu, nie jest powtarzalnym eksperymentem.
-
-Stan początkowy powinien być przygotowany w sposób jawny. Może to być API, fixture, seed, fabryka danych albo osobny użytkownik z zapisanym `storageState`. Ważne jest, aby test nie zakładał historii środowiska. Jeżeli test potrzebuje zamówienia, utwórz zamówienie. Jeżeli potrzebuje pustej listy, upewnij się, że lista jest pusta. Jeżeli potrzebuje konkretnej roli, przygotuj użytkownika z tą rolą.
-
-Dane testowe powinny mieć identyfikator przebiegu, prefiks lub inny mechanizm odróżniający je od danych ręcznych. To ułatwia sprzątanie i diagnozę. Przy równoległym uruchamianiu dane muszą być niezależne. Jeden wspólny użytkownik dla wszystkich testów jest wygodny tylko do pierwszej awarii.
-
-## 21. Synchronizacja i oczekiwanie na stan
-Stabilny test nie czeka „trochę”. Stabilny test czeka na warunek, który ma znaczenie dla scenariusza. W przypadku „Zrzuty ekranu i testy wizualne” takim warunkiem może być widoczność elementu, zmiana URL, odpowiedź API, status przycisku, komunikat walidacyjny, pojawienie się pliku, zniknięcie loadera albo zgodność z obrazem bazowym.
-
-Stałe opóźnienie ma dwie wady: spowalnia szybkie przebiegi i nadal nie gwarantuje sukcesu wolnych przebiegów. Jeśli test używa `waitForTimeout`, zapytaj, jaki stan powinien zastąpić ten timeout. Czasem będzie to asercja webowa. Czasem `waitForResponse`. Czasem polling API. Czasem zmiana architektury testu, bo UI nie jest najlepszym miejscem do sprawdzenia danej reguły.
-
-Dobra synchronizacja jest blisko sensu biznesowego. Po kliknięciu „Zapisz” nie czekaj na losową liczbę milisekund; sprawdź komunikat, odpowiedź API albo trwały status. Po nawigacji nie zakładaj, że dokument załadowany oznacza dane gotowe. Po uploadzie nie sprawdzaj tylko nazwy pliku; sprawdź, czy aplikacja przyjęła plik i co zrobiła z walidacją.
-
-## 22. Diagnostyka awarii
-Test należy pisać tak, jakby jutro miał zawieść w CI. Gdy zawiedzie, zespół potrzebuje odpowiedzi: gdzie byliśmy, jaki element wybrał lokator, jakie dane były użyte, jakie żądania wyszły, co odpowiedział backend i jaki stan zobaczył użytkownik. Bez tych danych awaria staje się zgadywaniem.
-
-Dla lekcji „Zrzuty ekranu i testy wizualne” minimum diagnostyczne to czytelna nazwa testu, kroki `test.step` dla najważniejszych faz, trace na awarii oraz asercje, które wskazują oczekiwany stan. W bardziej złożonych przypadkach dodaj identyfikator danych testowych, aktualny URL, informację o roli użytkownika i załączniki z odpowiedzi API.
-
-Trace viewer jest szczególnie ważny w module drugim, bo pokazuje relację między akcją, lokatorem i stanem strony. Możesz zobaczyć, czy element był zasłonięty, czy kliknięto właściwy przycisk, czy aplikacja przeszła do innego URL, czy konsola zgłosiła błąd i czy żądanie sieciowe zwróciło właściwy status.
-
-## 23. Antywzorzec i poprawa
-Typowy antywzorzec w tym obszarze wygląda następująco: test znajduje element przez przypadkowy selektor, wykonuje akcję, czeka stałą liczbę milisekund i kończy się bez asercji albo z asercją zbyt ogólną. Taki test może przechodzić, gdy funkcja nie działa, i padać, gdy funkcja działa, ale zmienił się layout.
-
-Poprawa wymaga zmiany myślenia. Najpierw nazwij zachowanie. Następnie wybierz lokator opisujący intencję użytkownika. Potem wykonaj akcję i sprawdź skutek. Jeżeli pojawia się problem z actionability, nie zaczynaj od wymuszenia akcji. Sprawdź, czy element jest widoczny, włączony, niezasłonięty i jednoznaczny.
-
-Przykładowe pytanie review: czy test padnie wtedy, gdy użytkownik naprawdę nie może wykonać operacji? Jeśli tak, jest wartościowy. Czy padnie tylko dlatego, że zmieniła się kolejność `div` w DOM? Jeśli tak, jest zbyt blisko implementacji.
-
-## 24. Praca w CI
-CI jest bardziej wymagającym środowiskiem niż laptop autora. Testy działają równolegle, zasoby są ograniczone, backend może odpowiadać wolniej, a artefakty są jedynym źródłem diagnozy. Dlatego scenariusze z lekcji „Zrzuty ekranu i testy wizualne” muszą być samowystarczalne i odporne na różnice środowiskowe.
-
-W pipeline warto rozdzielić szybkie testy smoke od pełniejszej regresji. Nie każdy test wizualny, mobilny lub wieloprzeglądarkowy musi działać w każdym pull requeście. Z drugiej strony krytyczne przepływy powinny dawać szybki sygnał. Dobór zestawu testów to decyzja jakościowa, nie tylko techniczna.
-
-Jeżeli test pada tylko w CI, nie zakładaj od razu, że jest flaky. Porównaj wersje, dane, `baseURL`, przeglądarkę, viewport, uprawnienia, dostęp do backendu i obciążenie środowiska. Dopiero potem klasyfikuj problem. Słowo „flaky” powinno rozpoczynać analizę, a nie ją kończyć.
-
-## 25. Case study
-Case study dla tej lekcji: zespół chroni stronę płatności przed przypadkowym przesunięciem przycisku zapłaty. Pierwsza wersja testu zwykle powstaje szybko: wejście na stronę, kilka kliknięć, jedna asercja. Problem pojawia się później, gdy test zaczyna padać po zmianie danych albo przy wolniejszym backendzie. Wtedy okazuje się, że test nie czekał na właściwy stan i nie miał wystarczającej diagnostyki.
-
-Wersja dojrzała zaczyna się od przygotowania danych, używa lokatorów semantycznych, opisuje kroki i sprawdza rezultat w kilku miejscach tylko wtedy, gdy te miejsca są częścią tego samego zachowania. Jeżeli operacja powinna zmienić UI i wysłać żądanie API, można sprawdzić oba aspekty. Jeżeli jeden test zaczyna obejmować pięć niezależnych procesów, należy go podzielić.
-
-Po awarii case study powinno być możliwe do odtworzenia. W raporcie chcemy zobaczyć dane wejściowe, URL, krok, który zawiódł, stan elementu i ewentualną odpowiedź API. Bez tego nawet najlepsza teoria nie przełoży się na praktyczną stabilność.
-
-## 26. Refaktoryzacja i utrzymanie
-Nie próbuj od razu budować idealnej abstrakcji. Najpierw napisz kilka czytelnych testów. Gdy zobaczysz powtórzenie, nazwij je. Jeśli powtarza się przygotowanie danych, stwórz builder albo klienta API. Jeśli powtarza się fragment interfejsu, stwórz komponent. Jeśli powtarza się asercja domenowa, rozważ helper asercyjny.
-
-Refaktoryzacja nie powinna ukrywać sensu testu. Helper, który wykonuje pięć akcji i trzy asercje, może skrócić plik, ale utrudnić diagnozę. Dobra abstrakcja ma nazwę domenową i jedną odpowiedzialność. Zła abstrakcja jest workiem na przypadkowy kod.
-
-Po kilku miesiącach utrzymania największą wartość mają testy, które czyta się bez kontekstu autora. Jeżeli nowa osoba rozumie, co test chroni i jak naprawić awarię, projekt jest zdrowy. Jeśli musi pytać, dlaczego klikamy trzeci przycisk w drugim kontenerze, projekt wymaga refaktoryzacji.
-
-## 27. Ćwiczenia zaawansowane
-1. Znajdź w istniejącym teście jeden selektor zależny od struktury DOM i zastąp go lokatorem semantycznym.
-2. Usuń jedno `waitForTimeout` i zastąp je oczekiwaniem na znaczący stan.
-3. Dodaj `test.step` do scenariusza, który ma więcej niż trzy fazy.
-4. Przygotuj wariant negatywny dla tego samego zachowania.
-5. Uruchom test w trybie trace i opisz, jakie informacje są widoczne po awarii.
-6. Sprawdź, czy test działa równolegle z samym sobą przy innym zestawie danych.
-7. Napisz krótką notatkę review: co test chroni, jakie dane tworzy i jaki jest oczekiwany skutek.
-
-Te ćwiczenia nie są dodatkiem. To sposób zamiany wiedzy z lekcji „Zrzuty ekranu i testy wizualne” w nawyk projektowy. Automatyzacja staje się stabilna dopiero wtedy, gdy dobre decyzje są powtarzane konsekwentnie.
-
-## 28. Strategia testowania: Zrzuty ekranu i testy wizualne
-Strategia zaczyna się od rozpoznania, czy temat „Zrzuty ekranu i testy wizualne” powinien być sprawdzany przez pełny test UI, test API, test komponentu czy krótszy test integracyjny. W module drugim pracujemy blisko przeglądarki, ale nie oznacza to, że każdy szczegół aplikacji ma być testowany przez interfejs. Test UI jest najdroższy, lecz daje najwięcej realizmu. Dlatego używaj go tam, gdzie zachowanie użytkownika, dostępność elementów, routing, renderowanie i integracja z backendem są częścią ryzyka.
-
-Dla tego tematu główny obszar decyzji to: screenshoty, baseline, maskowanie dynamicznej treści, animacje, progi różnic i review zmian wizualnych. Jeżeli test dotyczy tylko pojedynczej reguły walidacyjnej, często lepiej sprawdzić ją niżej. Jeżeli jednak ryzykiem jest to, że użytkownik nie może wykonać przepływu w przeglądarce, Playwright jest właściwym narzędziem. Ważne jest świadome uzasadnienie, a nie automatyczny wybór UI.
-
-Praktyczny standard: każdy test powinien mieć jednozdaniowy cel, jawny stan początkowy i asercję skutku. Jeśli celu nie da się wyrazić po polsku bez słów „kliknięcie”, „selektor” albo „metoda”, prawdopodobnie opisujesz implementację, a nie zachowanie. Nazwa testu powinna brzmieć jak wymaganie użytkownika albo warunek jakości.
-
-## 29. Dane i stan początkowy
-Najczęstszą przyczyną niestabilności nie jest Playwright, lecz stan aplikacji. Dla tematu „Zrzuty ekranu i testy wizualne” szczególnie groźne jest: fałszywe alarmy przez daty, animacje, losowe dane, fonty lub niestabilny viewport. Test, który zależy od ręcznie przygotowanego konta, istniejącego koszyka, dzisiejszej daty albo poprzedniego testu, nie jest powtarzalnym eksperymentem.
-
-Stan początkowy powinien być przygotowany w sposób jawny. Może to być API, fixture, seed, fabryka danych albo osobny użytkownik z zapisanym `storageState`. Ważne jest, aby test nie zakładał historii środowiska. Jeżeli test potrzebuje zamówienia, utwórz zamówienie. Jeżeli potrzebuje pustej listy, upewnij się, że lista jest pusta. Jeżeli potrzebuje konkretnej roli, przygotuj użytkownika z tą rolą.
-
-Dane testowe powinny mieć identyfikator przebiegu, prefiks lub inny mechanizm odróżniający je od danych ręcznych. To ułatwia sprzątanie i diagnozę. Przy równoległym uruchamianiu dane muszą być niezależne. Jeden wspólny użytkownik dla wszystkich testów jest wygodny tylko do pierwszej awarii.
-
-## 30. Synchronizacja i oczekiwanie na stan
-Stabilny test nie czeka „trochę”. Stabilny test czeka na warunek, który ma znaczenie dla scenariusza. W przypadku „Zrzuty ekranu i testy wizualne” takim warunkiem może być widoczność elementu, zmiana URL, odpowiedź API, status przycisku, komunikat walidacyjny, pojawienie się pliku, zniknięcie loadera albo zgodność z obrazem bazowym.
-
-Stałe opóźnienie ma dwie wady: spowalnia szybkie przebiegi i nadal nie gwarantuje sukcesu wolnych przebiegów. Jeśli test używa `waitForTimeout`, zapytaj, jaki stan powinien zastąpić ten timeout. Czasem będzie to asercja webowa. Czasem `waitForResponse`. Czasem polling API. Czasem zmiana architektury testu, bo UI nie jest najlepszym miejscem do sprawdzenia danej reguły.
-
-Dobra synchronizacja jest blisko sensu biznesowego. Po kliknięciu „Zapisz” nie czekaj na losową liczbę milisekund; sprawdź komunikat, odpowiedź API albo trwały status. Po nawigacji nie zakładaj, że dokument załadowany oznacza dane gotowe. Po uploadzie nie sprawdzaj tylko nazwy pliku; sprawdź, czy aplikacja przyjęła plik i co zrobiła z walidacją.
-
-## 31. Diagnostyka awarii
-Test należy pisać tak, jakby jutro miał zawieść w CI. Gdy zawiedzie, zespół potrzebuje odpowiedzi: gdzie byliśmy, jaki element wybrał lokator, jakie dane były użyte, jakie żądania wyszły, co odpowiedział backend i jaki stan zobaczył użytkownik. Bez tych danych awaria staje się zgadywaniem.
-
-Dla lekcji „Zrzuty ekranu i testy wizualne” minimum diagnostyczne to czytelna nazwa testu, kroki `test.step` dla najważniejszych faz, trace na awarii oraz asercje, które wskazują oczekiwany stan. W bardziej złożonych przypadkach dodaj identyfikator danych testowych, aktualny URL, informację o roli użytkownika i załączniki z odpowiedzi API.
-
-Trace viewer jest szczególnie ważny w module drugim, bo pokazuje relację między akcją, lokatorem i stanem strony. Możesz zobaczyć, czy element był zasłonięty, czy kliknięto właściwy przycisk, czy aplikacja przeszła do innego URL, czy konsola zgłosiła błąd i czy żądanie sieciowe zwróciło właściwy status.
-
-## 32. Antywzorzec i poprawa
-Typowy antywzorzec w tym obszarze wygląda następująco: test znajduje element przez przypadkowy selektor, wykonuje akcję, czeka stałą liczbę milisekund i kończy się bez asercji albo z asercją zbyt ogólną. Taki test może przechodzić, gdy funkcja nie działa, i padać, gdy funkcja działa, ale zmienił się layout.
-
-Poprawa wymaga zmiany myślenia. Najpierw nazwij zachowanie. Następnie wybierz lokator opisujący intencję użytkownika. Potem wykonaj akcję i sprawdź skutek. Jeżeli pojawia się problem z actionability, nie zaczynaj od wymuszenia akcji. Sprawdź, czy element jest widoczny, włączony, niezasłonięty i jednoznaczny.
-
-Przykładowe pytanie review: czy test padnie wtedy, gdy użytkownik naprawdę nie może wykonać operacji? Jeśli tak, jest wartościowy. Czy padnie tylko dlatego, że zmieniła się kolejność `div` w DOM? Jeśli tak, jest zbyt blisko implementacji.
-
-## 33. Praca w CI
-CI jest bardziej wymagającym środowiskiem niż laptop autora. Testy działają równolegle, zasoby są ograniczone, backend może odpowiadać wolniej, a artefakty są jedynym źródłem diagnozy. Dlatego scenariusze z lekcji „Zrzuty ekranu i testy wizualne” muszą być samowystarczalne i odporne na różnice środowiskowe.
-
-W pipeline warto rozdzielić szybkie testy smoke od pełniejszej regresji. Nie każdy test wizualny, mobilny lub wieloprzeglądarkowy musi działać w każdym pull requeście. Z drugiej strony krytyczne przepływy powinny dawać szybki sygnał. Dobór zestawu testów to decyzja jakościowa, nie tylko techniczna.
-
-Jeżeli test pada tylko w CI, nie zakładaj od razu, że jest flaky. Porównaj wersje, dane, `baseURL`, przeglądarkę, viewport, uprawnienia, dostęp do backendu i obciążenie środowiska. Dopiero potem klasyfikuj problem. Słowo „flaky” powinno rozpoczynać analizę, a nie ją kończyć.
-
-## 34. Case study
-Case study dla tej lekcji: zespół chroni stronę płatności przed przypadkowym przesunięciem przycisku zapłaty. Pierwsza wersja testu zwykle powstaje szybko: wejście na stronę, kilka kliknięć, jedna asercja. Problem pojawia się później, gdy test zaczyna padać po zmianie danych albo przy wolniejszym backendzie. Wtedy okazuje się, że test nie czekał na właściwy stan i nie miał wystarczającej diagnostyki.
-
-Wersja dojrzała zaczyna się od przygotowania danych, używa lokatorów semantycznych, opisuje kroki i sprawdza rezultat w kilku miejscach tylko wtedy, gdy te miejsca są częścią tego samego zachowania. Jeżeli operacja powinna zmienić UI i wysłać żądanie API, można sprawdzić oba aspekty. Jeżeli jeden test zaczyna obejmować pięć niezależnych procesów, należy go podzielić.
-
-Po awarii case study powinno być możliwe do odtworzenia. W raporcie chcemy zobaczyć dane wejściowe, URL, krok, który zawiódł, stan elementu i ewentualną odpowiedź API. Bez tego nawet najlepsza teoria nie przełoży się na praktyczną stabilność.
-
-## 35. Refaktoryzacja i utrzymanie
-Nie próbuj od razu budować idealnej abstrakcji. Najpierw napisz kilka czytelnych testów. Gdy zobaczysz powtórzenie, nazwij je. Jeśli powtarza się przygotowanie danych, stwórz builder albo klienta API. Jeśli powtarza się fragment interfejsu, stwórz komponent. Jeśli powtarza się asercja domenowa, rozważ helper asercyjny.
-
-Refaktoryzacja nie powinna ukrywać sensu testu. Helper, który wykonuje pięć akcji i trzy asercje, może skrócić plik, ale utrudnić diagnozę. Dobra abstrakcja ma nazwę domenową i jedną odpowiedzialność. Zła abstrakcja jest workiem na przypadkowy kod.
-
-Po kilku miesiącach utrzymania największą wartość mają testy, które czyta się bez kontekstu autora. Jeżeli nowa osoba rozumie, co test chroni i jak naprawić awarię, projekt jest zdrowy. Jeśli musi pytać, dlaczego klikamy trzeci przycisk w drugim kontenerze, projekt wymaga refaktoryzacji.
-
-## 36. Ćwiczenia zaawansowane
-1. Znajdź w istniejącym teście jeden selektor zależny od struktury DOM i zastąp go lokatorem semantycznym.
-2. Usuń jedno `waitForTimeout` i zastąp je oczekiwaniem na znaczący stan.
-3. Dodaj `test.step` do scenariusza, który ma więcej niż trzy fazy.
-4. Przygotuj wariant negatywny dla tego samego zachowania.
-5. Uruchom test w trybie trace i opisz, jakie informacje są widoczne po awarii.
-6. Sprawdź, czy test działa równolegle z samym sobą przy innym zestawie danych.
-7. Napisz krótką notatkę review: co test chroni, jakie dane tworzy i jaki jest oczekiwany skutek.
-
-Te ćwiczenia nie są dodatkiem. To sposób zamiany wiedzy z lekcji „Zrzuty ekranu i testy wizualne” w nawyk projektowy. Automatyzacja staje się stabilna dopiero wtedy, gdy dobre decyzje są powtarzane konsekwentnie.
-
-## 37. Strategia testowania: Zrzuty ekranu i testy wizualne
-Strategia zaczyna się od rozpoznania, czy temat „Zrzuty ekranu i testy wizualne” powinien być sprawdzany przez pełny test UI, test API, test komponentu czy krótszy test integracyjny. W module drugim pracujemy blisko przeglądarki, ale nie oznacza to, że każdy szczegół aplikacji ma być testowany przez interfejs. Test UI jest najdroższy, lecz daje najwięcej realizmu. Dlatego używaj go tam, gdzie zachowanie użytkownika, dostępność elementów, routing, renderowanie i integracja z backendem są częścią ryzyka.
-
-Dla tego tematu główny obszar decyzji to: screenshoty, baseline, maskowanie dynamicznej treści, animacje, progi różnic i review zmian wizualnych. Jeżeli test dotyczy tylko pojedynczej reguły walidacyjnej, często lepiej sprawdzić ją niżej. Jeżeli jednak ryzykiem jest to, że użytkownik nie może wykonać przepływu w przeglądarce, Playwright jest właściwym narzędziem. Ważne jest świadome uzasadnienie, a nie automatyczny wybór UI.
-
-Praktyczny standard: każdy test powinien mieć jednozdaniowy cel, jawny stan początkowy i asercję skutku. Jeśli celu nie da się wyrazić po polsku bez słów „kliknięcie”, „selektor” albo „metoda”, prawdopodobnie opisujesz implementację, a nie zachowanie. Nazwa testu powinna brzmieć jak wymaganie użytkownika albo warunek jakości.
-
-## 38. Dane i stan początkowy
-Najczęstszą przyczyną niestabilności nie jest Playwright, lecz stan aplikacji. Dla tematu „Zrzuty ekranu i testy wizualne” szczególnie groźne jest: fałszywe alarmy przez daty, animacje, losowe dane, fonty lub niestabilny viewport. Test, który zależy od ręcznie przygotowanego konta, istniejącego koszyka, dzisiejszej daty albo poprzedniego testu, nie jest powtarzalnym eksperymentem.
-
-Stan początkowy powinien być przygotowany w sposób jawny. Może to być API, fixture, seed, fabryka danych albo osobny użytkownik z zapisanym `storageState`. Ważne jest, aby test nie zakładał historii środowiska. Jeżeli test potrzebuje zamówienia, utwórz zamówienie. Jeżeli potrzebuje pustej listy, upewnij się, że lista jest pusta. Jeżeli potrzebuje konkretnej roli, przygotuj użytkownika z tą rolą.
-
-Dane testowe powinny mieć identyfikator przebiegu, prefiks lub inny mechanizm odróżniający je od danych ręcznych. To ułatwia sprzątanie i diagnozę. Przy równoległym uruchamianiu dane muszą być niezależne. Jeden wspólny użytkownik dla wszystkich testów jest wygodny tylko do pierwszej awarii.
-
-## 39. Synchronizacja i oczekiwanie na stan
-Stabilny test nie czeka „trochę”. Stabilny test czeka na warunek, który ma znaczenie dla scenariusza. W przypadku „Zrzuty ekranu i testy wizualne” takim warunkiem może być widoczność elementu, zmiana URL, odpowiedź API, status przycisku, komunikat walidacyjny, pojawienie się pliku, zniknięcie loadera albo zgodność z obrazem bazowym.
-
-Stałe opóźnienie ma dwie wady: spowalnia szybkie przebiegi i nadal nie gwarantuje sukcesu wolnych przebiegów. Jeśli test używa `waitForTimeout`, zapytaj, jaki stan powinien zastąpić ten timeout. Czasem będzie to asercja webowa. Czasem `waitForResponse`. Czasem polling API. Czasem zmiana architektury testu, bo UI nie jest najlepszym miejscem do sprawdzenia danej reguły.
-
-Dobra synchronizacja jest blisko sensu biznesowego. Po kliknięciu „Zapisz” nie czekaj na losową liczbę milisekund; sprawdź komunikat, odpowiedź API albo trwały status. Po nawigacji nie zakładaj, że dokument załadowany oznacza dane gotowe. Po uploadzie nie sprawdzaj tylko nazwy pliku; sprawdź, czy aplikacja przyjęła plik i co zrobiła z walidacją.
-
-## 40. Diagnostyka awarii
-Test należy pisać tak, jakby jutro miał zawieść w CI. Gdy zawiedzie, zespół potrzebuje odpowiedzi: gdzie byliśmy, jaki element wybrał lokator, jakie dane były użyte, jakie żądania wyszły, co odpowiedział backend i jaki stan zobaczył użytkownik. Bez tych danych awaria staje się zgadywaniem.
-
-Dla lekcji „Zrzuty ekranu i testy wizualne” minimum diagnostyczne to czytelna nazwa testu, kroki `test.step` dla najważniejszych faz, trace na awarii oraz asercje, które wskazują oczekiwany stan. W bardziej złożonych przypadkach dodaj identyfikator danych testowych, aktualny URL, informację o roli użytkownika i załączniki z odpowiedzi API.
-
-Trace viewer jest szczególnie ważny w module drugim, bo pokazuje relację między akcją, lokatorem i stanem strony. Możesz zobaczyć, czy element był zasłonięty, czy kliknięto właściwy przycisk, czy aplikacja przeszła do innego URL, czy konsola zgłosiła błąd i czy żądanie sieciowe zwróciło właściwy status.
-
-## 41. Antywzorzec i poprawa
-Typowy antywzorzec w tym obszarze wygląda następująco: test znajduje element przez przypadkowy selektor, wykonuje akcję, czeka stałą liczbę milisekund i kończy się bez asercji albo z asercją zbyt ogólną. Taki test może przechodzić, gdy funkcja nie działa, i padać, gdy funkcja działa, ale zmienił się layout.
-
-Poprawa wymaga zmiany myślenia. Najpierw nazwij zachowanie. Następnie wybierz lokator opisujący intencję użytkownika. Potem wykonaj akcję i sprawdź skutek. Jeżeli pojawia się problem z actionability, nie zaczynaj od wymuszenia akcji. Sprawdź, czy element jest widoczny, włączony, niezasłonięty i jednoznaczny.
-
-Przykładowe pytanie review: czy test padnie wtedy, gdy użytkownik naprawdę nie może wykonać operacji? Jeśli tak, jest wartościowy. Czy padnie tylko dlatego, że zmieniła się kolejność `div` w DOM? Jeśli tak, jest zbyt blisko implementacji.
-
-## 42. Praca w CI
-CI jest bardziej wymagającym środowiskiem niż laptop autora. Testy działają równolegle, zasoby są ograniczone, backend może odpowiadać wolniej, a artefakty są jedynym źródłem diagnozy. Dlatego scenariusze z lekcji „Zrzuty ekranu i testy wizualne” muszą być samowystarczalne i odporne na różnice środowiskowe.
-
-W pipeline warto rozdzielić szybkie testy smoke od pełniejszej regresji. Nie każdy test wizualny, mobilny lub wieloprzeglądarkowy musi działać w każdym pull requeście. Z drugiej strony krytyczne przepływy powinny dawać szybki sygnał. Dobór zestawu testów to decyzja jakościowa, nie tylko techniczna.
-
-Jeżeli test pada tylko w CI, nie zakładaj od razu, że jest flaky. Porównaj wersje, dane, `baseURL`, przeglądarkę, viewport, uprawnienia, dostęp do backendu i obciążenie środowiska. Dopiero potem klasyfikuj problem. Słowo „flaky” powinno rozpoczynać analizę, a nie ją kończyć.
-
-## 43. Case study
-Case study dla tej lekcji: zespół chroni stronę płatności przed przypadkowym przesunięciem przycisku zapłaty. Pierwsza wersja testu zwykle powstaje szybko: wejście na stronę, kilka kliknięć, jedna asercja. Problem pojawia się później, gdy test zaczyna padać po zmianie danych albo przy wolniejszym backendzie. Wtedy okazuje się, że test nie czekał na właściwy stan i nie miał wystarczającej diagnostyki.
-
-Wersja dojrzała zaczyna się od przygotowania danych, używa lokatorów semantycznych, opisuje kroki i sprawdza rezultat w kilku miejscach tylko wtedy, gdy te miejsca są częścią tego samego zachowania. Jeżeli operacja powinna zmienić UI i wysłać żądanie API, można sprawdzić oba aspekty. Jeżeli jeden test zaczyna obejmować pięć niezależnych procesów, należy go podzielić.
-
-Po awarii case study powinno być możliwe do odtworzenia. W raporcie chcemy zobaczyć dane wejściowe, URL, krok, który zawiódł, stan elementu i ewentualną odpowiedź API. Bez tego nawet najlepsza teoria nie przełoży się na praktyczną stabilność.
+## 4. Tolerancja (Threshold)
+
+Możesz pozwolić na minimalne różnice w kolorach (np. wynikające z kompresji obrazu):
+```typescript
+await expect(page).toHaveScreenshot({ maxDiffPixels: 100 });
+// lub
+await expect(page).toHaveScreenshot({ threshold: 0.2 });
+```
+
+## 5. Aktualizacja obrazów bazowych
+
+Jeśli celowo zmieniłeś layout aplikacji, musisz zaktualizować obrazy wzorcowe komendą:
+```bash
+npx playwright test --update-snapshots
+```
+
+## Perspektywa Ekspercka
+Testy wizualne są drogie w utrzymaniu. Nie rób screenshotów całej strony dla każdego testu. Skup się na:
+- Komponentach UI (Design System).
+- Stronach krytycznych biznesowo (np. strona płatności).
+- Raportach PDF generowanych przez aplikację.
+
+## Linki
+- [Visual Comparisons in Playwright](https://playwright.dev/docs/test-snapshots)
